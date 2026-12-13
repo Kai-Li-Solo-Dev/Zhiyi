@@ -37,3 +37,5 @@
 3. product_audit_core (lang: python | deps: none): Pure cross-unit contract drift, classification end-to-end flow, E2E coverage/isolation audit, and audit summary formatting for `zhiyi/pipeline/product_audit.py`
 4. guard_proof_core (lang: python | deps: none): Pure single-source-of-proof manifest hash verification, test/meta exemption, touched-file classification, and remote-sync detection for `zhiyi/guard/guard.py`
 5. ts_typecheck_program (lang: python | deps: none): Pure TypeScript typecheck program generator supporting exact cases, throw cases, and union-aware property checks (性質) for `exam.py`
+6. cli_contract_core (lang: python | deps: none): Pure CLI argv parsing and unified CommandResult normalization and text/JSON rendering for `zhiyi/cli/`
+7. cli_status_core (lang: python | deps: none): Pure manifest-backed unit stage reconciliation, read-only run-log parsing, runnable Next-command calculation, and ordered fail-closed gear planning for `zhiyi/cli/` and `zhiyi/status_io.py`

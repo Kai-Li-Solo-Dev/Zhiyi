@@ -1,0 +1,17 @@
+task = {
+    "def": 'def _clamp_exit_code(raw, passed)',
+    "gets": 'raw: dict, passed: bool',
+    "returns": 'int',
+    "example": '_clamp_exit_code({"exit_code": 2}, True) -> 2; _clamp_exit_code({"exit_code": True}, True) -> 0; _clamp_exit_code({"exit_code": 9}, False) -> 1; _clamp_exit_code({}, True) -> 0; _clamp_exit_code({"exit_code": "1"}, False) -> 1.',
+    "called_by": '_norm_str_list',
+}
+
+must_do = [
+    {"what": 'val = raw.get("exit_code"); if isinstance(val, bool) or not isinstance(val, int) return 0 if passed else 1; if val in (0, 1, 2, 3) return val; return 0 if passed else 1.'},
+]
+
+terms = {
+    "scope": 'Imports from import.txt are already in scope | Exact import.txt lines: import json. Write ONLY the function definition; do NOT run code at top level; NO docstrings, NO extra comments, and do NOT invent filters/conditions not in must_do.',
+}
+
+# job: write the Python function in task. Do each item in must_do.

@@ -1,0 +1,17 @@
+task = {
+    "def": 'def _render_errors(errors)',
+    "gets": 'errors: list[dict]',
+    "returns": 'list[str]',
+    "example": '_render_errors([{"code": "E1", "message": "bad", "file": "a.py"}, {"message": "x"}]) -> ["  - [E1] bad (a.py)", "  - [ERR] x"]; _render_errors([]) -> [].',
+    "called_by": '_json_payload',
+}
+
+must_do = [
+    {"what": 'out = []; for err in errors: line = f"  - [{err.get(\'code\', \'ERR\')}] {err.get(\'message\', \'\')}"; if err.get("file") line += f" ({err[\'file\']})"; out.append(line); return out.'},
+]
+
+terms = {
+    "scope": 'Imports from import.txt are already in scope | Exact import.txt lines: import json. Write ONLY the function definition; do NOT run code at top level; NO docstrings, NO extra comments, and do NOT invent filters/conditions not in must_do.',
+}
+
+# job: write the Python function in task. Do each item in must_do.

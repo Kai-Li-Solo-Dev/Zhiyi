@@ -1,0 +1,599 @@
+{
+ "函式": "plan_gear_run",
+ "題": [
+  {
+   "名字": "architect 暫停且 arch 失敗",
+   "reqs": [
+    4
+   ],
+   "參數": [
+    "u",
+    [
+     {
+      "key": "kp1",
+      "status": "pass"
+     },
+     {
+      "key": "arch",
+      "status": "fail"
+     }
+    ],
+    "architect"
+   ],
+   "預期": {
+    "steps": [
+     {
+      "key": "kp1",
+      "command": "check-prep",
+      "llm": "zero-LLM",
+      "status": "pass",
+      "action": "skip",
+      "pause": false
+     },
+     {
+      "key": "arch",
+      "command": "architect",
+      "llm": "LLM:architect",
+      "status": "fail",
+      "action": "run",
+      "pause": true
+     }
+    ],
+    "first_todo": "architect",
+    "paused_before": "check-design",
+    "next_cmd": "zhiyi architect u"
+   }
+  },
+  {
+   "名字": "全部通過 stop_after 空字串",
+   "reqs": [
+    4
+   ],
+   "參數": [
+    "u",
+    [
+     {
+      "key": "kp1",
+      "status": "pass"
+     },
+     {
+      "key": "arch",
+      "status": "pass"
+     },
+     {
+      "key": "kp2a",
+      "status": "pass"
+     },
+     {
+      "key": "kp2b",
+      "status": "pass"
+     },
+     {
+      "key": "kp3",
+      "status": "pass"
+     },
+     {
+      "key": "kp4",
+      "status": "pass"
+     }
+    ],
+    ""
+   ],
+   "預期": {
+    "steps": [
+     {
+      "key": "kp1",
+      "command": "check-prep",
+      "llm": "zero-LLM",
+      "status": "pass",
+      "action": "skip",
+      "pause": false
+     },
+     {
+      "key": "arch",
+      "command": "architect",
+      "llm": "LLM:architect",
+      "status": "pass",
+      "action": "skip",
+      "pause": false
+     },
+     {
+      "key": "kp2a",
+      "command": "check-design",
+      "llm": "zero-LLM",
+      "status": "pass",
+      "action": "skip",
+      "pause": false
+     },
+     {
+      "key": "kp2b",
+      "command": "audit",
+      "llm": "LLM:auditor",
+      "status": "pass",
+      "action": "skip",
+      "pause": false
+     },
+     {
+      "key": "kp3",
+      "command": "build-unit",
+      "llm": "LLM:builder",
+      "status": "pass",
+      "action": "skip",
+      "pause": false
+     },
+     {
+      "key": "kp4",
+      "command": "build",
+      "llm": "zero-LLM",
+      "status": "pass",
+      "action": "skip",
+      "pause": false
+     }
+    ],
+    "first_todo": "",
+    "paused_before": "",
+    "next_cmd": "zhiyi verify ."
+   }
+  },
+  {
+   "名字": "空 stages stop_after 空字串",
+   "reqs": [
+    4
+   ],
+   "參數": [
+    "u",
+    [],
+    ""
+   ],
+   "預期": {
+    "steps": [
+     {
+      "key": "kp1",
+      "command": "check-prep",
+      "llm": "zero-LLM",
+      "status": "",
+      "action": "run",
+      "pause": false
+     },
+     {
+      "key": "arch",
+      "command": "architect",
+      "llm": "LLM:architect",
+      "status": "",
+      "action": "run",
+      "pause": false
+     },
+     {
+      "key": "kp2a",
+      "command": "check-design",
+      "llm": "zero-LLM",
+      "status": "",
+      "action": "run",
+      "pause": false
+     },
+     {
+      "key": "kp2b",
+      "command": "audit",
+      "llm": "LLM:auditor",
+      "status": "",
+      "action": "run",
+      "pause": false
+     },
+     {
+      "key": "kp3",
+      "command": "build-unit",
+      "llm": "LLM:builder",
+      "status": "",
+      "action": "run",
+      "pause": false
+     },
+     {
+      "key": "kp4",
+      "command": "build",
+      "llm": "zero-LLM",
+      "status": "",
+      "action": "run",
+      "pause": false
+     }
+    ],
+    "first_todo": "check-prep",
+    "paused_before": "",
+    "next_cmd": "zhiyi check-prep u"
+   }
+  },
+  {
+   "名字": "check-prep 暫停且 arch 失敗",
+   "reqs": [
+    4
+   ],
+   "參數": [
+    "u",
+    [
+     {
+      "key": "kp1",
+      "status": "pass"
+     },
+     {
+      "key": "arch",
+      "status": "fail"
+     }
+    ],
+    "check-prep"
+   ],
+   "預期": {
+    "steps": [
+     {
+      "key": "kp1",
+      "command": "check-prep",
+      "llm": "zero-LLM",
+      "status": "pass",
+      "action": "skip",
+      "pause": true
+     }
+    ],
+    "first_todo": "",
+    "paused_before": "architect",
+    "next_cmd": "zhiyi architect u"
+   }
+  },
+  {
+   "名字": "build-unit 暫停且 kp3 失敗",
+   "reqs": [
+    4
+   ],
+   "參數": [
+    "u",
+    [
+     {
+      "key": "kp3",
+      "status": "fail"
+     }
+    ],
+    "build-unit"
+   ],
+   "預期": {
+    "steps": [
+     {
+      "key": "kp1",
+      "command": "check-prep",
+      "llm": "zero-LLM",
+      "status": "",
+      "action": "run",
+      "pause": false
+     },
+     {
+      "key": "arch",
+      "command": "architect",
+      "llm": "LLM:architect",
+      "status": "",
+      "action": "run",
+      "pause": false
+     },
+     {
+      "key": "kp2a",
+      "command": "check-design",
+      "llm": "zero-LLM",
+      "status": "",
+      "action": "run",
+      "pause": false
+     },
+     {
+      "key": "kp2b",
+      "command": "audit",
+      "llm": "LLM:auditor",
+      "status": "",
+      "action": "run",
+      "pause": false
+     },
+     {
+      "key": "kp3",
+      "command": "build-unit",
+      "llm": "LLM:builder",
+      "status": "fail",
+      "action": "run",
+      "pause": true
+     }
+    ],
+    "first_todo": "check-prep",
+    "paused_before": "build",
+    "next_cmd": "zhiyi check-prep u"
+   }
+  },
+  {
+   "名字": "build 暫停且全部通過",
+   "reqs": [
+    4
+   ],
+   "參數": [
+    "u",
+    [
+     {
+      "key": "kp1",
+      "status": "pass"
+     },
+     {
+      "key": "arch",
+      "status": "pass"
+     },
+     {
+      "key": "kp2a",
+      "status": "pass"
+     },
+     {
+      "key": "kp2b",
+      "status": "pass"
+     },
+     {
+      "key": "kp3",
+      "status": "pass"
+     },
+     {
+      "key": "kp4",
+      "status": "pass"
+     }
+    ],
+    "build"
+   ],
+   "預期": {
+    "steps": [
+     {
+      "key": "kp1",
+      "command": "check-prep",
+      "llm": "zero-LLM",
+      "status": "pass",
+      "action": "skip",
+      "pause": false
+     },
+     {
+      "key": "arch",
+      "command": "architect",
+      "llm": "LLM:architect",
+      "status": "pass",
+      "action": "skip",
+      "pause": false
+     },
+     {
+      "key": "kp2a",
+      "command": "check-design",
+      "llm": "zero-LLM",
+      "status": "pass",
+      "action": "skip",
+      "pause": false
+     },
+     {
+      "key": "kp2b",
+      "command": "audit",
+      "llm": "LLM:auditor",
+      "status": "pass",
+      "action": "skip",
+      "pause": false
+     },
+     {
+      "key": "kp3",
+      "command": "build-unit",
+      "llm": "LLM:builder",
+      "status": "pass",
+      "action": "skip",
+      "pause": false
+     },
+     {
+      "key": "kp4",
+      "command": "build",
+      "llm": "zero-LLM",
+      "status": "pass",
+      "action": "skip",
+      "pause": true
+     }
+    ],
+    "first_todo": "",
+    "paused_before": "",
+    "next_cmd": "zhiyi verify ."
+   }
+  },
+  {
+   "名字": "audit 暫停且 kp3 失敗",
+   "reqs": [
+    4
+   ],
+   "參數": [
+    "u",
+    [
+     {
+      "key": "kp1",
+      "status": "pass"
+     },
+     {
+      "key": "arch",
+      "status": "pass"
+     },
+     {
+      "key": "kp2a",
+      "status": "pass"
+     },
+     {
+      "key": "kp2b",
+      "status": "pass"
+     },
+     {
+      "key": "kp3",
+      "status": "fail"
+     }
+    ],
+    "audit"
+   ],
+   "預期": {
+    "steps": [
+     {
+      "key": "kp1",
+      "command": "check-prep",
+      "llm": "zero-LLM",
+      "status": "pass",
+      "action": "skip",
+      "pause": false
+     },
+     {
+      "key": "arch",
+      "command": "architect",
+      "llm": "LLM:architect",
+      "status": "pass",
+      "action": "skip",
+      "pause": false
+     },
+     {
+      "key": "kp2a",
+      "command": "check-design",
+      "llm": "zero-LLM",
+      "status": "pass",
+      "action": "skip",
+      "pause": false
+     },
+     {
+      "key": "kp2b",
+      "command": "audit",
+      "llm": "LLM:auditor",
+      "status": "pass",
+      "action": "skip",
+      "pause": true
+     }
+    ],
+    "first_todo": "",
+    "paused_before": "build-unit",
+    "next_cmd": "zhiyi build-unit u"
+   }
+  },
+  {
+   "名字": "stop_after 不匹配任何齒輪則全 6 步",
+   "reqs": [
+    4
+   ],
+   "參數": [
+    "u",
+    [
+     {
+      "key": "kp1",
+      "status": "pass"
+     },
+     {
+      "key": "arch",
+      "status": "fail"
+     }
+    ],
+    "nonexistent"
+   ],
+   "預期": {
+    "steps": [
+     {
+      "key": "kp1",
+      "command": "check-prep",
+      "llm": "zero-LLM",
+      "status": "pass",
+      "action": "skip",
+      "pause": false
+     },
+     {
+      "key": "arch",
+      "command": "architect",
+      "llm": "LLM:architect",
+      "status": "fail",
+      "action": "run",
+      "pause": false
+     },
+     {
+      "key": "kp2a",
+      "command": "check-design",
+      "llm": "zero-LLM",
+      "status": "",
+      "action": "run",
+      "pause": false
+     },
+     {
+      "key": "kp2b",
+      "command": "audit",
+      "llm": "LLM:auditor",
+      "status": "",
+      "action": "run",
+      "pause": false
+     },
+     {
+      "key": "kp3",
+      "command": "build-unit",
+      "llm": "LLM:builder",
+      "status": "",
+      "action": "run",
+      "pause": false
+     },
+     {
+      "key": "kp4",
+      "command": "build",
+      "llm": "zero-LLM",
+      "status": "",
+      "action": "run",
+      "pause": false
+     }
+    ],
+    "first_todo": "architect",
+    "paused_before": "",
+    "next_cmd": "zhiyi architect u"
+   }
+  },
+  {
+   "名字": "check-design 暫停且 kp2b 失敗",
+   "reqs": [
+    4
+   ],
+   "參數": [
+    "u",
+    [
+     {
+      "key": "kp1",
+      "status": "pass"
+     },
+     {
+      "key": "arch",
+      "status": "pass"
+     },
+     {
+      "key": "kp2a",
+      "status": "pass"
+     },
+     {
+      "key": "kp2b",
+      "status": "fail"
+     }
+    ],
+    "check-design"
+   ],
+   "預期": {
+    "steps": [
+     {
+      "key": "kp1",
+      "command": "check-prep",
+      "llm": "zero-LLM",
+      "status": "pass",
+      "action": "skip",
+      "pause": false
+     },
+     {
+      "key": "arch",
+      "command": "architect",
+      "llm": "LLM:architect",
+      "status": "pass",
+      "action": "skip",
+      "pause": false
+     },
+     {
+      "key": "kp2a",
+      "command": "check-design",
+      "llm": "zero-LLM",
+      "status": "pass",
+      "action": "skip",
+      "pause": true
+     }
+    ],
+    "first_todo": "",
+    "paused_before": "audit",
+    "next_cmd": "zhiyi audit u"
+   }
+  }
+ ]
+}

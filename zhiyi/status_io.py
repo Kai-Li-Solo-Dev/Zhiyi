@@ -21,6 +21,34 @@ from zhiyi import paths as zhiyi_paths  # noqa: E402
 from zhiyi import rules as zhiyi_rules  # noqa: E402
 from zhiyi.guard import scope as guard_scope  # noqa: E402
 from zhiyi.pipeline import passed_functions  # noqa: E402
+from zhiyi.cli import cli_status_core  # noqa: E402
+
+
+def read_unit_runs(udir: Path) -> dict[str, dict]:
+    """Read-only parse of 場.jsonl via cli_status_core (never writes 報告.txt)."""
+    log_p = udir / "場.jsonl"
+    if not log_p.is_file():
+        return {}
+    lines = log_p.read_text(encoding="utf-8", errors="ignore").splitlines()
+    return cli_status_core.parse_run_log_lines(lines)
+
+
+def _reconcile_manifest(udir: Path, stages: dict[str, dict]) -> dict[str, dict]:
+    manifest_p = udir / ".build_manifest.json"
+    mdata = _read_json(manifest_p) if manifest_p.is_file() else None
+    if not mdata or not mdata.get("sha256"):
+        return stages
+    manifest_mtime = manifest_p.stat().st_mtime
+    log_p = udir / "場.jsonl"
+    log_mtime = log_p.stat().st_mtime if log_p.is_file() else 0.0
+    stage_list = [{"key": k, **stages.get(k, {"status": "pending"})} for k in HS.STAGE_KEYS]
+    reconciled = cli_status_core.reconcile_unit_stages(stage_list, str(mdata["sha256"]), manifest_mtime, log_mtime)
+    out = dict(stages)
+    for item in reconciled:
+        key = item["key"]
+        if key in ("kp2a", "kp3") and item.get("status") == "pass" and out.get(key, {}).get("status") != "pass":
+            out[key] = {"status": "pass", "summary": item.get("summary", ""), "model_slot": "Manifest"}
+    return out
 
 
 def _read_json(path: Path) -> dict | None:
@@ -129,6 +157,7 @@ def _scan_unit(repo: Path, unit_name: str, report: dict | None) -> dict:
     # KP4
     if (udir / ".build_manifest.json").is_file():
         stages["kp4"] = {"status": "pass", "summary": zhiyi_config.msg("Assembled; .build_manifest.json hash ready", "已組裝＋.build_manifest.json 雜湊就緒"), "model_slot": "Assemble"}
+        stages = _reconcile_manifest(udir, stages)
 
     return {"name": unit_name, "lang": lang, "stages": stages}
 

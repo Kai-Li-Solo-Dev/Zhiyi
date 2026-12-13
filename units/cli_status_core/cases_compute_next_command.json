@@ -1,0 +1,542 @@
+{
+ "函式": "compute_next_command",
+ "題": [
+  {
+   "名字": "全部通過",
+   "reqs": [
+    3
+   ],
+   "參數": [
+    "u",
+    [
+     {
+      "key": "kp1",
+      "status": "pass"
+     },
+     {
+      "key": "arch",
+      "status": "pass"
+     },
+     {
+      "key": "kp2a",
+      "status": "pass"
+     },
+     {
+      "key": "kp2b",
+      "status": "pass"
+     },
+     {
+      "key": "kp3",
+      "status": "pass"
+     },
+     {
+      "key": "kp4",
+      "status": "pass"
+     }
+    ]
+   ],
+   "預期": "zhiyi verify ."
+  },
+  {
+   "名字": "空 stages",
+   "reqs": [
+    3
+   ],
+   "參數": [
+    "u",
+    []
+   ],
+   "預期": "zhiyi check-prep u"
+  },
+  {
+   "名字": "kp2a 失敗",
+   "reqs": [
+    3
+   ],
+   "參數": [
+    "u",
+    [
+     {
+      "key": "kp1",
+      "status": "pass"
+     },
+     {
+      "key": "arch",
+      "status": "pass"
+     },
+     {
+      "key": "kp2a",
+      "status": "fail"
+     }
+    ]
+   ],
+   "預期": "zhiyi check-design u"
+  },
+  {
+   "名字": "亂序缺 arch",
+   "reqs": [
+    3
+   ],
+   "參數": [
+    "u",
+    [
+     {
+      "key": "kp1",
+      "status": "pass"
+     },
+     {
+      "key": "kp2a",
+      "status": "pass"
+     },
+     {
+      "key": "kp2b",
+      "status": "pass"
+     }
+    ]
+   ],
+   "預期": "zhiyi architect u"
+  },
+  {
+   "名字": "kp3 失敗含 headline",
+   "reqs": [
+    3
+   ],
+   "參數": [
+    "u",
+    [
+     {
+      "key": "kp1",
+      "status": "pass"
+     },
+     {
+      "key": "arch",
+      "status": "pass"
+     },
+     {
+      "key": "kp2a",
+      "status": "pass"
+     },
+     {
+      "key": "kp2b",
+      "status": "pass"
+     },
+     {
+      "key": "kp3",
+      "status": "fail",
+      "error": {
+       "headline": "TypeError: foo_bar failed"
+      }
+     }
+    ]
+   ],
+   "預期": "zhiyi architect u --only foo_bar"
+  },
+  {
+   "名字": "kp3 失敗無冒號",
+   "reqs": [
+    3
+   ],
+   "參數": [
+    "u",
+    [
+     {
+      "key": "kp1",
+      "status": "pass"
+     },
+     {
+      "key": "arch",
+      "status": "pass"
+     },
+     {
+      "key": "kp2a",
+      "status": "pass"
+     },
+     {
+      "key": "kp2b",
+      "status": "pass"
+     },
+     {
+      "key": "kp3",
+      "status": "fail",
+      "error": {
+       "headline": "no colon"
+      }
+     }
+    ]
+   ],
+   "預期": "zhiyi build-unit u"
+  },
+  {
+   "名字": "kp3 失敗 error 為 null",
+   "reqs": [
+    3
+   ],
+   "參數": [
+    "u",
+    [
+     {
+      "key": "kp1",
+      "status": "pass"
+     },
+     {
+      "key": "arch",
+      "status": "pass"
+     },
+     {
+      "key": "kp2a",
+      "status": "pass"
+     },
+     {
+      "key": "kp2b",
+      "status": "pass"
+     },
+     {
+      "key": "kp3",
+      "status": "fail",
+      "error": null
+     }
+    ]
+   ],
+   "預期": "zhiyi build-unit u"
+  },
+  {
+   "名字": "kp4 失敗",
+   "reqs": [
+    3
+   ],
+   "參數": [
+    "u",
+    [
+     {
+      "key": "kp1",
+      "status": "pass"
+     },
+     {
+      "key": "arch",
+      "status": "pass"
+     },
+     {
+      "key": "kp2a",
+      "status": "pass"
+     },
+     {
+      "key": "kp2b",
+      "status": "pass"
+     },
+     {
+      "key": "kp3",
+      "status": "pass"
+     },
+     {
+      "key": "kp4",
+      "status": "fail"
+     }
+    ]
+   ],
+   "預期": "zhiyi build u"
+  },
+  {
+   "名字": "kp2b 失敗",
+   "reqs": [
+    3
+   ],
+   "參數": [
+    "u",
+    [
+     {
+      "key": "kp1",
+      "status": "pass"
+     },
+     {
+      "key": "arch",
+      "status": "pass"
+     },
+     {
+      "key": "kp2a",
+      "status": "pass"
+     },
+     {
+      "key": "kp2b",
+      "status": "fail"
+     }
+    ]
+   ],
+   "預期": "zhiyi audit u"
+  },
+  {
+   "名字": "kp3 失敗 headline 數字開頭",
+   "reqs": [
+    3
+   ],
+   "參數": [
+    "u",
+    [
+     {
+      "key": "kp1",
+      "status": "pass"
+     },
+     {
+      "key": "arch",
+      "status": "pass"
+     },
+     {
+      "key": "kp2a",
+      "status": "pass"
+     },
+     {
+      "key": "kp2b",
+      "status": "pass"
+     },
+     {
+      "key": "kp3",
+      "status": "fail",
+      "error": {
+       "headline": "TypeError: 123abc"
+      }
+     }
+    ]
+   ],
+   "預期": "zhiyi architect u --only abc"
+  },
+  {
+   "名字": "kp3 失敗 headline 底線開頭",
+   "reqs": [
+    3
+   ],
+   "參數": [
+    "u",
+    [
+     {
+      "key": "kp1",
+      "status": "pass"
+     },
+     {
+      "key": "arch",
+      "status": "pass"
+     },
+     {
+      "key": "kp2a",
+      "status": "pass"
+     },
+     {
+      "key": "kp2b",
+      "status": "pass"
+     },
+     {
+      "key": "kp3",
+      "status": "fail",
+      "error": {
+       "headline": "TypeError: _foo"
+      }
+     }
+    ]
+   ],
+   "預期": "zhiyi architect u --only _foo"
+  },
+  {
+   "名字": "kp3 失敗 headline 純數字",
+   "reqs": [
+    3
+   ],
+   "參數": [
+    "u",
+    [
+     {
+      "key": "kp1",
+      "status": "pass"
+     },
+     {
+      "key": "arch",
+      "status": "pass"
+     },
+     {
+      "key": "kp2a",
+      "status": "pass"
+     },
+     {
+      "key": "kp2b",
+      "status": "pass"
+     },
+     {
+      "key": "kp3",
+      "status": "fail",
+      "error": {
+       "headline": "TypeError: 123"
+      }
+     }
+    ]
+   ],
+   "預期": "zhiyi build-unit u"
+  },
+  {
+   "名字": "kp3 失敗 headline 非字串",
+   "reqs": [
+    3
+   ],
+   "參數": [
+    "u",
+    [
+     {
+      "key": "kp1",
+      "status": "pass"
+     },
+     {
+      "key": "arch",
+      "status": "pass"
+     },
+     {
+      "key": "kp2a",
+      "status": "pass"
+     },
+     {
+      "key": "kp2b",
+      "status": "pass"
+     },
+     {
+      "key": "kp3",
+      "status": "fail",
+      "error": {
+       "headline": 123
+      }
+     }
+    ]
+   ],
+   "預期": "zhiyi build-unit u"
+  },
+  {
+   "名字": "kp3 失敗 error 非 dict",
+   "reqs": [
+    3
+   ],
+   "參數": [
+    "u",
+    [
+     {
+      "key": "kp1",
+      "status": "pass"
+     },
+     {
+      "key": "arch",
+      "status": "pass"
+     },
+     {
+      "key": "kp2a",
+      "status": "pass"
+     },
+     {
+      "key": "kp2b",
+      "status": "pass"
+     },
+     {
+      "key": "kp3",
+      "status": "fail",
+      "error": "oops"
+     }
+    ]
+   ],
+   "預期": "zhiyi build-unit u"
+  },
+  {
+   "名字": "kp3 失敗無空格冒號",
+   "reqs": [
+    3
+   ],
+   "參數": [
+    "u",
+    [
+     {
+      "key": "kp1",
+      "status": "pass"
+     },
+     {
+      "key": "arch",
+      "status": "pass"
+     },
+     {
+      "key": "kp2a",
+      "status": "pass"
+     },
+     {
+      "key": "kp2b",
+      "status": "pass"
+     },
+     {
+      "key": "kp3",
+      "status": "fail",
+      "error": {
+       "headline": "TypeError:foo_bar"
+      }
+     }
+    ]
+   ],
+   "預期": "zhiyi architect u --only foo_bar"
+  },
+  {
+   "名字": "kp3 失敗冒號開頭",
+   "reqs": [
+    3
+   ],
+   "參數": [
+    "u",
+    [
+     {
+      "key": "kp1",
+      "status": "pass"
+     },
+     {
+      "key": "arch",
+      "status": "pass"
+     },
+     {
+      "key": "kp2a",
+      "status": "pass"
+     },
+     {
+      "key": "kp2b",
+      "status": "pass"
+     },
+     {
+      "key": "kp3",
+      "status": "fail",
+      "error": {
+       "headline": ":foo"
+      }
+     }
+    ]
+   ],
+   "預期": "zhiyi architect u --only foo"
+  },
+  {
+   "名字": "非 dict stage 忽略",
+   "reqs": [
+    3
+   ],
+   "參數": [
+    "u",
+    [
+     null,
+     {
+      "key": "kp1",
+      "status": "pass"
+     }
+    ]
+   ],
+   "預期": "zhiyi architect u"
+  },
+  {
+   "名字": "status 缺失視為未通過",
+   "reqs": [
+    3
+   ],
+   "參數": [
+    "u",
+    [
+     {
+      "key": "kp1"
+     }
+    ]
+   ],
+   "預期": "zhiyi check-prep u"
+  }
+ ]
+}

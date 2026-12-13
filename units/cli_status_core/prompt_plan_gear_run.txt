@@ -1,0 +1,18 @@
+task = {
+    "def": 'def plan_gear_run(unit_rel, stages, stop_after)',
+    "gets": 'unit_rel: str, stages: list[dict], stop_after: str',
+    "returns": 'dict',
+    "example": '`plan_gear_run("u", [{"key":"kp1","status":"pass"},{"key":"arch","status":"fail"}], "architect")` -> `{"steps":[{"key":"kp1","command":"check-prep","llm":"zero-LLM","status":"pass","action":"skip","pause":False},{"key":"arch","command":"architect","llm":"LLM:architect","status":"fail","action":"run","pause":True}],"first_todo":"architect","paused_before":"check-design","next_cmd":"zhiyi architect u"}`; `plan_gear_run("u", [{"key":"kp1","status":"pass"},{"key":"arch","status":"pass"},{"key":"kp2a","status":"pass"},{"key":"kp2b","status":"pass"},{"key":"kp3","status":"pass"},{"key":"kp4","status":"pass"}], "")` -> `{"steps":[all 6 with action "skip" and pause False],"first_todo":"","paused_before":"","next_cmd":"zhiyi verify ."}`.',
+    "called_by": 'caller',
+}
+
+must_do = [
+    {"what": 'steps = _build_steps(stages, stop_after); first_todo = ""; for s in steps: if s["action"] == "run": first_todo = s["command"]; break; paused_before = _paused_before(stages, stop_after); next_cmd = _select_plan_next(unit_rel, first_todo, paused_before); return {"steps": steps, "first_todo": first_todo, "paused_before": paused_before, "next_cmd": next_cmd}.'},
+]
+
+terms = {
+    "scope": 'Imports from import.txt are already in scope | Exact import.txt lines: import json; import re. Write ONLY the function definition; do NOT run code at top level; NO docstrings, NO extra comments, and do NOT invent filters/conditions not in must_do.',
+    "upstream": 'def _build_steps(stages, stop_after); def _paused_before(stages, stop_after); def _select_plan_next(unit_rel, first_todo, paused_before)',
+}
+
+# job: write the Python function in task. Do each item in must_do.

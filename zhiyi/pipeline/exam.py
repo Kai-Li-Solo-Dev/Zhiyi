@@ -32,9 +32,9 @@ import sys
 import time
 from pathlib import Path
 
-from zhiyi.config import get_lang, msg   # noqa: E402
-from zhiyi.sandbox import agent_entry   # noqa: E402
-from zhiyi.pipeline import c_case_program, go_case_program, property_core, ts_typecheck_program   # noqa: E402  built with Zhiyi (#30)
+from zhiyi.config import get_lang, msg
+from zhiyi.sandbox import agent_entry
+from zhiyi.pipeline import c_case_program, go_case_program, property_core, ts_typecheck_program  # built with Zhiyi (#30)
 
 INNER = r'''
 import json, sys

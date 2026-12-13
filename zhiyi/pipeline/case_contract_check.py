@@ -1,6 +1,6 @@
 import re
-from zhiyi.config import msg   # noqa: E402
-from zhiyi.pipeline import property_core   # noqa: E402
+from zhiyi.config import msg
+from zhiyi.pipeline import property_core
 
 
 def _dict_keys(d):

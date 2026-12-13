@@ -1,0 +1,55 @@
+{
+ "函式": "_collect_top_level_subscripts",
+ "題": [
+  {
+   "名字": "頂層os_environ下標",
+   "reqs": [
+    3
+   ],
+   "參數": [
+    "X = os.environ['KEY']\ndef f():\n    return os.environ['B']\n"
+   ],
+   "預期": [
+    {
+     "line": 1,
+     "expr": "os.environ"
+    }
+   ]
+  },
+  {
+   "名字": "略過main_guard下標",
+   "reqs": [
+    3
+   ],
+   "參數": [
+    "if __name__ == \"__main__\":\n    x = os.environ[\"KEY\"]\n"
+   ],
+   "預期": []
+  },
+  {
+   "名字": "進入for區塊",
+   "reqs": [
+    3
+   ],
+   "參數": [
+    "for k in ['A']:\n    v = os.environ[k]\n"
+   ],
+   "預期": [
+    {
+     "line": 2,
+     "expr": "os.environ"
+    }
+   ]
+  },
+  {
+   "名字": "無下標",
+   "reqs": [
+    3
+   ],
+   "參數": [
+    "x = 1"
+   ],
+   "預期": []
+  }
+ ]
+}

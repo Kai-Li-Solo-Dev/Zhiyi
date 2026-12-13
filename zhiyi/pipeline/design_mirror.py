@@ -18,8 +18,8 @@ import re
 import sys
 from pathlib import Path
 
-from zhiyi.pipeline import function_list   # noqa: E402
-from zhiyi.config import msg   # noqa: E402
+from zhiyi.pipeline import function_list
+from zhiyi.config import msg
 
 COVER = "要求對到哪個函式"   # the zh-TW title of the coverage section in the design file
 COVER_EN = "Requirement Coverage"   # its English title; kp_design reads either (and a few close variants)

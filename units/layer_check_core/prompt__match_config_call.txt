@@ -1,0 +1,22 @@
+task = {
+    "def": 'def _match_config_call(expr, config_calls)',
+    "gets": 'expr: str, config_calls: list[str]',
+    "returns": 'str（命中回傳規則字串，否則回傳 `""`）',
+    "example": '_match_config_call("os.environ.get", ["os.environ.get"]) -> "os.environ.get"；_match_config_call("zhiyi_config.get_slot", ["get_slot"]) -> "get_slot"；_match_config_call("d.get", ["os.environ.get"]) -> ""；_match_config_call("get_cfg().get_slot", ["get_slot"]) -> ""；_match_config_call("", ["get_slot"]) -> ""。',
+    "called_by": '_collect_top_level_calls',
+}
+
+must_do = [
+    {"what": '令 `parts = expr.split(".")`'},
+    {"what": '若 `parts[0] in ("None", "True", "False")` 則回傳 `""`'},
+    {"what": '若 `not all(map(str.isidentifier, parts))` 則回傳 `""`'},
+    {"what": '若 `expr in config_calls` 則回傳 `expr`'},
+    {"what": '若 `parts[-1] in config_calls` 則回傳 `parts[-1]`'},
+    {"what": '否則回傳 `""`。'},
+]
+
+terms = {
+    "scope": 'Imports from import.txt are already in scope | Exact import.txt lines: import ast. Write ONLY the function definition; do NOT run code at top level; NO docstrings, NO extra comments, and do NOT invent filters/conditions not in must_do.',
+}
+
+# job: write the Python function in task. Do each item in must_do.

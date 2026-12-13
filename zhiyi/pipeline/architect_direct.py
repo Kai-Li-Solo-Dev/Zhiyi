@@ -16,21 +16,22 @@ import urllib.error
 import urllib.request
 from pathlib import Path
 
-HERE = Path(__file__).resolve().parent
+from zhiyi import command_backend
+from zhiyi import config as zhiyi_config
+from zhiyi import cost_log
+from zhiyi import data_dir
+from zhiyi import paths as zhiyi_paths
+from zhiyi.config import msg
+from zhiyi.pipeline import arch_structured
+from zhiyi.pipeline import architect_guards
+from zhiyi.pipeline import design_patcher
+from zhiyi.pipeline import function_list
+from zhiyi.pipeline import keypoints as KP
+from zhiyi.pipeline import kp_precheck
+from zhiyi.pipeline import passed_functions
+from zhiyi import structure_map_parser as _smap_parser
 
-from zhiyi.pipeline import arch_structured  # noqa: E402
-from zhiyi.pipeline import architect_guards  # noqa: E402
-from zhiyi import command_backend  # noqa: E402
-from zhiyi import cost_log  # noqa: E402
-from zhiyi.pipeline import design_patcher  # noqa: E402
-from zhiyi import config as zhiyi_config  # noqa: E402
-from zhiyi.config import msg   # noqa: E402
-from zhiyi import data_dir  # noqa: E402
-from zhiyi import paths as zhiyi_paths  # noqa: E402
-from zhiyi.pipeline import function_list  # noqa: E402
-from zhiyi.pipeline import passed_functions  # noqa: E402
-from zhiyi.pipeline import keypoints as KP  # noqa: E402
-from zhiyi.pipeline import kp_precheck  # noqa: E402
+HERE = Path(__file__).resolve().parent
 
 BACKENDS = {
     "deepseek": ("http://127.0.0.1:8789/api/v1/chat/completions", "deepseek/deepseek-v4.1-flash-1017", "DeepSeek 1017 (direct)"),
@@ -61,7 +62,11 @@ def _backend_cfg() -> tuple[str, str, str, str]:
     return url, model, key, label
 
 
-DEFAULT_MAX_TOKENS = int(os.environ.get("JUDGE1_DIRECT_MAX_TOKENS", "32768"))
+DEFAULT_MAX_TOKENS = 32768
+
+
+def _get_default_max_tokens() -> int:
+    return int(os.environ.get("JUDGE1_DIRECT_MAX_TOKENS", str(DEFAULT_MAX_TOKENS)))
 
 
 def _step_down_effort(cur: str | None) -> str | None:
@@ -73,7 +78,7 @@ def _step_down_effort(cur: str | None) -> str | None:
         return None
 
 
-def _chat_text(url: str, model: str, api_key: str, system: str, user: str, max_tokens: int = DEFAULT_MAX_TOKENS, effort: str | None = "medium", response_format: dict | None = None, on_usage=None) -> tuple[str, dict]:
+def _chat_text(url: str, model: str, api_key: str, system: str, user: str, max_tokens: int | None = None, effort: str | None = "medium", response_format: dict | None = None, on_usage=None) -> tuple[str, dict]:
     url = zhiyi_config.validate_http_url(url, "architect chat url")
     cur_effort = effort
     data = {}
@@ -88,7 +93,7 @@ def _chat_text(url: str, model: str, api_key: str, system: str, user: str, max_t
                 {"role": "user", "content": user},
             ],
             "temperature": 0.2,
-            "max_tokens": max_tokens,
+            "max_tokens": _get_default_max_tokens() if max_tokens is None else max_tokens,
         }
         if "8789" in url and cur_effort:
             payload["reasoning"] = {"effort": cur_effort}
@@ -170,8 +175,6 @@ def _write_blocks(folder: Path, blocks: dict[str, str], allowed_shared: str, des
         else:
             (folder / base).write_text(body.rstrip() + "\n", encoding="utf-8")
 
-
-from zhiyi.pipeline import structure_map_parser as _smap_parser
 
 PLACEHOLDER_SMAP_MARKERS = _smap_parser.PLACEHOLDER_SMAP_MARKERS
 

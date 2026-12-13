@@ -10,15 +10,15 @@ import urllib.request
 from pathlib import Path
 
 
-from zhiyi import command_backend  # noqa: E402
-from zhiyi import cost_log  # noqa: E402
-from zhiyi.pipeline import design_parser  # noqa: E402
-from zhiyi.pipeline import gemma12b_zone  # noqa: E402
-from zhiyi.pipeline import kp_audit_pack  # noqa: E402
-from zhiyi import config as zhiyi_config  # noqa: E402
-from zhiyi import paths as zhiyi_paths  # noqa: E402
-from zhiyi.pipeline import keypoints as KP  # noqa: E402
-from zhiyi.config import msg   # noqa: E402
+from zhiyi import command_backend
+from zhiyi import cost_log
+from zhiyi.pipeline import design_parser
+from zhiyi.pipeline import gemma12b_zone
+from zhiyi.pipeline import kp_audit_pack
+from zhiyi import config as zhiyi_config
+from zhiyi import paths as zhiyi_paths
+from zhiyi.pipeline import keypoints as KP
+from zhiyi.config import msg
 
 AUDIT_BASELINE_FILE = ".audit_baseline.json"
 AUDIT_BATCH_MAX_FNS = 10   # more functions than this -> cut in half, audit in two batches

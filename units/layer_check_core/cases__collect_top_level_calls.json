@@ -1,0 +1,69 @@
+{
+ "函式": "_collect_top_level_calls",
+ "題": [
+  {
+   "名字": "頂層呼叫與略過def和class",
+   "reqs": [
+    3
+   ],
+   "參數": [
+    "X = os.environ.get('A')\ndef f():\n    os.environ.get('B')\nclass C:\n    y = os.getenv('C')\n"
+   ],
+   "預期": [
+    {
+     "line": 1,
+     "expr": "os.environ.get"
+    }
+   ]
+  },
+  {
+   "名字": "略過main_guard雙引號",
+   "reqs": [
+    3
+   ],
+   "參數": [
+    "if __name__ == \"__main__\":\n    os.environ.get(\"A\")\n"
+   ],
+   "預期": []
+  },
+  {
+   "名字": "略過main_guard單引號",
+   "reqs": [
+    3
+   ],
+   "參數": [
+    "if __name__ == '__main__':\n    get_slot('A')\n"
+   ],
+   "預期": []
+  },
+  {
+   "名字": "進入一般if與try區塊",
+   "reqs": [
+    3
+   ],
+   "參數": [
+    "if True:\n    os.getenv('A')\ntry:\n    get_slot('B')\nexcept Exception:\n    pass\n"
+   ],
+   "預期": [
+    {
+     "line": 2,
+     "expr": "os.getenv"
+    },
+    {
+     "line": 4,
+     "expr": "get_slot"
+    }
+   ]
+  },
+  {
+   "名字": "略過async_def",
+   "reqs": [
+    3
+   ],
+   "參數": [
+    "async def run():\n    os.getenv('A')\n"
+   ],
+   "預期": []
+  }
+ ]
+}

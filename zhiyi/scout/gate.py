@@ -13,14 +13,14 @@ import urllib.request
 from pathlib import Path
 from typing import Any
 
-from zhiyi import command_backend  # noqa: E402
-from zhiyi import config as zhiyi_config  # noqa: E402
-from zhiyi import paths as zhiyi_paths  # noqa: E402
-from zhiyi.scout import gate_core  # noqa: E402
-from zhiyi.scout.gate_bench import DIFF_GATE_SYSTEM_PROMPT, LOG_GATE_SYSTEM_PROMPT, MAP_GATE_SYSTEM_PROMPT  # noqa: E402
-from zhiyi.scout.run_bench import call_chat, extract_json  # noqa: E402
-from zhiyi.scout.scout import CHAT_URL, _ensure_server, _touch  # noqa: E402
-from zhiyi.config import msg   # noqa: E402
+from zhiyi import command_backend
+from zhiyi import config as zhiyi_config
+from zhiyi import paths as zhiyi_paths
+from zhiyi.scout import gate_core
+from zhiyi.scout.gate_bench import DIFF_GATE_SYSTEM_PROMPT, LOG_GATE_SYSTEM_PROMPT, MAP_GATE_SYSTEM_PROMPT
+from zhiyi.scout.run_bench import call_chat, extract_json
+from zhiyi.scout.scout import CHAT_URL, _ensure_server, _touch
+from zhiyi.config import msg
 
 LOG_FILTER_THRESHOLD = 3000   # 失敗輸出 > 3KB 才啟用本機 12B 過濾
 MAX_INPUT_BYTES = 55_000      # 保留安全餘裕在 32K 窗口內

@@ -32,7 +32,7 @@ def where():
                                   "外面：ZHIYI_DATA_DIR 指向的不是存在的資料夾：") + str(folder))
         return folder
     try:
-        from zhiyi import config as zhiyi_config  # noqa: E402
+        from zhiyi import config as zhiyi_config
         cfg_dir = zhiyi_config.get_data_dir()
         if cfg_dir is not None:
             if not cfg_dir.is_dir():

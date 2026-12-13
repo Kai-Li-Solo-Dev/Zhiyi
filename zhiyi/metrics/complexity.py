@@ -20,7 +20,7 @@ def _default_ruff() -> str:
     if env_ruff:
         return env_ruff
     try:
-        from zhiyi import config as zhiyi_config  # noqa: E402
+        from zhiyi import config as zhiyi_config
         return zhiyi_config.find_ruff()
     except Exception:
         return shutil.which("ruff") or "ruff"

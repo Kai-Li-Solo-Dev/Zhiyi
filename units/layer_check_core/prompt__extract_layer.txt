@@ -1,0 +1,20 @@
+task = {
+    "def": 'def _extract_layer(rel_path)',
+    "gets": 'rel_path: str',
+    "returns": 'str',
+    "example": r'_extract_layer("guard/check.py") -> "guard"；_extract_layer("guard\\check.py") -> "guard"；_extract_layer("config.py") -> "config"；_extract_layer("config") -> "config"。',
+    "called_by": '_is_high_import_path',
+}
+
+must_do = [
+    {"what": r'令 `norm = rel_path.replace("\\", "/")`'},
+    {"what": '若 `"/" in norm` 則回傳 `norm.split("/")[0]`'},
+    {"what": '若 `norm.endswith(".py")` 則回傳 `norm[:-3]`'},
+    {"what": '否則回傳 `norm`。'},
+]
+
+terms = {
+    "scope": 'Imports from import.txt are already in scope | Exact import.txt lines: import ast. Write ONLY the function definition; do NOT run code at top level; NO docstrings, NO extra comments, and do NOT invent filters/conditions not in must_do.',
+}
+
+# job: write the Python function in task. Do each item in must_do.

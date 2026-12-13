@@ -29,8 +29,8 @@ say() { if [ "$ZLANG" = zh-TW ]; then echo "$2"; else echo "$1"; fi; }
 t() { if [ "$ZLANG" = zh-TW ]; then printf '%s' "$2"; else printf '%s' "$1"; fi; }   # the same, without a newline (inside a message)
 # exit 2 = setup or usage problem found before any model was called (build-unit reports it as setup, not as a design failure)
 
-SCHEDULE="${ZHIYI_SCHEDULE_FILE:-$HOME/Projects/SCHEDULE-li-dev.md}"   # GPU 使用表（作者自用）；檔案不存在就略過
-LLAMA_INKLING_BIN="${ZHIYI_LLAMA_BIN:-$HOME/llama-build/inkling-2card/build/bin/llama-server}"
+SCHEDULE="${ZHIYI_SCHEDULE_FILE:-}"   # Optional GPU schedule file; skipped if unset or missing
+LLAMA_INKLING_BIN="${ZHIYI_LLAMA_BIN:-}"
 MODEL=${JUDGE1_MODEL:-}
 if [ -n "${JUDGE1_RUNNER:-}" ] && [ "${JUDGE1_RUNNER}" != direct ]; then
     say "error: JUDGE1_RUNNER=${JUDGE1_RUNNER} was removed (#15 phase 1); only direct is left" \
@@ -100,18 +100,36 @@ if [ -z "$MODEL" ]; then
     fi
 fi
 # 每個模型的開法（本機 llama-server 的參數）。模型檔與 LoRA 路徑可用 ZHIYI_GEMMA4_MODEL / ZHIYI_GEMMA4_LORA 覆寫。
+LOCAL_CONFIG_MISSING=""
 case "$MODEL" in
-    gemma4|gemma4-e4b)   # 12/9：預設本機 Code Builder：Gemma 4 E4B IT + 壬 LoRA（單卡 RTX 2060，:8019，2060 忙線自動退回 DeepSeek）
-        PORT=8019; LABEL="Gemma 4 E4B IT (壬 LoRA)"; CARDS="1"; BORROW="2060（Gemma 4 E4B IT＋壬 LoRA，:8019）"; RUNNER=gemma4; ALLOW_FALLBACK=1
-        SERVER=(nice -n 10 taskset -c 0-5 "$LLAMA_INKLING_BIN"
-               -m "${ZHIYI_GEMMA4_MODEL:-$HOME/models-gemma4e4b/gguf/gemma-4-E4B_q4_0-it.gguf}"
-               --lora "${ZHIYI_GEMMA4_LORA:-$HOME/products/cpt/考/gemma4e4b探針_1207/練/壬_IT三層_2e-5_2輪_僅attention_asstLoss/adapter.gguf}"
-               --host 127.0.0.1 --port "$PORT" -c 12288 -ngl 99 -fa on -np 1 --jinja) ;;
-    gemma4-base)   # 本機 Gemma 4 E4B IT 原版（單卡 RTX 2060，:8019，對照用，不靜默退回 DeepSeek）
+    gemma4|gemma4-e4b)   # 本機 Code Builder：Gemma 4 E4B IT + LoRA（單卡 :8019，忙線或未設本機路徑時自動退回雲端 [models.builder]）
+        PORT=8019; LABEL="Gemma 4 E4B IT (LoRA)"; CARDS="1"; BORROW="2060（Gemma 4 E4B IT＋LoRA，:8019）"; RUNNER=gemma4; ALLOW_FALLBACK=1
+        missing_vars=()
+        [ -n "$LLAMA_INKLING_BIN" ] || missing_vars+=(ZHIYI_LLAMA_BIN)
+        [ -n "${ZHIYI_GEMMA4_MODEL:-}" ] || missing_vars+=(ZHIYI_GEMMA4_MODEL)
+        [ -n "${ZHIYI_GEMMA4_LORA:-}" ] || missing_vars+=(ZHIYI_GEMMA4_LORA)
+        if [ "${#missing_vars[@]}" -gt 0 ]; then
+            LOCAL_CONFIG_MISSING="missing ${missing_vars[*]}"
+            SERVER=()
+        else
+            SERVER=(nice -n 10 taskset -c 0-5 "$LLAMA_INKLING_BIN"
+                   -m "$ZHIYI_GEMMA4_MODEL"
+                   --lora "$ZHIYI_GEMMA4_LORA"
+                   --host 127.0.0.1 --port "$PORT" -c 12288 -ngl 99 -fa on -np 1 --jinja)
+        fi ;;
+    gemma4-base)   # 本機 Gemma 4 E4B IT 原版（單卡 :8019，對照用，不靜默退回 DeepSeek）
         PORT=8019; LABEL="Gemma 4 E4B IT (base)"; CARDS="1"; BORROW="2060（Gemma 4 E4B IT base，:8019）"; RUNNER=gemma4; ALLOW_FALLBACK=0
-        SERVER=(nice -n 10 taskset -c 0-5 "$LLAMA_INKLING_BIN"
-               -m "${ZHIYI_GEMMA4_MODEL:-$HOME/models-gemma4e4b/gguf/gemma-4-E4B_q4_0-it.gguf}"
-               --host 127.0.0.1 --port "$PORT" -c 12288 -ngl 99 -fa on -np 1 --jinja) ;;
+        missing_vars=()
+        [ -n "$LLAMA_INKLING_BIN" ] || missing_vars+=(ZHIYI_LLAMA_BIN)
+        [ -n "${ZHIYI_GEMMA4_MODEL:-}" ] || missing_vars+=(ZHIYI_GEMMA4_MODEL)
+        if [ "${#missing_vars[@]}" -gt 0 ]; then
+            LOCAL_CONFIG_MISSING="missing ${missing_vars[*]}"
+            SERVER=()
+        else
+            SERVER=(nice -n 10 taskset -c 0-5 "$LLAMA_INKLING_BIN"
+                   -m "$ZHIYI_GEMMA4_MODEL"
+                   --host 127.0.0.1 --port "$PORT" -c 12288 -ngl 99 -fa on -np 1 --jinja)
+        fi ;;
     deepseek)   # 不是本機模型：zhiyi.toml [models.builder] 設定的端點或 CLI（沒設定會報錯），不用顯卡、不登記使用表
         PORT=0; LABEL="[models.builder]"; CARDS=""; BORROW=""; RUNNER=deepseek; SERVER=() ;;
     config)   # 照 zhiyi.toml 的 [models.builder]（任何 command CLI 或 OpenAI 相容 url）；沒設就停，不默默改用別的模型
@@ -184,23 +202,47 @@ fallback_cloud() {
 
 started=0
 server_pid=0
+# 本機路徑沒設定：不論 8019 上有沒有伺服器都不能用（沒有模型檔名可比對，埠上可能是別的模型）。
+# gemma4 退回雲端 builder；gemma4-base（對照用、不退回）以 exit 2 提示設定。
+if [ -n "$LOCAL_CONFIG_MISSING" ]; then
+    if can_fallback; then
+        fallback_cloud "$(t "local $MODEL not configured ($LOCAL_CONFIG_MISSING)" "未設定本機 $MODEL 路徑（$LOCAL_CONFIG_MISSING）")"
+    else
+        say "Local $MODEL builder requires $LOCAL_CONFIG_MISSING (or use writer: config with [models.builder] in zhiyi.toml)" \
+            "本機 $MODEL 寫手缺少設定（$LOCAL_CONFIG_MISSING）；請補齊環境變數，或改用 writer: config 並在 zhiyi.toml 設定 [models.builder]" >&2
+        exit 2
+    fi
+fi
 if [ "$RUNNER" != deepseek ]; then   # 下面到 fi 是本機模型才有的：對埠上的模型、登記使用表、開模型
 # 埠上已經有伺服器：開的模型檔要跟這次要的一樣（gemma4 和 gemma4-base 都用 8019），不一樣就退回雲端（gemma4）或不送（gemma4-base）
 if model_up; then
-    want=$(basename "$(printf '%s\n' "${SERVER[@]}" | grep -m1 '\.gguf$')")
-    have=$(curl -sf -m 5 "http://127.0.0.1:$PORT/props" | "$PY" -c 'import json,sys,os; print(os.path.basename(json.load(sys.stdin).get("model_path","")))' 2>/dev/null)
-    if [ "$have" != "$want" ]; then
-        if can_fallback; then
-            fallback_cloud "$(t "port $PORT is serving ${have:-an unknown model}, not $want" "$PORT 上開的是 ${have:-認不出}，非 $want")"
-        else
-            say "Not sent: port $PORT is serving ${have:-(unknown)}, this run needs $want ($LABEL). Send again once it is closed." \
-                "不送：$PORT 上開的是 ${have:-（認不出）}，這次要的是 $want（$LABEL）。等它關了再送。"
-            exit 1
+    want_gguf=$(printf '%s\n' "${SERVER[@]}" | grep -m1 '\.gguf$' || true)
+    if [ -n "$want_gguf" ]; then
+        want=$(basename "$want_gguf")
+        have=$(curl -sf -m 5 "http://127.0.0.1:$PORT/props" | "$PY" -c 'import json,sys,os; print(os.path.basename(json.load(sys.stdin).get("model_path","")))' 2>/dev/null)
+        if [ "$have" != "$want" ]; then
+            if can_fallback; then
+                fallback_cloud "$(t "port $PORT is serving ${have:-an unknown model}, not $want" "$PORT 上開的是 ${have:-認不出}，非 $want")"
+            else
+                say "Not sent: port $PORT is serving ${have:-(unknown)}, this run needs $want ($LABEL). Send again once it is closed." \
+                    "不送：$PORT 上開的是 ${have:-（認不出）}，這次要的是 $want（$LABEL）。等它關了再送。"
+                exit 1
+            fi
         fi
     fi
 fi
 if [ "$RUNNER" != deepseek ] && ! model_up; then
-    # 若本機推論執行檔或模型檔不存在，立即退回雲端 builder（避免空等 5 分鐘）
+    if [ -n "$LLAMA_INKLING_BIN" ] && ! command -v "$LLAMA_INKLING_BIN" >/dev/null 2>&1; then
+        if can_fallback; then
+            fallback_cloud "$(t "local llama binary not found or not executable ($LLAMA_INKLING_BIN)" "找不到可執行的本機 llama 執行檔（$LLAMA_INKLING_BIN）")"
+        else
+            say "Not sent: local llama binary not found or not executable ($LLAMA_INKLING_BIN). Set ZHIYI_LLAMA_BIN or use writer: config" \
+                "不送：找不到可執行的本機 llama 執行檔（$LLAMA_INKLING_BIN），請設定 ZHIYI_LLAMA_BIN 或改用 writer: config" >&2
+            exit 2
+        fi
+    fi
+fi
+if [ "$RUNNER" != deepseek ] && ! model_up; then
     want_gguf=$(printf '%s\n' "${SERVER[@]}" | grep -m1 '\.gguf$' || true)
     if [ -n "$want_gguf" ] && [ ! -f "$want_gguf" ]; then
         if can_fallback; then

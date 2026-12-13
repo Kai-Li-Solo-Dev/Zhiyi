@@ -16,6 +16,10 @@ import shlex
 import sys
 from pathlib import Path
 
+from zhiyi import config as zhiyi_config
+from zhiyi.cli import commands_v2
+from zhiyi.cli import server
+
 try:
     VERSION = _metadata.version("zhiyi")
 except Exception:
@@ -27,10 +31,6 @@ for _stream in (sys.stdout, sys.stderr):
             _stream.reconfigure(encoding="utf-8", errors="replace")
         except Exception:
             pass
-
-from zhiyi.cli import server  # noqa: E402
-from zhiyi.cli import commands_v2  # noqa: E402
-from zhiyi import config as zhiyi_config  # noqa: E402
 
 EN_HELP = {
     "setup": "Guided or 1-line setup (local AI or cloud-only + Overall Auditor `gate`)",

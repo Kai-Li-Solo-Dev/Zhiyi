@@ -195,6 +195,8 @@ def test_scout_status_messages_in_english(monkeypatch, tmp_path):
     said.append(scout._ensure_server()[1])
     monkeypatch.setattr(scout, "_gpu0_free_mib", lambda: 99999)
     monkeypatch.setattr(scout, "MODEL_PATH", str(big))
+    monkeypatch.setattr(scout, "LLAMA_BIN", str(big))
+    monkeypatch.setattr(scout, "HARNESS_ZONE", str(big))
     monkeypatch.setattr(scout.subprocess, "run", lambda *a, **k: types.SimpleNamespace(returncode=3, stderr="boom", stdout=""))
     said.append(scout._ensure_server()[1])
     small = tmp_path / "s.py"

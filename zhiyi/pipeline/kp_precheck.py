@@ -1,5 +1,5 @@
-"""KP2B：Prompt 檢查、三語言空殼 precheck 與 check_design 放行。"""
-"""關鍵點：judge1.0 從 kai → Maintainer → Architect → Code Builder → System → Product 的四道標準檢查點與對帳器。
+"""KP2B：Prompt 檢查、三語言空殼 precheck 與 check_design 放行。
+關鍵點：judge1.0 從 kai → Maintainer → Architect → Code Builder → System → Product 的四道標準檢查點與對帳器。
 
 核心原則（kai 12/03）：
 - 不檢查所有細節，只守關鍵檢查點（Key Points），人跟系統讀同一套標準 .md。
@@ -18,24 +18,28 @@ import re
 import time
 from pathlib import Path
 
+from zhiyi import config as zhiyi_config
+from zhiyi import data_dir
+from zhiyi import paths as zhiyi_paths
+from zhiyi.config import msg
+from zhiyi.metrics import complexity
+from zhiyi.pipeline import case_contract_check
+from zhiyi.pipeline import exam
+from zhiyi.pipeline import function_list
+from zhiyi.pipeline import passed_functions
+from zhiyi.pipeline import precheck_core, python_param_types  # built with Zhiyi (#30)
+from zhiyi.pipeline import property_core
+
+from zhiyi.pipeline.kp_prep import *  # noqa: F401,F403
+
+from zhiyi.pipeline.kp_design import *  # noqa: F401,F403
+
 THIS_DIR = Path(__file__).resolve().parent
 CORE_DIR = THIS_DIR / "core"
-from zhiyi.pipeline import case_contract_check   # noqa: E402
-from zhiyi.pipeline import property_core   # noqa: E402
-from zhiyi.pipeline import precheck_core, python_param_types   # noqa: E402  built with Zhiyi (#30)
-from zhiyi import paths as zhiyi_paths   # noqa: E402
-from zhiyi.pipeline import function_list   # noqa: E402
-from zhiyi.pipeline import passed_functions   # noqa: E402
-from zhiyi import data_dir   # noqa: E402
-from zhiyi import config as zhiyi_config   # noqa: E402
-from zhiyi.config import msg   # noqa: E402
-from zhiyi.pipeline import exam   # noqa: E402
-from zhiyi.metrics import complexity   # noqa: E402
 
 COMPARE_FILE = "compare紀錄.json"
 DEFAULT_MAX_FUNCTIONS_PER_UNIT = 20
 _METRIC_EN = {"路數": "paths", "巢狀": "nesting", "行數": "lines"}   # simplicity-score names in English messages
-VALID_LANGS = {"python": "python", "py": "python", "rust": "rust", "c": "c"}
 VALID_WRITERS = {"gemma4", "gemma4-e4b", "gemma4-base", "deepseek", "config"}
 CHEAT_LINE_RE = re.compile(
     r"(?:at\s+most|under|max(?:imum)?|fewer\s+than|no\s+more\s+than|<=)\s*\d+\s*lines"
@@ -44,8 +48,6 @@ CHEAT_LINE_RE = re.compile(
 )
 
 
-from zhiyi.pipeline.kp_prep import *  # noqa: F401,F403
-from zhiyi.pipeline.kp_design import *  # noqa: F401,F403
 
 def _parse_prompt_sections(text):
     """檢查標準 4 段式 prompt_<fn>.txt：task / must_do / terms / # job:，回 (info_dict, errors)。"""

@@ -1,0 +1,85 @@
+{
+ "函式": "_parse_imports",
+ "題": [
+  {
+   "名字": "基本import與from",
+   "reqs": [
+    1
+   ],
+   "參數": [
+    "import os\nfrom zhiyi import pipeline"
+   ],
+   "預期": [
+    {
+     "kind": "import",
+     "line": 1,
+     "level": 0,
+     "module": "",
+     "names": [
+      "os"
+     ]
+    },
+    {
+     "kind": "from",
+     "line": 2,
+     "level": 0,
+     "module": "zhiyi",
+     "names": [
+      "pipeline"
+     ]
+    }
+   ]
+  },
+  {
+   "名字": "函式內相對匯入",
+   "reqs": [
+    1
+   ],
+   "參數": [
+    "def f():\n    from .. import cli\n"
+   ],
+   "預期": [
+    {
+     "kind": "from",
+     "line": 2,
+     "level": 2,
+     "module": "",
+     "names": [
+      "cli"
+     ]
+    }
+   ]
+  },
+  {
+   "名字": "多別名匯入",
+   "reqs": [
+    1
+   ],
+   "參數": [
+    "import a, b"
+   ],
+   "預期": [
+    {
+     "kind": "import",
+     "line": 1,
+     "level": 0,
+     "module": "",
+     "names": [
+      "a",
+      "b"
+     ]
+    }
+   ]
+  },
+  {
+   "名字": "無匯入語句",
+   "reqs": [
+    1
+   ],
+   "參數": [
+    "x = 1"
+   ],
+   "預期": []
+  }
+ ]
+}

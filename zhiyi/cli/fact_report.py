@@ -17,13 +17,13 @@ import subprocess
 import sys
 from pathlib import Path
 
-JUDGE = Path(__file__).resolve().parent.parent / "judge1" / "core"
-from zhiyi.metrics import plan_check   # noqa: E402
-from zhiyi import data_dir   # noqa: E402
+from zhiyi import data_dir
+from zhiyi.config import msg
+from zhiyi.metrics import plan_check
+from zhiyi.pipeline import exam  # （11/29：引擎的報告照每一支的語言選量法）
+from zhiyi.pipeline import function_list
 
-from zhiyi.pipeline import function_list   # noqa: E402
-from zhiyi.pipeline import exam   # noqa: E402   （11/29：引擎的報告照每一支的語言選量法）
-from zhiyi.config import msg   # noqa: E402
+JUDGE = Path(__file__).resolve().parent.parent / "judge1" / "core"
 
 SLOW = 100   # 超過這麼多秒就亮旗子（kai 11/19：一個 def 超過約 100 秒才把 prompt 拿給他）
 

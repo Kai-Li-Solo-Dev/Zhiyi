@@ -20,13 +20,13 @@ import urllib.request
 from pathlib import Path
 
 
-from zhiyi import command_backend  # noqa: E402
-from zhiyi import cost_log  # noqa: E402
-from zhiyi.pipeline import direct_code_pack  # noqa: E402
-from zhiyi import config as zhiyi_config  # noqa: E402
-from zhiyi import data_dir  # noqa: E402
-from zhiyi.pipeline import exam  # noqa: E402
-from zhiyi.config import msg   # noqa: E402
+from zhiyi import command_backend
+from zhiyi import cost_log
+from zhiyi.pipeline import direct_code_pack
+from zhiyi import config as zhiyi_config
+from zhiyi import data_dir
+from zhiyi.pipeline import exam
+from zhiyi.config import msg
 
 BACKENDS = {
     "deepseek": ("http://127.0.0.1:8789/api/v1/chat/completions", "deepseek/deepseek-v4.1-flash-1017", "DeepSeek 1017 (direct)"),

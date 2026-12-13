@@ -15,8 +15,9 @@ import os
 import sys
 from pathlib import Path
 
-from zhiyi.cli import fact_report   # noqa: E402
-from zhiyi.config import msg   # noqa: E402
+from zhiyi.cli import fact_report
+from zhiyi import pipeline as _pipeline
+from zhiyi.config import msg
 
 
 def run_report(arguments):
@@ -56,7 +57,6 @@ def run_py_report(arguments):
         path, len(full), "\n".join(keep))
 
 
-from zhiyi import pipeline as _pipeline   # noqa: E402
 SEND = Path(_pipeline.__file__).resolve().parent / "send.sh"   # 原 tools/judge1/送.sh（#15）
 
 
@@ -86,7 +86,7 @@ def _score_file(path_str):
     if not p.is_file():
         raise ValueError(msg("No such file: {}", "沒有這個檔：{}").format(path_str))
     code = p.read_text(encoding="utf-8")
-    from zhiyi.metrics import complexity   # noqa: E402
+    from zhiyi.metrics import complexity
 
     ext = p.suffix.lower()
     if ext == ".rs":
@@ -432,9 +432,15 @@ def product_guard(arguments, action):
     repo = Path(arguments["repo"]).expanduser().resolve()
     from zhiyi.guard import guard as _guard_module
     guard = Path(_guard_module.__file__).resolve()   # 原 tools/product_guard/guard.py（#15）
-    cmd = [sys.executable, str(guard), action]
-    if "unit" in arguments:
-        cmd.append(str(Path(arguments["unit"]).expanduser().resolve()))
+    if action == "review" and "unit" in arguments:
+        from zhiyi.cli import review_entry as _review_entry
+        entry = Path(_review_entry.__file__).resolve()
+        unit_path = str(Path(arguments["unit"]).expanduser().resolve())
+        cmd = [sys.executable, "-P", str(entry), unit_path]
+    else:
+        cmd = [sys.executable, "-P", str(guard), action]
+        if "unit" in arguments:
+            cmd.append(str(Path(arguments["unit"]).expanduser().resolve()))
     try:
         done = subprocess.run(cmd, cwd=repo, text=True, capture_output=True)
     except OSError as exc:
@@ -646,7 +652,7 @@ def run_scout_tool(arguments):
     if not isinstance(query, str) or not query.strip() or not isinstance(files, str) or not files.strip():
         raise ValueError(msg("scout needs two things: the question to check, and the target files (comma or space separated, globs allowed)",
                              "scout 要兩樣：查證問題、目標檔案清單（逗號或空白分隔，可含 glob）"))
-    from zhiyi.scout import scout  # noqa: E402
+    from zhiyi.scout import scout
     return scout.run_scout(query, files)
 
 
@@ -659,7 +665,7 @@ def run_compress_tool(arguments):
     pdir = Path(folder).expanduser().resolve()
     if not pdir.is_dir():
         raise ValueError(msg("Product folder not found: {}", "找不到產品資料夾：{}").format(pdir))
-    from zhiyi.scout import compressor  # noqa: E402
+    from zhiyi.scout import compressor
     return compressor.compress_product(pdir, None, pdir / "現況卡.md")
 
 
@@ -670,7 +676,7 @@ def run_gate_tool(arguments):
     if mode not in ("log", "diff", "map") or not isinstance(target, str) or not target.strip():
         raise ValueError(msg("gate needs two things: the mode (log, diff or map) and the target (a test command, a product folder or structure_map.md)",
                              "gate 要兩樣：模式（log、diff 或 map）、目標（測試指令、產品資料夾或 structure_map.md）"))
-    from zhiyi.scout import gate  # noqa: E402
+    from zhiyi.scout import gate
     if mode == "log":
         return gate.run_gate_log(target)
     if mode == "map":
@@ -681,7 +687,7 @@ def run_gate_tool(arguments):
 def run_status_tool(arguments):
     """產出多產品標準 3 層狀態 JSON（Product → Units[] → Stages[6] ＋ Doctor ＋ Hardware）。"""
     import shlex
-    from zhiyi import status_io  # noqa: E402
+    from zhiyi import status_io
     raw = str(arguments.get("repos") or "").strip()
     paths = shlex.split(raw) if raw else None
     return json.dumps(status_io.collect_status(paths), ensure_ascii=False, indent=2)
@@ -702,7 +708,7 @@ def run_board_tool(arguments):
 def run_doctor_tool(arguments):
     """環境一鍵健檢（Python / git / ruff / zhiyi.toml / data_dir / 4 模型槽 / product_guard）。"""
     import shlex
-    from zhiyi import doctor as zhiyi_doctor  # noqa: E402
+    from zhiyi import doctor as zhiyi_doctor
     raw = str(arguments.get("options") or "").strip()
     parts = shlex.split(raw) if raw else []
     as_json = "--json" in parts
@@ -716,7 +722,7 @@ def run_doctor_tool(arguments):
 
 def run_init_product_tool(arguments):
     """一鍵建立 Zhiyi 標準產品骨架（結構圖.md、產品驗收.json、py工作/、舊摘要/、AGENTS.md、product_guard hook）。"""
-    from zhiyi import init_product as zhiyi_init  # noqa: E402
+    from zhiyi import init_product as zhiyi_init
     folder = str(arguments.get("folder") or "").strip()
     if not folder:
         raise ValueError(msg("init-product needs the product folder path", "init-product 需要指定產品資料夾路徑"))
@@ -725,7 +731,7 @@ def run_init_product_tool(arguments):
 
 def run_init_unit_tool(arguments):
     """一鍵建立標準單元骨架（原話.md、模式.txt、import.txt、外面/），開箱即過 KP1 check-prep。"""
-    from zhiyi import init_product as zhiyi_init  # noqa: E402
+    from zhiyi import init_product as zhiyi_init
     folder = str(arguments.get("folder") or "").strip()
     if not folder:
         raise ValueError(msg("init-unit needs the unit folder path", "init-unit 需要指定單元資料夾路徑"))
@@ -734,7 +740,7 @@ def run_init_unit_tool(arguments):
 
 def run_lang_tool(arguments):
     """檢視可選語言清單，或切換 CLI 與 Board 預設語系（en / zh-TW）。"""
-    from zhiyi import config as zhiyi_config  # noqa: E402
+    from zhiyi import config as zhiyi_config
     wanted = str(arguments.get("lang") or "").strip()
     if not wanted:
         cur = zhiyi_config.get_lang()
@@ -755,15 +761,15 @@ def run_lang_tool(arguments):
 
 def run_models_tool(arguments):
     """查看各角色目前用哪個模型，或一行切換預設（claude-cli / openai / ollama …）。"""
-    from zhiyi import models as zhiyi_models  # noqa: E402
+    from zhiyi import models as zhiyi_models
     return zhiyi_models.run(str(arguments.get("options") or ""))
 
 
 def run_rules_tool(arguments):
     """查看、調整或一鍵回復專案的紀律層級規則（strict / guarded_limit / shell / sandbox）。"""
     import shlex
-    from zhiyi import config as zhiyi_config  # noqa: E402
-    from zhiyi import rules as zhiyi_rules  # noqa: E402
+    from zhiyi import config as zhiyi_config
+    from zhiyi import rules as zhiyi_rules
     raw = str(arguments.get("options") or "").strip()
     parts = shlex.split(raw) if raw else []
     as_json = "--json" in parts

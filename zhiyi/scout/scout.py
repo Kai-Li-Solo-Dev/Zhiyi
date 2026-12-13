@@ -18,21 +18,44 @@ import urllib.request
 from pathlib import Path
 from typing import Any
 
-HERE = Path(__file__).resolve().parent
+from zhiyi.config import msg
+from zhiyi.scout.cases import _verify_verbatim
+from zhiyi.scout.prompt import SCOUT_SYSTEM_PROMPT, build_scout_user_prompt
+from zhiyi.scout.run_bench import call_chat, extract_json
 
-from zhiyi.scout.cases import _verify_verbatim  # noqa: E402
-from zhiyi.scout.prompt import SCOUT_SYSTEM_PROMPT, build_scout_user_prompt  # noqa: E402
-from zhiyi.scout.run_bench import call_chat, extract_json  # noqa: E402
-from zhiyi.config import msg   # noqa: E402
+HERE = Path(__file__).resolve().parent
 
 PORT = 8015
 BASE_URL = f"http://127.0.0.1:{PORT}"
 HEALTH_URL = f"{BASE_URL}/health"
 CHAT_URL = f"{BASE_URL}/v1/chat/completions"
 
-LLAMA_BIN = os.environ.get("ZHIYI_LLAMA_BIN") or str(Path.home() / "llama-build" / "inkling-2card" / "build" / "bin" / "llama-server")
-MODEL_PATH = os.environ.get("ZHIYI_SCOUT_MODEL") or str(Path.home() / "models-scout" / "gemma-4-12B-it-qat-UD-Q4_K_XL.gguf")
-HARNESS_ZONE = os.environ.get("ZHIYI_HARNESS_ZONE_BIN") or str(Path.home() / ".local" / "bin" / "harness-zone")
+# Optional test-override hooks (None = resolve lazily from env / zhiyi.toml)
+LLAMA_BIN: str | None = None
+MODEL_PATH: str | None = None
+HARNESS_ZONE: str | None = None
+
+
+def _get_llama_bin() -> str:
+    if LLAMA_BIN is not None:
+        return LLAMA_BIN
+    from zhiyi import config as zhiyi_config
+    return os.environ.get("ZHIYI_LLAMA_BIN") or zhiyi_config.get_tool_path("llama_server", "")
+
+
+def _get_model_path() -> str:
+    if MODEL_PATH is not None:
+        return MODEL_PATH
+    from zhiyi import config as zhiyi_config
+    raw = os.environ.get("ZHIYI_SCOUT_MODEL") or zhiyi_config.get_slot("scout").get("model_path", "")
+    return str(Path(raw).expanduser()) if raw else ""
+
+
+def _get_harness_zone() -> str:
+    if HARNESS_ZONE is not None:
+        return HARNESS_ZONE
+    from zhiyi import config as zhiyi_config
+    return os.environ.get("ZHIYI_HARNESS_ZONE_BIN") or zhiyi_config.get_tool_path("harness_zone", "")
 ZONE_NAME = "scout-gemma4"
 TOUCH_FILE = Path("/tmp/scout_gemma4_last_used")
 USAGE_LOG = HERE / "usage.jsonl"
@@ -84,13 +107,20 @@ def _ensure_server(idle_s: int = IDLE_TIMEOUT_S) -> tuple[bool, str]:
                                     "RTX 3060 (GPU 0) 僅剩 {} MiB（需 >= {} MiB，可能 Inkling/Bolt 正在使用）。請改用 grep/read_file 或稍後重試。").format(free_mib, MIN_FREE_MIB),
         )
 
-    if not Path(MODEL_PATH).is_file():
-        return False, "STATUS: ERROR\n" + msg("Model file not found: {}", "找不到模型檔：{}").format(MODEL_PATH)
+    model_path = _get_model_path()
+    llama_bin = _get_llama_bin()
+    harness_zone = _get_harness_zone()
+    if not model_path or not Path(model_path).is_file():
+        return False, "STATUS: ERROR\n" + msg("Model file not found (set ZHIYI_SCOUT_MODEL or [models.scout] model_path): {}", "找不到模型檔（請設 ZHIYI_SCOUT_MODEL 或 [models.scout] model_path）：{}").format(model_path or "<unset>")
+    if not llama_bin or not Path(llama_bin).is_file():
+        return False, "STATUS: ERROR\n" + msg("llama-server not found (set ZHIYI_LLAMA_BIN or [tools] llama_server): {}", "找不到 llama-server（請設 ZHIYI_LLAMA_BIN 或 [tools] llama_server）：{}").format(llama_bin or "<unset>")
+    if not harness_zone or not Path(harness_zone).is_file():
+        return False, "STATUS: ERROR\n" + msg("harness-zone not found (set ZHIYI_HARNESS_ZONE_BIN or [tools] harness_zone): {}", "找不到 harness-zone（請設 ZHIYI_HARNESS_ZONE_BIN 或 [tools] harness_zone）：{}").format(harness_zone or "<unset>")
 
     # 在 harness-zone 內啟動 llama-server＋內建閒置自動關閉看門狗
     inner_cmd = (
-        f"CUDA_VISIBLE_DEVICES=0 {shlex.quote(LLAMA_BIN)} "
-        f"-m {shlex.quote(MODEL_PATH)} --host 127.0.0.1 --port {PORT} "
+        f"CUDA_VISIBLE_DEVICES=0 {shlex.quote(llama_bin)} "
+        f"-m {shlex.quote(model_path)} --host 127.0.0.1 --port {PORT} "
         f"-c 32768 -ngl 99 -fa on -np 1 --reasoning-budget 0 & "
         f"LPID=$!; "
         f"while kill -0 $LPID 2>/dev/null; do "
@@ -102,7 +132,7 @@ def _ensure_server(idle_s: int = IDLE_TIMEOUT_S) -> tuple[bool, str]:
         f"wait $LPID 2>/dev/null || true"
     )
     res = subprocess.run(
-        ["bash", HARNESS_ZONE, "run", ZONE_NAME, inner_cmd],
+        ["bash", harness_zone, "run", ZONE_NAME, inner_cmd],
         capture_output=True,
         text=True,
         timeout=15,

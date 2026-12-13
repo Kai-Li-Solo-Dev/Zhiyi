@@ -1,0 +1,21 @@
+task = {
+    "def": 'def _collect_top_level_subscripts(source)',
+    "gets": 'source: str（合法 Python 原始碼）',
+    "returns": 'list[dict]（每筆為 `{"line": int, "expr": str}`，依 `(line, expr)` 排序）',
+    "example": r'''_collect_top_level_subscripts("X = os.environ['A']\ndef f():\n    return os.environ['B']") -> [{"line": 1, "expr": "os.environ"}]；_collect_top_level_subscripts("if __name__ == '__main__':\n    x = os.environ['A']") -> []。''',
+    "called_by": 'check_module_level_config_reads',
+}
+
+must_do = [
+    {"what": '令 `stack = list(ast.parse(source).body)`、`subs = []`'},
+    {"what": '在 `while stack:` 迴圈內取出 `node = stack.pop()`：若 `isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef))` 則 `continue`'},
+    {"what": r'''若 `ast.unparse(node).startswith("if __name__ == '__main__':\n")` 則 `continue`'''},
+    {"what": '若 `isinstance(node, ast.Subscript)` 則 `subs.append({"line": node.lineno, "expr": ast.unparse(node.value)})`'},
+    {"what": '接著 `stack.extend(ast.iter_child_nodes(node))`。迴圈結束後 `subs.sort(key=lambda x: (x["line"], x["expr"]))` 並回傳 `subs`。'},
+]
+
+terms = {
+    "scope": 'Imports from import.txt are already in scope | Exact import.txt lines: import ast. Write ONLY the function definition; do NOT run code at top level; NO docstrings, NO extra comments, and do NOT invent filters/conditions not in must_do.',
+}
+
+# job: write the Python function in task. Do each item in must_do.

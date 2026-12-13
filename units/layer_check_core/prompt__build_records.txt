@@ -1,0 +1,19 @@
+task = {
+    "def": 'def _build_records(rel_path, pairs, field)',
+    "gets": 'rel_path: str, pairs: list[list], field: str',
+    "returns": 'list[dict]（每筆為 `{"file": rel_path, "line": line, field: val}`）',
+    "example": '_build_records("guard/a.py", [[3, "zhiyi.cli"]], "target") -> [{"file": "guard/a.py", "line": 3, "target": "zhiyi.cli"}]；_build_records("b.py", [[5, "os.environ"]], "call") -> [{"file": "b.py", "line": 5, "call": "os.environ"}]；_build_records("a.py", [], "marker") -> []。',
+    "called_by": '_extract_layer',
+}
+
+must_do = [
+    {"what": '令 `out = []`'},
+    {"what": '對 `pairs` 的每個 `(line, val)` 依序 `out.append({"file": rel_path, "line": line, field: val})`'},
+    {"what": '回傳 `out`。'},
+]
+
+terms = {
+    "scope": 'Imports from import.txt are already in scope | Exact import.txt lines: import ast. Write ONLY the function definition; do NOT run code at top level; NO docstrings, NO extra comments, and do NOT invent filters/conditions not in must_do.',
+}
+
+# job: write the Python function in task. Do each item in must_do.

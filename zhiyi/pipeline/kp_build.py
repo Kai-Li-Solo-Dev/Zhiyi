@@ -1,5 +1,5 @@
-"""KP3/KP4：簡單分數事後對帳、needs-rebuild、失敗歸因與 check_ready_to_build。"""
-"""關鍵點：judge1.0 從 kai → Maintainer → Architect → Code Builder → System → Product 的四道標準檢查點與對帳器。
+"""KP3/KP4：簡單分數事後對帳、needs-rebuild、失敗歸因與 check_ready_to_build。
+關鍵點：judge1.0 從 kai → Maintainer → Architect → Code Builder → System → Product 的四道標準檢查點與對帳器。
 
 核心原則（kai 12/03）：
 - 不檢查所有細節，只守關鍵檢查點（Key Points），人跟系統讀同一套標準 .md。
@@ -18,29 +18,22 @@ import tempfile
 import time
 from pathlib import Path
 
-THIS_DIR = Path(__file__).resolve().parent
-CORE_DIR = THIS_DIR / "core"
-from zhiyi.pipeline import function_list   # noqa: E402
-from zhiyi.pipeline import passed_functions   # noqa: E402
-from zhiyi import data_dir   # noqa: E402
-from zhiyi.pipeline import exam   # noqa: E402
-from zhiyi.metrics import complexity   # noqa: E402
-
-COMPARE_FILE = "compare紀錄.json"
-VALID_LANGS = {"python": "python", "py": "python", "rust": "rust", "c": "c"}
-VALID_WRITERS = {"gemma4", "gemma4-e4b", "gemma4-base", "deepseek", "config"}
-CHEAT_LINE_RE = re.compile(
-    r"(?:at\s+most|under|max(?:imum)?|fewer\s+than|no\s+more\s+than|<=)\s*\d+\s*lines"
-    r"|不超過\s*\d+\s*行|最多\s*\d+\s*行",
-    re.IGNORECASE,
-)
-
-
-from zhiyi.pipeline.kp_prep import *  # noqa: F401,F403
+from zhiyi import data_dir
+from zhiyi.metrics import complexity
+from zhiyi.pipeline import exam
+from zhiyi.pipeline import function_list
+from zhiyi.config import msg
+from zhiyi.pipeline import passed_functions
 from zhiyi.pipeline.kp_design import *  # noqa: F401,F403
 from zhiyi.pipeline.kp_precheck import *  # noqa: F401,F403
-from zhiyi.pipeline.kp_precheck import _METRIC_EN  # noqa: E402
-from zhiyi.config import msg  # noqa: E402
+from zhiyi.pipeline.kp_precheck import _METRIC_EN
+from zhiyi.pipeline.kp_prep import *  # noqa: F401,F403
+
+THIS_DIR = Path(__file__).resolve().parent
+CORE_DIR = THIS_DIR / "core"
+
+
+
 
 def check_post_drift(folder):
     """第 4 站事後對帳：比對 Code Builder 寫完的實際簡單分數 vs Architect 的 compare紀錄.json，並檢查超線。

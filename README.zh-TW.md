@@ -71,11 +71,16 @@ mkdir -p ~/.config/zhiyi ~/.local/share/zhiyi
 cp zhiyi.toml.example ~/.config/zhiyi/zhiyi.toml
 zhiyi lang zh-TW                        # 切換為繁體中文
 
-zhiyi models use claude-cli             # 或 codex-cli、gemini-cli、deepseek、ollama…
-zhiyi doctor                            # 檢查環境
+# 一次預設全部產線角色（architect、auditor、builder；加 `--slot all` 連 `gate` 一起設）：
+zhiyi models use claude-cli                        # 全 Claude（訂閱制 CLI，不需 API Key）
+# zhiyi models use gemini-cli                      # 全 Gemini（訂閱制 CLI，不需 API Key）
+# zhiyi models use gemini --model <gemini-model>   # 全 Gemini API（需設 GEMINI_API_KEY）
+# zhiyi models use xai --model <grok-model>        # 全 Grok（需設 XAI_API_KEY）
+# zhiyi models use openrouter --model <vendor/id>  # 任選雲端模型（Claude / Gemini / Grok / …）
+zhiyi doctor                                       # 檢查環境
 ```
 
-第一個單元：[`docs/quickstart.zh-TW.md`](docs/quickstart.zh-TW.md)。所有預設與分角色設定模型：[`docs/models.zh-TW.md`](docs/models.zh-TW.md)。
+第一個單元：[`docs/quickstart.zh-TW.md`](docs/quickstart.zh-TW.md)。所有全雲端預設與分角色設定模型：[`docs/models.zh-TW.md`](docs/models.zh-TW.md)。
 
 ---
 

@@ -15,14 +15,16 @@ mkdir -p ~/.config/zhiyi ~/.local/share/zhiyi
 cp zhiyi.toml.example ~/.config/zhiyi/zhiyi.toml
 
 zhiyi models                            # which model each role uses, and the presets
-zhiyi models use claude-cli             # pick one; no API key needed with a CLI preset
+zhiyi models use claude-cli             # sets architect, auditor, builder (add `--slot all` for gate)
 zhiyi doctor                            # check your setup
 ```
 
-Other presets: `codex-cli`, `gemini-cli`, `deepseek`, `openai --model <name>`, `openrouter --model <name>`,
-`ollama --model <name>`, `custom --url <url> --model <name>`. An API preset tells you which key to export
-(e.g. `DEEPSEEK_API_KEY`). Add `--slot builder` to change one role only, or give each role its own provider
-in one line: `zhiyi models use architect=deepseek builder=ollama:<model> auditor=gemini-cli gate=claude-cli`.
+All-cloud presets: `claude-cli`, `codex-cli`, `gemini-cli` (no API key), `deepseek`, `openai --model <name>`,
+`gemini --model <name>`, `xai --model <name>`, `openrouter --model <vendor/model>`, `ollama --model <name>`,
+`custom --url <url> --model <name>`. An API preset tells you which key to export (e.g. `XAI_API_KEY`,
+`GEMINI_API_KEY`, `DEEPSEEK_API_KEY`). Add `--slot all` to include `gate`, `--slot builder` to change one role only,
+or give each role its own provider in one line:
+`zhiyi models use architect=deepseek builder=ollama:<model> auditor=gemini-cli gate=claude-cli`.
 
 <details>
 <summary>Upgrading from a checkout before the package refactor (#15)</summary>

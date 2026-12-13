@@ -16,15 +16,27 @@ Pipeline cost (Architect + Auditor + Builder) is typically **a few cents per uni
 
 ## Switching Models (`zhiyi models`)
 
-You do not need to edit the `[models.*]` tables by hand:
+You do not need to edit the `[models.*]` tables by hand. Running `zhiyi models use <preset>` without `--slot` switches **all three pipeline roles** (`architect`, `auditor`, `builder`) at once; add `--slot all` to include the optional Overall Auditor (`gate`).
+
+### All-Cloud One-Line Presets
+
+| Goal | Command | Auth |
+|---|---|---|
+| **All Claude** (subscription CLI) | `zhiyi models use claude-cli` | Claude Code subscription (no API key) |
+| **All Claude** (API via OpenRouter) | `zhiyi models use openrouter --model anthropic/<claude-model>` | `export OPENROUTER_API_KEY=...` |
+| **All Gemini** (subscription CLI) | `zhiyi models use gemini-cli` | Gemini CLI login (no API key) |
+| **All Gemini** (Google API) | `zhiyi models use gemini --model <gemini-model>` | `export GEMINI_API_KEY=...` |
+| **All Grok** (xAI API) | `zhiyi models use xai --model <grok-model>` | `export XAI_API_KEY=...` |
+| **All OpenAI** (API / Codex CLI) | `zhiyi models use openai --model <gpt-model>` or `zhiyi models use codex-cli` | `export OPENAI_API_KEY=...` / Codex login |
+| **All DeepSeek** (API) | `zhiyi models use deepseek` | `export DEEPSEEK_API_KEY=...` |
+| **Any cloud model** (OpenRouter) | `zhiyi models use openrouter --model <vendor/model>` | `export OPENROUTER_API_KEY=...` |
 
 ```bash
 zhiyi models                                        # each role, what it uses, ready or not
-zhiyi models use claude-cli                         # architect, auditor, builder -> `claude -p`
-zhiyi models use openai --model <name>              # all three -> OpenAI (then export OPENAI_API_KEY)
+zhiyi models use claude-cli --slot all              # architect, auditor, builder, AND gate -> `claude -p`
 zhiyi models use ollama --model <name> --slot builder   # only the Builder -> local Ollama
 zhiyi models use custom --url <https://.../v1/chat/completions> --model <name> --key-env MY_KEY
-zhiyi models use claude-cli --slot gate             # the optional Overall Auditor
+zhiyi models use claude-cli --slot gate             # only the optional Overall Auditor
 ```
 
 Each role can use a different provider. Set them one by one with `--slot`, or all in one line with
@@ -39,9 +51,9 @@ Every role is checked before anything is written, so one wrong item changes noth
 use the one-role form. A slot that names its key (`api_key_env`) only ever gets that key, never another
 provider's.
 
-Presets: `claude-cli`, `codex-cli`, `gemini-cli` (no API key), `deepseek`, `openai`, `openrouter`, `ollama`,
-`custom`. `--slot` takes a comma list of `architect,auditor,builder,gate` (default: the first three).
-Only the tables being switched are rewritten; other settings and comments stay, and the old file is kept as
+Presets: `claude-cli`, `codex-cli`, `gemini-cli` (no API key), `deepseek`, `openai`, `gemini`, `xai`, `openrouter`,
+`ollama`, `custom`. `--slot` takes a comma list of `architect,auditor,builder,gate`, or `all` (default: the first
+three). Only the tables being switched are rewritten; other settings and comments stay, and the old file is kept as
 `zhiyi.toml.bak`. A Builder set this way is used by units whose `mode.txt` says `writer: deepseek` or
 `writer: config`. The rest of this page explains what the presets write.
 

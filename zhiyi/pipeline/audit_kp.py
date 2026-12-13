@@ -21,6 +21,7 @@ from zhiyi.pipeline import keypoints as KP  # noqa: E402
 from zhiyi.config import msg   # noqa: E402
 
 AUDIT_BASELINE_FILE = ".audit_baseline.json"
+AUDIT_BATCH_MAX_FNS = 10   # more functions than this -> cut in half, audit in two batches
 
 
 def _sha256(text: str) -> str:
@@ -129,7 +130,8 @@ def _check_baseline_flags(base: dict, mapped_rids: set[str], folder: Path) -> No
         ))
 
 
-def _slice_for_only(folder: Path, words_txt: str, design_txt: str, reqs: list, only_list: list[str]) -> tuple[str, list]:
+def _slice_for_only(folder: Path, words_txt: str, design_txt: str, reqs: list, only_list: list[str]) -> None:
+    """Fail closed unless `--only` is safe against the last full-audit baseline."""
     base = _load_audit_baseline(folder)
     cur = _compute_section_hashes(folder, words_txt, design_txt)
     _, fn_blocks = _split_design_sections(design_txt)
@@ -155,8 +157,6 @@ def _slice_for_only(folder: Path, words_txt: str, design_txt: str, reqs: list, o
             f"--only（{', '.join(only_list)}）未對應到任何編號需求；請重跑完整 `zhiyi audit {folder}`",
         ))
     _check_baseline_flags(base, mapped_rids, folder)
-    sliced_design = "\n\n".join(fn_blocks[fn] for fn in only_list)
-    return sliced_design, scoped_reqs
 
 
 def _summarize_cases(folder: Path, only_fns: list[str] | None = None) -> str:
@@ -188,18 +188,76 @@ def _summarize_cases(folder: Path, only_fns: list[str] | None = None) -> str:
     return "\n".join(lines)
 
 
-def _prepare_audit_inputs(folder: Path, words_p: Path, design_p: Path, only_list: list[str]) -> tuple[str, str, str, list, str]:
+def _prepare_audit_inputs(folder: Path, words_p: Path, design_p: Path, only_list: list[str]) -> tuple[str, str, str, list]:
     words_txt = words_p.read_text(encoding="utf-8")
     design_txt = design_p.read_text(encoding="utf-8")
     reqs = KP.parse_words_md(words_txt).get("requirements") or []
     if only_list:
-        sliced_design, scoped_reqs = _slice_for_only(folder, words_txt, design_txt, reqs, only_list)
-        return "", words_txt, sliced_design, scoped_reqs, _summarize_cases(folder, only_fns=only_list)
+        _slice_for_only(folder, words_txt, design_txt, reqs, only_list)
+        return "", words_txt, design_txt, reqs
     mode = KP.parse_mode(folder)
     smap_rel = mode.get("structure_map") or ""
     smap_p = (folder / smap_rel).resolve() if smap_rel else zhiyi_paths.find_structure_map(folder.parent.parent)
     smap_txt = smap_p.read_text(encoding="utf-8") if smap_p.is_file() else ""
-    return smap_txt, words_txt, design_txt, reqs, _summarize_cases(folder)
+    return smap_txt, words_txt, design_txt, reqs
+
+
+def _halve_if_large(fns: list[str]) -> list[list[str]]:
+    """More than AUDIT_BATCH_MAX_FNS functions for the auditor -> cut in half, two batches."""
+    if len(fns) <= AUDIT_BATCH_MAX_FNS:
+        return [fns]
+    mid = (len(fns) + 1) // 2
+    return [fns[:mid], fns[mid:]]
+
+
+def _slice_batch(design_txt: str, reqs: list, fns: list[str], keep_unmapped: bool) -> tuple[str, list]:
+    """Design blocks of `fns` and the requirements mapped to them (all requirements if no coverage map)."""
+    _, fn_blocks = _split_design_sections(design_txt)
+    cov = design_parser.parse_coverage(design_txt, design_txt.splitlines())
+    if not cov:
+        return "\n\n".join(fn_blocks[f] for f in fns if f in fn_blocks), list(reqs)
+    fset = set(fns)
+    mapped = {_norm_req_id(rid) for rid, owners in cov.items() if fset.intersection(owners)}
+    unmapped = ({_norm_req_id(r) for r, _ in reqs} - {_norm_req_id(rid) for rid in cov}) if keep_unmapped else set()
+    scoped = [(rid, rtxt) for rid, rtxt in reqs if _norm_req_id(rid) in mapped | unmapped]
+    return "\n\n".join(fn_blocks[f] for f in fns if f in fn_blocks), scoped
+
+
+def _batch_messages(folder: Path, inputs: tuple, fns: list[str], batch_no: int, only_list: list[str], lang: str):
+    """System/user prompts and REQ ids for one batch of functions."""
+    smap_txt, words_txt, design_txt, reqs = inputs
+    whole = batch_no == 0 and not only_list
+    design_part, batch_reqs = (design_txt, reqs) if whole else _slice_batch(design_txt, reqs, fns, keep_unmapped=not only_list)
+    cases = _summarize_cases(folder) if whole else _summarize_cases(folder, only_fns=fns)
+    sys_p, usr_p = kp_audit_pack.build_audit_messages(
+        folder.name, smap_txt, words_txt, design_part,
+        reqs=batch_reqs, cases_summary=cases, lang=lang, only_fns=fns if only_list else None,
+    )
+    if batch_no and not only_list:
+        usr_p = msg(
+            f"Batch {batch_no}/2: audit ONLY these functions: {', '.join(fns)}\n\n",
+            f"第 {batch_no}/2 批：只審這些函式：{', '.join(fns)}\n\n",
+        ) + usr_p
+    return sys_p, usr_p, [rid for rid, _ in batch_reqs]
+
+
+_MERGE_LIST_KEYS = ("missing_reqs", "flagged_reqs", "human_decision_reqs", "auto_fix_reqs")
+
+
+def _merge_verdicts(parts: list[dict]) -> dict:
+    """Two batches pass only if both pass; flagged / missing REQs are the union."""
+    if len(parts) == 1:
+        return parts[0]
+    ok = all(p["ok"] for p in parts)
+    merged = {
+        "verdict": "PASS" if ok else "FLAG",
+        "ok": ok,
+        "invalid_flag": any(p.get("invalid_flag") for p in parts),
+        "report": "\n\n".join(f"## Batch {i}/{len(parts)}\n{p['report']}" for i, p in enumerate(parts, 1)),
+    }
+    for key in _MERGE_LIST_KEYS:
+        merged[key] = list(dict.fromkeys(r for p in parts for r in p.get(key) or []))
+    return merged
 
 
 def _resolve_auditor_backend(folder: Path) -> tuple[dict, bool, bool, str, str, dict[str, str]]:
@@ -226,6 +284,54 @@ def _resolve_auditor_backend(folder: Path) -> tuple[dict, bool, bool, str, str, 
     return slot, use_command, use_cloud, chat_url, model_name, headers
 
 
+class _Auditor:
+    """One auditor backend (command / cloud / local Gemma) plus its token counts."""
+
+    def __init__(self, folder: Path):
+        (self.slot, self.use_command, self.use_cloud,
+         self.chat_url, self.model_name, self.headers) = _resolve_auditor_backend(folder)
+        self.tokens_in = self.tokens_out = 0
+
+    @property
+    def label(self) -> str:
+        return f"command:{self.slot['command'][0]}" if self.use_command else self.model_name
+
+    def call(self, sys_p: str, user_msg: str) -> str:
+        if self.use_command:
+            content, _ = command_backend.run_command_slot(self.slot, sys_p, user_msg, label="auditor")
+            return content
+        payload = {
+            "model": self.model_name,
+            "messages": [{"role": "system", "content": sys_p}, {"role": "user", "content": user_msg}],
+            "temperature": 0.2,
+            "max_tokens": 4096,
+        }
+        req = urllib.request.Request(self.chat_url, data=json.dumps(payload).encode("utf-8"), headers=self.headers)
+        try:
+            with urllib.request.urlopen(req, timeout=180) as resp:  # nosec B310
+                data = json.loads(resp.read().decode("utf-8"))
+        except (urllib.error.URLError, TimeoutError, ConnectionError) as exc:
+            raise ValueError(zhiyi_config.model_call_failed("auditor", self.chat_url, exc)) from exc
+        if not self.use_cloud:
+            gemma12b_zone.touch()
+        u = data.get("usage") or {}
+        self.tokens_in += int(u.get("prompt_tokens") or 0)
+        self.tokens_out += int(u.get("completion_tokens") or 0)
+        return (data["choices"][0]["message"].get("content") or "").strip()
+
+    def audit(self, sys_p: str, usr_p: str, req_ids: list) -> dict:
+        verdict = kp_audit_pack.parse_audit_verdict(self.call(sys_p, usr_p), req_ids=req_ids)
+        if req_ids and (verdict.get("invalid_flag") or verdict.get("missing_reqs")):
+            retry_note = (
+                "\n\n[AUDIT RETRY REQUIREMENT]\n"
+                "Your previous response skipped required REQ-<id> lines or emitted a vague FLAG without citing specific REQ-<id> numbers.\n"
+                f"You MUST output one line `REQ-<id>: PASS - ...` or `REQ-<id>: FLAG - ...` for EVERY requirement ({', '.join(f'REQ-{r}' for r in req_ids)}), "
+                "and end with a standalone `VERDICT: PASS` or `VERDICT: FLAG` line."
+            )
+            verdict = kp_audit_pack.parse_audit_verdict(self.call(sys_p, usr_p + retry_note), req_ids=req_ids)
+        return verdict
+
+
 def run_audit(folder_str: str, only_fns: list[str] | None = None) -> tuple[bool, str]:
     folder = Path(folder_str).expanduser().resolve()
     words_p = zhiyi_paths.find_spec(folder)
@@ -236,63 +342,27 @@ def run_audit(folder_str: str, only_fns: list[str] | None = None) -> tuple[bool,
             "缺少 spec.md/原話.md 或 design.md/設計.md：{}",
         ).format(folder))
     only_list = list(dict.fromkeys(x.strip() for x in (only_fns or []) if x.strip()))
-    smap_txt, words_txt, design_for_prompt, reqs, cases_summary = _prepare_audit_inputs(folder, words_p, design_p, only_list)
-    req_ids = [rid for rid, _ in reqs]
+    inputs = _prepare_audit_inputs(folder, words_p, design_p, only_list)
+    batches = _halve_if_large(only_list or list(_split_design_sections(inputs[2])[1]))
     lang = zhiyi_config.get_lang()
-    sys_p, usr_p = kp_audit_pack.build_audit_messages(
-        folder.name, smap_txt, words_txt, design_for_prompt,
-        reqs=reqs, cases_summary=cases_summary, lang=lang, only_fns=only_list or None,
-    )
-    slot, use_command, use_cloud, chat_url, model_name, headers = _resolve_auditor_backend(folder)
+    auditor = _Auditor(folder)
     t0 = time.time()
-    audit_in = audit_out = 0
-
-    def _call_auditor(user_msg: str) -> str:
-        nonlocal audit_in, audit_out
-        if use_command:
-            content, _ = command_backend.run_command_slot(slot, sys_p, user_msg, label="auditor")
-            return content
-        payload = {
-            "model": model_name,
-            "messages": [{"role": "system", "content": sys_p}, {"role": "user", "content": user_msg}],
-            "temperature": 0.2,
-            "max_tokens": 4096,
-        }
-        req = urllib.request.Request(chat_url, data=json.dumps(payload).encode("utf-8"), headers=headers)
-        try:
-            with urllib.request.urlopen(req, timeout=180) as resp:  # nosec B310
-                data = json.loads(resp.read().decode("utf-8"))
-        except (urllib.error.URLError, TimeoutError, ConnectionError) as exc:
-            raise ValueError(zhiyi_config.model_call_failed("auditor", chat_url, exc)) from exc
-        if not use_cloud:
-            gemma12b_zone.touch()
-        u = data.get("usage") or {}
-        audit_in += int(u.get("prompt_tokens") or 0)
-        audit_out += int(u.get("completion_tokens") or 0)
-        return (data["choices"][0]["message"].get("content") or "").strip()
-
-    raw = _call_auditor(usr_p)
-    verdict = kp_audit_pack.parse_audit_verdict(raw, req_ids=req_ids)
-    if req_ids and (verdict.get("invalid_flag") or verdict.get("missing_reqs")):
-        retry_note = (
-            "\n\n[AUDIT RETRY REQUIREMENT]\n"
-            "Your previous response skipped required REQ-<id> lines or emitted a vague FLAG without citing specific REQ-<id> numbers.\n"
-            f"You MUST output one line `REQ-<id>: PASS - ...` or `REQ-<id>: FLAG - ...` for EVERY requirement ({', '.join(f'REQ-{r}' for r in req_ids)}), "
-            "and end with a standalone `VERDICT: PASS` or `VERDICT: FLAG` line."
-        )
-        raw = _call_auditor(usr_p + retry_note)
-        verdict = kp_audit_pack.parse_audit_verdict(raw, req_ids=req_ids)
+    parts = [
+        auditor.audit(*_batch_messages(folder, inputs, fns, (i if len(batches) > 1 else 0), only_list, lang))
+        for i, fns in enumerate(batches, 1)
+    ]
+    verdict = _merge_verdicts(parts)
     elapsed = time.time() - t0
-    auditor_label = f"command:{slot['command'][0]}" if use_command else model_name
+    detail = verdict["verdict"] + (f" (--only {','.join(only_list)})" if only_list else "")
     cost_log.record_usage(
-        folder, role="auditor", model=auditor_label,
-        prompt_tokens=audit_in, completion_tokens=audit_out, elapsed_s=elapsed,
-        detail=f"{verdict['verdict']} (--only {','.join(only_list)})" if only_list else verdict["verdict"],
+        folder, role="auditor", model=auditor.label,
+        prompt_tokens=auditor.tokens_in, completion_tokens=auditor.tokens_out, elapsed_s=elapsed,
+        detail=detail + (f" [{len(batches)} batches]" if len(batches) > 1 else ""),
     )
     if not only_list or verdict["ok"]:
-        _save_audit_baseline(folder, words_txt, design_p.read_text(encoding="utf-8"), verdict)
+        _save_audit_baseline(folder, inputs[1], design_p.read_text(encoding="utf-8"), verdict)
     if verdict["ok"]:
-        KP.record_audit_pass(folder, model=auditor_label)
+        KP.record_audit_pass(folder, model=auditor.label)
     else:
         KP.clear_audit_pass(folder)
     summary = kp_audit_pack.format_audit_summary(

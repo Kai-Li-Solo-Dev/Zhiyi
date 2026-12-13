@@ -208,3 +208,62 @@ def test_incremental_only_blocks_unscoped_flag_missing_reqs_and_orphan_cases(tmp
         raise AssertionError("expected ValueError because failed add hash must not be blessed")
     except ValueError as exc:
         assert "add" in str(exc)
+
+
+def _make_big_unit(tmp_path: Path, n: int) -> Path:
+    unit = tmp_path / "big_prod" / "units" / "big_core"
+    unit.mkdir(parents=True)
+    (unit / "mode.txt").write_text("language: python\n", encoding="utf-8")
+    reqs = "".join(f"{i}. Function f{i} returns {i}\n" for i in range(1, n + 1))
+    (unit / "spec.md").write_text(f"# big_core\n\n## Requirements\n{reqs}", encoding="utf-8")
+    blocks = "".join(
+        f"### f{i}\n- 拿到：x: int\n- 交出：int\n- 要做的事：return {i}\n- 例子：f{i}(0) -> {i}\n\n" for i in range(1, n + 1)
+    )
+    cov = "".join(f"- {i}: f{i}\n" for i in range(1, n + 1))
+    (unit / "design.md").write_text(f"# big_core\n\n{blocks}## Requirement Coverage\n{cov}", encoding="utf-8")
+    for i in range(1, n + 1):
+        (unit / f"cases_f{i}.json").write_text(
+            json.dumps({"函式": f"f{i}", "題": [{"名字": "t", "參數": [0], "預期": i}]}), encoding="utf-8",
+        )
+    return unit
+
+
+def _pass_all(reqs) -> str:
+    return "".join(f"REQ-{r}: PASS - ok\n" for r in reqs) + "VERDICT: PASS"
+
+
+def test_more_than_ten_functions_halved_into_two_batches(tmp_path: Path, monkeypatch):
+    monkeypatch.setenv("ZHIYI_LANG", "en")
+    unit = _make_big_unit(tmp_path, 12)
+    captured: list[tuple[str, str]] = []
+    _mock_cloud_auditor(monkeypatch, [_pass_all(range(1, 7)), _pass_all(range(7, 13))], captured)
+    ok, summary = audit_kp.run_audit(str(unit))
+    assert ok is True
+    assert len(captured) == 2
+    first, second = captured[0][1], captured[1][1]
+    assert first.startswith("Batch 1/2") and second.startswith("Batch 2/2")
+    assert "### f6\n" in first and "### f7\n" not in first
+    assert "### f7\n" in second and "### f6\n" not in second
+    assert "REQ-6:" in first and "REQ-7:" not in first
+    assert "cases_f12.json" in second and "cases_f12.json" not in first
+    assert "Batch 1/2" in summary and "Batch 2/2" in summary
+    assert (unit / ".audit_pass.json").is_file()
+
+
+def test_ten_functions_stay_one_batch_and_one_flagged_half_fails_all(tmp_path: Path, monkeypatch):
+    monkeypatch.setenv("ZHIYI_LANG", "en")
+    captured: list[tuple[str, str]] = []
+    small = _make_big_unit(tmp_path / "a", 10)
+    _mock_cloud_auditor(monkeypatch, [_pass_all(range(1, 11))], captured)
+    assert audit_kp.run_audit(str(small))[0] is True
+    assert len(captured) == 1 and not captured[0][1].startswith("Batch")
+
+    big = _make_big_unit(tmp_path / "b", 11)
+    captured.clear()
+    flagged = "".join(f"REQ-{r}: PASS - ok\n" for r in range(7, 11)) + "REQ-11: FLAG [AUTO_FIX] - bad\nVERDICT: FLAG"
+    _mock_cloud_auditor(monkeypatch, [_pass_all(range(1, 7)), flagged], captured)
+    ok, _ = audit_kp.run_audit(str(big))
+    assert ok is False and len(captured) == 2
+    assert not (big / ".audit_pass.json").is_file()
+    base = json.loads((big / audit_kp.AUDIT_BASELINE_FILE).read_text(encoding="utf-8"))
+    assert base["flagged_reqs"] == ["11"]

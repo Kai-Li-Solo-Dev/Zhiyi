@@ -403,7 +403,8 @@ def test_zhiyi_lang_switch_and_bilingual_cli(tmp_path, monkeypatch):
     cli = zhiyi_config.cli_command()
     env = {**os.environ, "ZHIYI_LANG": "en"}
     ver = subprocess.run([*cli, "--version"], capture_output=True, text=True, env=env)
-    assert ver.returncode == 0 and "zhiyi 0.1.0" in ver.stdout
+    from zhiyi.cli import main as cli_main
+    assert ver.returncode == 0 and f"zhiyi {cli_main.VERSION}" in ver.stdout
     typo = subprocess.run([*cli, "doctr"], capture_output=True, text=True, env=env)
     assert typo.returncode != 0 and "Did you mean: doctor" in typo.stderr and "錯誤" not in typo.stderr
     bad_args = subprocess.run([*cli, "init-product"], capture_output=True, text=True, env=env)

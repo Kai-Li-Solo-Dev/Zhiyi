@@ -1,0 +1,23 @@
+task = {
+    "def": 'def summarize_subcmd_output(stdout, stderr)',
+    "gets": 'stdout: str | None | any, stderr: str | None | any',
+    "returns": 'str（單行摘要；無輸出時固定為 "(no output)"）',
+    "example": r'("{...}", "") 依 JSON 內容回傳摘要；("", "  \n") -> "(no output)"；("{\"summary\":{\"text\":\"done\\nmore\"}}", "") -> "done"；("{bad", "") -> "{bad"；("line1\nline2", "") -> "line1"；("", "stderr line") -> "stderr line"。',
+    "called_by": 'caller',
+}
+
+must_do = [
+    {"what": 'raw = _pick_raw(stdout, stderr)'},
+    {"what": '若 raw == "" 回傳 "(no output)"'},
+    {"what": 'obj = _parse_json_obj(raw)'},
+    {"what": '若 obj is not None 則 line = _summarize_json_obj(obj)'},
+    {"what": '若 line is not None 回傳 line'},
+    {"what": '回傳 raw.splitlines()[0]。'},
+]
+
+terms = {
+    "scope": 'Imports from import.txt are already in scope | Exact import.txt lines: import json; import re. Write ONLY the function definition; do NOT run code at top level; NO docstrings, NO extra comments, and do NOT invent filters/conditions not in must_do.',
+    "upstream": 'def _pick_raw(stdout, stderr); def _parse_json_obj(raw); def _summarize_json_obj(obj)',
+}
+
+# job: write the Python function in task. Do each item in must_do.

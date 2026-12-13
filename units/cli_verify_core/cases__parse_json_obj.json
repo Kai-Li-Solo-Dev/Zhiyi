@@ -1,0 +1,133 @@
+{
+ "函式": "_parse_json_obj",
+ "題": [
+  {
+   "名字": "valid simple object",
+   "reqs": [
+    2
+   ],
+   "參數": [
+    "{\"a\": 1}"
+   ],
+   "預期": {
+    "a": 1
+   }
+  },
+  {
+   "名字": "valid nested object",
+   "reqs": [
+    2
+   ],
+   "參數": [
+    "{\"summary\": {\"text\": \"ok\"}}"
+   ],
+   "預期": {
+    "summary": {
+     "text": "ok"
+    }
+   }
+  },
+  {
+   "名字": "empty object",
+   "reqs": [
+    2
+   ],
+   "參數": [
+    "{}"
+   ],
+   "預期": {}
+  },
+  {
+   "名字": "JSON array is not object",
+   "reqs": [
+    2
+   ],
+   "參數": [
+    "[1,2]"
+   ],
+   "預期": null
+  },
+  {
+   "名字": "invalid JSON",
+   "reqs": [
+    2
+   ],
+   "參數": [
+    "{bad"
+   ],
+   "預期": null
+  },
+  {
+   "名字": "does not start with brace",
+   "reqs": [
+    2
+   ],
+   "參數": [
+    "plain text"
+   ],
+   "預期": null
+  },
+  {
+   "名字": "leading whitespace before brace",
+   "reqs": [
+    2
+   ],
+   "參數": [
+    "  {\"a\":1}"
+   ],
+   "預期": null
+  },
+  {
+   "名字": "JSON null literal",
+   "reqs": [
+    2
+   ],
+   "參數": [
+    "null"
+   ],
+   "預期": null
+  },
+  {
+   "名字": "JSON string literal",
+   "reqs": [
+    2
+   ],
+   "參數": [
+    "\"hi\""
+   ],
+   "預期": null
+  },
+  {
+   "名字": "trailing garbage after object",
+   "reqs": [
+    2
+   ],
+   "參數": [
+    "{\"a\":1} extra"
+   ],
+   "預期": null
+  },
+  {
+   "名字": "unicode keys and values",
+   "reqs": [
+    2
+   ],
+   "參數": [
+    "{\"鍵\": \"值\"}"
+   ],
+   "預期": {
+    "鍵": "值"
+   }
+  },
+  {
+   "名字": "empty string",
+   "reqs": [
+    2
+   ],
+   "參數": [
+    ""
+   ],
+   "預期": null
+  }
+ ]
+}

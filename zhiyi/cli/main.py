@@ -33,6 +33,9 @@ from zhiyi.cli import commands_v2  # noqa: E402
 from zhiyi import config as zhiyi_config  # noqa: E402
 
 EN_HELP = {
+    "setup": "Guided or 1-line setup (local AI or cloud-only + Overall Auditor `gate`)",
+    "run": "Plan/run pipeline gears in order (KP1->KP4); stops fail-closed on BLOCK",
+    "verify": "Run deterministic pre-PR checks (scope, check-repo, audit-product; `--dry-run` for plan)",
     "doctor": "Diagnose environment (Python, git, ruff, zhiyi.toml, model slots, guard hooks)",
     "lang": "List available languages or switch CLI & Board language (en / zh-TW)",
     "models": "Show which model each role uses, or switch with one preset (`use claude-cli`, `use openai --model ...`)",
@@ -67,7 +70,14 @@ EN_HELP = {
     "try": "Dry-run a single function against its test cases in sandbox",
 }
 
+ZH_V2_HELP = {
+    "setup": "引導或一行完成環境與角色設定（本機 AI／純雲端＋Overall Auditor）",
+    "run": "依序規劃／推動管線齒輪（KP1->KP4），遇擋下即 Fail-Closed 停止",
+    "verify": "執行送 PR 前零 LLM 靜態總檢（scope / check-repo / audit-product；`--dry-run` 僅印計畫）",
+}
+
 GROUPS = [
+    ("Recommended Entry Points (v2)", "常用高階入口（v2）", ["setup", "run", "verify"]),
     ("Setup & Overview", "初始化與檢視", ["doctor", "models", "lang", "rules", "scope", "init-product", "init-unit", "board", "status"]),
     ("Core Pipeline (KP1 -> KP4)", "核心開發管線（KP1 -> KP4）", ["check-prep", "architect", "check-design", "audit", "build-unit", "build", "audit-product"]),
     ("Scout, Gate & Reports", "探路、門禁與報告", ["scout", "compress", "gate", "check-repo", "product-status", "product-review", "py", "cost", "report"]),
@@ -145,10 +155,11 @@ def listing(show_all: bool = False) -> str:
         lines.append(f"{title_en}:" if lang == "en" else f"{title_zh}：")
         for name in names:
             tool = tmap.get(name)
-            if not tool:
+            if not tool and name not in ZH_V2_HELP:
                 continue
             shown.add(name)
-            desc = EN_HELP.get(name, tool["一句"]) if lang == "en" else tool["一句"]
+            zh_desc = tool["一句"] if tool else ZH_V2_HELP[name]
+            desc = EN_HELP.get(name, zh_desc) if lang == "en" else zh_desc
             lines.append(f"  {name:<16} {desc}")
 
     remaining = [t["name"] for t in server.TOOLS if t["name"] not in shown]

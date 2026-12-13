@@ -76,6 +76,8 @@ zhiyi doctor
 從原始碼安裝：`git clone https://github.com/Kai-Li-Solo-Dev/Zhiyi.git zhiyi && cd zhiyi && pip install -e ".[dev]"`。
 第一個單元：[`docs/quickstart.zh-TW.md`](docs/quickstart.zh-TW.md)。所有全雲端預設與分角色設定模型：[`docs/models.zh-TW.md`](docs/models.zh-TW.md)。
 
+**輕量模式（跳過分角色管線）：**不是每個任務都需要跑完整的 Architect → Auditor → Builder 流程。修 bug 或局部重構時，可以讓能力夠強的模型直接寫出修改；以 Zhiyi 的零 LLM 檢查守住底線（`verify`，若單元的規格與設計檔有同步更新，再加上 `check-prep`／`check-design`），然後把 `[models.gate]` 設成**另一個家族的模型**跑 `zhiyi gate diff`，抓出兩個模型可能共有的盲點。若要從頭做一個新產品，仍建議走完整的分角色隔離，並在推送前於實機上測試。
+
 ---
 
 ## Zhiyi 適合你嗎？

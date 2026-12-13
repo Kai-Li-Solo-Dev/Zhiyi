@@ -91,9 +91,19 @@ Zhiyi assumes the human in the loop brings **structural critical thinking** (ask
 
 ---
 
+## Machine-Readable CLI Contract
+
+Any agent or CI can call Zhiyi gates (`check-prep`, `check-design`, `audit`, `build-unit`, `build`) or v2 commands (`setup`, `status`, `run`, `verify`) with `--json`:
+
+- **Exit codes:** `0` passed · `1` gate blocked (fix upstream) · `2` usage / environment error · `3` internal harness error.
+- **JSON schema:** `{"command", "target", "passed", "exit_code", "owner", "llm", "headline", "errors", "blind_spots", "report_path", "next"}` (`owner`: `MAINTAINER` / `ARCHITECT` / `ENV` / `GUARD`).
+- **Agent skill:** [`skills/zhiyi-gate/SKILL.md`](skills/zhiyi-gate/SKILL.md) (~30-line drop-in contract for upper agents).
+
+---
+
 ## Status and Known Gaps
 
-Zhiyi is at **v0.1**: one-shot unattended benchmarks only (1–2 runs each; change-request benchmarks not done yet), drift still relies on you to stop it, and `zhiyi/` itself still has 41 functions over CC 10 under a CI ratchet ([#30](https://github.com/Kai-Li-Solo-Dev/Zhiyi/issues/30)). Issues and benchmark reproductions are welcome.
+Zhiyi is at **v0.1**: one-shot unattended benchmarks only (1–2 runs each; change-request benchmarks not done yet), drift still relies on you to stop it, and `zhiyi/` itself still has 37 functions over CC 10 under a CI ratchet ([#30](https://github.com/Kai-Li-Solo-Dev/Zhiyi/issues/30)). Issues and benchmark reproductions are welcome.
 
 ---
 

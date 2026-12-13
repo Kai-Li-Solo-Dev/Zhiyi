@@ -80,7 +80,7 @@ def placeholder_errors(text):
     marker = find_placeholder_marker(text)
     if marker is None:
         return []
-    return [f"structure_map.md still contains unedited placeholder ({marker!r}); follow skills/structure-map/SKILL.md"]
+    return [f"structure_map.md still contains unedited placeholder ({marker!r}); follow `zhiyi skill structure-map` (skills/structure-map/SKILL.md)"]
 
 
 def parse_meta_deps(meta):

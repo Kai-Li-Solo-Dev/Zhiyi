@@ -6,6 +6,11 @@ Each entry: the tool's description, and its parameters' descriptions. File and f
 """
 
 MCP_EN = {
+    "skill": (
+        "List the bundled agent skills (architect, structure-map, zhiyi-gate) and structure-map templates, or print "
+        "one in full for the agent to read. Works after a plain `pip install zhiyi`.",
+        {"name": "Optional: a skill name (e.g. structure-map) or a template (e.g. template/cli-tool); empty lists all"},
+    ),
     "product-status": (
         "Show the Git product's structure-review records and the files not yet committed.",
         {"repo": "Product repo"},

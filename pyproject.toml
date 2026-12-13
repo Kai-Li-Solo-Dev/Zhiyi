@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "zhiyi"
-version = "0.1.1"
+version = "0.1.2"
 description = "A disciplined, fail-closed AI engineering harness for maintainable software."
 readme = "README.md"
 requires-python = ">=3.11"
@@ -50,10 +50,20 @@ packages = [
     "zhiyi.board",
     "zhiyi.scout",
     "zhiyi.cli",
+    "zhiyi.skills",
+    "zhiyi.templates",
 ]
+
+# skills/ and templates/ stay at the repo root (README links point there) but ship inside the wheel,
+# so `pip install zhiyi` users can read them with `zhiyi skill`.
+[tool.setuptools.package-dir]
+"zhiyi.skills" = "skills"
+"zhiyi.templates" = "templates"
 
 [tool.setuptools.package-data]
 "zhiyi.metrics" = ["method_library/*.json"]
 "zhiyi.pipeline" = ["send.sh"]
 "zhiyi.guard" = ["gitconfig"]
 "zhiyi.board" = ["board.html"]
+"zhiyi.skills" = ["*/*.md"]
+"zhiyi.templates" = ["*/*.md"]

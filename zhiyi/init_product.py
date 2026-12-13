@@ -83,7 +83,7 @@ def init_product(folder_str: str) -> dict[str, Any]:
 - **不做什麼（Out of scope）**：<刻意不處理的範圍>
 
 ## 1. 好的參考結構
-- 參考對象：請填寫一個成熟同類產品的結構拆法（可用 structure-map skill 產出）。
+- 參考對象：請填寫一個成熟同類產品的結構拆法（可用 `zhiyi skill structure-map` 產出；範本見 `zhiyi skill`）。
 
 ## 2. 現在的結構
 - 新產品初始化，尚未建立實作程式碼。
@@ -103,7 +103,7 @@ def init_product(folder_str: str) -> dict[str, Any]:
         ) + "\n"
         agents_tpl = f"""# AGENTS.md — {repo.name}
 
-- **Maintainer 第一關（必讀 `skills/structure-map/SKILL.md`）**：在呼叫 `zhiyi architect` 前，必須先完成三件事並寫入 `結構圖.md`：(1) 實際研究一個成熟同類產品的分層結構與來源、(2) 列出目前結構、(3) 並排整理目標結構，並拿一筆真實輸入乾跑到每個入口函式顆粒度（確認自然落在 `<=25 行 / <=6 路數` 內）。保留範本佔位字將被 `zhiyi architect` 直接擋下。
+- **Maintainer 第一關（必讀 structure-map skill：執行 `zhiyi skill structure-map`，即 `skills/structure-map/SKILL.md`）**：在呼叫 `zhiyi architect` 前，必須先完成三件事並寫入 `結構圖.md`：(1) 實際研究一個成熟同類產品的分層結構與來源、(2) 列出目前結構、(3) 並排整理目標結構，並拿一筆真實輸入乾跑到每個入口函式顆粒度（確認自然落在 `<=25 行 / <=6 路數` 內）。保留範本佔位字將被 `zhiyi architect` 直接擋下。
 - **Spec 只寫需要（WHAT），禁抄舊實作（HOW）**：`原話.md` 必須從真實需求與目標語言本身規則出發，禁止把舊程式的實作細節抄進規格。改寫既有行為時，改完 `原話.md` 先給 Human Owner 確認再跑 `zhiyi architect`。
 - 本產品遵循 Zhiyi 工程紀律：所有 `py工作/<單元>/` 必須經由 `check-prep` → `architect` → `check-design` → `audit` → `build-unit` → `build` 產出，禁止直接手寫單元實作檔（即使你自己會寫也不能跳過產線，否則會繞過盲工人與複雜度門禁）。
 - **FLAG 就是停（含重試上限）**：若 `zhiyi audit` 回傳 `FLAG`，必須立刻停下。標示 `[HUMAN_DECISION]` 或涉及規格範圍／矛盾的 FLAG **必須先問 Human Owner 拍板**；標示 `[AUTO_FIX]` 的設計／測資遺漏可用 `zhiyi architect <單元> --only <fn> "說明"` 局部修正後重跑 `zhiyi audit`。任何單一關卡連續重試 **最多 2 次**，超過必須停下來回報 Human Owner，禁止原地打轉或自行放行 `FLAG`。
@@ -124,7 +124,7 @@ def init_product(folder_str: str) -> dict[str, Any]:
 - **Out of scope**: <what this deliberately does not handle>
 
 ## 1. Reference Structure
-- Reference: Describe a well-built peer product's layering (see templates/structure-map/).
+- Reference: Describe a well-built peer product's layering (templates: `zhiyi skill`).
 
 ## 2. Current Structure
 - Fresh project initialized; no implementation code yet.
@@ -144,7 +144,7 @@ def init_product(folder_str: str) -> dict[str, Any]:
         ) + "\n"
         agents_tpl = f"""# AGENTS.md — {repo.name}
 
-- **Maintainer Gate 0 (REQUIRED — read `skills/structure-map/SKILL.md`)**: Before running `zhiyi architect`, complete all 3 steps in `structure_map.md`: (1) study a real, well-built peer product's layering and cite its source, (2) document the current structure, (3) align the target structure side-by-side and dry-run one real input down to entry-function granularity (confirming each function fits naturally under `<=25 lines, <=6 branches`). Unedited template placeholders are fail-closed blocked by `zhiyi architect`.
+- **Maintainer Gate 0 (REQUIRED — read the structure-map skill: run `zhiyi skill structure-map`, i.e. `skills/structure-map/SKILL.md`)**: Before running `zhiyi architect`, complete all 3 steps in `structure_map.md`: (1) study a real, well-built peer product's layering and cite its source, (2) document the current structure, (3) align the target structure side-by-side and dry-run one real input down to entry-function granularity (confirming each function fits naturally under `<=25 lines, <=6 branches`). Unedited template placeholders are fail-closed blocked by `zhiyi architect`.
 - **Spec = WHAT, Never Legacy HOW**: `spec.md` must state what is needed and the target language's real rules — NEVER copy legacy implementation steps into `spec.md`. When rewriting existing behavior, confirm `spec.md` with the Human Owner before running `zhiyi architect`.
 - This repository follows Zhiyi engineering discipline: all `units/<unit>/` modules must go through `check-prep` -> `architect` -> `check-design` -> `audit` -> `build-unit` -> `build`. Never hand-write unit implementation files (even if you know how — hand-writing bypasses the blind Code Builder and AST simplicity gate).
 - **FLAG Means Stop (with Retry Cap)**: If `zhiyi audit` returns `FLAG`, STOP immediately. Any `[HUMAN_DECISION]` FLAG (spec contradiction, ambiguity, or scope/policy change) **must be escalated to the Human Owner first**; `[AUTO_FIX]` omissions may be patched with `zhiyi architect <unit> --only <fn> "reason"` followed by `zhiyi audit`. **Hard retry cap: at most 2 automatic retries per gate** before stopping and escalating to the Human Owner. Never self-waive a `FLAG`.
@@ -268,7 +268,7 @@ def format_result(title: str, res: dict[str, Any]) -> str:
         else:
             lines.extend([
                 "Next:",
-                f"  1. Edit {Path(target) / smap_file} (or copy a template from templates/structure-map/)",
+                f"  1. Edit {Path(target) / smap_file} (templates: `zhiyi skill template/cli-tool`)",
                 f"  2. zhiyi init-unit {sample_unit}",
             ])
     elif res.get("unit"):

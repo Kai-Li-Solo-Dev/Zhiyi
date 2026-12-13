@@ -464,6 +464,24 @@ def run_scaffold_prompts(arguments):
     return _kp_mod().scaffold_prompts(arguments.get("folder", ""))
 
 
+def run_skill(arguments):
+    """List the bundled skills and templates, or print one (works after a plain `pip install zhiyi`)."""
+    from zhiyi import skill_files
+    from zhiyi.config import get_lang
+    name = str(arguments.get("name") or "").strip()
+    if not name:
+        rows = skill_files.list_skills()
+        width = max((len(n) for n, _ in rows), default=0)
+        head = msg("Bundled skills and templates (print one with `zhiyi skill <name>`):",
+                   "內建 skill 與範本（用 `zhiyi skill <名稱>` 印出內容）：")
+        return "\n".join([head] + [f"  {n:<{width}}  {d}" for n, d in rows])
+    path = skill_files.find_skill(name, get_lang())
+    if path is None:
+        raise ValueError(msg(f"Unknown skill: {name}. Run `zhiyi skill` to list them.",
+                             f"找不到 skill：{name}。執行 `zhiyi skill` 列出全部。"))
+    return path.read_text(encoding="utf-8").rstrip("\n")
+
+
 def run_cost(arguments):
     from zhiyi import cost_log
     folder = str(arguments.get("folder") or ".").strip() or "."
@@ -1098,6 +1116,18 @@ TOOLS = [   # 一個工具一列：名字、參數的順序（shell 的門用）
             "required": [],
         },
         "function": run_audit_product,
+    },
+    {
+        "name": "skill",
+        "參數": ["name"],
+        "一句": "列出或印出內建的代理 skill 與結構圖範本（例：zhiyi skill structure-map；pip 安裝即可用，不用 clone repo）",
+        "description": "列出內建 skill（architect、structure-map、zhiyi-gate）與結構圖範本，或印出其中一份的全文給代理讀。",
+        "inputSchema": {
+            "type": "object",
+            "properties": {"name": {"type": "string", "description": "選填：skill 名稱（如 structure-map）或範本（如 template/cli-tool）；留空列出全部"}},
+            "required": [],
+        },
+        "function": run_skill,
     },
     {
         "name": "cost",

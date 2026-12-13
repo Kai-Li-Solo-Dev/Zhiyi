@@ -184,7 +184,7 @@ def _require_real_structure_map(folder: Path) -> Path | None:
     if marker is not None:
         raise ValueError(
             f"[MAINTAINER] {smap.name} still contains the unedited init-product placeholder ({marker!r}). "
-            "Follow skills/structure-map/SKILL.md first: study a real peer product's layering, "
+            "Follow the structure-map skill first (`zhiyi skill structure-map`, skills/structure-map/SKILL.md): study a real peer product's layering, "
             "document the side-by-side target structure, and dry-run one real input to entry-function granularity "
             "before running `zhiyi architect`."
         )

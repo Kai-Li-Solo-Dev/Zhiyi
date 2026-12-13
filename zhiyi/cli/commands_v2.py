@@ -1,7 +1,6 @@
-"""Thin I/O command handlers powered by Zhiyi-built cli_contract_core and cli_status_core."""
+"""Thin I/O command handlers powered by Zhiyi-built pure cores (cli_*_core)."""
 from __future__ import annotations
 
-import json
 import os
 import shutil
 import socket
@@ -16,6 +15,7 @@ from zhiyi import models as zhiyi_models
 from zhiyi import status_io
 from zhiyi.cli import cli_contract_core as CC
 from zhiyi.cli import cli_status_core as CS
+from zhiyi.cli import cli_v2_format_core as CF
 from zhiyi.cli import cli_verify_core as CV
 
 GATE_COMMANDS = frozenset({"check-prep", "check-design", "audit", "precheck", "build-unit", "build"})
@@ -24,6 +24,7 @@ VALUE_FLAGS = {
     "run": ["--stop-after"],
 }
 V2_COMMANDS = ("setup", "run", "verify")
+_GLYPHS = {"pass": "✓", "fail": "✗", "wait": "!", "run": "…", "pending": "·"}
 
 
 def _detect_gpus() -> list[str]:
@@ -56,7 +57,7 @@ def _detect_env() -> dict[str, list[str]]:
 
 
 def _stage_glyph(status: str) -> str:
-    return {"pass": "✓", "fail": "✗", "wait": "!", "run": "…", "pending": "·"}.get(status, "·")
+    return _GLYPHS.get(status, "·")
 
 
 def _git_uncommitted(repo: Path) -> int:
@@ -67,48 +68,49 @@ def _git_uncommitted(repo: Path) -> int:
         return 0
 
 
+def _format_fn_lines(runs: dict[str, dict[str, Any]]) -> list[str]:
+    if not runs:
+        return []
+    out = [f"  Functions ({len(runs)}/20):"]
+    for fn, info in runs.items():
+        mark = "✓" if info["passed"] else "✗"
+        warn = "  [!] drift signal (high retries)" if info["drift"] else ""
+        out.append(f"    {mark} {fn:<24} sent {info['sent']}x{warn}")
+    return out
+
+
 def _unit_summary_result(unit_dir: Path, repo: Path) -> dict[str, Any]:
     unit_rel = str(unit_dir.relative_to(repo))
     prod = status_io._scan_product(repo)
-    unit_obj = next((u for u in prod.get("units", []) if u["name"] == unit_dir.name), None)
-    stages = unit_obj.get("stages", []) if unit_obj else []
-    runs = status_io.read_unit_runs(unit_dir)
+    unit_obj = next((u for u in prod.get("units", []) if u["name"] == unit_dir.name), {})
+    stages = unit_obj.get("stages", [])
     ticks = " ".join(f"{s['key'].upper()}{_stage_glyph(s['status'])}" for s in stages)
-    lines = [f"  Pipeline : {ticks}  (lang={unit_obj.get('lang', '?')}, overall={unit_obj.get('overall', '?')})"] if unit_obj else []
-    if runs:
-        lines.append(f"  Functions ({len(runs)}/20):")
-        for fn, info in runs.items():
-            mark = "✓" if info["passed"] else "✗"
-            warn = "  [!] drift signal (high retries)" if info["drift"] else ""
-            lines.append(f"    {mark} {fn:<24} sent {info['sent']}x{warn}")
-    next_cmd = CS.compute_next_command(unit_rel, stages)
+    lines = [f"  Pipeline : {ticks}  (lang={unit_obj.get('lang', '?')}, overall={unit_obj.get('overall', '?')})"]
+    lines.extend(_format_fn_lines(status_io.read_unit_runs(unit_dir)))
     return {
         "command": "status", "target": unit_rel, "passed": True, "exit_code": 0,
-        "llm": "zero-LLM", "lines": lines, "next": next_cmd,
+        "llm": "zero-LLM", "lines": lines, "next": CS.compute_next_command(unit_rel, stages),
     }
+
+
+def _format_unit_row(repo: Path, unit: dict[str, Any]) -> str:
+    ticks = " ".join(f"{s['key'].upper()}{_stage_glyph(s['status'])}" for s in unit.get("stages", []))
+    runs = status_io.read_unit_runs(status_io.find_unit_dir(repo, unit["name"]))
+    high = [f"{fn}({info['sent']}x)" for fn, info in runs.items() if info["drift"]]
+    drift = f"  [drift: {', '.join(high)}]" if high else ""
+    return f"    - {unit['name']:<20} ({unit['lang']:<6})  {ticks}{drift}"
 
 
 def _repo_summary_result(repo: Path) -> dict[str, Any]:
     prod = status_io._scan_product(repo)
-    uncommitted = _git_uncommitted(repo)
-    lines = [f"  Repo  : {prod.get('name', repo.name)} | guard={prod.get('guard_status', '?')} | uncommitted={uncommitted}", "  Units :"]
-    first_todo = ""
-    for u in prod.get("units", []):
-        ticks = " ".join(f"{s['key'].upper()}{_stage_glyph(s['status'])}" for s in u.get("stages", []))
-        runs = status_io.read_unit_runs(status_io.find_unit_dir(repo, u["name"]))
-        high = [f"{fn}({info['sent']}x)" for fn, info in runs.items() if info["drift"]]
-        drift = f"  [drift: {', '.join(high)}]" if high else ""
-        lines.append(f"    - {u['name']:<20} ({u['lang']:<6})  {ticks}{drift}")
-        if not first_todo and u.get("overall") != "pass":
-            first_todo = u["name"]
-    if first_todo:
-        first_rel = str(status_io.find_unit_dir(repo, first_todo).relative_to(repo))
-        next_cmd = f"zhiyi status {first_rel}"
-    else:
-        next_cmd = "zhiyi verify ."
+    units = prod.get("units", [])
+    lines = [f"  Repo  : {prod.get('name', repo.name)} | guard={prod.get('guard_status', '?')} | uncommitted={_git_uncommitted(repo)}", "  Units :"]
+    lines.extend(_format_unit_row(repo, u) for u in units)
+    first_todo = next((u["name"] for u in units if u.get("overall") != "pass"), "")
+    next_cmd = f"zhiyi status {status_io.find_unit_dir(repo, first_todo).relative_to(repo)}" if first_todo else "zhiyi verify ."
     return {
         "command": "status", "target": prod.get("name", repo.name), "passed": True, "exit_code": 0,
-        "llm": "zero-LLM", "headline": f"{len(prod.get('units', []))} units tracked (use `--json` for full payload)",
+        "llm": "zero-LLM", "headline": f"{len(units)} units tracked (use `--json` for full payload)",
         "lines": lines, "next": next_cmd,
     }
 
@@ -119,55 +121,41 @@ def run_status_summary(target_str: str, as_json: bool) -> tuple[str, int]:
         res = {"command": "status", "target": target_str, "passed": False, "exit_code": 2, "owner": "ENV",
                "errors": [{"code": "PATH_NOT_FOUND", "message": f"Path does not exist: {target}"}]}
         return CC.render_result(res, as_json), 2
-    if (target / "spec.md").is_file() or (target / "原話.md").is_file():
-        res = _unit_summary_result(target, target.parent.parent)
-    else:
-        res = _repo_summary_result(target)
+    is_unit = (target / "spec.md").is_file() or (target / "原話.md").is_file()
+    res = _unit_summary_result(target, target.parent.parent) if is_unit else _repo_summary_result(target)
     norm = CC.normalize_result(res)
     return CC.render_result(norm, as_json), norm["exit_code"]
 
 
+def _resolve_setup_slot(preset: str, flags: dict[str, Any]) -> tuple[dict[str, Any] | None, str]:
+    try:
+        return zhiyi_models.build_slot({"preset": preset, "model": flags.get("model"), "url": flags.get("url")}), ""
+    except ValueError as exc:
+        return None, str(exc)
+
+
 def _apply_setup_config(preset: str, flags: dict[str, Any], as_json: bool) -> tuple[str, int]:
+    slot, err = _resolve_setup_slot(preset, flags)
+    if slot is None:
+        res = {"command": "setup", "passed": False, "exit_code": 2, "owner": "ENV",
+               "errors": [{"code": "INVALID_PRESET", "message": err}], "next": "zhiyi models"}
+        return CC.render_result(res, as_json), 2
     gate_on = flags.get("gate", "on") != "off"
     cfg_path = Path(flags["config"]).expanduser().resolve() if flags.get("config") else zhiyi_models.target_config_path()
-    try:
-        slot = zhiyi_models.build_slot({"preset": preset, "model": flags.get("model"), "url": flags.get("url")})
-    except ValueError as exc:
-        res = {"command": "setup", "passed": False, "exit_code": 2, "owner": "ENV",
-               "errors": [{"code": "INVALID_PRESET", "message": str(exc)}],
-               "next": "zhiyi models"}
-        return CC.render_result(res, as_json), 2
-
-    roles = list(zhiyi_models.ROLES) + (["gate"] if gate_on else [])
+    roles = list(zhiyi_models.ALL_ROLES if gate_on else zhiyi_models.ROLES)
     if flags.get("dry_run"):
-        lines = [
-            f"  [DRY-RUN] Would write {cfg_path}",
-            f"  Roles: {', '.join(roles)} -> {preset}",
-        ]
-        if as_json:
-            res = {"command": "setup", "passed": True, "exit_code": 0, "llm": "zero-LLM",
-                   "headline": "DRY-RUN setup plan (nothing written)", "lines": lines,
-                   "blind_spots": ["dry-run: zhiyi.toml not modified"], "next": f"zhiyi setup --preset {preset}"}
-            return CC.render_result(res, True), 0
-        return "\n".join([f"[PLAN] setup {preset} [dry-run]", *lines, f"Next: zhiyi setup --preset {preset}"]), 0
-
+        lines = [f"  [DRY-RUN] Would write {cfg_path}", f"  Roles: {', '.join(roles)} -> {preset}"]
+        return CF.format_dry_run_plan("setup", preset, lines, f"zhiyi setup --preset {preset}", as_json), 0
     cfg_path.parent.mkdir(parents=True, exist_ok=True)
-    zhiyi_models.write_slots(cfg_path, {r: slot for r in roles})
+    zhiyi_models.write_slots(cfg_path, dict.fromkeys(roles, slot))
     if flags.get("lang"):
         zhiyi_config.set_lang(str(flags["lang"]), target_path=cfg_path)
-    doc = zhiyi_doctor.run_doctor()
-    doc_summary = "PASS" if doc.get("ok") else "WARN/FAIL (run `zhiyi doctor`)"
-    lines = [
-        f"  Config file : {cfg_path}",
-        f"  Core roles  : architect, auditor, builder -> {preset}",
-        f"  Overall gate: {'enabled (' + preset + ')' if gate_on else 'skipped'}",
-        f"  Doctor check: {doc_summary}",
-    ]
-    next_cmd = "zhiyi status ." if doc.get("ok") else "zhiyi doctor"
-    res = {"command": "setup", "target": preset, "passed": True, "exit_code": 0, "llm": "zero-LLM",
-           "headline": f"Wrote {len(roles)} role slot(s) into {cfg_path.name}",
-           "lines": lines, "next": next_cmd}
+    res = CF.build_setup_result(preset, str(cfg_path), roles, gate_on, bool(zhiyi_doctor.run_doctor().get("ok")))
     return CC.render_result(res, as_json), 0
+
+
+def _join_or_none(items: list[str], sep: str = ", ") -> str:
+    return sep.join(items) if items else "none"
 
 
 def run_setup_command(parsed: dict[str, Any]) -> tuple[str, int]:
@@ -179,9 +167,9 @@ def run_setup_command(parsed: dict[str, Any]) -> tuple[str, int]:
     env = _detect_env()
     rec = "ollama" if (env["gpus"] or env["local_ports"]) else "claude-cli"
     lines = [
-        f"  Detected CLIs  : {', '.join(env['cli_tools']) or 'none'}",
-        f"  Detected GPUs  : {' | '.join(env['gpus']) or 'none'}",
-        f"  Local endpoints: {', '.join(env['local_ports']) or 'none'}",
+        f"  Detected CLIs  : {_join_or_none(env['cli_tools'])}",
+        f"  Detected GPUs  : {_join_or_none(env['gpus'], ' | ')}",
+        f"  Local endpoints: {_join_or_none(env['local_ports'])}",
         "  Path A (local AI) : connect local GPU/endpoint + optional cloud fallback",
         "  Path B (cloud)    : all roles on one provider (claude-cli | gemini-cli | codex-cli | deepseek)",
         "  Overall Auditor (`gate`): checks whole map (`gate map`) & cross-file diff (`gate diff`) with a cold read-only model.",
@@ -192,8 +180,7 @@ def run_setup_command(parsed: dict[str, Any]) -> tuple[str, int]:
     return CC.render_result(res, as_json), 0
 
 
-def _exec_gear_streaming(cmd_name: str, unit_dir: Path) -> tuple[int, str, str]:
-    """Run a single gear subprocess, streaming live progress to stderr."""
+def _exec_gear_streaming(cmd_name: str, unit_dir: Path) -> tuple[int, str]:
     print(f">>> [zhiyi run] {cmd_name} {unit_dir.name}", file=sys.stderr, flush=True)
     proc = subprocess.Popen(
         [sys.executable, "-m", "zhiyi.cli.main", cmd_name, str(unit_dir)],
@@ -206,12 +193,7 @@ def _exec_gear_streaming(cmd_name: str, unit_dir: Path) -> tuple[int, str, str]:
         sys.stderr.flush()
         captured.append(line.rstrip("\n"))
     proc.wait()
-    next_line = ""
-    for ln in reversed(captured):
-        if ln.strip().startswith("Next:"):
-            next_line = ln.strip().removeprefix("Next:").strip()
-            break
-    return proc.returncode, "\n".join(captured), next_line
+    return proc.returncode, "\n".join(captured)
 
 
 def _execute_gear_plan(unit_dir: Path, unit_rel: str, plan: dict[str, Any], as_json: bool) -> tuple[str, int]:
@@ -221,19 +203,11 @@ def _execute_gear_plan(unit_dir: Path, unit_rel: str, plan: dict[str, Any], as_j
         if step["action"] == "skip":
             lines.append(f"  ✓ {cmd_name:<14} [{step['llm']:<13}] -> skip (already passed)")
             continue
-        code, output, gear_next = _exec_gear_streaming(cmd_name, unit_dir)
-        human_stop = "[HUMAN_DECISION]" in output
-        if code != 0 or human_stop:
+        code, output = _exec_gear_streaming(cmd_name, unit_dir)
+        sig = CF.extract_gear_signal(output)
+        if code != 0 or sig["human_decision"]:
             brief = CV.summarize_subcmd_output(output, "")
-            owner = "MAINTAINER" if (cmd_name == "check-prep" or human_stop) else "ARCHITECT"
-            lines.append(f"  ✗ {cmd_name:<14} [{step['llm']:<13}] -> BLOCKED")
-            res = {
-                "command": "run", "target": unit_rel, "passed": False, "exit_code": 1,
-                "owner": owner, "llm": step["llm"],
-                "headline": f"Stopped fail-closed at `{cmd_name}`" + (" ([HUMAN_DECISION])" if human_stop else ""),
-                "lines": lines, "errors": [{"code": f"GEAR_{cmd_name.upper().replace('-', '_')}", "message": brief}],
-                "next": gear_next or f"zhiyi status {unit_rel}",
-            }
+            res = CF.build_gear_block_result(unit_rel, cmd_name, step["llm"], brief, sig["human_decision"], sig["next_line"], lines)
             return CC.render_result(res, as_json), 1
         lines.append(f"  ✓ {cmd_name:<14} [{step['llm']:<13}] -> passed")
     headline = f"Paused before `{plan['paused_before']}`" if plan["paused_before"] else "All planned gears passed"
@@ -242,113 +216,94 @@ def _execute_gear_plan(unit_dir: Path, unit_rel: str, plan: dict[str, Any], as_j
     return CC.render_result(res, as_json), 0
 
 
+def _format_plan_lines(steps: list[dict[str, Any]]) -> list[str]:
+    out: list[str] = []
+    for s in steps:
+        note = "  <-- pause" if s["pause"] else ""
+        out.append(f"    {_stage_glyph(s['status'])} {s['command']:<14} [{s['llm']:<13}] -> {s['action']}{note}")
+    return out
+
+
+def _resolve_unit_dir(pos: list[str]) -> tuple[Path | None, dict[str, Any] | None]:
+    if not pos:
+        return None, {"command": "run", "passed": False, "exit_code": 2, "owner": "ENV",
+                      "errors": [{"code": "MISSING_ARG", "message": "Expected <unit_dir>, e.g. `zhiyi run units/scope_core`"}],
+                      "next": "zhiyi status ."}
+    unit_dir = Path(pos[0]).resolve()
+    if not unit_dir.is_dir():
+        return None, {"command": "run", "target": pos[0], "passed": False, "exit_code": 2, "owner": "ENV",
+                      "errors": [{"code": "PATH_NOT_FOUND", "message": f"Unit directory not found: {unit_dir}"}]}
+    return unit_dir, None
+
+
 def run_gear_plan_command(parsed: dict[str, Any]) -> tuple[str, int]:
     flags = parsed.get("flags", {})
     as_json = bool(flags.get("json"))
-    pos = parsed.get("positionals", [])
-    if not pos:
-        res = {"command": "run", "passed": False, "exit_code": 2, "owner": "ENV",
-               "errors": [{"code": "MISSING_ARG", "message": "Expected <unit_dir>, e.g. `zhiyi run units/scope_core`"}],
-               "next": "zhiyi status ."}
-        return CC.render_result(res, as_json), 2
-    unit_dir = Path(pos[0]).resolve()
-    if not unit_dir.is_dir():
-        res = {"command": "run", "target": pos[0], "passed": False, "exit_code": 2, "owner": "ENV",
-               "errors": [{"code": "PATH_NOT_FOUND", "message": f"Unit directory not found: {unit_dir}"}]}
-        return CC.render_result(res, as_json), 2
+    unit_dir, err_res = _resolve_unit_dir(parsed.get("positionals", []))
+    if err_res is not None:
+        return CC.render_result(err_res, as_json), 2
+    assert unit_dir is not None
     repo = unit_dir.parent.parent
     unit_rel = str(unit_dir.relative_to(repo))
     prod = status_io._scan_product(repo)
-    unit_obj = next((u for u in prod.get("units", []) if u["name"] == unit_dir.name), None)
-    stages = unit_obj.get("stages", []) if unit_obj else []
-    plan = CS.plan_gear_run(unit_rel, stages, str(flags.get("stop_after", "")))
+    unit_obj = next((u for u in prod.get("units", []) if u["name"] == unit_dir.name), {})
+    plan = CS.plan_gear_run(unit_rel, unit_obj.get("stages", []), str(flags.get("stop_after", "")))
     if flags.get("dry_run"):
-        lines = [f"    {_stage_glyph(s['status'])} {s['command']:<14} [{s['llm']:<13}] -> {s['action']}" + ("  <-- pause" if s["pause"] else "") for s in plan["steps"]]
-        if as_json:
-            res = {"command": "run", "target": unit_rel, "passed": True, "exit_code": 0, "llm": "mixed",
-                   "headline": "DRY-RUN gear plan (no gears executed)", "lines": lines,
-                   "blind_spots": ["dry-run: no gears executed"], "next": plan["next_cmd"]}
-            return CC.render_result(res, True), 0
-        return "\n".join([f"[PLAN] run {unit_rel} [dry-run]", *lines, f"Next: {plan['next_cmd']}"]), 0
+        return CF.format_dry_run_plan("run", unit_rel, _format_plan_lines(plan["steps"]), plan["next_cmd"], as_json), 0
     return _execute_gear_plan(unit_dir, unit_rel, plan, as_json)
 
 
-def _run_verify_step(label: str, cmd: list[str]) -> tuple[bool, str]:
+def _run_verify_step(label: str, cmd: list[str]) -> dict[str, Any]:
     proc = subprocess.run(cmd, capture_output=True, text=True, timeout=30)
-    brief = CV.summarize_subcmd_output(proc.stdout, proc.stderr)
-    return proc.returncode == 0, brief
+    return {"label": label, "ok": proc.returncode == 0, "brief": CV.summarize_subcmd_output(proc.stdout, proc.stderr)}
 
 
-def _verify_dry_run(repo: Path, target_arg: str, no_llm: bool, stamp: bool, as_json: bool) -> tuple[str, int]:
+def _verify_dry_run_lines(target_arg: str, no_llm: bool, stamp: bool) -> list[str]:
+    gate_state = "SKIPPED (--no-llm)" if no_llm else "READY"
     lines = [
         f"  [DRY-RUN] Would run against {target_arg}:",
         "    Step 1 [zero-LLM] scope check",
         "    Step 2 [zero-LLM] check-repo (complexity_ratchet, zhiyienv, zhiyilink)",
         "    Step 3 [zero-LLM] audit-product (cross-unit contracts & E2E coverage)",
-        f"    Step 4 [LLM:gate] gate diff -> {'SKIPPED (--no-llm)' if no_llm else 'READY'}",
+        f"    Step 4 [LLM:gate] gate diff -> {gate_state}",
     ]
     if stamp:
         lines.append("    Step 5 [zero-LLM] product-review stamp -> ENABLED")
-    next_cmd = f"zhiyi verify {target_arg} --no-llm" if no_llm else f"zhiyi verify {target_arg}"
-    if as_json:
-        res = {"command": "verify", "target": repo.name, "passed": True, "exit_code": 0,
-               "llm": "zero-LLM", "headline": "DRY-RUN plan (no checks executed)",
-               "lines": lines, "blind_spots": ["dry-run: no checks executed"], "next": next_cmd}
-        return CC.render_result(res, as_json=True), 0
-    return "\n".join([f"[PLAN] verify {repo.name} [dry-run]", *lines, f"Next: {next_cmd}"]), 0
+    return lines
 
 
 def run_verify_command(parsed: dict[str, Any]) -> tuple[str, int]:
     flags = parsed.get("flags", {})
-    as_json = bool(flags.get("json"))
-    no_llm = bool(flags.get("no_llm"))
-    stamp = bool(flags.get("stamp"))
+    as_json, no_llm, stamp = bool(flags.get("json")), bool(flags.get("no_llm")), bool(flags.get("stamp"))
     pos = parsed.get("positionals", [])
     target_arg = pos[0] if pos else "."
     repo = Path(target_arg).resolve()
     if flags.get("dry_run"):
-        return _verify_dry_run(repo, target_arg, no_llm, stamp, as_json)
-
-    base_cmd = [sys.executable, "-m", "zhiyi.cli.main"]
-    steps = [
-        ("scope check", [*base_cmd, "scope", "check", "--repo", str(repo)]),
-        ("check-repo", [*base_cmd, "check-repo", str(repo)]),
-        ("audit-product", [*base_cmd, "audit-product", str(repo)]),
-    ]
-    lines: list[str] = []
-    errors: list[dict[str, str]] = []
-    all_ok = True
-    for label, cmd in steps:
-        ok, brief = _run_verify_step(label, cmd)
-        lines.append(f"  {'✓' if ok else '✗'} [zero-LLM] {label:<14} -> {brief}")
-        if not ok:
-            all_ok = False
-            code = "STEP_" + label.upper().replace(" ", "_").replace("-", "_")
-            errors.append({"code": code, "message": brief})
-    blind = ["semantic cross-file diff review skipped (--no-llm)"] if no_llm else []
-    next_cmd = f"zhiyi check-repo {target_arg}" if not all_ok else f"zhiyi gate diff {target_arg}"
-    res = {
-        "command": "verify", "target": repo.name, "passed": all_ok,
-        "exit_code": 0 if all_ok else 1, "owner": "" if all_ok else "MAINTAINER",
-        "llm": "zero-LLM" if no_llm else "mixed",
-        "headline": "All zero-LLM checks passed" if all_ok else "Blocked by deterministic pre-PR check(s)",
-        "lines": lines, "errors": errors, "blind_spots": blind, "next": next_cmd,
-    }
-    return CC.render_result(res, as_json), (0 if all_ok else 1)
+        next_cmd = f"zhiyi verify {target_arg} --no-llm" if no_llm else f"zhiyi verify {target_arg}"
+        return CF.format_dry_run_plan("verify", repo.name, _verify_dry_run_lines(target_arg, no_llm, stamp), next_cmd, as_json), 0
+    base = [sys.executable, "-m", "zhiyi.cli.main"]
+    specs = [("scope check", [*base, "scope", "check", "--repo", str(repo)]),
+             ("check-repo", [*base, "check-repo", str(repo)]),
+             ("audit-product", [*base, "audit-product", str(repo)])]
+    step_results = [_run_verify_step(label, cmd) for label, cmd in specs]
+    res = CF.build_verify_result(repo.name, target_arg, step_results, no_llm)
+    return CC.render_result(res, as_json), res["exit_code"]
 
 
 def render_gate_json(cmd: str, target: str, ok: bool, output: str, owner: str = "") -> tuple[str, int]:
-    errs = [] if ok else [{"code": "GATE_BLOCKED", "message": output.splitlines()[0] if output else "Gate blocked"}]
-    res = {
-        "command": cmd, "target": target, "passed": ok, "exit_code": 0 if ok else 1,
-        "owner": owner, "llm": "LLM" if cmd in ("audit", "build-unit") else "zero-LLM",
-        "headline": output.splitlines()[0] if output else "", "errors": errs,
-    }
-    return CC.render_result(res, as_json=True), (0 if ok else 1)
+    first = output.splitlines()[0] if output else ""
+    errs = [] if ok else [{"code": "GATE_BLOCKED", "message": first or "Gate blocked"}]
+    llm = "LLM" if cmd in ("audit", "build-unit") else "zero-LLM"
+    code = 0 if ok else 1
+    res = {"command": cmd, "target": target, "passed": ok, "exit_code": code, "owner": owner, "llm": llm, "headline": first, "errors": errs}
+    return CC.render_result(res, as_json=True), code
+
+
+_V2_HANDLERS = {"setup": run_setup_command, "run": run_gear_plan_command, "verify": run_verify_command}
 
 
 def dispatch_v2(argv: list[str]) -> tuple[str, int] | None:
-    if not argv or argv[0] not in V2_COMMANDS:
+    if not argv or argv[0] not in _V2_HANDLERS:
         return None
     parsed = CC.parse_cli_argv(argv, list(V2_COMMANDS), VALUE_FLAGS)
     if parsed["action"] == "help":
@@ -357,9 +312,4 @@ def dispatch_v2(argv: list[str]) -> tuple[str, int] | None:
         res = {"command": parsed["command"], "passed": False, "exit_code": 2, "owner": "ENV",
                "errors": [{"code": "USAGE_ERROR", "message": parsed["error"]}]}
         return CC.render_result(res, "--json" in argv), 2
-    cmd = parsed["command"]
-    if cmd == "setup":
-        return run_setup_command(parsed)
-    if cmd == "run":
-        return run_gear_plan_command(parsed)
-    return run_verify_command(parsed)
+    return _V2_HANDLERS[parsed["command"]](parsed)

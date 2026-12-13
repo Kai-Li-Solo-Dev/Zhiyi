@@ -1,0 +1,21 @@
+task = {
+    "def": 'def build_setup_result(preset, cfg_path, roles, gate_on, doctor_ok)',
+    "gets": '`preset: str`、`cfg_path: str`、`roles: list[str]`、`gate_on: bool`、`doctor_ok: bool`',
+    "returns": '`dict`（setup 的 `CommandResult`）',
+    "example": '`build_setup_result("balanced", "zhiyi.toml", ["architect", "auditor", "builder"], True, True)` -> `{"command": "setup", "target": "balanced", "passed": True, "exit_code": 0, "llm": "zero-LLM", "headline": "Wrote 3 role slot(s) into zhiyi.toml", "lines": ["  Config file : zhiyi.toml", "  Core roles  : architect, auditor, builder -> balanced", "  Overall gate: enabled (balanced)", "  Doctor check: PASS"], "next": "zhiyi status ."}`；`build_setup_result("p", "c.toml", ["architect"], False, False)` -> gate_line `"skipped"`、doc_summary `"WARN/FAIL (run `zhiyi doctor`)"`、next `"zhiyi doctor"`、headline `"Wrote 1 role slot(s) into zhiyi.toml"`。',
+    "called_by": 'format_dry_run_plan',
+}
+
+must_do = [
+    {"what": '令 `doc_summary = "PASS" if doctor_ok else "WARN/FAIL (run `zhiyi doctor`)"`'},
+    {"what": '令 `gate_line = f"enabled ({preset})" if gate_on else "skipped"`'},
+    {"what": '令 `lines = [f"  Config file : {cfg_path}", f"  Core roles  : architect, auditor, builder -> {preset}", f"  Overall gate: {gate_line}", f"  Doctor check: {doc_summary}"]`'},
+    {"what": '令 `next_cmd = "zhiyi status ." if doctor_ok else "zhiyi doctor"`'},
+    {"what": '回傳 `{"command": "setup", "target": preset, "passed": True, "exit_code": 0, "llm": "zero-LLM", "headline": f"Wrote {len(roles)} role slot(s) into zhiyi.toml", "lines": lines, "next": next_cmd}`。'},
+]
+
+terms = {
+    "scope": 'Imports from import.txt are already in scope | Exact import.txt lines: import json. Write ONLY the function definition; do NOT run code at top level; NO docstrings, NO extra comments, and do NOT invent filters/conditions not in must_do.',
+}
+
+# job: write the Python function in task. Do each item in must_do.

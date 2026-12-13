@@ -1,0 +1,21 @@
+task = {
+    "def": 'def extract_gear_signal(output)',
+    "gets": '`output: str | None | any`（gear 串流輸出文字；可能 None 或非字串）',
+    "returns": '`dict`，鍵為 `next_line`（str）與 `human_decision`（bool）',
+    "example": r'`extract_gear_signal("foo\nNext: zhiyi run u1\nbar")` -> `{"next_line": "zhiyi run u1", "human_decision": False}`；`extract_gear_signal("Next: a\nNext: b")` -> `{"next_line": "b", "human_decision": False}`；`extract_gear_signal("[HUMAN_DECISION] pick one")` -> `{"next_line": "", "human_decision": True}`；`extract_gear_signal(None)` -> `{"next_line": "", "human_decision": False}`。',
+    "called_by": 'build_gear_block_result',
+}
+
+must_do = [
+    {"what": '若 `not isinstance(output, str)` 則直接回傳 `{"next_line": "", "human_decision": False}`'},
+    {"what": '令 `human_decision = "[HUMAN_DECISION]" in output`'},
+    {"what": '令 `next_line = ""`'},
+    {"what": '用 `for line in reversed(output.splitlines())` 反向掃描，對每行取 `stripped = line.strip()`，若 `stripped.startswith("Next:")` 則令 `next_line = stripped[len("Next:"):].strip()` 並 `break`（只取反向遇到的第一條）'},
+    {"what": '回傳 `{"next_line": next_line, "human_decision": human_decision}`。'},
+]
+
+terms = {
+    "scope": 'Imports from import.txt are already in scope | Exact import.txt lines: import json. Write ONLY the function definition; do NOT run code at top level; NO docstrings, NO extra comments, and do NOT invent filters/conditions not in must_do.',
+}
+
+# job: write the Python function in task. Do each item in must_do.

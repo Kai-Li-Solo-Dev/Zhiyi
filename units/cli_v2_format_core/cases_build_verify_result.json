@@ -1,0 +1,197 @@
+{
+ "函式": "build_verify_result",
+ "題": [
+  {
+   "名字": "all_ok_no_llm_true",
+   "reqs": [
+    3
+   ],
+   "參數": [
+    "repo",
+    ".",
+    [
+     {
+      "label": "scope check",
+      "ok": true,
+      "brief": "ok"
+     }
+    ],
+    true
+   ],
+   "預期": {
+    "command": "verify",
+    "target": "repo",
+    "passed": true,
+    "exit_code": 0,
+    "owner": "",
+    "llm": "zero-LLM",
+    "headline": "All zero-LLM checks passed",
+    "lines": [
+     "  ✓ [zero-LLM] scope check    -> ok"
+    ],
+    "errors": [],
+    "blind_spots": [
+     "semantic cross-file diff review skipped (--no-llm)"
+    ],
+    "next": "zhiyi gate diff ."
+   }
+  },
+  {
+   "名字": "blocked_no_llm_false",
+   "reqs": [
+    3
+   ],
+   "參數": [
+    "repo",
+    "src",
+    [
+     {
+      "label": "check-repo",
+      "ok": false,
+      "brief": "dirty"
+     }
+    ],
+    false
+   ],
+   "預期": {
+    "command": "verify",
+    "target": "repo",
+    "passed": false,
+    "exit_code": 1,
+    "owner": "MAINTAINER",
+    "llm": "mixed",
+    "headline": "Blocked by deterministic pre-PR check(s)",
+    "lines": [
+     "  ✗ [zero-LLM] check-repo     -> dirty"
+    ],
+    "errors": [
+     {
+      "code": "STEP_CHECK_REPO",
+      "message": "dirty"
+     }
+    ],
+    "blind_spots": [],
+    "next": "zhiyi check-repo src"
+   }
+  },
+  {
+   "名字": "empty_steps_all_ok_no_llm_false",
+   "reqs": [
+    3
+   ],
+   "參數": [
+    "r",
+    ".",
+    [],
+    false
+   ],
+   "預期": {
+    "command": "verify",
+    "target": "r",
+    "passed": true,
+    "exit_code": 0,
+    "owner": "",
+    "llm": "mixed",
+    "headline": "All zero-LLM checks passed",
+    "lines": [],
+    "errors": [],
+    "blind_spots": [],
+    "next": "zhiyi gate diff ."
+   }
+  },
+  {
+   "名字": "multiple_steps_mixed_no_llm_true",
+   "reqs": [
+    3
+   ],
+   "參數": [
+    "r",
+    ".",
+    [
+     {
+      "label": "scope check",
+      "ok": true,
+      "brief": "ok"
+     },
+     {
+      "label": "check-repo",
+      "ok": false,
+      "brief": "dirty"
+     },
+     {
+      "label": "lint",
+      "ok": false,
+      "brief": "warn"
+     }
+    ],
+    true
+   ],
+   "預期": {
+    "command": "verify",
+    "target": "r",
+    "passed": false,
+    "exit_code": 1,
+    "owner": "MAINTAINER",
+    "llm": "zero-LLM",
+    "headline": "Blocked by deterministic pre-PR check(s)",
+    "lines": [
+     "  ✓ [zero-LLM] scope check    -> ok",
+     "  ✗ [zero-LLM] check-repo     -> dirty",
+     "  ✗ [zero-LLM] lint           -> warn"
+    ],
+    "errors": [
+     {
+      "code": "STEP_CHECK_REPO",
+      "message": "dirty"
+     },
+     {
+      "code": "STEP_LINT",
+      "message": "warn"
+     }
+    ],
+    "blind_spots": [
+     "semantic cross-file diff review skipped (--no-llm)"
+    ],
+    "next": "zhiyi check-repo ."
+   }
+  },
+  {
+   "名字": "label_with_space_and_dash_code_normalization",
+   "reqs": [
+    3
+   ],
+   "參數": [
+    "r",
+    ".",
+    [
+     {
+      "label": "my-check test",
+      "ok": false,
+      "brief": "x"
+     }
+    ],
+    false
+   ],
+   "預期": {
+    "command": "verify",
+    "target": "r",
+    "passed": false,
+    "exit_code": 1,
+    "owner": "MAINTAINER",
+    "llm": "mixed",
+    "headline": "Blocked by deterministic pre-PR check(s)",
+    "lines": [
+     "  ✗ [zero-LLM] my-check test  -> x"
+    ],
+    "errors": [
+     {
+      "code": "STEP_MY_CHECK_TEST",
+      "message": "x"
+     }
+    ],
+    "blind_spots": [],
+    "next": "zhiyi check-repo ."
+   }
+  }
+ ]
+}

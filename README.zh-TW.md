@@ -25,13 +25,15 @@ Claude Code、Cursor、Codex、Antigravity、OpenCode，或任何能執行 CLI �
 | 產品 | 簡介 | 規模與產線 API 費用 | 連結 |
 |---|---|---|---|
 | **Zhiyilink**（`v0.2.3`） | 零 LLM 的規格 ↔ 程式碼漂移檢查工具（Rust，Apache-2.0） | 7 單元 · 105 函式 · 約 3.4k 行 · 4 Cargo 依賴 · 約 $2.51 | [GitHub](https://github.com/Kai-Li-Solo-Dev/Zhiyilink) · [PyPI](https://pypi.org/project/zhiyilink/) |
-| **Zhiyienv**（`v0.3.0`） | 零 LLM、失敗即停的環境變數與部署設定檢查工具（Python，Apache-2.0） | 9 單元 · 327 函式 · 約 4.2k 行 · 0 執行期依賴 · 1,584 案例 · 約 $3.83 | [GitHub](https://github.com/Kai-Li-Solo-Dev/Zhiyienv) · [PyPI](https://pypi.org/project/zhiyienv/) |
+| **Zhiyienv**（`v0.3.1`） | 零 LLM、失敗即停的環境變數與部署設定檢查工具（Python，Apache-2.0） | 9 單元 · 327 函式 · 約 4.2k 行 · 0 執行期依賴 · 1,584 案例 · 約 $3.83 | [GitHub](https://github.com/Kai-Li-Solo-Dev/Zhiyienv) · [PyPI](https://pypi.org/project/zhiyienv/) |
+| **Zhiyimail**（`v0.1.0`） | 失敗即停的本地 Gmail/IMAP 安全層，供人類與 AI 代理使用（Rust 核心 + Python CLI，Apache-2.0） | 7 單元（2 Rust + 5 Python）· 122 函式 · 約 2.2k 行 · 0 核心依賴 · 26/26 E2E · 約 $2–3 | [GitHub](https://github.com/Kai-Li-Solo-Dev/Zhiyimail) |
 
-- **兩個工具，各 1–2 天，AI 總支出約 $25**（產線 API 約 $6.35 + Maintainer 額度約 $19，不含人類時間）。修掉 Zhiyienv 4 個漏報只淨增約 39 行、0 新依賴。
+- **一週內做出三個工具，AI 總支出約 $35–36**（產線 API 約 $9 + Maintainer 訂閱額度分攤約 $27，不含人類時間）。修掉 Zhiyienv 4 個漏報只淨增約 39 行、0 新依賴。
+- **先用 Prototype 找邊界，不對勁就提早停損。**在 Zhiyimail 上拿 18 萬封真信跑完 prototype 後，發現「歷史存量 vs. 未來流量」的限制與殘餘人工過大，因而改定位為 AI 代理的本地郵件安全層並在此停手。[Prototype 邊界指南](docs/prototype-boundary.zh-TW.md)
 - **人來切，關卡來守。**重建最複雜的函式（複雜度 59）時，人擋下 AI 鎖住舊行為；關卡守住這一刀，最後降到 4。[紀錄](docs/case-studies/two-maintainers.md)
 - **程式碼更小，跑得更慢。**無人介入 benchmark：通過 152–154／154（單純代理：153–154），程式碼只有四分之一到三分之一，代價約 3 倍 token、4 倍時間。[表格](benchmarks/README.zh-TW.md)
 - **角色合不合，比模型強不強重要。**全用 Claude：檢查角色抓到真缺口，產出角色把規格寫太重。[詳細](docs/models.zh-TW.md)
-- **還沒證明：**十萬行以上、別人能重現、比手動快、長期可維護性。
+- **還沒證明：**十萬行以上、人類實際投入時數量化、別人能重現、比手動快、長期可維護性。
 
 ---
 
@@ -94,7 +96,7 @@ Zhiyi 假設迴圈裡的人具備**從根本拆解結構的批判性思考**（�
 
 ## 現況與已知缺口
 
-Zhiyi 目前是 **v0.1**：benchmark 仍偏薄（一次性建置、無人類參與、每組 1–2 輪，尚未做修改需求 benchmark）、偏離仍靠你喊停，且 `zhiyi/` 自己還有 41 個函式超過複雜度 10，目前由 CI 棘輪（[#30](https://github.com/Kai-Li-Solo-Dev/Zhiyi/issues/30)）擋住變差。歡迎開 issue 或重現 benchmark。
+Zhiyi 目前是 **v0.1**：benchmark 仍偏薄（一次性建置、無人類參與、每組 1–2 輪，尚未做修改需求 benchmark）、偏離仍靠你喊停，且 `zhiyi/` 自己還有 37 個函式超過複雜度 10，目前由 CI 棘輪（[#30](https://github.com/Kai-Li-Solo-Dev/Zhiyi/issues/30)）擋住變差。歡迎開 issue 或重現 benchmark。
 
 ---
 
@@ -104,8 +106,8 @@ Zhiyi 目前是 **v0.1**：benchmark 仍偏薄（一次性建置、無人類參�
 |---|---|---|
 | [快速上手](docs/quickstart.zh-TW.md) | [產線規格與複雜度上限](docs/pipeline-spec.zh-TW.md) | [Benchmark](benchmarks/README.zh-TW.md) |
 | [日常使用](docs/using-zhiyi.zh-TW.md) | [模型槽位與成本](docs/models.zh-TW.md) | [兩個 Maintainer（precheck_all）](docs/case-studies/two-maintainers.md) |
-| [範例](examples/README.zh-TW.md) | [`zhiyi/` 原始碼地圖](docs/harness-map.zh-TW.md) | [全雲端重建 `bill-split`](docs/case-studies/cloud-run-bill-split.zh-TW.md) |
-| [和 Spec Kit、Kiro、Tessl 的比較](docs/comparison.zh-TW.md) | [為什麼做 Zhiyi](docs/origin-story.zh-TW.md) | [`dogfood-precheck`](examples/dogfood-precheck/CASE_STUDY.md) · [`scope_core`](units/scope_core/CASE_STUDY.md) |
+| [畫結構圖之前：Prototype 邊界指南](docs/prototype-boundary.zh-TW.md) | [`zhiyi/` 原始碼地圖](docs/harness-map.zh-TW.md) | [全雲端重建 `bill-split`](docs/case-studies/cloud-run-bill-split.zh-TW.md) |
+| [範例](examples/README.zh-TW.md) · [比較](docs/comparison.zh-TW.md) | [為什麼做 Zhiyi](docs/origin-story.zh-TW.md) | [`dogfood-precheck`](examples/dogfood-precheck/CASE_STUDY.md) · [`scope_core`](units/scope_core/CASE_STUDY.md) |
 
 ---
 

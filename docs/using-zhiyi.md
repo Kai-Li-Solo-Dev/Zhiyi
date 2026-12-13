@@ -44,6 +44,8 @@ Zhiyi is not for trying ideas quickly. Build the first version as a prototype, t
 
 **Example:** Zhiyilink started as a small, rough Python prototype (v0.1). Once the direction was clear, it was thought through and written up as a structure map, then rebuilt with Zhiyi as 7 Rust units (v0.2). When v0.2.2 found that brace matching in Rust functions was wrong, the problem traced straight to the `readers_rust` unit. Adding one function, `rust_line_braces`, and its test cases fixed it, and no other unit had to change.
 
+> **Practical guide:** How to test real-data limits with a 4-box `YES / NO / UNDECIDED / STOP CHECK` sheet—and when to re-scope or stop instead of building: [Prototype Before the Map](prototype-boundary.md).
+
 ## The right way to use it
 
 1. **Go back and forth with the Maintainer on the map before any code exists.** Ask why different reference products are structured differently, which parts actually fit your needs, and what each unit must and must not do. The quality of this conversation sets the ceiling of the product.

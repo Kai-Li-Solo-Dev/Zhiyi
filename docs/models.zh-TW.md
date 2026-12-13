@@ -16,15 +16,27 @@
 
 ## 切換模型（`zhiyi models`）
 
-不用手動編輯 `[models.*]` 表格：
+不用手動編輯 `[models.*]` 表格。直接執行 `zhiyi models use <預設>`（不加 `--slot`）會一次切換**全部三個產線角色**（`architect`、`auditor`、`builder`）；加上 `--slot all` 則連選用的 Overall Auditor（`gate`）一起設定。
+
+### 全雲端一鍵預設
+
+| 目標 | 指令 | 認證方式 |
+|---|---|---|
+| **全 Claude**（訂閱制 CLI） | `zhiyi models use claude-cli` | Claude Code 訂閱（不需 API Key） |
+| **全 Claude**（經 OpenRouter API） | `zhiyi models use openrouter --model anthropic/<claude-model>` | `export OPENROUTER_API_KEY=...` |
+| **全 Gemini**（訂閱制 CLI） | `zhiyi models use gemini-cli` | Gemini CLI 登入（不需 API Key） |
+| **全 Gemini**（Google API） | `zhiyi models use gemini --model <gemini-model>` | `export GEMINI_API_KEY=...` |
+| **全 Grok**（xAI API） | `zhiyi models use xai --model <grok-model>` | `export XAI_API_KEY=...` |
+| **全 OpenAI**（API／Codex CLI） | `zhiyi models use openai --model <gpt-model>` 或 `zhiyi models use codex-cli` | `export OPENAI_API_KEY=...`／Codex 登入 |
+| **全 DeepSeek**（API） | `zhiyi models use deepseek` | `export DEEPSEEK_API_KEY=...` |
+| **任選雲端模型**（OpenRouter） | `zhiyi models use openrouter --model <vendor/model>` | `export OPENROUTER_API_KEY=...` |
 
 ```bash
 zhiyi models                                        # 每個角色用什麼、能不能用
-zhiyi models use claude-cli                         # architect、auditor、builder -> `claude -p`
-zhiyi models use openai --model <模型名>             # 三個都換成 OpenAI（再 export OPENAI_API_KEY）
+zhiyi models use claude-cli --slot all              # architect、auditor、builder 連同 gate -> `claude -p`
 zhiyi models use ollama --model <模型名> --slot builder   # 只把 Builder 換成本機 Ollama
 zhiyi models use custom --url <https://.../v1/chat/completions> --model <模型名> --key-env MY_KEY
-zhiyi models use claude-cli --slot gate             # 選用的 Overall Auditor（整體審查）
+zhiyi models use claude-cli --slot gate             # 只設選用的 Overall Auditor（整體審查）
 ```
 
 每個角色都可以用不同家。用 `--slot` 一個一個設，或用 `角色=預設[:模型]` 一行設完：
@@ -37,9 +49,9 @@ zhiyi models use architect=deepseek builder=ollama:qwen3 auditor=gemini-cli gate
 寫入前會先檢查每一個角色，任何一項有錯就什麼都不改。要用 `--url` / `--key-env` 請用單一角色寫法。
 slot 有指定 key（`api_key_env`）時，只會用那個 key，不會拿別家的 key。
 
-預設：`claude-cli`、`codex-cli`、`gemini-cli`（不需 API Key）、`deepseek`、`openai`、`openrouter`、`ollama`、
-`custom`。`--slot` 可填以逗號分隔的 `architect,auditor,builder,gate`（預設為前三個）。只會改寫要切換的表格，
-其他設定和註解都保留，舊檔留成 `zhiyi.toml.bak`。這樣設定的 Builder，會被 `mode.txt` 寫
+預設：`claude-cli`、`codex-cli`、`gemini-cli`（不需 API Key）、`deepseek`、`openai`、`gemini`、`xai`、`openrouter`、
+`ollama`、`custom`。`--slot` 可填以逗號分隔的 `architect,auditor,builder,gate`，或填 `all`（預設為前三個）。
+只會改寫要切換的表格，其他設定和註解都保留，舊檔留成 `zhiyi.toml.bak`。這樣設定的 Builder，會被 `mode.txt` 寫
 `writer: deepseek` 或 `writer: config` 的單元使用。本頁其餘部分說明這些預設實際寫入什麼。
 
 ## Slot 模式

@@ -1,9 +1,16 @@
 # Zhiyi Configuration Example (copy to ./zhiyi.toml or ~/.config/zhiyi/zhiyi.toml)
 #
 # Standard Mode (Full Cloud, 0 GPU):
-#   Fill in your OpenAI-compatible endpoints & set DEEPSEEK_API_KEY (or OPENAI_API_KEY).
-#   Run `zhiyi doctor` to verify all slots before starting.
-#   Easiest: don't edit [models.*] by hand, run `zhiyi models use <preset>` (list: `zhiyi models`).
+#   Easiest: don't edit [models.*] by hand — preset all pipeline roles (architect, auditor, builder) in one line
+#   (add `--slot all` to also set the optional Overall Auditor `[models.gate]`):
+#     All Claude (subscription CLI, no API key):  zhiyi models use claude-cli
+#     All Gemini (subscription CLI, no API key):  zhiyi models use gemini-cli
+#     All Gemini (API, export GEMINI_API_KEY):    zhiyi models use gemini --model <gemini-model>
+#     All Grok   (API, export XAI_API_KEY):       zhiyi models use xai --model <grok-model>
+#     All OpenAI (API, export OPENAI_API_KEY):    zhiyi models use openai --model <gpt-model>
+#     All DeepSeek (export DEEPSEEK_API_KEY):     zhiyi models use deepseek
+#     Any cloud model via OpenRouter:             zhiyi models use openrouter --model <vendor/model>
+#   List all presets & current status: `zhiyi models`. Verify setup: `zhiyi doctor`.
 
 [zhiyi]
 lang = "en"                     # "en" (English) or "zh-TW" (繁體中文)

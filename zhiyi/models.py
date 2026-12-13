@@ -42,6 +42,11 @@ PRESETS: dict[str, dict[str, Any]] = {
                  "key_env": "DEEPSEEK_API_KEY", "about": ("DeepSeek API", "DeepSeek API")},
     "openai": {"kind": "api", "url": "https://api.openai.com/v1/chat/completions", "model": None,
                "key_env": "OPENAI_API_KEY", "about": ("OpenAI API (needs --model)", "OpenAI API（需加 --model）")},
+    "gemini": {"kind": "api", "url": "https://generativelanguage.googleapis.com/v1beta/openai/chat/completions",
+               "model": None, "key_env": "GEMINI_API_KEY",
+               "about": ("Google Gemini API (needs --model)", "Google Gemini API（需加 --model）")},
+    "xai": {"kind": "api", "url": "https://api.x.ai/v1/chat/completions", "model": None, "key_env": "XAI_API_KEY",
+            "about": ("xAI Grok API (needs --model)", "xAI Grok API（需加 --model）")},
     "openrouter": {"kind": "api", "url": "https://openrouter.ai/api/v1/chat/completions", "model": None,
                    "key_env": "OPENROUTER_API_KEY",
                    "about": ("OpenRouter, any hosted model (needs --model)", "OpenRouter，可選各家模型（需加 --model）")},
@@ -81,14 +86,16 @@ def parse_use_args(parts: list[str]) -> dict[str, Any]:
 
 
 def pick_roles(raw: str | None) -> list[str]:
-    """`--slot architect,builder` -> those roles; empty -> the three pipeline roles."""
+    """`--slot architect,builder` -> those roles; `all` -> all four including gate; empty -> the three pipeline roles."""
     if not raw:
         return list(ROLES)
+    if raw.strip().lower() == "all":
+        return list(ALL_ROLES)
     names = [s.strip().lower() for s in raw.split(",") if s.strip()]
     bad = [n for n in names if n not in ALL_ROLES]
     if bad or not names:
-        raise ValueError(_m(f"Unknown role: {', '.join(bad) or raw!r} (choose from: {', '.join(ALL_ROLES)})",
-                            f"沒有這個角色：{', '.join(bad) or raw!r}（可選：{', '.join(ALL_ROLES)}）"))
+        raise ValueError(_m(f"Unknown role: {', '.join(bad) or raw!r} (choose from: {', '.join(ALL_ROLES)}, all)",
+                            f"沒有這個角色：{', '.join(bad) or raw!r}（可選：{', '.join(ALL_ROLES)}、all）"))
     return names
 
 
@@ -231,14 +238,19 @@ def show() -> str:
     lines += ["", _m("Presets:", "可用預設：")]
     for name, preset in PRESETS.items():
         lines.append(f"  {name:<11} {_m(*preset['about'])}")
-    lines += ["", _m("Switch:", "切換："),
-              "  zhiyi models use claude-cli",
-              "  zhiyi models use openai --model <model-name>",
-              "  zhiyi models use ollama --model <model-name> --slot builder",
+    lines += ["", _m("Switch all pipeline roles (architect, auditor, builder; add --slot all to include gate):",
+                     "一次切換全部產線角色（architect、auditor、builder；加 --slot all 連 gate 一起設）："),
+              "  zhiyi models use claude-cli                                  # all Claude (subscription CLI)",
+              "  zhiyi models use gemini-cli                                  # all Gemini (subscription CLI)",
+              "  zhiyi models use xai --model <grok-model>                    # all Grok (XAI_API_KEY)",
+              "  zhiyi models use gemini --model <gemini-model>               # all Gemini API (GEMINI_API_KEY)",
+              "  zhiyi models use openrouter --model <provider/model>         # any cloud model via OpenRouter",
+              "  zhiyi models use openai --model <model-name>                 # all OpenAI (OPENAI_API_KEY)",
               "  zhiyi models use custom --url <https://.../v1/chat/completions> --model <name> --key-env MY_KEY",
-              "  zhiyi models use architect=deepseek builder=ollama:<model> auditor=gemini-cli gate=claude-cli",
-              _m("  --slot defaults to architect,auditor,builder; add gate with --slot gate.",
-                 "  --slot 預設為 architect,auditor,builder；要設 gate 請加 --slot gate。")]
+              "",
+              _m("Switch one role or mix providers:", "切換單一角色或各角色混搭："),
+              "  zhiyi models use ollama --model <model-name> --slot builder",
+              "  zhiyi models use architect=deepseek builder=ollama:<model> auditor=gemini-cli gate=claude-cli"]
     return "\n".join(lines)
 
 

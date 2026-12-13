@@ -70,11 +70,16 @@ pip install -e ".[dev]"
 mkdir -p ~/.config/zhiyi ~/.local/share/zhiyi
 cp zhiyi.toml.example ~/.config/zhiyi/zhiyi.toml
 
-zhiyi models use claude-cli             # or codex-cli, gemini-cli, deepseek, ollama, …
-zhiyi doctor                            # check your setup
+# Preset all pipeline roles at once (architect, auditor, builder; add `--slot all` to include `gate`):
+zhiyi models use claude-cli                        # all Claude (subscription CLI, no API key)
+# zhiyi models use gemini-cli                      # all Gemini (subscription CLI, no API key)
+# zhiyi models use gemini --model <gemini-model>   # all Gemini API (export GEMINI_API_KEY)
+# zhiyi models use xai --model <grok-model>        # all Grok (export XAI_API_KEY)
+# zhiyi models use openrouter --model <vendor/id>  # any cloud model (Claude / Gemini / Grok / …)
+zhiyi doctor                                       # check your setup
 ```
 
-First unit: [`docs/quickstart.md`](docs/quickstart.md). All presets and per-role models: [`docs/models.md`](docs/models.md).
+First unit: [`docs/quickstart.md`](docs/quickstart.md). All-cloud presets and per-role models: [`docs/models.md`](docs/models.md).
 
 ---
 

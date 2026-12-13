@@ -20,7 +20,7 @@ def cfg(tmp_path, monkeypatch):
     shutil.copyfile(REPO / "zhiyi.toml.example", path)
     monkeypatch.setenv("ZHIYI_CONFIG", str(path))
     monkeypatch.setenv("ZHIYI_LANG", "en")
-    for var in ("DEEPSEEK_API_KEY", "OPENAI_API_KEY", "OPENROUTER_API_KEY",
+    for var in ("DEEPSEEK_API_KEY", "OPENAI_API_KEY", "OPENROUTER_API_KEY", "GEMINI_API_KEY", "XAI_API_KEY",
                 "ZHIYI_ARCHITECT_API_KEY", "ZHIYI_AUDITOR_API_KEY", "ZHIYI_BUILDER_API_KEY", "ZHIYI_GATE_API_KEY"):
         monkeypatch.delenv(var, raising=False)
     monkeypatch.setenv("HOME", str(tmp_path))   # no ~/.config/openrouter/key fallback
@@ -54,6 +54,26 @@ def test_use_api_preset_with_model_slot_and_key_hint(cfg):
         assert models[role] == {"mode": "cloud", "url": "https://api.openai.com/v1/chat/completions",
                                 "model": "some-model", "api_key_env": "OPENAI_API_KEY"}
     assert models["architect"]["model"] == "deepseek-chat"
+
+
+def test_xai_gemini_presets_and_slot_all(cfg):
+    out = M.run("use xai --model grok-3 --slot all")
+    assert "architect, auditor, builder, gate -> xai" in out
+    assert "Still to do: export XAI_API_KEY" in out
+    models = _models(cfg)
+    for role in M.ALL_ROLES:
+        assert models[role] == {"mode": "cloud", "url": "https://api.x.ai/v1/chat/completions",
+                                "model": "grok-3", "api_key_env": "XAI_API_KEY"}
+    out = M.run("use gemini --model gemini-2.5-pro")
+    assert "Still to do: export GEMINI_API_KEY" in out
+    models = _models(cfg)
+    for role in M.ROLES:
+        assert models[role] == {"mode": "cloud",
+                                "url": "https://generativelanguage.googleapis.com/v1beta/openai/chat/completions",
+                                "model": "gemini-2.5-pro", "api_key_env": "GEMINI_API_KEY"}
+    assert models["gate"]["api_key_env"] == "XAI_API_KEY"   # untouched without --slot all
+    with pytest.raises(ValueError, match="One role per item"):
+        M.run("use all=claude-cli")
 
 
 def test_custom_and_ollama_need_their_values_and_fail_closed(cfg):

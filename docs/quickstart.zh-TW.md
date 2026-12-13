@@ -16,13 +16,15 @@ cp zhiyi.toml.example ~/.config/zhiyi/zhiyi.toml
 zhiyi lang zh-TW                        # 切換為繁體中文
 
 zhiyi models                            # 看每個角色用哪個模型，以及可用預設
-zhiyi models use claude-cli             # 選一個；CLI 預設不需要 API Key
+zhiyi models use claude-cli             # 一次設 architect、auditor、builder（加 `--slot all` 含 gate）
 zhiyi doctor                            # 檢查環境
 ```
 
-其他預設：`codex-cli`、`gemini-cli`、`deepseek`、`openai --model <模型名>`、`openrouter --model <模型名>`、
-`ollama --model <模型名>`、`custom --url <網址> --model <模型名>`。選 API 預設時會告訴你要 export 哪個 key
-（例如 `DEEPSEEK_API_KEY`）。加 `--slot builder` 只換一個角色；也可以一行讓每個角色用不同家：
+全雲端預設：`claude-cli`、`codex-cli`、`gemini-cli`（不需 API Key）、`deepseek`、`openai --model <模型名>`、
+`gemini --model <模型名>`、`xai --model <模型名>`、`openrouter --model <vendor/model>`、`ollama --model <模型名>`、
+`custom --url <網址> --model <模型名>`。選 API 預設時會告訴你要 export 哪個 key（例如 `XAI_API_KEY`、
+`GEMINI_API_KEY`、`DEEPSEEK_API_KEY`）。加 `--slot all` 連 `gate` 一起設，加 `--slot builder` 只換一個角色；
+也可以一行讓每個角色用不同家：
 `zhiyi models use architect=deepseek builder=ollama:<模型名> auditor=gemini-cli gate=claude-cli`。
 
 <details>

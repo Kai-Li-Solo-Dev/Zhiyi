@@ -109,4 +109,4 @@ Zhiyi is at **v0.1**: one-shot unattended benchmarks only (1–2 runs each; chan
 - **Your code is yours.** The license covers Zhiyi, not what you build with it.
 - **LoRA adapters (v1):** Apache 2.0.
 
-*Zhiyi* is German for "craft guild" — from Old High German *zumft*: order, discipline, a proper standard.
+*Zhiyi* (執藝) — from *Zuo Zhuan* (《左傳·襄公十四年》): 「工執藝事以諫」 — *"Craftspeople hold fast to their craft to keep things in check."*

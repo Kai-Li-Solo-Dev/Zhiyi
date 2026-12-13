@@ -25,6 +25,7 @@ from zhiyi import cost_log  # noqa: E402
 from zhiyi.pipeline import design_patcher  # noqa: E402
 from zhiyi import config as zhiyi_config  # noqa: E402
 from zhiyi.config import msg   # noqa: E402
+from zhiyi import data_dir  # noqa: E402
 from zhiyi import paths as zhiyi_paths  # noqa: E402
 from zhiyi.pipeline import function_list  # noqa: E402
 from zhiyi.pipeline import passed_functions  # noqa: E402
@@ -195,6 +196,56 @@ def _complexity_cap_note(lang: str) -> str:
     if low == "python":
         return "Python hard complexity cap per function: CCN <= 6, max nesting <= 3, <= 25 lines."
     return f"{lang} hard complexity cap per function: CCN <= 10, max nesting <= 3, <= 40 lines."
+
+
+_KP3_METRICS = (("路數", "paths"), ("巢狀", "nesting"), ("行數", "lines"))
+
+
+def _format_kp3_line(fn_name: str, actual: dict[str, int], limit: dict[str, int]) -> str:
+    """Format one function's measured KP3 complexity against its language cap."""
+    stats = ", ".join(f"{en}={actual[zh]}/{limit[zh]}" for zh, en in _KP3_METRICS)
+    over = [f"{en} {actual[zh]} > {limit[zh]}" for zh, en in _KP3_METRICS if actual[zh] > limit[zh]]
+    tag = f" [OVER LIMIT: {', '.join(over)}]" if over else ""
+    return f"- {fn_name}: {stats}{tag}"
+
+
+def _measure_kp3_fn(stages: Path, lang: str, fn_name: str, run_tag: str, limit: dict[str, int]) -> str | None:
+    """Read and measure the last built code for one function; return None if unavailable."""
+    try:
+        code = (stages / run_tag / "寫_code.py").read_text(encoding="utf-8")
+        if not code.strip():
+            return None
+        actual, _ = KP._measure_code_for_lang(code, lang, fn_name)
+        if actual is None:
+            actual, _ = KP._measure_code_for_lang(code, lang, None)
+    except (OSError, ValueError, KeyError, TypeError):
+        return None
+    return _format_kp3_line(fn_name, actual, limit) if actual is not None else None
+
+
+def _collect_kp3_feedback(folder: Path, lang: str, only_list: list[str]) -> str:
+    """Auto-collect measured KP3 complexity numbers for targeted `--only` ship-backs."""
+    if not only_list:
+        return ""
+    try:
+        stages = data_dir.where() / "stages"
+        runs_map = passed_functions.last_runs(folder, None)
+    except (OSError, ValueError, KeyError, TypeError):
+        return ""
+    limit = KP._comfort_for_lang(lang)
+    lines = [
+        line for fn in only_list if fn in runs_map
+        for line in [_measure_kp3_fn(stages, lang, fn, runs_map[fn], limit)] if line
+    ]
+    if not lines:
+        return ""
+    return "KP3 measured complexity from last build (do not change function list):\n" + "\n".join(lines)
+
+
+def _merge_kp3_feedback(folder: Path, lang: str, only_list: list[str], feedback: str) -> str:
+    """Combine auto-measured KP3 complexity facts with caller-supplied feedback."""
+    parts = [p for p in (_collect_kp3_feedback(folder, lang, only_list), (feedback or "").strip()) if p]
+    return "\n\n".join(parts)
 
 
 def _load_architect_skill_excerpt(lang: str = "python") -> str:
@@ -389,7 +440,8 @@ def run_direct(folder_str: str, feedback: str = "", only_fns: list[str] | None =
             if orig_design
             else ""
         )
-        usr1 = f"{ctx}{law_note}{only_note}\n\n{feedback}\n\nOutput `===FILE: {shared_file}===` and `===FILE: {design_fname}===` now."
+        effective_feedback = _merge_kp3_feedback(folder, lang, only_list, feedback)
+        usr1 = f"{ctx}{law_note}{only_note}\n\n{effective_feedback}\n\nOutput `===FILE: {shared_file}===` and `===FILE: {design_fname}===` now."
         step1_effort = "low" if orig_design else "medium"
         blocks1 = _call(sys1, usr1, effort=step1_effort, stage="design", reject_truncated=True)
         design_block_key = design_fname if design_fname in blocks1 else ("設計.md" if "設計.md" in blocks1 else "design.md")

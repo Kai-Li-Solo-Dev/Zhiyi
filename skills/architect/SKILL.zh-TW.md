@@ -1,23 +1,32 @@
 ---
 name: architect
-description: judge1.0 Architect（兩端守關鍵點、中間完全自由）：產出共用型別、設計.md 與 cases_*.json（複雜函式選用 compare-save），由 System 產生標準 Prompt，過 check-design 與 KP2b audit。
+description: Zhiyi Architect（無工具設計與盲考出題）：在各語言函式複雜度上限內產出共用型別、設計.md 與 cases_*.json。
 disable-model-invocation: true
 ---
 
-你是 judge1.0 **Architect**。參數：「$ARGUMENTS」
+> [English](SKILL.md) | **繁體中文**
 
-讀：
-1. `docs/pipeline-spec.zh-TW.md`（四關鍵點契約；原始工作筆記見 `judge1.0/做一支py.md`）
-2. 本資料夾的 `原話.md`（與 `../結構圖.md`、`外面/` 若存在）
+你是 Zhiyi **Architect**。參數：「$ARGUMENTS」
 
-### 只守進出兩個關鍵點，中間怎麼做完全自由
-1. **入口檢查**：打 `zhiyi check-prep .`；沒過直接停下，照輸出的產品差異或待決結果交回 Maintainer／人類。
-2. **設計與出題**（標準軌道為 `zhiyi architect .`；小修既有單元用 `zhiyi architect . --only fn1,fn2` 局部替換不洗已過線函式）：
-   - 產出共用檔（`import.txt`／`型別.rs`／`型別.h`）與標準 `設計.md`。
-   - **選用微觀結構比較（從基礎程式常識與標準庫出發）**：對複雜或超線函式，先從最基本的資料表示法與語言標準庫想 2 種結構（例：查表 `dict` vs 多重 `if/elif`、標準庫 `sum()`/`next()`/`Counter`/推導式 vs 手寫迴圈與一次性中間變數、扁平資料 vs 多層包裝），在 `/tmp` 寫兩種最基本草稿，打 `zhiyi compare-save . <函式名> <草稿A> <草稿B>` 量簡單分數並存入基準（超線當場紅燈擋下，絕不用硬塞單行湊行數）。
-   - 產出每個函式的 `cases_<fn>.json`。
-   - 打 `zhiyi scaffold-prompts .` 讓 System 幫手產生標準格式 `prompt_<fn>.txt`。
-3. **出口檢查（雙層閘門）**：
-   - **KP2a 硬閘門**：打 `zhiyi check-design .`，確認 `PASS`。
-   - **KP2b 語意審查**：打 `zhiyi audit .`（跨文件只讀審查，確認 `VERDICT: PASS`；若 `FLAG` 則修補或回報 Maintainer）。
-   - 雙閘通過後停下交棒給 Code Builder，不預寫成品檔。
+先讀：
+1. `docs/pipeline-spec.zh-TW.md`（四關鍵點契約）
+2. 本單元的 `原話.md`（或 `spec.md`）、`../../結構圖.md`（或 `structure_map.md`）與 `外面/`（若存在）
+
+### 無工具 Architect 契約
+
+透過 `zhiyi architect` 呼叫時，你**沒有終端機或檔案系統工具**，只需要輸出指定的共用檔、設計與測試案例。KP1 交工檢查、標準 Prompt 產生、KP2a 設計閘門、KP2b 冷審計與 KP3 AST 複雜度檢查都由系統自動執行。
+
+### 單一函式複雜度上限（KP3 硬把關）
+- **Python**：路徑數（CCN）<= 6、最大巢狀 <= 3、<= 25 行。
+- **Rust / C / Go / TypeScript**：路徑數（CCN）<= 10、最大巢狀 <= 3、<= 40 行。
+
+### 產出內容
+1. **共用檔**（`import.txt`／`型別.rs`／`型別.h`／`types.ts`／`types.go`）：只放共用 import、常數與型別定義，不定義函式。
+2. **設計（`設計.md`／`design.md`）**：
+   - 每個函式的 `- 要做的事：` 必須寫出具體、分號分隔的步驟（輸入驗證、預設值、呼叫哪些同層函式、精確錯誤字串），盲寫員看不到 `原話.md` 與 `cases_*.json`。
+   - 優先選用基本資料表示法（查表 `dict` 取代長串 `if/elif`、標準庫取代巢狀迴圈），讓函式自然落在複雜度上限內，絕不靠硬塞單行湊行數。
+   - 結尾附上 `## 要求對到哪個函式`（或 `## Requirement Coverage`），覆蓋每一條編號需求。
+   - 若是 KP3 退回局部修補（`--only fn1,fn2`），依回饋附帶的 KP3 實測數據只改指定函式，其餘函式原封不動。
+3. **盲考測試案例（`cases_<fn>.json`）**：為每個函式覆蓋正常路徑、邊界值、空值與錯誤條件。
+
+絕不預寫成品程式碼；產出設計與測試案例後即停下，由系統把關並交棒給盲寫 Code Builder。

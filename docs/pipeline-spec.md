@@ -38,8 +38,6 @@ Zhiyi enforces per-function simplicity limits in code (`zhiyi/metrics/complexity
 | **Go** | `10` | `3` | `40` | `measure_go` |
 | **TypeScript** | `10` | `3` | `40` | `measure_ts` |
 
-*(Optional pre-build `compare-save` drafts use a slightly tighter ceiling — `8 / 3 / 35` for Rust, C, Go, and TypeScript — so the blind Builder has headroom to stay within the final `10 / 3 / 40` gate.)*
-
 ## The Four Keypoints
 
 ### KP1 — Human ↔ Maintainer (`zhiyi check-prep <unit_dir>`)
@@ -86,10 +84,9 @@ Zhiyi enforces per-function simplicity limits in code (`zhiyi/metrics/complexity
   the unit to the Architect slot (`zhiyi architect <unit_dir>`) and records the
   Architect stage's time and cost.
 - Between gates the Architect is free: shared types (`import.txt` /
-  `型別.rs` / `型別.h`), a standard `design.md`, `cases_<fn>.json`. Use
-  `zhiyi compare-save` to compare two drafts only when unsure about a complex
-  function's structure. For small fixes to an existing unit, use
-  `--only fn1,fn2` so stable functions are not rewritten.
+  `型別.rs` / `型別.h`), a standard `design.md`, `cases_<fn>.json`. For small
+  fixes to an existing unit, use `--only fn1,fn2` so stable functions are not
+  rewritten.
 - **System helper:** `zhiyi scaffold-prompts <unit_dir>` fills in standard
   `prompt_<fn>.txt` cards from `design.md`, without overwriting unchanged
   functions.

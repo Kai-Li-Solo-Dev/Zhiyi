@@ -22,6 +22,21 @@ from zhiyi import rules as zhiyi_rules  # noqa: E402
 from zhiyi.guard import scope as guard_scope  # noqa: E402
 from zhiyi.pipeline import passed_functions  # noqa: E402
 from zhiyi.cli import cli_status_core  # noqa: E402
+from zhiyi.cli import cli_verify_core  # noqa: E402
+
+
+UNIT_ROOT_NAMES = ("units", "rust_units", "py工作")
+
+
+def find_unit_dir(repo: Path, unit_name: str) -> Path:
+    """Locate a unit directory across single- or mixed-language roots (units/, rust_units/, py工作/)."""
+    default_root = zhiyi_paths.find_units_dir(repo)
+    candidates = [default_root] + [repo / name for name in UNIT_ROOT_NAMES]
+    for root in candidates:
+        cand = root / unit_name
+        if cand.is_dir():
+            return cand
+    return default_root / unit_name
 
 
 def read_unit_runs(udir: Path) -> dict[str, dict]:
@@ -95,8 +110,8 @@ def _guard_info(repo: Path) -> tuple[str, int, list[dict]]:
 
 
 def _scan_unit(repo: Path, unit_name: str, report: dict | None) -> dict:
-    units_root = zhiyi_paths.find_units_dir(repo)
-    udir = units_root / unit_name
+    udir = find_unit_dir(repo, unit_name)
+    units_root = udir.parent
     mode = kp_prep.parse_mode(udir) if udir.is_dir() else {"language": "python", "writer": "gemma4"}
     lang = mode.get("language", "python")
     writer = mode.get("writer", "gemma4")
@@ -132,10 +147,11 @@ def _scan_unit(repo: Path, unit_name: str, report: dict | None) -> dict:
     # KP2b
     audit_p = zhiyi_paths.find_audit_report(udir)
     if audit_p.is_file():
-        first = audit_p.read_text(encoding="utf-8", errors="ignore").splitlines()[0:1]
+        audit_text = audit_p.read_text(encoding="utf-8", errors="ignore")
+        first = audit_text.splitlines()[0:1]
         head = first[0].strip() if first else ""
-        if head.startswith("[PASS]"):
-            stages["kp2b"] = {"status": "pass", "summary": head, "model_slot": "Auditor"}
+        if cli_verify_core.is_audit_pass(audit_text):
+            stages["kp2b"] = {"status": "pass", "summary": head or "VERDICT: PASS", "model_slot": "Auditor"}
         else:
             stages["kp2b"] = {"status": "wait", "summary": head or "KP2b FLAG", "model_slot": "Auditor", "raw_error": head or "KP2b FLAG", "source_ref": f"{units_root.name}/{unit_name}/{audit_p.name}"}
 

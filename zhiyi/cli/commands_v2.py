@@ -13,6 +13,7 @@ from typing import Any
 from zhiyi import status_io
 from zhiyi.cli import cli_contract_core as CC
 from zhiyi.cli import cli_status_core as CS
+from zhiyi.cli import cli_verify_core as CV
 
 GATE_COMMANDS = frozenset({"check-prep", "check-design", "audit", "precheck", "build-unit", "build"})
 VALUE_FLAGS = {
@@ -91,13 +92,17 @@ def _repo_summary_result(repo: Path) -> dict[str, Any]:
     first_todo = ""
     for u in prod.get("units", []):
         ticks = " ".join(f"{s['key'].upper()}{_stage_glyph(s['status'])}" for s in u.get("stages", []))
-        runs = status_io.read_unit_runs(repo / "units" / u["name"])
+        runs = status_io.read_unit_runs(status_io.find_unit_dir(repo, u["name"]))
         high = [f"{fn}({info['sent']}x)" for fn, info in runs.items() if info["drift"]]
         drift = f"  [drift: {', '.join(high)}]" if high else ""
         lines.append(f"    - {u['name']:<20} ({u['lang']:<6})  {ticks}{drift}")
         if not first_todo and u.get("overall") != "pass":
             first_todo = u["name"]
-    next_cmd = f"zhiyi status units/{first_todo}" if first_todo else "zhiyi verify ."
+    if first_todo:
+        first_rel = str(status_io.find_unit_dir(repo, first_todo).relative_to(repo))
+        next_cmd = f"zhiyi status {first_rel}"
+    else:
+        next_cmd = "zhiyi verify ."
     return {
         "command": "status", "target": prod.get("name", repo.name), "passed": True, "exit_code": 0,
         "llm": "zero-LLM", "headline": f"{len(prod.get('units', []))} units tracked (use `--json` for full payload)",
@@ -178,27 +183,68 @@ def run_gear_plan_command(parsed: dict[str, Any]) -> tuple[str, int]:
     return CC.render_result(res, as_json), 0
 
 
+def _run_verify_step(label: str, cmd: list[str]) -> tuple[bool, str]:
+    proc = subprocess.run(cmd, capture_output=True, text=True, timeout=30)
+    brief = CV.summarize_subcmd_output(proc.stdout, proc.stderr)
+    return proc.returncode == 0, brief
+
+
+def _verify_dry_run(repo: Path, target_arg: str, no_llm: bool, stamp: bool, as_json: bool) -> tuple[str, int]:
+    lines = [
+        f"  [DRY-RUN] Would run against {target_arg}:",
+        "    Step 1 [zero-LLM] scope check",
+        "    Step 2 [zero-LLM] check-repo (complexity_ratchet, zhiyienv, zhiyilink)",
+        "    Step 3 [zero-LLM] audit-product (cross-unit contracts & E2E coverage)",
+        f"    Step 4 [LLM:gate] gate diff -> {'SKIPPED (--no-llm)' if no_llm else 'READY'}",
+    ]
+    if stamp:
+        lines.append("    Step 5 [zero-LLM] product-review stamp -> ENABLED")
+    next_cmd = f"zhiyi verify {target_arg} --no-llm" if no_llm else f"zhiyi verify {target_arg}"
+    if as_json:
+        res = {"command": "verify", "target": repo.name, "passed": True, "exit_code": 0,
+               "llm": "zero-LLM", "headline": "DRY-RUN plan (no checks executed)",
+               "lines": lines, "blind_spots": ["dry-run: no checks executed"], "next": next_cmd}
+        return CC.render_result(res, as_json=True), 0
+    return "\n".join([f"[PLAN] verify {repo.name} [dry-run]", *lines, f"Next: {next_cmd}"]), 0
+
+
 def run_verify_command(parsed: dict[str, Any]) -> tuple[str, int]:
     flags = parsed.get("flags", {})
     as_json = bool(flags.get("json"))
     no_llm = bool(flags.get("no_llm"))
     stamp = bool(flags.get("stamp"))
     pos = parsed.get("positionals", [])
-    repo = Path(pos[0]).resolve() if pos else Path.cwd().resolve()
-    lines = [
-        "  Step 1 [zero-LLM] scope check",
-        "  Step 2 [zero-LLM] check-repo (complexity_ratchet, zhiyienv, zhiyilink)",
-        "  Step 3 [zero-LLM] audit-product (cross-unit contracts & E2E coverage)",
-        f"  Step 4 [LLM:gate] gate diff -> {'SKIPPED (--no-llm)' if no_llm else 'READY'}",
+    target_arg = pos[0] if pos else "."
+    repo = Path(target_arg).resolve()
+    if flags.get("dry_run"):
+        return _verify_dry_run(repo, target_arg, no_llm, stamp, as_json)
+
+    base_cmd = [sys.executable, "-m", "zhiyi.cli.main"]
+    steps = [
+        ("scope check", [*base_cmd, "scope", "check", "--repo", str(repo)]),
+        ("check-repo", [*base_cmd, "check-repo", str(repo)]),
+        ("audit-product", [*base_cmd, "audit-product", str(repo)]),
     ]
-    if stamp:
-        lines.append("  Step 5 [zero-LLM] product-review stamp -> ENABLED")
+    lines: list[str] = []
+    errors: list[dict[str, str]] = []
+    all_ok = True
+    for label, cmd in steps:
+        ok, brief = _run_verify_step(label, cmd)
+        lines.append(f"  {'✓' if ok else '✗'} [zero-LLM] {label:<14} -> {brief}")
+        if not ok:
+            all_ok = False
+            code = "STEP_" + label.upper().replace(" ", "_").replace("-", "_")
+            errors.append({"code": code, "message": brief})
     blind = ["semantic cross-file diff review skipped (--no-llm)"] if no_llm else []
-    res = {"command": "verify", "target": repo.name, "passed": True, "exit_code": 0,
-           "llm": "zero-LLM" if no_llm else "mixed",
-           "headline": "Pre-PR verification plan (deterministic first, LLM last)",
-           "lines": lines, "blind_spots": blind, "next": "zhiyi check-repo ."}
-    return CC.render_result(res, as_json), 0
+    next_cmd = f"zhiyi check-repo {target_arg}" if not all_ok else f"zhiyi gate diff {target_arg}"
+    res = {
+        "command": "verify", "target": repo.name, "passed": all_ok,
+        "exit_code": 0 if all_ok else 1, "owner": "" if all_ok else "MAINTAINER",
+        "llm": "zero-LLM" if no_llm else "mixed",
+        "headline": "All zero-LLM checks passed" if all_ok else "Blocked by deterministic pre-PR check(s)",
+        "lines": lines, "errors": errors, "blind_spots": blind, "next": next_cmd,
+    }
+    return CC.render_result(res, as_json), (0 if all_ok else 1)
 
 
 def render_gate_json(cmd: str, target: str, ok: bool, output: str, owner: str = "") -> tuple[str, int]:

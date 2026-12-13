@@ -9,6 +9,8 @@ from pathlib import Path
 from zhiyi import status_io
 from zhiyi.cli import cli_contract_core as CC
 from zhiyi.cli import cli_status_core as CS
+from zhiyi.cli import cli_verify_core as CV
+from zhiyi.cli import commands_v2
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
 
@@ -90,10 +92,15 @@ def test_cli_v2_commands_and_exit_codes():
     d_err = json.loads(r_run_missing.stdout)
     assert d_err["exit_code"] == 2 and d_err["owner"] == "ENV"
 
-    r_verify = _run_zhiyi("verify", str(REPO_ROOT), "--no-llm", "--stamp", "--json")
+    r_verify = _run_zhiyi("verify", str(REPO_ROOT), "--no-llm", "--stamp", "--dry-run", "--json")
     assert r_verify.returncode == 0
     d_ver = json.loads(r_verify.stdout)
     assert d_ver["command"] == "verify" and d_ver["blind_spots"]
+
+    r_verify_dry = _run_zhiyi("verify", str(REPO_ROOT), "--no-llm", "--dry-run")
+    assert r_verify_dry.returncode == 0
+    assert r_verify_dry.stdout.startswith("[PLAN] verify")
+    assert f"Next: zhiyi verify {REPO_ROOT} --no-llm" in r_verify_dry.stdout
 
     r_unknown = _run_zhiyi("definitely-not-a-command")
     assert r_unknown.returncode == 2
@@ -102,3 +109,42 @@ def test_cli_v2_commands_and_exit_codes():
     assert r_gate_json.returncode == 0
     d_gate = json.loads(r_gate_json.stdout)
     assert d_gate["command"] == "check-prep" and d_gate["passed"] is True
+
+
+def test_dogfood_3_roots_verdict_multidir_help_and_summary(tmp_path):
+    # Root A1: VERDICT: PASS recognized alongside [PASS]
+    assert CV.is_audit_pass("VERDICT: PASS\n\n# Audit report\n") is True
+    assert CV.is_audit_pass("[PASS] kp-audit demo (10s)\n") is True
+    assert CV.is_audit_pass("VERDICT: FLAG\n") is False
+
+    # Root A2: audit-product JSON summary.text extracted cleanly (never bare `{`)
+    audit_json = json.dumps({"summary": {"ok": True, "text": "[PASS] Product Audit — 0 issues"}})
+    assert CV.summarize_subcmd_output(audit_json, "") == "[PASS] Product Audit — 0 issues"
+
+    # Root A3: mixed-language repo (empty units/ + rust_units/ + py工作/) finds all units
+    (tmp_path / "units").mkdir()
+    rust_u = tmp_path / "rust_units" / "core_verdict"
+    rust_u.mkdir(parents=True)
+    (rust_u / "mode.txt").write_text("language: rust\n", encoding="utf-8")
+    (rust_u / "spec.md").write_text("# rust\n", encoding="utf-8")
+    (rust_u / "audit_report.md").write_text("VERDICT: PASS\n", encoding="utf-8")
+
+    py_u = tmp_path / "py工作" / "hygiene_rules"
+    py_u.mkdir(parents=True)
+    (py_u / "mode.txt").write_text("language: python\n", encoding="utf-8")
+    (py_u / "spec.md").write_text("# py\n", encoding="utf-8")
+    (py_u / "audit_report.md").write_text("VERDICT: PASS\n", encoding="utf-8")
+
+    s_rust = status_io._scan_unit(tmp_path, "core_verdict", None)
+    assert s_rust["lang"] == "rust"
+    assert s_rust["stages"]["kp2b"]["status"] == "pass"
+
+    s_py = status_io._scan_unit(tmp_path, "hygiene_rules", None)
+    assert s_py["lang"] == "python"
+    assert s_py["stages"]["kp2b"]["status"] == "pass"
+
+    # Root C: every v2 command appears in zhiyi --help
+    r_help = _run_zhiyi("--help")
+    assert r_help.returncode == 0
+    for cmd_name in commands_v2.V2_COMMANDS:
+        assert f"  {cmd_name}" in r_help.stdout

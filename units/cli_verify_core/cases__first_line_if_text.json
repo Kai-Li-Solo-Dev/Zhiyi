@@ -1,0 +1,127 @@
+{
+ "函式": "_first_line_if_text",
+ "題": [
+  {
+   "名字": "multi-line string",
+   "reqs": [
+    2
+   ],
+   "參數": [
+    "hello\nworld"
+   ],
+   "預期": "hello"
+  },
+  {
+   "名字": "single line string",
+   "reqs": [
+    2
+   ],
+   "參數": [
+    "single"
+   ],
+   "預期": "single"
+  },
+  {
+   "名字": "empty string",
+   "reqs": [
+    2
+   ],
+   "參數": [
+    ""
+   ],
+   "預期": null
+  },
+  {
+   "名字": "newline only",
+   "reqs": [
+    2
+   ],
+   "參數": [
+    "\n"
+   ],
+   "預期": ""
+  },
+  {
+   "名字": "non-string int",
+   "reqs": [
+    2
+   ],
+   "參數": [
+    123
+   ],
+   "預期": null
+  },
+  {
+   "名字": "non-string list",
+   "reqs": [
+    2
+   ],
+   "參數": [
+    [
+     "a"
+    ]
+   ],
+   "預期": null
+  },
+  {
+   "名字": "null value",
+   "reqs": [
+    2
+   ],
+   "參數": [
+    null
+   ],
+   "預期": null
+  },
+  {
+   "名字": "boolean value",
+   "reqs": [
+    2
+   ],
+   "參數": [
+    true
+   ],
+   "預期": null
+  },
+  {
+   "名字": "leading and trailing spaces preserved",
+   "reqs": [
+    2
+   ],
+   "參數": [
+    "  spaced  "
+   ],
+   "預期": "  spaced  "
+  },
+  {
+   "名字": "multiple lines",
+   "reqs": [
+    2
+   ],
+   "參數": [
+    "a\nb\nc"
+   ],
+   "預期": "a"
+  },
+  {
+   "名字": "CRLF line ending",
+   "reqs": [
+    2
+   ],
+   "參數": [
+    "a\r\nb"
+   ],
+   "預期": "a"
+  },
+  {
+   "名字": "only newlines",
+   "reqs": [
+    2
+   ],
+   "參數": [
+    "\n\n"
+   ],
+   "預期": ""
+  }
+ ]
+}

@@ -1,0 +1,7 @@
+{
+  "unit": "review_diag_core",
+  "file": "review_diag_core.py",
+  "sha256": "8a56ddcbdb1ea695561040c32b2bf274be7395a443e8e404d5f5411ad96d9dde",
+  "audit_verdict": "PASS",
+  "built_at": "2026-12-14 01:04:21"
+}

@@ -1,0 +1,88 @@
+{
+ "函式": "_format_side",
+ "題": [
+  {
+   "名字": "two items joined",
+   "reqs": [
+    2
+   ],
+   "參數": [
+    [
+     "a",
+     "b"
+    ]
+   ],
+   "預期": "a, b"
+  },
+  {
+   "名字": "empty list",
+   "reqs": [
+    2
+   ],
+   "參數": [
+    []
+   ],
+   "預期": ""
+  },
+  {
+   "名字": "exactly eight items no truncation",
+   "reqs": [
+    2
+   ],
+   "參數": [
+    [
+     "a",
+     "b",
+     "c",
+     "d",
+     "e",
+     "f",
+     "g",
+     "h"
+    ]
+   ],
+   "預期": "a, b, c, d, e, f, g, h"
+  },
+  {
+   "名字": "nine items truncated with +1 more",
+   "reqs": [
+    2
+   ],
+   "參數": [
+    [
+     "a",
+     "b",
+     "c",
+     "d",
+     "e",
+     "f",
+     "g",
+     "h",
+     "i"
+    ]
+   ],
+   "預期": "a, b, c, d, e, f, g, h (+1 more)"
+  },
+  {
+   "名字": "ten items truncated with +2 more",
+   "reqs": [
+    2
+   ],
+   "參數": [
+    [
+     "a",
+     "b",
+     "c",
+     "d",
+     "e",
+     "f",
+     "g",
+     "h",
+     "i",
+     "j"
+    ]
+   ],
+   "預期": "a, b, c, d, e, f, g, h (+2 more)"
+  }
+ ]
+}

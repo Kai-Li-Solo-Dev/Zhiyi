@@ -1,0 +1,279 @@
+{
+ "函式": "check_files",
+ "題": [
+  {
+   "名字": "完全相符回傳 ok",
+   "reqs": [
+    2
+   ],
+   "參數": [
+    [
+     "a",
+     "b"
+    ],
+    [
+     "a",
+     "b"
+    ],
+    "changed_files"
+   ],
+   "預期": {
+    "ok": true,
+    "issue": "",
+    "missing": [],
+    "extra": [],
+    "detail": ""
+   }
+  },
+  {
+   "名字": "空 staged 清單",
+   "reqs": [
+    2
+   ],
+   "參數": [
+    [],
+    [],
+    "changed_files"
+   ],
+   "預期": {
+    "ok": false,
+    "issue": "no staged changes to review",
+    "missing": [],
+    "extra": [],
+    "detail": ""
+   }
+  },
+  {
+   "名字": "cur_files 為 None 非 list",
+   "reqs": [
+    2
+   ],
+   "參數": [
+    null,
+    [
+     "a"
+    ],
+    "changed_files"
+   ],
+   "預期": {
+    "ok": false,
+    "issue": "changed_files is missing or not a list",
+    "missing": [
+     "a"
+    ],
+    "extra": [],
+    "detail": "missing (1 staged file(s))"
+   }
+  },
+  {
+   "名字": "cur_files 為字串非 list",
+   "reqs": [
+    2
+   ],
+   "參數": [
+    "abc",
+    [
+     "a",
+     "b"
+    ],
+    "changed_files"
+   ],
+   "預期": {
+    "ok": false,
+    "issue": "changed_files is missing or not a list",
+    "missing": [
+     "a",
+     "b"
+    ],
+    "extra": [],
+    "detail": "missing (2 staged file(s))"
+   }
+  },
+  {
+   "名字": "未依字母排序",
+   "reqs": [
+    2
+   ],
+   "參數": [
+    [
+     "b",
+     "a"
+    ],
+    [
+     "a",
+     "b"
+    ],
+    "changed_files"
+   ],
+   "預期": {
+    "ok": false,
+    "issue": "changed_files is not sorted alphabetically",
+    "missing": [],
+    "extra": [],
+    "detail": "sort the file list alphabetically"
+   }
+  },
+  {
+   "名字": "缺少檔案",
+   "reqs": [
+    2
+   ],
+   "參數": [
+    [
+     "a"
+    ],
+    [
+     "a",
+     "b"
+    ],
+    "changed_files"
+   ],
+   "預期": {
+    "ok": false,
+    "issue": "changed_files does not match staged changes",
+    "missing": [
+     "b"
+    ],
+    "extra": [],
+    "detail": "missing: b"
+   }
+  },
+  {
+   "名字": "多出檔案",
+   "reqs": [
+    2
+   ],
+   "參數": [
+    [
+     "a",
+     "b"
+    ],
+    [
+     "a"
+    ],
+    "changed_files"
+   ],
+   "預期": {
+    "ok": false,
+    "issue": "changed_files does not match staged changes",
+    "missing": [],
+    "extra": [
+     "b"
+    ],
+    "detail": "extra: b"
+   }
+  },
+  {
+   "名字": "missing 超過 8 筆截斷",
+   "reqs": [
+    2
+   ],
+   "參數": [
+    [
+     "f0"
+    ],
+    [
+     "f0",
+     "f1",
+     "f2",
+     "f3",
+     "f4",
+     "f5",
+     "f6",
+     "f7",
+     "f8",
+     "f9"
+    ],
+    "changed_files"
+   ],
+   "預期": {
+    "ok": false,
+    "issue": "changed_files does not match staged changes",
+    "missing": [
+     "f1",
+     "f2",
+     "f3",
+     "f4",
+     "f5",
+     "f6",
+     "f7",
+     "f8",
+     "f9"
+    ],
+    "extra": [],
+    "detail": "missing: f1, f2, f3, f4, f5, f6, f7, f8 (+1 more)"
+   }
+  },
+  {
+   "名字": "missing 與 extra 同時截斷",
+   "reqs": [
+    2
+   ],
+   "參數": [
+    [
+     "a",
+     "z"
+    ],
+    [
+     "a",
+     "b",
+     "c",
+     "d",
+     "e",
+     "f",
+     "g",
+     "h",
+     "i",
+     "j",
+     "k"
+    ],
+    "changed_files"
+   ],
+   "預期": {
+    "ok": false,
+    "issue": "changed_files does not match staged changes",
+    "missing": [
+     "b",
+     "c",
+     "d",
+     "e",
+     "f",
+     "g",
+     "h",
+     "i",
+     "j",
+     "k"
+    ],
+    "extra": [
+     "z"
+    ],
+    "detail": "missing: b, c, d, e, f, g, h, i (+2 more) | extra: z"
+   }
+  },
+  {
+   "名字": "自訂 label 用於 issue",
+   "reqs": [
+    2
+   ],
+   "參數": [
+    [
+     "a"
+    ],
+    [
+     "a",
+     "b"
+    ],
+    "變更檔案"
+   ],
+   "預期": {
+    "ok": false,
+    "issue": "變更檔案 does not match staged changes",
+    "missing": [
+     "b"
+    ],
+    "extra": [],
+    "detail": "missing: b"
+   }
+  }
+ ]
+}

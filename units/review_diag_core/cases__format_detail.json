@@ -1,0 +1,109 @@
+{
+ "函式": "_format_detail",
+ "題": [
+  {
+   "名字": "missing only",
+   "reqs": [
+    2
+   ],
+   "參數": [
+    [
+     "a"
+    ],
+    []
+   ],
+   "預期": "missing: a"
+  },
+  {
+   "名字": "extra only",
+   "reqs": [
+    2
+   ],
+   "參數": [
+    [],
+    [
+     "b"
+    ]
+   ],
+   "預期": "extra: b"
+  },
+  {
+   "名字": "both sides",
+   "reqs": [
+    2
+   ],
+   "參數": [
+    [
+     "a"
+    ],
+    [
+     "b"
+    ]
+   ],
+   "預期": "missing: a | extra: b"
+  },
+  {
+   "名字": "both empty",
+   "reqs": [
+    2
+   ],
+   "參數": [
+    [],
+    []
+   ],
+   "預期": ""
+  },
+  {
+   "名字": "missing truncated at eight",
+   "reqs": [
+    2
+   ],
+   "參數": [
+    [
+     "a",
+     "b",
+     "c",
+     "d",
+     "e",
+     "f",
+     "g",
+     "h",
+     "i"
+    ],
+    []
+   ],
+   "預期": "missing: a, b, c, d, e, f, g, h (+1 more)"
+  },
+  {
+   "名字": "both sides truncated",
+   "reqs": [
+    2
+   ],
+   "參數": [
+    [
+     "a",
+     "b",
+     "c",
+     "d",
+     "e",
+     "f",
+     "g",
+     "h",
+     "i"
+    ],
+    [
+     "x",
+     "y",
+     "z",
+     "p",
+     "q",
+     "r",
+     "s",
+     "t",
+     "u"
+    ]
+   ],
+   "預期": "missing: a, b, c, d, e, f, g, h (+1 more) | extra: x, y, z, p, q, r, s, t (+1 more)"
+  }
+ ]
+}

@@ -1,0 +1,215 @@
+{
+ "函式": "check_method",
+ "題": [
+  {
+   "名字": "方式實跑通過",
+   "reqs": [
+    1
+   ],
+   "參數": [
+    {
+     "方式": "實跑"
+    }
+   ],
+   "預期": {
+    "ok": true,
+    "issue": "",
+    "patch": {}
+   }
+  },
+  {
+   "名字": "method real_run通過",
+   "reqs": [
+    1
+   ],
+   "參數": [
+    {
+     "method": "real_run"
+    }
+   ],
+   "預期": {
+    "ok": true,
+    "issue": "",
+    "patch": {}
+   }
+  },
+  {
+   "名字": "method實跑混合",
+   "reqs": [
+    1
+   ],
+   "參數": [
+    {
+     "method": "實跑"
+    }
+   ],
+   "預期": {
+    "ok": false,
+    "issue": "method=\"實跑\" (mixed EN key + ZH value; expected \"real_run\")",
+    "patch": {
+     "method": "real_run"
+    }
+   }
+  },
+  {
+   "名字": "方式real_run混合",
+   "reqs": [
+    1
+   ],
+   "參數": [
+    {
+     "方式": "real_run"
+    }
+   ],
+   "預期": {
+    "ok": false,
+    "issue": "方式=\"real_run\" (mixed ZH key + EN value; expected \"實跑\")",
+    "patch": {
+     "方式": "實跑"
+    }
+   }
+  },
+  {
+   "名字": "method錯誤值",
+   "reqs": [
+    1
+   ],
+   "參數": [
+    {
+     "method": "dry_run"
+    }
+   ],
+   "預期": {
+    "ok": false,
+    "issue": "method='dry_run' (expected 'real_run')",
+    "patch": {
+     "method": "real_run"
+    }
+   }
+  },
+  {
+   "名字": "空字典",
+   "reqs": [
+    1
+   ],
+   "參數": [
+    {}
+   ],
+   "預期": {
+    "ok": false,
+    "issue": "method=None (expected 'real_run')",
+    "patch": {
+     "method": "real_run"
+    }
+   }
+  },
+  {
+   "名字": "方式錯誤值",
+   "reqs": [
+    1
+   ],
+   "參數": [
+    {
+     "方式": "whatever"
+    }
+   ],
+   "預期": {
+    "ok": false,
+    "issue": "方式='whatever' (expected '實跑')",
+    "patch": {
+     "方式": "實跑"
+    }
+   }
+  },
+  {
+   "名字": "兩鍵皆有效",
+   "reqs": [
+    1
+   ],
+   "參數": [
+    {
+     "method": "real_run",
+     "方式": "實跑"
+    }
+   ],
+   "預期": {
+    "ok": true,
+    "issue": "",
+    "patch": {}
+   }
+  },
+  {
+   "名字": "兩鍵混合優先EN鍵",
+   "reqs": [
+    1
+   ],
+   "參數": [
+    {
+     "method": "實跑",
+     "方式": "real_run"
+    }
+   ],
+   "預期": {
+    "ok": false,
+    "issue": "method=\"實跑\" (mixed EN key + ZH value; expected \"real_run\")",
+    "patch": {
+     "method": "real_run"
+    }
+   }
+  },
+  {
+   "名字": "method非字串",
+   "reqs": [
+    1
+   ],
+   "參數": [
+    {
+     "method": 123
+    }
+   ],
+   "預期": {
+    "ok": false,
+    "issue": "method=123 (expected 'real_run')",
+    "patch": {
+     "method": "real_run"
+    }
+   }
+  },
+  {
+   "名字": "方式None",
+   "reqs": [
+    1
+   ],
+   "參數": [
+    {
+     "方式": null
+    }
+   ],
+   "預期": {
+    "ok": false,
+    "issue": "方式=None (expected '實跑')",
+    "patch": {
+     "方式": "實跑"
+    }
+   }
+  },
+  {
+   "名字": "methodNone",
+   "reqs": [
+    1
+   ],
+   "參數": [
+    {
+     "method": null
+    }
+   ],
+   "預期": {
+    "ok": false,
+    "issue": "method=None (expected 'real_run')",
+    "patch": {
+     "method": "real_run"
+    }
+   }
+  }
+ ]
+}

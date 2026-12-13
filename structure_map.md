@@ -8,6 +8,7 @@ Every item below is a concrete user/AI need distilled from the CLI v2 prototype.
 - **Need 3 (`--help` subtraction + human-default `status`)**: `zhiyi --help` shows the concise grouped v2 surface (~12–14 main commands with `[zero-LLM / LLM]` tags; 6 single gears behind `zhiyi --gears`, legacy primitives hidden from default `--help`). `zhiyi status [path]` defaults to concise human-readable summary (`--json` emits the full 3-layer machine payload).
 - **Need 4 (Real fail-closed `zhiyi verify`)**: Already shipped in PR #141 — runs deterministic zero-LLM checks (`scope check`, `check-repo`, `audit-product`), fails closed on any non-zero step, `[PLAN]` on `--dry-run`, single-line JSON summary via `cli_verify_core`.
 - **Need 5 (Single Command Registry replacing 1,336-line `cli/server.py`, #124)**: Follow-up PR after Needs 1–3 land — split `cli/server.py` into `cli/commands/*.py` + one registry feeding both CLI and MCP.
+- **Need 6 (Actionable `product-review` diagnostics, `review_diag_core`)**: Replace the single generic error in `zhiyi/guard/guard.py::review()` with a concise Where / Why / How / Next diagnostic showing: (1) exact acceptance file path read (`acceptance.json` vs fallback `產品驗收.json`), (2) per-field mismatch (`method` mixed EN/ZH, `unit`, `reason`, `changed_files` missing/extra/unsorted), and (3) a minimal JSON patch for only the failing fields, using unescaped git paths (`-c core.quotepath=false`).
 
 ## 1. Reference Structure
 - **Scope Guard reference**: GitHub `CODEOWNERS` + Git `pathspec` boundary enforcement (rule source outside editable working tree, POSIX globs where `*` stays within one segment and `**` crosses `/`, rename/copy expansion via `git diff --name-status -z -M -C`).
@@ -43,6 +44,7 @@ Every item below is a concrete user/AI need distilled from the CLI v2 prototype.
     - `zhiyi status [path]` defaults to concise human-readable summary via `commands_v2.run_status_summary`; `zhiyi status [path] --json` emits the full 3-layer machine payload used by `zhiyi board` and CI.
   - **Need 4 (`zhiyi verify`) -> `zhiyi/cli/commands_v2.py::run_verify_command`** (shipped in PR #141, verified against `zhiyimail` and `Zunft`).
   - **Need 5 (Single Command Registry, `#124`) -> Follow-up PR**: `zhiyi/cli/registry.py` + `zhiyi/cli/commands/*.py` replacing `zhiyi/cli/server.py` (1,336 -> ~80 lines MCP adapter).
+  - **Need 6 (Actionable `product-review` -> `zhiyi/guard/guard.py::review()`)**: Delegates acceptance-report validation and error formatting to `review_diag_core.diagnose_review(...)`, passing unescaped staged paths (`-c core.quotepath=false`).
   - **Scope shell**: `zhiyi/guard/scope.py` continues to own `<git-dir>/zhiyi-scope.json` and `git diff` I/O delegating matching to `scope_core`.
 - **Seam dry-run (CLI v2)**:
   - `zhiyi setup --preset claude-cli --gate on --config /tmp/test_zhiyi.toml --json` -> creates `/tmp/test_zhiyi.toml` with `[models.architect]`, `[models.auditor]`, `[models.builder]`, `[models.gate]`, runs `doctor`, returns `exit 0` JSON with `"passed": true`.
@@ -59,3 +61,4 @@ Every item below is a concrete user/AI need distilled from the CLI v2 prototype.
 7. cli_status_core (lang: python | deps: none): Pure manifest-backed unit stage reconciliation, read-only run-log parsing, runnable Next-command calculation, and ordered fail-closed gear planning for `zhiyi/cli/` and `zhiyi/status_io.py`
 8. cli_verify_core (lang: python | deps: none): Pure KP2b audit PASS verdict detection and subcommand JSON/text single-line summary extraction for `zhiyi/status_io.py` and `zhiyi/cli/commands_v2.py`
 9. cli_v2_format_core (lang: python | deps: none): Pure CommandResult builders, gear stream signal extraction (`Next:` / `[HUMAN_DECISION]`), and dry-run `[PLAN]` formatting for `zhiyi/cli/commands_v2.py`
+10. review_diag_core (lang: python | deps: none): Pure actionable acceptance-report validation and Where/Why/How/Patch formatter for `zhiyi/guard/guard.py::review()`

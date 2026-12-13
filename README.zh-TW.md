@@ -3,7 +3,7 @@
 > Zhiyi（執藝）— 出自《左傳·襄公十四年》：「工執藝事以諫」
 > "Craftspeople hold fast to their craft to keep things in check."
 
-[![Zhiyi CI](https://github.com/Kai-Li-Solo-Dev/Zhiyi/actions/workflows/ci.yml/badge.svg)](https://github.com/Kai-Li-Solo-Dev/Zhiyi/actions/workflows/ci.yml)
+[![Zhiyi CI](https://github.com/Kai-Li-Solo-Dev/Zhiyi/actions/workflows/ci.yml/badge.svg)](https://github.com/Kai-Li-Solo-Dev/Zhiyi/actions/workflows/ci.yml) [![PyPI](https://img.shields.io/pypi/v/zhiyi.svg)](https://pypi.org/project/zhiyi/)
 
 > [English](README.md) | **繁體中文**
 
@@ -47,9 +47,9 @@ Claude Code、Cursor、Codex、Antigravity、OpenCode，或任何能執行 CLI �
 | **Maintainer**（你的 AI 代理） | 起草結構圖和 spec、操作 `zhiyi` CLI。絕不親手寫產品程式碼。 |
 | **產線**（Architect → Auditor → Builder） | 一個單元接一個單元照結構圖建置，不對勁就大聲失敗。 |
 
-<p align="center"><img src="docs/images/pipeline.zh-TW.png" width="400" alt="Zhiyi 產線：你和你的代理寫 structure_map.md 和 spec.md；KP1 準備檢查；Architect 寫設計和測試案例；KP2 設計檢查與冷審核；Builder 一次寫一個函式，看不到測試；KP3 在沙箱中跑測試；KP4 組裝並經過 Git 防護；產出驗證完成的單元。選用的 Overall Auditor 在 KP1 之前執行 zhiyi gate map，開 PR 之前執行 zhiyi gate diff；只有重大問題（BLOCK 或 FAIL）才退回給你。KP1、KP2 失敗回到你；KP3 失敗回到 Architect。"></p>
+<p align="center"><img src="docs/images/pipeline.zh-TW.png" width="780" alt="Zhiyi 產線：你和你的代理寫 structure_map.md 和 spec.md；選用的 Overall Auditor 在 KP1 前執行 zhiyi gate map（BLOCK 退回給你）；KP1 準備檢查；Architect 寫設計和測試案例；KP2 設計檢查與冷審核；Builder 一次寫一個函式，看不到測試；KP3 在沙箱中跑測試；KP4 組裝並經過 Git 防護；產出驗證完成的單元；開 PR 前選用 zhiyi gate diff（FAIL 退回給你）。KP1、KP2 失敗回到你；KP3 失敗回到 Architect。"></p>
 
-<!-- Source: docs/images/pipeline.zh-TW.mmd. Regenerate: npx @mermaid-js/mermaid-cli -i docs/images/pipeline.zh-TW.mmd -o docs/images/pipeline.zh-TW.png -s 2 -b white -->
+<!-- Source: docs/images/render_pipeline.py. Regenerate: python3 docs/images/render_pipeline.py -->
 
 1. **結構圖才是原始碼，單元程式碼可以丟掉。**建置單元時隨時刪掉重建；產品有了真實使用者之後，有些修改仍得由人手動進行並審查。
 2. **角色分權。**每個角色都是獨立的模型呼叫。Auditor 沒有對話紀錄；Builder 看不到評分用的測試。
@@ -65,23 +65,15 @@ Claude Code、Cursor、Codex、Antigravity、OpenCode，或任何能執行 CLI �
 需要 Python ≥ 3.11。沙箱建置（KP3/KP4）需要 Linux 或 WSL2，並安裝 `bwrap`。
 
 ```bash
-git clone https://github.com/Kai-Li-Solo-Dev/Zhiyi.git zhiyi && cd zhiyi
-python3 -m venv .venv && source .venv/bin/activate
-pip install -e ".[dev]"
+pip install zhiyi
+zhiyi lang zh-TW                                  # 切換為繁體中文
 
-mkdir -p ~/.config/zhiyi ~/.local/share/zhiyi
-cp zhiyi.toml.example ~/.config/zhiyi/zhiyi.toml
-zhiyi lang zh-TW                        # 切換為繁體中文
-
-# 一次預設全部產線角色（architect、auditor、builder；加 `--slot all` 連 `gate` 一起設）：
-zhiyi models use claude-cli                        # 全 Claude（訂閱制 CLI，不需 API Key）
-# zhiyi models use gemini-cli                      # 全 Gemini（訂閱制 CLI，不需 API Key）
-# zhiyi models use gemini --model <gemini-model>   # 全 Gemini API（需設 GEMINI_API_KEY）
-# zhiyi models use xai --model <grok-model>        # 全 Grok（需設 XAI_API_KEY）
-# zhiyi models use openrouter --model <vendor/id>  # 任選雲端模型（Claude / Gemini / Grok / …）
-zhiyi doctor                                       # 檢查環境
+# 一行完成設定（自動寫入 ~/.config/zhiyi/zhiyi.toml；支援 claude-cli / gemini-cli / gemini / xai / openrouter）
+zhiyi setup --preset claude-cli --gate on
+zhiyi doctor
 ```
 
+從原始碼安裝：`git clone https://github.com/Kai-Li-Solo-Dev/Zhiyi.git zhiyi && cd zhiyi && pip install -e ".[dev]"`。
 第一個單元：[`docs/quickstart.zh-TW.md`](docs/quickstart.zh-TW.md)。所有全雲端預設與分角色設定模型：[`docs/models.zh-TW.md`](docs/models.zh-TW.md)。
 
 ---

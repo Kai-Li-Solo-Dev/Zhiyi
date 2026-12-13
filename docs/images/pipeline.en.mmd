@@ -5,10 +5,10 @@ flowchart TB
   KP2 --> B["Builder<br/>one function at a time,<br/>never sees the tests"] --> KP3{{"KP3<br/>run tests<br/>in sandbox"}}
   KP3 --> KP4{{"KP4<br/>assemble +<br/>Git guard"}} --> P["✅ Verified unit"]
   P --> G2{{"Overall Auditor (optional)<br/>zhiyi gate diff, before PR"}} --> PR["Pull request"]
-  G1 -.->|FLAG / BLOCK| M
+  G1 -.->|BLOCK| M
   KP1 -.->|fail| M
   KP2 -.->|fail| M
   KP3 -.->|fail: fix upstream| A
-  G2 -.->|FLAG / BLOCK| M
+  G2 -.->|FAIL| M
   classDef auditor fill:#fff4dd,stroke:#d08a00
   class G1,G2 auditor

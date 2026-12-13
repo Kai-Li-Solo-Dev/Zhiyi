@@ -50,3 +50,87 @@ def test_kp3_diagnosis_in_english(tmp_path: Path, monkeypatch):
     assert "- calc (still fails its cases after self-repair) -> back to the **Architect**" in msg
     assert "- check_paths (simplicity score over the limits: paths 17 > 6) -> back to the **Architect**" in msg
     assert not any("\u4e00" <= ch <= "\u9fff" for ch in msg.replace("外面/", ""))
+
+
+def test_kp3_feedback_auto_injected_for_only_fns(tmp_path: Path, monkeypatch):
+    data_root = tmp_path / "data"
+    run_tag = "run1-001"
+    stage_dir = data_root / "stages" / run_tag
+    stage_dir.mkdir(parents=True)
+    (stage_dir / "寫_code.py").write_text(
+        "def messy(x):\n"
+        "    if x == 1: return 1\n"
+        "    if x == 2: return 2\n"
+        "    if x == 3: return 3\n"
+        "    if x == 4: return 4\n"
+        "    if x == 5: return 5\n"
+        "    if x == 6: return 6\n"
+        "    return 0\n",
+        encoding="utf-8",
+    )
+    unit = tmp_path / "demo_unit"
+    unit.mkdir()
+    (unit / "場.jsonl").write_text(
+        '{"事件": "送", "函式": "messy", "場": "run1-001"}\n',
+        encoding="utf-8",
+    )
+    monkeypatch.setenv("ZHIYI_DATA_DIR", str(data_root))
+
+    block = arch_direct._collect_kp3_feedback(unit, "python", ["messy"])
+    assert "KP3 measured complexity from last build" in block
+    assert "- messy:" in block
+    assert "paths=7/6" in block
+    assert "[OVER LIMIT: paths 7 > 6]" in block
+
+    merged = arch_direct._merge_kp3_feedback(unit, "python", ["messy"], "Keep signature stable.")
+    assert "paths=7/6" in merged
+    assert "Keep signature stable." in merged
+
+
+def test_kp3_feedback_graceful_when_unavailable_or_broken_code(tmp_path: Path, monkeypatch):
+    unit = tmp_path / "empty_unit"
+    unit.mkdir()
+    monkeypatch.delenv("ZHIYI_DATA_DIR", raising=False)
+    assert arch_direct._collect_kp3_feedback(unit, "python", []) == ""
+    assert arch_direct._collect_kp3_feedback(unit, "python", ["foo"]) == ""
+    assert arch_direct._merge_kp3_feedback(unit, "python", ["foo"], "manual note") == "manual note"
+
+    # SyntaxError in 寫_code.py must not crash architect_direct
+    data_root = tmp_path / "data"
+    stage_dir = data_root / "stages" / "run2-001"
+    stage_dir.mkdir(parents=True)
+    (stage_dir / "寫_code.py").write_text("def broken(:\n", encoding="utf-8")
+    (unit / "場.jsonl").write_text('{"事件": "送", "函式": "broken", "場": "run2-001"}\n', encoding="utf-8")
+    monkeypatch.setenv("ZHIYI_DATA_DIR", str(data_root))
+    assert arch_direct._collect_kp3_feedback(unit, "python", ["broken"]) == ""
+
+
+def test_architect_skills_subtract_impossible_cli_commands():
+    repo_root = Path(__file__).resolve().parents[1]
+    for rel in ("skills/architect/SKILL.md", "skills/architect/SKILL.zh-TW.md"):
+        text = (repo_root / rel).read_text(encoding="utf-8")
+        for forbidden in ("compare-save", "/tmp", "zhiyi check-prep", "zhiyi check-design", "zhiyi audit", "zhiyi scaffold-prompts"):
+            assert forbidden not in text, f"{rel} still mentions {forbidden!r}"
+        assert "<= 6" in text and "<= 25" in text
+        assert "<= 10" in text and "<= 40" in text
+
+
+def test_kp3_feedback_handles_malformed_jsonl_and_rust_limits(tmp_path: Path, monkeypatch):
+    data_root = tmp_path / "data"
+    unit = tmp_path / "rust_unit"
+    unit.mkdir()
+    monkeypatch.setenv("ZHIYI_DATA_DIR", str(data_root))
+
+    # Missing keys / non-dict rows in 場.jsonl must not raise KeyError/TypeError
+    (unit / "場.jsonl").write_text('{"事件": "送"}\n["bad"]\n', encoding="utf-8")
+    assert arch_direct._collect_kp3_feedback(unit, "rust", ["parse"]) == ""
+
+    # Valid Rust build uses Rust cap (10/3/40)
+    stage_dir = data_root / "stages" / "r1-001"
+    stage_dir.mkdir(parents=True)
+    (stage_dir / "寫_code.py").write_text("pub fn parse(x: i32) -> i32 {\n    if x > 0 { 1 } else { 0 }\n}\n", encoding="utf-8")
+    (unit / "場.jsonl").write_text('{"事件": "送", "函式": "parse", "場": "r1-001"}\n', encoding="utf-8")
+    block = arch_direct._collect_kp3_feedback(unit, "rust", ["parse"])
+    assert "- parse:" in block
+    assert "/10" in block and "/40" in block
+    assert "OVER LIMIT" not in block

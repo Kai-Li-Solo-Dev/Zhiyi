@@ -1,0 +1,85 @@
+{
+  "函式": "sbpl_quote",
+  "題": [
+    {
+      "名字": "plain_path",
+      "reqs": [
+        3
+      ],
+      "參數": [
+        "/tmp/work"
+      ],
+      "預期": "\"/tmp/work\""
+    },
+    {
+      "名字": "quotes_and_backslash",
+      "reqs": [
+        3
+      ],
+      "參數": [
+        "/tmp/a \"b\"\\c"
+      ],
+      "預期": "\"/tmp/a \\\"b\\\"\\\\c\""
+    },
+    {
+      "名字": "newline_injection_rejected",
+      "reqs": [
+        3
+      ],
+      "參數": [
+        "/tmp/a\n(allow network*)"
+      ],
+      "預期": {
+        "丟出": "ValueError"
+      }
+    },
+    {
+      "名字": "cr_rejected",
+      "reqs": [
+        3
+      ],
+      "參數": [
+        "/tmp/a\rb"
+      ],
+      "預期": {
+        "丟出": "ValueError"
+      }
+    },
+    {
+      "名字": "nul_rejected",
+      "reqs": [
+        3
+      ],
+      "參數": [
+        "/tmp/a\u0000b"
+      ],
+      "預期": {
+        "丟出": "ValueError"
+      }
+    },
+    {
+      "名字": "empty_rejected",
+      "reqs": [
+        3
+      ],
+      "參數": [
+        ""
+      ],
+      "預期": {
+        "丟出": "ValueError"
+      }
+    },
+    {
+      "名字": "none_rejected",
+      "reqs": [
+        3
+      ],
+      "參數": [
+        null
+      ],
+      "預期": {
+        "丟出": "ValueError"
+      }
+    }
+  ]
+}

@@ -70,51 +70,12 @@ def _language_tools_check(lang: str) -> dict[str, str]:
     )
 
 
-_USERNS_FIX = (
-    "Allow unprivileged user namespaces (Ubuntu 24.04+: add a bwrap AppArmor profile or set "
-    "kernel.apparmor_restrict_unprivileged_userns=0); inside a container run it with --cap-add=SYS_ADMIN, "
-    "or run Zhiyi on host Linux/WSL2",
-    "允許一般使用者建立 user namespace（Ubuntu 24.04+：加 bwrap 的 AppArmor profile，或設 "
-    "kernel.apparmor_restrict_unprivileged_userns=0）；在容器裡請加 --cap-add=SYS_ADMIN 啟動，"
-    "或改在主機 Linux/WSL2 上跑 Zhiyi",
-)
-
-
-def _bwrap_probe(bwrap_bin: str) -> str | None:
-    """Start the smallest possible sandbox. None if it ran, else the reason it did not."""
-    try:
-        probe = subprocess.run([bwrap_bin, "--ro-bind", "/", "/", "--unshare-all", "--", "/bin/true"],
-                               capture_output=True, text=True, timeout=3)
-    except Exception as exc:  # any failure to start means no sandbox
-        return str(exc)
-    if probe.returncode == 0:
-        return None
-    return (probe.stderr or probe.stdout or f"exit {probe.returncode}").strip().splitlines()[-1]
-
-
 def _sandbox_check(lang: str) -> dict[str, str]:
-    """KP2a/KP3/KP4 run every case inside bwrap and never outside it, so a bwrap that cannot start is a FAIL."""
-    if not sys.platform.startswith("linux"):
-        return _check(
-            "bwrap_sandbox", "INFO",
-            _t(lang, f"Platform {sys.platform}: bwrap sandbox is Linux-only (KP1/KP2/Board work cross-platform; KP3 sandbox requires Linux)", f"平台 {sys.platform}：bwrap 沙盒僅支援 Linux（KP1/KP2/Board 跨平台可用，KP3 沙盒需 Linux）"),
-        )
-    bwrap_bin = shutil.which("bwrap")
-    if not bwrap_bin:
-        return _check(
-            "bwrap_sandbox", "FAIL",
-            _t(lang, "bwrap (bubblewrap) not found — required for sandboxed KP2a/KP3/KP4 execution on Linux", "找不到 bwrap（bubblewrap）— Linux 執行 KP2a/KP3/KP4 沙盒測試需要此工具"),
-            _t(lang, "Install bubblewrap (e.g. `sudo apt install bubblewrap` or `sudo pacman -S bubblewrap`)", "請安裝 bubblewrap（如 `sudo apt install bubblewrap` 或 `sudo pacman -S bubblewrap`）"),
-        )
-    reason = _bwrap_probe(bwrap_bin)
-    if reason is None:
-        return _check("bwrap_sandbox", "OK", bwrap_bin)
-    return _check(
-        "bwrap_sandbox", "FAIL",
-        _t(lang, f"{bwrap_bin} found, but it cannot start a sandbox ({reason}); KP2a/KP3/KP4 will stop",
-           f"找到 {bwrap_bin}，但開不了沙盒（{reason}）；KP2a/KP3/KP4 會停下"),
-        _t(lang, *_USERNS_FIX),
-    )
+    """Unified sandbox probe: Linux (bwrap) and macOS (seatbelt) are Tier 1; others are Tier 2 INFO."""
+    from zhiyi.sandbox import backend as sandbox_backend
+
+    status = sandbox_backend.probe(use_cache=False)
+    return _check("sandbox", status.doctor_status, status.detail(lang), status.fix(lang))
 
 
 def run_doctor(paths: list[str] | None = None) -> dict[str, Any]:

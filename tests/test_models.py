@@ -228,6 +228,8 @@ def test_a_slot_that_names_its_key_never_gets_another_providers_key(monkeypatch,
 
 def test_doctor_checks_gate_not_scout_and_gate_is_optional(cfg, monkeypatch, tmp_path):
     from zhiyi import doctor
+    from zhiyi.sandbox import backend as sandbox_backend
+    monkeypatch.setattr(sandbox_backend, "probe", lambda **_kw: sandbox_backend.SandboxStatus(backend="bwrap", supported_platform=True, available=True, doctor_status="OK", capabilities={"network_deny": True, "write_lock": True, "home_hide": True, "pid_isolation": True, "memory_limit": True}, binary="/usr/bin/bwrap", reason=None, detail_en="bwrap (/usr/bin/bwrap)", detail_zh="bwrap (/usr/bin/bwrap)", fix_en="", fix_zh=""))
     cfg.write_text(f'[zhiyi]\nmode = "cloud"\ndata_dir = "{tmp_path}"\n', encoding="utf-8")
     M.write_slots(cfg, {r: {"mode": "command", "command": [sys.executable], "timeout": 5} for r in M.ROLES})
     report = doctor.run_doctor([])
@@ -253,11 +255,15 @@ def test_doctor_warns_when_node_is_too_old_for_typescript(monkeypatch):
 
 def test_doctor_fails_when_bwrap_cannot_start_a_sandbox(monkeypatch):
     from zhiyi import doctor
-    monkeypatch.setattr(doctor.sys, "platform", "linux")
-    monkeypatch.setattr(doctor.shutil, "which", lambda tool: "/usr/bin/bwrap")
-    monkeypatch.setattr(doctor, "_bwrap_probe", lambda _bin: "bwrap: setting up uid map: Permission denied")
-    check = doctor._sandbox_check("en")
-    assert check["status"] == "FAIL" and "Permission denied" in check["detail"]
-    assert "--cap-add=SYS_ADMIN" in doctor._sandbox_check("zh")["fix"]   # both languages name the container fix
-    monkeypatch.setattr(doctor, "_bwrap_probe", lambda _bin: None)
-    assert doctor._sandbox_check("en")["status"] == "OK"
+    from zhiyi.sandbox import backend as sandbox_backend
+    monkeypatch.setattr(sandbox_backend.sys, "platform", "linux")
+    monkeypatch.setattr(sandbox_backend.shutil, "which", lambda tool: "/usr/bin/bwrap")
+    monkeypatch.setattr(sandbox_backend, "_probe_binary", lambda _cmd: "bwrap: setting up uid map: Permission denied")
+    try:
+        check = doctor._sandbox_check("en")
+        assert check["status"] == "FAIL" and "Permission denied" in check["detail"]
+        assert "--cap-add=SYS_ADMIN" in doctor._sandbox_check("zh")["fix"]   # both languages name the container fix
+        monkeypatch.setattr(sandbox_backend, "_probe_binary", lambda _cmd: None)
+        assert doctor._sandbox_check("en")["status"] == "OK"
+    finally:
+        sandbox_backend.reset_probe_cache()

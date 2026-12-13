@@ -1,0 +1,20 @@
+task = {
+    "def": 'def filter_clean_env(environ, extra)',
+    "gets": 'environ: dict, extra: dict | None = None',
+    "returns": 'dict（移除敏感環境變數並合併 extra 後的新 dict[str, str]）',
+    "example": '({"PATH": "/usr/bin", "LANG": "en", "API_KEY": "x", "api_key": "y", "MY_COOKIE": "c"}, {"HOME": "/tmp/h", "TMPDIR": "/tmp/t"}) -> {"PATH": "/usr/bin", "LANG": "en", "HOME": "/tmp/h", "TMPDIR": "/tmp/t"}；({"SECRET_A": "1"}, None) -> {}。',
+    "called_by": 'sbpl_quote',
+}
+
+must_do = [
+    {"what": '使用不區分大小寫的正則 `r"KEY|TOKEN|SECRET|PASSWORD|PASSWD|AUTH|CREDENTIAL|SSH_|GPG_|DBUS|XDG_RUNTIME|COOKIE|PRIVATE|BEARER|NETRC"`'},
+    {"what": '建立 out dict，若 isinstance(environ, dict) 則走訪 items()，將不匹配正則的 key/value 轉成 str 放入 out'},
+    {"what": '若 isinstance(extra, dict) 則將 extra 的 items() 轉成 str 覆寫進 out'},
+    {"what": '回傳 out。'},
+]
+
+terms = {
+    "scope": 'Imports from import.txt are already in scope | Exact import.txt lines: import re. Write ONLY the function definition; do NOT run code at top level; NO docstrings, NO extra comments, and do NOT invent filters/conditions not in must_do.',
+}
+
+# job: write the Python function in task. Do each item in must_do.

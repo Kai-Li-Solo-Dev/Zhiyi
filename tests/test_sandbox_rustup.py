@@ -32,8 +32,11 @@ def test_no_bind_without_rustup_home(tmp_path, monkeypatch):
     assert agent_entry.rustup_home_args() == []
 
 
-@pytest.mark.skipif(not sys.platform.startswith("linux") or shutil.which("bwrap") is None or shutil.which("rustc") is None,
-                    reason="needs Linux, bwrap and rustc")
+from zhiyi.sandbox import backend as _sandbox_backend
+
+
+@pytest.mark.skipif(not _sandbox_backend.is_available() or shutil.which("rustc") is None,
+                    reason="needs sandbox backend and rustc")
 def test_rustc_runs_inside_the_sandbox():
     folder = agent_entry.workspace(f"test-rustc-{int(time.time() * 1000) % 100000000}")
     try:

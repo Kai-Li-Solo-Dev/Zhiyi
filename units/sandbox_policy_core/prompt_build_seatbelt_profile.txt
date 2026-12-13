@@ -1,0 +1,24 @@
+task = {
+    "def": 'def build_seatbelt_profile(folder, private_tmp, home, ro_roots, hide_read_paths)',
+    "gets": 'folder: str, private_tmp: str, home: str, ro_roots: list[str], hide_read_paths: list[str]',
+    "returns": 'str（含尾端換行字元的完整 macOS Seatbelt SBPL policy 字串）',
+    "example": r'folder="/Users/k/w", private_tmp="/private/tmp/sb", home="/Users/k", ro_roots=["/Users/k/.rustup"], hide_read_paths=["/private/var/log"] -> 包含 `(deny network*)`、`(deny file-read* (subpath "/Users/k"))`、`(allow file-read-metadata (literal "/Users/k"))`；含 `\n` 的路徑 -> 丟出 ValueError。',
+    "called_by": '_backend_capabilities',
+}
+
+must_do = [
+    {"what": '用 sbpl_quote 驗證並跳脫 folder、private_tmp、home'},
+    {"what": '依序建立行清單：`(version 1)`、`(allow default)`、`(deny network*)`、`(deny file-write*)`、`(allow file-write* (subpath <q_folder>) (subpath <q_tmp>) (literal "/dev/null") (literal "/dev/zero") (literal "/dev/tty"))`'},
+    {"what": '對每個 hide_read_paths 加 `(deny file-read-data (subpath <sbpl_quote(p)>))`'},
+    {"what": '加 `(deny file-read* (subpath <q_home>))`'},
+    {"what": '對 read_allow = `[folder, private_tmp, *ro_roots]` 每個 target 加 `(allow file-read* (subpath <sbpl_quote(target)>))` 並用 ancestor_dirs_under(home, target) 收集父目錄到 set'},
+    {"what": '將排序後的每個父目錄加 `(allow file-read-metadata (literal <sbpl_quote(anc)>))`'},
+    {"what": r'以 `"\n".join(lines) + "\n"` 回傳。'},
+]
+
+terms = {
+    "scope": 'Imports from import.txt are already in scope | Exact import.txt lines: import re. Write ONLY the function definition; do NOT run code at top level; NO docstrings, NO extra comments, and do NOT invent filters/conditions not in must_do.',
+    "upstream": 'def sbpl_quote(path); def ancestor_dirs_under(root, target)',
+}
+
+# job: write the Python function in task. Do each item in must_do.

@@ -1,0 +1,53 @@
+{
+  "函式": "_seatbelt_status_messages",
+  "題": [
+    {
+      "名字": "missing",
+      "reqs": [
+        8
+      ],
+      "參數": [
+        null,
+        null
+      ],
+      "預期": {
+        "detail_en": "sandbox-exec not found on macOS — required for sandboxed KP2a/KP3/KP4 execution",
+        "detail_zh": "macOS 找不到 sandbox-exec — 執行 KP2a/KP3/KP4 沙盒測試需要此工具",
+        "fix_en": "Ensure macOS `/usr/bin/sandbox-exec` is available, or run Zhiyi inside a Linux container",
+        "fix_zh": "請確認 macOS `/usr/bin/sandbox-exec` 可用，或改在 Linux 容器內執行 Zhiyi"
+      }
+    },
+    {
+      "名字": "probe_err",
+      "reqs": [
+        8
+      ],
+      "參數": [
+        "/usr/bin/sandbox-exec",
+        "denied"
+      ],
+      "預期": {
+        "detail_en": "/usr/bin/sandbox-exec found, but Seatbelt sandbox probe failed (denied); KP2a/KP3/KP4 will stop",
+        "detail_zh": "找到 /usr/bin/sandbox-exec，但 Seatbelt 沙盒探測失敗（denied）；KP2a/KP3/KP4 會停下",
+        "fix_en": "Run outside nested macOS sandboxes or use a Linux container with bwrap",
+        "fix_zh": "請避免在巢狀 macOS 沙盒內執行，或改用含 bwrap 的 Linux 容器"
+      }
+    },
+    {
+      "名字": "ok",
+      "reqs": [
+        8
+      ],
+      "參數": [
+        "/usr/bin/sandbox-exec",
+        null
+      ],
+      "預期": {
+        "detail_en": "seatbelt (/usr/bin/sandbox-exec)",
+        "detail_zh": "seatbelt (/usr/bin/sandbox-exec)",
+        "fix_en": "",
+        "fix_zh": ""
+      }
+    }
+  ]
+}

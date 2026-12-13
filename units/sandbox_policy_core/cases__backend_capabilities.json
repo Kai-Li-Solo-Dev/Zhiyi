@@ -1,0 +1,53 @@
+{
+  "函式": "_backend_capabilities",
+  "題": [
+    {
+      "名字": "bwrap_full",
+      "reqs": [
+        8
+      ],
+      "參數": [
+        "bwrap"
+      ],
+      "預期": {
+        "network_deny": true,
+        "write_lock": true,
+        "home_hide": true,
+        "pid_isolation": true,
+        "memory_limit": true
+      }
+    },
+    {
+      "名字": "seatbelt_partial",
+      "reqs": [
+        8
+      ],
+      "參數": [
+        "seatbelt"
+      ],
+      "預期": {
+        "network_deny": true,
+        "write_lock": true,
+        "home_hide": true,
+        "pid_isolation": false,
+        "memory_limit": false
+      }
+    },
+    {
+      "名字": "none_empty",
+      "reqs": [
+        8
+      ],
+      "參數": [
+        "none"
+      ],
+      "預期": {
+        "network_deny": false,
+        "write_lock": false,
+        "home_hide": false,
+        "pid_isolation": false,
+        "memory_limit": false
+      }
+    }
+  ]
+}

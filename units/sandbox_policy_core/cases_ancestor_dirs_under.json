@@ -1,0 +1,55 @@
+{
+  "函式": "ancestor_dirs_under",
+  "題": [
+    {
+      "名字": "nested_two_levels",
+      "reqs": [
+        4
+      ],
+      "參數": [
+        "/Users/kai",
+        "/Users/kai/a/b/c"
+      ],
+      "預期": [
+        "/Users/kai",
+        "/Users/kai/a",
+        "/Users/kai/a/b"
+      ]
+    },
+    {
+      "名字": "direct_child",
+      "reqs": [
+        4
+      ],
+      "參數": [
+        "/Users/kai/",
+        "/Users/kai/.rustup/"
+      ],
+      "預期": [
+        "/Users/kai"
+      ]
+    },
+    {
+      "名字": "prefix_collision_rejected",
+      "reqs": [
+        4
+      ],
+      "參數": [
+        "/Users/kai",
+        "/Users/kai2/work"
+      ],
+      "預期": []
+    },
+    {
+      "名字": "same_dir_empty",
+      "reqs": [
+        4
+      ],
+      "參數": [
+        "/Users/kai",
+        "/Users/kai"
+      ],
+      "預期": []
+    }
+  ]
+}

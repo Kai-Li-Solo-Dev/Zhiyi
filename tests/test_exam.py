@@ -1,29 +1,13 @@
 """考的檢查（會真的開工作箱跑，每個約一秒）。跑法：cd ~/harness/tools/judge1 && ~/harness/.venv/bin/python -m pytest -q test_考.py"""
 import json
-import shutil
-import subprocess
-import sys
 
 import pytest
 
 from zhiyi.pipeline import exam as K   # noqa: E402
+from zhiyi.sandbox import backend as sandbox_backend   # noqa: E402
 
-
-def _bwrap_available() -> bool:
-    if not sys.platform.startswith("linux") or not shutil.which("bwrap"):
-        return False
-    try:
-        r = subprocess.run(
-            ["bwrap", "--unshare-all", "--ro-bind", "/", "/", "true"],
-            capture_output=True, timeout=5,
-        )
-        return r.returncode == 0
-    except Exception:
-        return False
-
-
-_BWRAP_OK = _bwrap_available()
-_NEEDS_BWRAP = pytest.mark.skipif(not _BWRAP_OK, reason="bwrap --unshare-all unavailable in this environment")
+_SANDBOX_OK = sandbox_backend.is_available()
+_NEEDS_BWRAP = pytest.mark.skipif(not _SANDBOX_OK, reason="sandbox backend unavailable in this environment")
 
 ASK = 'def ask(send, messages):\n    reply = send(messages, [])\n    if "error" in reply:\n        raise ValueError(reply["error"])\n    return reply["message"]["content"]\n'
 FAKES = ('def fake_send(messages, tools):\n    return {"message": {"content": "got " + str(len(messages))}}\n\n'
@@ -54,6 +38,7 @@ def test_front_code_and_old_single_input_cases(tmp_path):
     assert result["過了"] == 1
 
 
+@_NEEDS_BWRAP
 def test_program_that_cannot_load_fails_every_case(tmp_path):
     result = K.check("def ask(:\n", cases_file(tmp_path, [{"名字": "一", "參數": [], "預期": 1}]))
     assert result["過了"] == 0 and "載入" in result
@@ -70,6 +55,7 @@ def test_files_before_and_after(tmp_path):
     assert [r["對"] for r in result["題"]] == [True, True, False]
 
 
+@_NEEDS_BWRAP
 def test_each_row_carries_its_arguments_and_expected(tmp_path):
     """每一題交回的那一包帶假例子檔寫的參數和預期（對的、不對的、丟錯的、程式載不進來的都帶）。"""
     rows = [{"名字": "不對", "參數": [{"$假的": "fake_send"}, []], "預期": "got 9"},

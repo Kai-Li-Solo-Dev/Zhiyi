@@ -1,0 +1,53 @@
+{
+  "函式": "build_seatbelt_profile",
+  "題": [
+    {
+      "名字": "home_denied_with_ancestor_metadata",
+      "reqs": [
+        7
+      ],
+      "參數": [
+        "/Users/k/work/c1",
+        "/private/tmp/sb1",
+        "/Users/k",
+        [
+          "/Users/k/.rustup"
+        ],
+        [
+          "/private/var/log"
+        ]
+      ],
+      "預期": "(version 1)\n(allow default)\n(deny network*)\n(deny file-write*)\n(allow file-write* (subpath \"/Users/k/work/c1\") (subpath \"/private/tmp/sb1\") (literal \"/dev/null\") (literal \"/dev/zero\") (literal \"/dev/tty\"))\n(deny file-read-data (subpath \"/private/var/log\"))\n(deny file-read* (subpath \"/Users/k\"))\n(allow file-read* (subpath \"/Users/k/work/c1\"))\n(allow file-read* (subpath \"/private/tmp/sb1\"))\n(allow file-read* (subpath \"/Users/k/.rustup\"))\n(allow file-read-metadata (literal \"/Users/k\"))\n(allow file-read-metadata (literal \"/Users/k/work\"))\n"
+    },
+    {
+      "名字": "outside_home_no_ancestors",
+      "reqs": [
+        7
+      ],
+      "參數": [
+        "/private/tmp/w",
+        "/private/tmp/sb1",
+        "/Users/k",
+        [],
+        []
+      ],
+      "預期": "(version 1)\n(allow default)\n(deny network*)\n(deny file-write*)\n(allow file-write* (subpath \"/private/tmp/w\") (subpath \"/private/tmp/sb1\") (literal \"/dev/null\") (literal \"/dev/zero\") (literal \"/dev/tty\"))\n(deny file-read* (subpath \"/Users/k\"))\n(allow file-read* (subpath \"/private/tmp/w\"))\n(allow file-read* (subpath \"/private/tmp/sb1\"))\n"
+    },
+    {
+      "名字": "unsafe_path_raises",
+      "reqs": [
+        7
+      ],
+      "參數": [
+        "/tmp/bad\n(allow)",
+        "/private/tmp/sb1",
+        "/Users/k",
+        [],
+        []
+      ],
+      "預期": {
+        "丟出": "ValueError"
+      }
+    }
+  ]
+}

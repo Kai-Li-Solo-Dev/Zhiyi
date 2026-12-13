@@ -1,0 +1,59 @@
+{
+  "函式": "filter_tool_ro_roots",
+  "題": [
+    {
+      "名字": "filters_dedups_and_excludes_home",
+      "reqs": [
+        5
+      ],
+      "參數": [
+        "/Users/kai/",
+        [
+          "/Users/kai",
+          "/Users/kai/.rustup/",
+          "/opt/homebrew/",
+          "/Users/kai/.rustup",
+          "/usr/bin",
+          ""
+        ]
+      ],
+      "預期": [
+        "/Users/kai/.rustup",
+        "/opt/homebrew"
+      ]
+    },
+    {
+      "名字": "prefix_collision_excluded",
+      "reqs": [
+        5
+      ],
+      "參數": [
+        "/Users/kai",
+        [
+          "/Users/kai2/bin",
+          "/opt/node"
+        ]
+      ],
+      "預期": [
+        "/opt/node"
+      ]
+    },
+    {
+      "名字": "root_home_does_not_open_filesystem",
+      "reqs": [
+        5
+      ],
+      "參數": [
+        "/",
+        [
+          "/etc",
+          "/var",
+          "/opt/node"
+        ]
+      ],
+      "預期": [
+        "/opt/node"
+      ]
+    }
+  ]
+}

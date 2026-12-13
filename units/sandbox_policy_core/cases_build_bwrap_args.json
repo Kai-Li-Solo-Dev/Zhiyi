@@ -1,0 +1,165 @@
+{
+  "函式": "build_bwrap_args",
+  "題": [
+    {
+      "名字": "structured_argv_no_shell",
+      "reqs": [
+        6
+      ],
+      "參數": [
+        "/tmp/w",
+        [
+          "python3",
+          "inner.py"
+        ],
+        "/home/u",
+        {
+          "PATH": "/usr/bin"
+        },
+        [
+          "/var"
+        ],
+        [
+          "/home/u/.rustup"
+        ],
+        {
+          "tmp_size": 100,
+          "memory": 200,
+          "file_size": 300
+        }
+      ],
+      "預期": [
+        "bwrap",
+        "--unshare-all",
+        "--die-with-parent",
+        "--new-session",
+        "--clearenv",
+        "--setenv",
+        "PATH",
+        "/usr/bin",
+        "--ro-bind",
+        "/",
+        "/",
+        "--dev",
+        "/dev",
+        "--proc",
+        "/proc",
+        "--size",
+        "100",
+        "--tmpfs",
+        "/tmp",
+        "--tmpfs",
+        "/run",
+        "--tmpfs",
+        "/home/u",
+        "--tmpfs",
+        "/var",
+        "--ro-bind",
+        "/home/u/.rustup",
+        "/home/u/.rustup",
+        "--bind",
+        "/tmp/w",
+        "/tmp/w",
+        "--chdir",
+        "/tmp/w",
+        "prlimit",
+        "--as=200",
+        "--fsize=300",
+        "--",
+        "python3",
+        "inner.py"
+      ]
+    },
+    {
+      "名字": "default_limits_and_empty_arg_allowed",
+      "reqs": [
+        6
+      ],
+      "參數": [
+        "/tmp/w",
+        [
+          "python3",
+          "-c",
+          ""
+        ],
+        "/home/u",
+        {},
+        [],
+        [],
+        {}
+      ],
+      "預期": [
+        "bwrap",
+        "--unshare-all",
+        "--die-with-parent",
+        "--new-session",
+        "--clearenv",
+        "--ro-bind",
+        "/",
+        "/",
+        "--dev",
+        "/dev",
+        "--proc",
+        "/proc",
+        "--size",
+        "268435456",
+        "--tmpfs",
+        "/tmp",
+        "--tmpfs",
+        "/run",
+        "--tmpfs",
+        "/home/u",
+        "--bind",
+        "/tmp/w",
+        "/tmp/w",
+        "--chdir",
+        "/tmp/w",
+        "prlimit",
+        "--as=2147483648",
+        "--fsize=52428800",
+        "--",
+        "python3",
+        "-c",
+        ""
+      ]
+    },
+    {
+      "名字": "empty_argv_raises",
+      "reqs": [
+        6
+      ],
+      "參數": [
+        "/tmp/w",
+        [],
+        "/home/u",
+        {},
+        [],
+        [],
+        {}
+      ],
+      "預期": {
+        "丟出": "ValueError"
+      }
+    },
+    {
+      "名字": "empty_folder_raises",
+      "reqs": [
+        6
+      ],
+      "參數": [
+        "",
+        [
+          "python3"
+        ],
+        "/home/u",
+        {},
+        [],
+        [],
+        {}
+      ],
+      "預期": {
+        "丟出": "ValueError"
+      }
+    }
+  ]
+}

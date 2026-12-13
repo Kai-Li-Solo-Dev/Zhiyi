@@ -43,7 +43,7 @@ def test_check_design_without_bwrap_stops_with_clear_message(tmp_path, monkeypat
     import pytest
 
     from zhiyi.pipeline import keypoints
-    from zhiyi.sandbox import agent_entry
+    from zhiyi.sandbox import backend as sandbox_backend
 
     src = Path(__file__).resolve().parents[1] / "examples" / "dogfood-precheck"
     product = tmp_path / "product"
@@ -51,11 +51,16 @@ def test_check_design_without_bwrap_stops_with_clear_message(tmp_path, monkeypat
     unit = product / "units" / "python_param_types"
 
     real_which = shutil.which
-    monkeypatch.setattr(agent_entry.shutil, "which", lambda name, *a, **k: None if name == "bwrap" else real_which(name, *a, **k))
+    monkeypatch.setattr(sandbox_backend.sys, "platform", "linux")
+    monkeypatch.setattr(sandbox_backend.shutil, "which", lambda name, *a, **k: None if name == "bwrap" else real_which(name, *a, **k))
+    sandbox_backend.reset_probe_cache()
 
     def no_unsandboxed_run(*args, **kwargs):
         raise AssertionError("a case was run without the sandbox")
 
-    monkeypatch.setattr(agent_entry.subprocess, "run", no_unsandboxed_run)
-    with pytest.raises(ValueError, match=r"bwrap \(bubblewrap\) not found"):
-        keypoints.check_design(unit)
+    monkeypatch.setattr(sandbox_backend.subprocess, "Popen", no_unsandboxed_run)
+    try:
+        with pytest.raises(ValueError, match=r"bwrap \(bubblewrap\) not found"):
+            keypoints.check_design(unit)
+    finally:
+        sandbox_backend.reset_probe_cache()

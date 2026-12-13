@@ -1,0 +1,19 @@
+task = {
+    "def": 'def _norm_posix(path)',
+    "gets": 'path: str',
+    "returns": 'str（移除尾端多餘 `/` 的字串，但 `"/"` 保持為 `"/"`；呼叫端保證輸入為已 resolve 的絕對路徑）',
+    "example": '"/Users/kai/" -> "/Users/kai"；"/" -> "/"；"///" -> "/"；"" -> ""。',
+    "called_by": 'ancestor_dirs_under',
+}
+
+must_do = [
+    {"what": '若 not isinstance(path, str) 回傳 ""'},
+    {"what": 's = path.rstrip("/")'},
+    {"what": '回傳 "/" if (path.startswith("/") and s == "") else s。'},
+]
+
+terms = {
+    "scope": 'Imports from import.txt are already in scope | Exact import.txt lines: import re. Write ONLY the function definition; do NOT run code at top level; NO docstrings, NO extra comments, and do NOT invent filters/conditions not in must_do.',
+}
+
+# job: write the Python function in task. Do each item in must_do.

@@ -85,10 +85,13 @@ def test_ts_prep_precheck_and_sandbox_runner(tmp_path, monkeypatch):
         encoding="utf-8",
     )
 
+    from zhiyi.sandbox import backend as sandbox_backend
     KP.scaffold_prompts(unit, overwrite=True)
+    if not (shutil.which("node") and sandbox_backend.is_available()):
+        pytest.skip("node or sandbox backend unavailable in this environment")
     assert "PASS check-design" in KP.check_design(unit)
 
-    if shutil.which("node") and shutil.which("bwrap"):
+    if shutil.which("node") and sandbox_backend.is_available():
         code = (
             "export function addPositive(a: number, b: number): number {\n"
             "  if (a < 0 || b < 0) { throw new Error('negative'); }\n"
@@ -142,10 +145,13 @@ def test_go_prep_precheck_and_sandbox_runner(tmp_path, monkeypatch):
         encoding="utf-8",
     )
 
+    from zhiyi.sandbox import backend as sandbox_backend
     KP.scaffold_prompts(unit, overwrite=True)
+    if not (shutil.which("go") and sandbox_backend.is_available()):
+        pytest.skip("go or sandbox backend unavailable in this environment")
     assert "PASS check-design" in KP.check_design(unit)
 
-    if shutil.which("go") and shutil.which("bwrap"):
+    if shutil.which("go") and sandbox_backend.is_available():
         code = (
             "func ClampInt(v int, lo int, hi int) int {\n"
             "\tif v < lo {\n\t\treturn lo\n\t}\n"

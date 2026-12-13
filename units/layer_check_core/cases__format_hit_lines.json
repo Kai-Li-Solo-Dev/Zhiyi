@@ -1,0 +1,77 @@
+{
+ "函式": "_format_hit_lines",
+ "題": [
+  {
+   "名字": "格式化layer",
+   "reqs": [
+    4
+   ],
+   "參數": [
+    [
+     {
+      "file": "guard/a.py",
+      "line": 2,
+      "target": "zhiyi.cli"
+     }
+    ],
+    "layer",
+    "target"
+   ],
+   "預期": [
+    "  [layer] guard/a.py:2 -> zhiyi.cli"
+   ]
+  },
+  {
+   "名字": "格式化path",
+   "reqs": [
+    4
+   ],
+   "參數": [
+    [
+     {
+      "file": "b.py",
+      "line": 5,
+      "marker": "/Users/"
+     }
+    ],
+    "path",
+    "marker"
+   ],
+   "預期": [
+    "  [path] b.py:5 -> /Users/"
+   ]
+  },
+  {
+   "名字": "格式化config",
+   "reqs": [
+    4
+   ],
+   "參數": [
+    [
+     {
+      "file": "c.py",
+      "line": 9,
+      "call": "os.environ"
+     }
+    ],
+    "config",
+    "call"
+   ],
+   "預期": [
+    "  [config] c.py:9 -> os.environ"
+   ]
+  },
+  {
+   "名字": "空列表",
+   "reqs": [
+    4
+   ],
+   "參數": [
+    [],
+    "layer",
+    "target"
+   ],
+   "預期": []
+  }
+ ]
+}

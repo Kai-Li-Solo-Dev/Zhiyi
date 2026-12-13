@@ -2,14 +2,16 @@
 import sys
 from pathlib import Path
 
-THIS_DIR = Path(__file__).resolve().parent
-
-from zhiyi.pipeline.kp_prep import *  # noqa: F401,F403
-from zhiyi.pipeline.kp_prep import data_dir, function_list, passed_functions, exam, complexity  # noqa: F401
+from zhiyi import data_dir  # noqa: F401
+from zhiyi.config import msg
+from zhiyi.metrics import complexity  # noqa: F401
+from zhiyi.pipeline import exam, function_list, passed_functions  # noqa: F401
+from zhiyi.pipeline.kp_build import *  # noqa: F401,F403
 from zhiyi.pipeline.kp_design import *  # noqa: F401,F403
 from zhiyi.pipeline.kp_precheck import *  # noqa: F401,F403
-from zhiyi.pipeline.kp_build import *  # noqa: F401,F403
-from zhiyi.config import msg   # noqa: E402
+from zhiyi.pipeline.kp_prep import *  # noqa: F401,F403
+
+THIS_DIR = Path(__file__).resolve().parent
 
 
 def main():

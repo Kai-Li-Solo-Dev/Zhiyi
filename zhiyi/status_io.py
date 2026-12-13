@@ -11,18 +11,19 @@ import sys
 import time
 from pathlib import Path
 
+from zhiyi import config as zhiyi_config
+from zhiyi import harness_status as HS
+from zhiyi import paths as zhiyi_paths
+from zhiyi import rules as zhiyi_rules
+from zhiyi.cli import cli_status_core
+from zhiyi.cli import cli_verify_core
+from zhiyi.guard import scope as guard_scope
+from zhiyi.pipeline import kp_prep
+from zhiyi.pipeline import passed_functions
+
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent   # the harness repo root (zhiyi/ -> repo root)
 GUARD_PY = HERE / "guard" / "guard.py"
-from zhiyi import harness_status as HS  # noqa: E402
-from zhiyi.pipeline import kp_prep  # noqa: E402
-from zhiyi import config as zhiyi_config  # noqa: E402
-from zhiyi import paths as zhiyi_paths  # noqa: E402
-from zhiyi import rules as zhiyi_rules  # noqa: E402
-from zhiyi.guard import scope as guard_scope  # noqa: E402
-from zhiyi.pipeline import passed_functions  # noqa: E402
-from zhiyi.cli import cli_status_core  # noqa: E402
-from zhiyi.cli import cli_verify_core  # noqa: E402
 
 
 UNIT_ROOT_NAMES = ("units", "rust_units", "py工作")

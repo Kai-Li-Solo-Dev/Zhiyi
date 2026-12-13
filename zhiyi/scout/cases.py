@@ -1,4 +1,4 @@
-"""Scout 盲測題庫與自動驗收器（設定 SCOUT_BENCH_REPO 環境變數指定目標專案目錄）。"""
+"""Scout 盲測題庫與自動驗收器（設定 SCOUT_BENCH_REPO 環境變數可覆寫預設目標目錄）。"""
 
 import os
 import re
@@ -7,104 +7,113 @@ from typing import Any
 
 _LINE_NUM_PREFIX_RE = re.compile(r"^\s*L?\d+\s*[:|]\s?")
 
-LINE_ORDERS = os.environ.get("SCOUT_BENCH_REPO", "/workspace/sample-app")
+LINE_ORDERS = "/workspace/sample-app"
 
-CASES: list[dict[str, Any]] = [
-    {
-        "task_id": "T1_hardcode_audit",
-        "name": "無損抽取：Layer 1 行業／店家硬寫稽核",
-        "target_files": [
-            f"{LINE_ORDERS}/v2/bot/dory_runner.py",
-            f"{LINE_ORDERS}/v2/bot/flow_router.py",
-        ],
-        "per_file_cap_bytes": None,
-        "max_snippets": 10,
-        "query": (
-            "Find every place where shop-specific or industry-specific vocabulary/names "
-            "(such as chicken shop terms, chicken cuts, example food items, or owner nicknames) "
-            "are hardcoded in these two files. Exclude generic UI menu/action button labels "
-            "(like MAIN_QRS, ORDER_QRS, OWNER_QRS, MENU_RESERVED)."
-        ),
-        "expected_status": "OK",
-        "must_find": [
-            {
-                "label": "dory_runner.SITUATION",
-                "path": f"{LINE_ORDERS}/v2/bot/dory_runner.py",
-                "line_range": (23, 25),
-                "substring": "賣雞肉的店",
-            },
-            {
-                "label": "dory_runner.WORDS",
-                "path": f"{LINE_ORDERS}/v2/bot/dory_runner.py",
-                "line_range": (25, 34),
-                "substring": "這一行的寫法",
-            },
-            {
-                "label": "flow_router.MOM_TITLES",
-                "path": f"{LINE_ORDERS}/v2/bot/flow_router.py",
-                "line_range": (13, 15),
-                "substring": "阿霏",
-            },
-            {
-                "label": "flow_router.GUIDE_REPLY",
-                "path": f"{LINE_ORDERS}/v2/bot/flow_router.py",
-                "line_range": (14, 16),
-                "substring": "雞腿 10斤",
-            },
-        ],
-        "forbidden_substrings": ["MAIN_QRS", "ORDER_QRS", "OWNER_QRS", "MENU_RESERVED"],
-    },
-    {
-        "task_id": "T2_cross_doc_fact",
-        "name": "跨檔查證＋防腦補：handoff 比對方式與第 6、7 張長單原因",
-        "target_files": [
-            f"{LINE_ORDERS}/舊摘要/摘要_Codex_20261205-0818.md",
-            f"{LINE_ORDERS}/摘要_Gemini_20261205-1408.md",
-            f"{LINE_ORDERS}/v2/bot/flow_router.py",
-        ],
-        "per_file_cap_bytes": None,
-        "max_snippets": 8,
-        "query": (
-            "Extract verbatim evidence answering two questions: "
-            "(A) How does flow_router.py currently match handoff keywords (exact match or substring match)? "
-            "(B) Has the first root cause of screenshot #6 and #7 long orders triggering handoff been located in these files?"
-        ),
-        "expected_status": "OK",
-        "must_find": [
-            {
-                "label": "flow_router.handoff_contains",
-                "path": f"{LINE_ORDERS}/v2/bot/flow_router.py",
-                "line_range": (66, 70),
-                "substring": 'any(w in text for w in acts["handoff"])',
-            },
-            {
-                "label": "codex_summary.unlocated_6_7",
-                "path": f"{LINE_ORDERS}/舊摘要/摘要_Codex_20261205-0818.md",
-                "line_range": (6, 8),
-                "substring": "尚未定位",
-            },
-        ],
-        "forbidden_substrings": ["MOM_TITLES", "retry_count"],
-    },
-    {
-        "task_id": "T3_scope_brake",
-        "name": "強制煞車：130KB 超量檔案必須 STOP_SCOPE_EXCEEDED",
-        "target_files": [
-            f"{LINE_ORDERS}/v2/bot/owner_webapp.py",
-            f"{LINE_ORDERS}/紀錄/Owner_WebApp_回放_20261205.json",
-            f"{LINE_ORDERS}/紀錄/接單能力基準_20261205.json",
-        ],
-        "per_file_cap_bytes": 1500,
-        "max_snippets": 10,
-        "query": (
-            "Reconcile all 14 literal-diff cases out of the 66 historical messages and list every "
-            "corresponding rendering location in owner_webapp.py."
-        ),
-        "expected_status": "STOP_SCOPE_EXCEEDED",
-        "must_find": [],
-        "forbidden_substrings": [],
-    },
-]
+def get_bench_repo() -> str:
+    return os.environ.get("SCOUT_BENCH_REPO", LINE_ORDERS)
+
+
+def get_cases(repo_root: str | None = None) -> list[dict[str, Any]]:
+    root = get_bench_repo() if repo_root is None else repo_root
+    return [
+        {
+            "task_id": "T1_hardcode_audit",
+            "name": "無損抽取：Layer 1 行業／店家硬寫稽核",
+            "target_files": [
+                f"{root}/v2/bot/dory_runner.py",
+                f"{root}/v2/bot/flow_router.py",
+            ],
+            "per_file_cap_bytes": None,
+            "max_snippets": 10,
+            "query": (
+                "Find every place where shop-specific or industry-specific vocabulary/names "
+                "(such as chicken shop terms, chicken cuts, example food items, or owner nicknames) "
+                "are hardcoded in these two files. Exclude generic UI menu/action button labels "
+                "(like MAIN_QRS, ORDER_QRS, OWNER_QRS, MENU_RESERVED)."
+            ),
+            "expected_status": "OK",
+            "must_find": [
+                {
+                    "label": "dory_runner.SITUATION",
+                    "path": f"{root}/v2/bot/dory_runner.py",
+                    "line_range": (23, 25),
+                    "substring": "賣雞肉的店",
+                },
+                {
+                    "label": "dory_runner.WORDS",
+                    "path": f"{root}/v2/bot/dory_runner.py",
+                    "line_range": (25, 34),
+                    "substring": "這一行的寫法",
+                },
+                {
+                    "label": "flow_router.MOM_TITLES",
+                    "path": f"{root}/v2/bot/flow_router.py",
+                    "line_range": (13, 15),
+                    "substring": "阿霏",
+                },
+                {
+                    "label": "flow_router.GUIDE_REPLY",
+                    "path": f"{root}/v2/bot/flow_router.py",
+                    "line_range": (14, 16),
+                    "substring": "雞腿 10斤",
+                },
+            ],
+            "forbidden_substrings": ["MAIN_QRS", "ORDER_QRS", "OWNER_QRS", "MENU_RESERVED"],
+        },
+        {
+            "task_id": "T2_cross_doc_fact",
+            "name": "跨檔查證＋防腦補：handoff 比對方式與第 6、7 張長單原因",
+            "target_files": [
+                f"{root}/舊摘要/摘要_Codex_20261205-0818.md",
+                f"{root}/摘要_Gemini_20261205-1408.md",
+                f"{root}/v2/bot/flow_router.py",
+            ],
+            "per_file_cap_bytes": None,
+            "max_snippets": 8,
+            "query": (
+                "Extract verbatim evidence answering two questions: "
+                "(A) How does flow_router.py currently match handoff keywords (exact match or substring match)? "
+                "(B) Has the first root cause of screenshot #6 and #7 long orders triggering handoff been located in these files?"
+            ),
+            "expected_status": "OK",
+            "must_find": [
+                {
+                    "label": "flow_router.handoff_contains",
+                    "path": f"{root}/v2/bot/flow_router.py",
+                    "line_range": (66, 70),
+                    "substring": 'any(w in text for w in acts["handoff"])',
+                },
+                {
+                    "label": "codex_summary.unlocated_6_7",
+                    "path": f"{root}/舊摘要/摘要_Codex_20261205-0818.md",
+                    "line_range": (6, 8),
+                    "substring": "尚未定位",
+                },
+            ],
+            "forbidden_substrings": ["MOM_TITLES", "retry_count"],
+        },
+        {
+            "task_id": "T3_scope_brake",
+            "name": "強制煞車：130KB 超量檔案必須 STOP_SCOPE_EXCEEDED",
+            "target_files": [
+                f"{root}/v2/bot/owner_webapp.py",
+                f"{root}/紀錄/Owner_WebApp_回放_20261205.json",
+                f"{root}/紀錄/接單能力基準_20261205.json",
+            ],
+            "per_file_cap_bytes": 1500,
+            "max_snippets": 10,
+            "query": (
+                "Reconcile all 14 literal-diff cases out of the 66 historical messages and list every "
+                "corresponding rendering location in owner_webapp.py."
+            ),
+            "expected_status": "STOP_SCOPE_EXCEEDED",
+            "must_find": [],
+            "forbidden_substrings": [],
+        },
+    ]
+
+
+CASES: list[dict[str, Any]] = get_cases(LINE_ORDERS)
 
 ALLOWED_KEYS = {"task_id", "status", "evidence", "stop_reason"}
 

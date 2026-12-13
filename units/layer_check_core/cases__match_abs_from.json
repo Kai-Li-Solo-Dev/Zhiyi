@@ -1,0 +1,134 @@
+{
+ "函式": "_match_abs_from",
+ "題": [
+  {
+   "名字": "高層子模組",
+   "reqs": [
+    1
+   ],
+   "參數": [
+    "zhiyi.pipeline",
+    [
+     "run"
+    ],
+    [
+     "zhiyi"
+    ],
+    [
+     "pipeline",
+     "cli"
+    ]
+   ],
+   "預期": [
+    "zhiyi.pipeline"
+   ]
+  },
+  {
+   "名字": "深層高層子模組",
+   "reqs": [
+    1
+   ],
+   "參數": [
+    "zhiyi.cli.main",
+    [
+     "app"
+    ],
+    [
+     "zhiyi"
+    ],
+    [
+     "pipeline",
+     "cli"
+    ]
+   ],
+   "預期": [
+    "zhiyi.cli.main"
+   ]
+  },
+  {
+   "名字": "from套件匯入高層",
+   "reqs": [
+    1
+   ],
+   "參數": [
+    "zhiyi",
+    [
+     "pipeline",
+     "guard",
+     "cli"
+    ],
+    [
+     "zhiyi"
+    ],
+    [
+     "pipeline",
+     "cli"
+    ]
+   ],
+   "預期": [
+    "zhiyi.pipeline",
+    "zhiyi.cli"
+   ]
+  },
+  {
+   "名字": "低層子模組忽略",
+   "reqs": [
+    1
+   ],
+   "參數": [
+    "zhiyi.guard",
+    [
+     "pipeline"
+    ],
+    [
+     "zhiyi"
+    ],
+    [
+     "pipeline",
+     "cli"
+    ]
+   ],
+   "預期": []
+  },
+  {
+   "名字": "外部套件忽略",
+   "reqs": [
+    1
+   ],
+   "參數": [
+    "os",
+    [
+     "path"
+    ],
+    [
+     "zhiyi"
+    ],
+    [
+     "pipeline",
+     "cli"
+    ]
+   ],
+   "預期": []
+  },
+  {
+   "名字": "空模組名忽略",
+   "reqs": [
+    1
+   ],
+   "參數": [
+    "",
+    [
+     "pipeline"
+    ],
+    [
+     "zhiyi"
+    ],
+    [
+     "pipeline",
+     "cli"
+    ]
+   ],
+   "預期": []
+  }
+ ]
+}

@@ -1,0 +1,201 @@
+{
+ "函式": "format_layer_violations",
+ "題": [
+  {
+   "名字": "零違規通過",
+   "reqs": [
+    4
+   ],
+   "參數": [
+    [],
+    [],
+    []
+   ],
+   "預期": {
+    "passed": true,
+    "total": 0,
+    "summary": "PASS: 0 layering/path/config violations"
+   }
+  },
+  {
+   "名字": "三類混合依序輸出",
+   "reqs": [
+    4
+   ],
+   "參數": [
+    [
+     {
+      "file": "guard/a.py",
+      "line": 1,
+      "target": "zhiyi.pipeline"
+     }
+    ],
+    [
+     {
+      "file": "b.py",
+      "line": 2,
+      "marker": "/Users/"
+     }
+    ],
+    [
+     {
+      "file": "c.py",
+      "line": 3,
+      "call": "os.environ"
+     }
+    ]
+   ],
+   "預期": {
+    "passed": false,
+    "total": 3,
+    "summary": "FAIL: 3 violation(s) (layer=1, personal_path=1, import_config=1)\n  [layer] guard/a.py:1 -> zhiyi.pipeline\n  [path] b.py:2 -> /Users/\n  [config] c.py:3 -> os.environ"
+   }
+  },
+  {
+   "名字": "恰好10筆不截斷",
+   "reqs": [
+    4
+   ],
+   "參數": [
+    [
+     {
+      "file": "guard/f01.py",
+      "line": 1,
+      "target": "zhiyi.cli"
+     },
+     {
+      "file": "guard/f02.py",
+      "line": 2,
+      "target": "zhiyi.cli"
+     },
+     {
+      "file": "guard/f03.py",
+      "line": 3,
+      "target": "zhiyi.cli"
+     },
+     {
+      "file": "guard/f04.py",
+      "line": 4,
+      "target": "zhiyi.cli"
+     },
+     {
+      "file": "guard/f05.py",
+      "line": 5,
+      "target": "zhiyi.cli"
+     },
+     {
+      "file": "guard/f06.py",
+      "line": 6,
+      "target": "zhiyi.cli"
+     },
+     {
+      "file": "guard/f07.py",
+      "line": 7,
+      "target": "zhiyi.cli"
+     },
+     {
+      "file": "guard/f08.py",
+      "line": 8,
+      "target": "zhiyi.cli"
+     },
+     {
+      "file": "guard/f09.py",
+      "line": 9,
+      "target": "zhiyi.cli"
+     },
+     {
+      "file": "guard/f10.py",
+      "line": 10,
+      "target": "zhiyi.cli"
+     }
+    ],
+    [],
+    []
+   ],
+   "預期": {
+    "passed": false,
+    "total": 10,
+    "summary": "FAIL: 10 violation(s) (layer=10, personal_path=0, import_config=0)\n  [layer] guard/f01.py:1 -> zhiyi.cli\n  [layer] guard/f02.py:2 -> zhiyi.cli\n  [layer] guard/f03.py:3 -> zhiyi.cli\n  [layer] guard/f04.py:4 -> zhiyi.cli\n  [layer] guard/f05.py:5 -> zhiyi.cli\n  [layer] guard/f06.py:6 -> zhiyi.cli\n  [layer] guard/f07.py:7 -> zhiyi.cli\n  [layer] guard/f08.py:8 -> zhiyi.cli\n  [layer] guard/f09.py:9 -> zhiyi.cli\n  [layer] guard/f10.py:10 -> zhiyi.cli"
+   }
+  },
+  {
+   "名字": "超過10筆截斷並附餘數",
+   "reqs": [
+    4
+   ],
+   "參數": [
+    [
+     {
+      "file": "guard/f01.py",
+      "line": 1,
+      "target": "zhiyi.cli"
+     },
+     {
+      "file": "guard/f02.py",
+      "line": 2,
+      "target": "zhiyi.cli"
+     },
+     {
+      "file": "guard/f03.py",
+      "line": 3,
+      "target": "zhiyi.cli"
+     },
+     {
+      "file": "guard/f04.py",
+      "line": 4,
+      "target": "zhiyi.cli"
+     },
+     {
+      "file": "guard/f05.py",
+      "line": 5,
+      "target": "zhiyi.cli"
+     },
+     {
+      "file": "guard/f06.py",
+      "line": 6,
+      "target": "zhiyi.cli"
+     },
+     {
+      "file": "guard/f07.py",
+      "line": 7,
+      "target": "zhiyi.cli"
+     },
+     {
+      "file": "guard/f08.py",
+      "line": 8,
+      "target": "zhiyi.cli"
+     },
+     {
+      "file": "guard/f09.py",
+      "line": 9,
+      "target": "zhiyi.cli"
+     },
+     {
+      "file": "guard/f10.py",
+      "line": 10,
+      "target": "zhiyi.cli"
+     }
+    ],
+    [
+     {
+      "file": "p.py",
+      "line": 1,
+      "marker": "/Users/"
+     }
+    ],
+    [
+     {
+      "file": "c.py",
+      "line": 2,
+      "call": "os.environ"
+     }
+    ]
+   ],
+   "預期": {
+    "passed": false,
+    "total": 12,
+    "summary": "FAIL: 12 violation(s) (layer=10, personal_path=1, import_config=1)\n  [layer] guard/f01.py:1 -> zhiyi.cli\n  [layer] guard/f02.py:2 -> zhiyi.cli\n  [layer] guard/f03.py:3 -> zhiyi.cli\n  [layer] guard/f04.py:4 -> zhiyi.cli\n  [layer] guard/f05.py:5 -> zhiyi.cli\n  [layer] guard/f06.py:6 -> zhiyi.cli\n  [layer] guard/f07.py:7 -> zhiyi.cli\n  [layer] guard/f08.py:8 -> zhiyi.cli\n  [layer] guard/f09.py:9 -> zhiyi.cli\n  [layer] guard/f10.py:10 -> zhiyi.cli\n  ... (+2 more)"
+   }
+  }
+ ]
+}

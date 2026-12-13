@@ -18,8 +18,8 @@ import re
 import sys
 from pathlib import Path
 
-from zhiyi import data_dir   # noqa: E402
-from zhiyi.config import msg   # noqa: E402
+from zhiyi import data_dir
+from zhiyi.config import msg
 
 HEAD = "# not in your file; the system gives these when your code runs (do not write them; use them by these names):"
 JOB_LINE = "# job:"

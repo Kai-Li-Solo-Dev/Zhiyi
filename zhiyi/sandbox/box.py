@@ -18,10 +18,11 @@ import re
 import subprocess
 from pathlib import Path
 
+from zhiyi.sandbox import backend as _sandbox_backend
+
 JUDGE = Path(__file__).resolve().parents[1]   # the harness code folder (was tools/ before #15; now the zhiyi package)
 HOME = Path.home()
 INNER = Path(__file__).with_name("box_inner.py").read_text(encoding="utf-8")
-from zhiyi.sandbox import backend as _sandbox_backend
 SECRET = _sandbox_backend.SECRET
 HIDE = _sandbox_backend.hide_linux_paths()
 
@@ -34,14 +35,16 @@ def hide_args():
     return out
 
 
-OLD_JUDGE = [Path(p).expanduser() for p in os.environ.get("ZHIYI_OLD_JUDGE_SYMLINKS", "").split(os.pathsep) if p.strip()]
+def _old_judge_symlinks():
+    raw = os.environ.get("ZHIYI_OLD_JUDGE_SYMLINKS", "")
+    return [Path(p).expanduser() for p in raw.split(os.pathsep) if p.strip()]
 
 
 def old_path_args():
     """搬家前的路徑在箱子裡也通：家目錄整個被蓋掉，捷徑跟著不見，照外面的樣子補回來（只補真的是指到 JUDGE 的捷徑）。
     考試的箱子和 入口 的工作箱都用這一份（11/20 kai Y：只有工作箱補了、考試的箱子沒補，read_transcript 的假例子寫舊路徑，11/19 搬家後 4/4 變 0/4，沒人看到）。"""
     out = []
-    for old in OLD_JUDGE:
+    for old in _old_judge_symlinks():
         if old.is_symlink() and old.resolve() == JUDGE:
             out += ["--dir", str(old.parent), "--symlink", str(JUDGE), str(old)]
     return out

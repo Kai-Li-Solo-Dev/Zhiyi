@@ -10,10 +10,10 @@ import sys
 from pathlib import Path
 from typing import Any
 
-HERE = Path(__file__).resolve().parent
+from zhiyi.scout.run_bench import call_chat, extract_json
+from zhiyi.scout.scout import CHAT_URL, _ensure_server, _touch
 
-from zhiyi.scout.run_bench import call_chat, extract_json  # noqa: E402
-from zhiyi.scout.scout import CHAT_URL, _ensure_server, _touch  # noqa: E402
+HERE = Path(__file__).resolve().parent
 
 RESULTS_DIR = HERE / "results"
 

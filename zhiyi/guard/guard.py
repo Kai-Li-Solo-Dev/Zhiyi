@@ -533,7 +533,7 @@ def verify_thin_shells(repo, declared_units, paths):
                     ))
 
 
-def verify_harness_provenance(kp, repo, folder, map_path, diff_rows, paths):
+def verify_harness_provenance(kp, repo, folder, map_path, diff_rows, paths, ready_check=None):
     """防夾帶手寫碼：確保暫存區內所有結構圖單元皆由 harness build 產出，且不夾帶未登記的新增正式模組。"""
     smap = kp.parse_structure_map(map_path.read_text(encoding="utf-8"))
     declared_units = {u["name"]: u for u in smap.get("units", [])}
@@ -579,7 +579,14 @@ def verify_harness_provenance(kp, repo, folder, map_path, diff_rows, paths):
                         f"in {manifest_path}; run the harness build again",
                         f"[BLOCK] 防夾帶手寫碼：{rel} 與 {manifest_path} 紀錄的 harness build 雜湊不符，請重新跑 harness build",
                     ))
-            kp.check_ready_to_build(unit_dir)
+            if ready_check is None:
+                raise ValueError(_msg(
+                    f"[BLOCK] Cannot review declared unit \"{stem}\" without ready_check; "
+                    "run via `zhiyi product-review` or `python -P zhiyi/cli/review_entry.py`",
+                    f"[BLOCK] 審查結構圖單元「{stem}」必須執行可組裝檢查（ready_check）；"
+                    "請透過 `zhiyi product-review` 或 `python -P zhiyi/cli/review_entry.py` 執行",
+                ))
+            ready_check(unit_dir)
         elif rel in added_paths and not is_ignored(rel, shell_patterns):
             raise ValueError(_msg(
                 f"[BLOCK] Hand-written code smuggled in: new module {rel} is not in the unit list of {map_path.name} "
@@ -609,8 +616,8 @@ def _load_acceptance_report(map_path):
     return report_path, path_note, report
 
 
-def review(unit):
-    from zhiyi.pipeline import keypoints as kp
+def review(unit, ready_check=None):
+    from zhiyi import prep_checks as kp
     from zhiyi.guard import review_diag_core
     folder = Path(unit).resolve()
     print(kp.check_prep(folder))
@@ -634,7 +641,7 @@ def review(unit):
     diag = review_diag_core.diagnose_review(str(report_path), path_note, report, paths, folder.name)
     if not diag["ok"]:
         raise ValueError(diag["message"])
-    verify_harness_provenance(kp, repo, folder, map_path, diff_rows, paths)
+    verify_harness_provenance(kp, repo, folder, map_path, diff_rows, paths, ready_check=ready_check)
     verify_core_purity(repo, paths)
     verify_acceptance_gates(repo, map_path, report)
     from zhiyi.guard import repo_checks

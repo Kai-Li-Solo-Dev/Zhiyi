@@ -1,0 +1,20 @@
+task = {
+    "def": 'def _is_high_import_path(name, pkg_names, high_layers)',
+    "gets": 'name: str, pkg_names: list[str], high_layers: list[str]',
+    "returns": 'bool',
+    "example": '_is_high_import_path("zhiyi.pipeline", ["zhiyi"], ["pipeline", "cli"]) -> True；_is_high_import_path("zhiyi.pipeline.run", ["zhiyi"], ["pipeline", "cli"]) -> True；_is_high_import_path("zhiyi.guard", ["zhiyi"], ["pipeline", "cli"]) -> False；_is_high_import_path("zhiyi", ["zhiyi"], ["pipeline", "cli"]) -> False；_is_high_import_path("os.path", ["zhiyi"], ["pipeline", "cli"]) -> False。',
+    "called_by": '_match_abs_from',
+}
+
+must_do = [
+    {"what": '令 `parts = name.split(".")`'},
+    {"what": '若 `len(parts) < 2` 則回傳 `False`'},
+    {"what": '若 `parts[0] not in pkg_names` 則回傳 `False`'},
+    {"what": '回傳 `parts[1] in high_layers`。'},
+]
+
+terms = {
+    "scope": 'Imports from import.txt are already in scope | Exact import.txt lines: import ast. Write ONLY the function definition; do NOT run code at top level; NO docstrings, NO extra comments, and do NOT invent filters/conditions not in must_do.',
+}
+
+# job: write the Python function in task. Do each item in must_do.

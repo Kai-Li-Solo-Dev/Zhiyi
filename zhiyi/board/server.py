@@ -12,10 +12,10 @@ import urllib.parse
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
+from zhiyi import status_io
+
 HERE = Path(__file__).resolve().parent
 BOARD_HTML = HERE / "board.html"
-
-from zhiyi import status_io  # noqa: E402
 
 _SENSITIVE_NAMES = frozenset({".env", "id_rsa", "id_ed25519", ".npmrc", ".pypirc", ".netrc"})
 _SENSITIVE_SUFFIXES = (".pem", ".key", ".p12", ".pfx", ".kdbx")

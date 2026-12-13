@@ -1,5 +1,5 @@
-"""KP2A：設計.md 解析、compare 門檻與 Prompt 編譯。"""
-"""關鍵點：judge1.0 從 kai → Maintainer → Architect → Code Builder → System → Product 的四道標準檢查點與對帳器。
+"""KP2A：設計.md 解析、compare 門檻與 Prompt 編譯。
+關鍵點：judge1.0 從 kai → Maintainer → Architect → Code Builder → System → Product 的四道標準檢查點與對帳器。
 
 核心原則（kai 12/03）：
 - 不檢查所有細節，只守關鍵檢查點（Key Points），人跟系統讀同一套標準 .md。
@@ -18,17 +18,19 @@ import tempfile
 import time
 from pathlib import Path
 
+from zhiyi import config as zhiyi_config
+from zhiyi import data_dir
+from zhiyi.config import msg
+from zhiyi.metrics import complexity
+from zhiyi.pipeline import design_parser
+from zhiyi.pipeline import direct_code_pack
+from zhiyi.pipeline import exam
+from zhiyi.pipeline import function_list
+from zhiyi.pipeline import passed_functions
+from zhiyi.pipeline.kp_prep import *  # noqa: F401,F403
+
 THIS_DIR = Path(__file__).resolve().parent
 CORE_DIR = THIS_DIR / "core"
-from zhiyi.pipeline import direct_code_pack   # noqa: E402
-from zhiyi.pipeline import function_list   # noqa: E402
-from zhiyi.pipeline import passed_functions   # noqa: E402
-from zhiyi import data_dir   # noqa: E402
-from zhiyi.pipeline import exam   # noqa: E402
-from zhiyi.metrics import complexity   # noqa: E402
-from zhiyi import config as zhiyi_config   # noqa: E402
-from zhiyi.config import msg   # noqa: E402
-from zhiyi.pipeline import design_parser   # noqa: E402
 
 COMPARE_FILE = "compare紀錄.json"
 _METRIC_EN = {"路數": "paths", "巢狀": "nesting", "行數": "lines"}   # simplicity-score names in English messages
@@ -48,8 +50,6 @@ CHEAT_LINE_RE = re.compile(
     re.IGNORECASE,
 )
 
-
-from zhiyi.pipeline.kp_prep import *  # noqa: F401,F403
 
 NO_PARAM_TOKENS = frozenset({
     "", "無", "无", "沒有", "没有", "無參數", "无参数",

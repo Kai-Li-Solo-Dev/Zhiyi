@@ -61,7 +61,7 @@ def _install_guard_hook(repo: Path) -> str:
 
 def init_product(folder_str: str) -> dict[str, Any]:
     """初始化一個 Zhiyi 標準產品資料夾（依語系建立英文或中文骨架 + AGENTS.md + product_guard）。"""
-    from zhiyi import config as zhiyi_config  # noqa: E402
+    from zhiyi import config as zhiyi_config
     lang = zhiyi_config.get_lang()
     repo = Path(folder_str).expanduser().resolve()
     repo.mkdir(parents=True, exist_ok=True)
@@ -172,7 +172,7 @@ def init_product(folder_str: str) -> dict[str, Any]:
 
 def init_unit(folder_str: str, language: str = "python") -> dict[str, Any]:
     """初始化一個標準單元資料夾（英文或中文骨架），開箱即過 KP1。"""
-    from zhiyi import config as zhiyi_config  # noqa: E402
+    from zhiyi import config as zhiyi_config
     lang = zhiyi_config.get_lang()
     unit = Path(folder_str).expanduser().resolve()
     unit.mkdir(parents=True, exist_ok=True)
@@ -245,7 +245,7 @@ def init_unit(folder_str: str, language: str = "python") -> dict[str, Any]:
 
 
 def format_result(title: str, res: dict[str, Any]) -> str:
-    from zhiyi import config as zhiyi_config  # noqa: E402
+    from zhiyi import config as zhiyi_config
     lang = res.get("lang") or zhiyi_config.get_lang()
     target = res.get("repo") or res.get("unit") or ""
     lines = [f"{title}: {target}"]

@@ -1,0 +1,107 @@
+{
+ "函式": "_is_high_import_path",
+ "題": [
+  {
+   "名字": "兩段高層命中",
+   "reqs": [
+    1
+   ],
+   "參數": [
+    "zhiyi.pipeline",
+    [
+     "zhiyi"
+    ],
+    [
+     "pipeline",
+     "cli"
+    ]
+   ],
+   "預期": true
+  },
+  {
+   "名字": "三段高層命中",
+   "reqs": [
+    1
+   ],
+   "參數": [
+    "zhiyi.cli.main",
+    [
+     "zhiyi"
+    ],
+    [
+     "pipeline",
+     "cli"
+    ]
+   ],
+   "預期": true
+  },
+  {
+   "名字": "同套件低層不命中",
+   "reqs": [
+    1
+   ],
+   "參數": [
+    "zhiyi.guard",
+    [
+     "zhiyi"
+    ],
+    [
+     "pipeline",
+     "cli"
+    ]
+   ],
+   "預期": false
+  },
+  {
+   "名字": "僅一段套件名不命中",
+   "reqs": [
+    1
+   ],
+   "參數": [
+    "zhiyi",
+    [
+     "zhiyi"
+    ],
+    [
+     "pipeline",
+     "cli"
+    ]
+   ],
+   "預期": false
+  },
+  {
+   "名字": "非目標套件不命中",
+   "reqs": [
+    1
+   ],
+   "參數": [
+    "other.pipeline",
+    [
+     "zhiyi"
+    ],
+    [
+     "pipeline",
+     "cli"
+    ]
+   ],
+   "預期": false
+  },
+  {
+   "名字": "空字串不命中",
+   "reqs": [
+    1
+   ],
+   "參數": [
+    "",
+    [
+     "zhiyi"
+    ],
+    [
+     "pipeline",
+     "cli"
+    ]
+   ],
+   "預期": false
+  }
+ ]
+}

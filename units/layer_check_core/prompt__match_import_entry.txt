@@ -1,0 +1,20 @@
+task = {
+    "def": 'def _match_import_entry(entry, pkg_names, high_layers)',
+    "gets": 'entry: dict（鍵為 kind、line、level、module、names）, pkg_names: list[str], high_layers: list[str]',
+    "returns": 'list[str]',
+    "example": '_match_import_entry({"kind": "import", "line": 1, "level": 0, "module": "", "names": ["zhiyi.pipeline"]}, ["zhiyi"], ["pipeline", "cli"]) -> ["zhiyi.pipeline"]；_match_import_entry({"kind": "from", "line": 2, "level": 1, "module": "cli", "names": ["app"]}, ["zhiyi"], ["pipeline", "cli"]) -> [".cli"]；_match_import_entry({"kind": "from", "line": 3, "level": 0, "module": "zhiyi", "names": ["pipeline"]}, ["zhiyi"], ["pipeline", "cli"]) -> ["zhiyi.pipeline"]。',
+    "called_by": '_parse_imports',
+}
+
+must_do = [
+    {"what": '若 `entry["kind"] == "import"` 則回傳 `list(filter(lambda n: _is_high_import_path(n, pkg_names, high_layers), entry["names"]))`'},
+    {"what": '若 `entry["level"] > 0` 則回傳 `_match_rel_from(entry["level"], entry["module"], entry["names"], high_layers)`'},
+    {"what": '否則回傳 `_match_abs_from(entry["module"], entry["names"], pkg_names, high_layers)`。'},
+]
+
+terms = {
+    "scope": 'Imports from import.txt are already in scope | Exact import.txt lines: import ast. Write ONLY the function definition; do NOT run code at top level; NO docstrings, NO extra comments, and do NOT invent filters/conditions not in must_do.',
+    "upstream": 'def _is_high_import_path(name, pkg_names, high_layers); def _match_abs_from(module, names, pkg_names, high_layers); def _match_rel_from(level, module, names, high_layers)',
+}
+
+# job: write the Python function in task. Do each item in must_do.

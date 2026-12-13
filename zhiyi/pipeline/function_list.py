@@ -16,8 +16,8 @@ import sys
 import time
 from pathlib import Path
 
-from zhiyi import data_dir   # noqa: E402
-from zhiyi.config import msg   # noqa: E402
+from zhiyi import data_dir
+from zhiyi.config import msg
 
 PAGE = Path(__file__).resolve().parents[2] / "judge1.0" / "做一支py.md"   # agent 讀的那一頁；系統的程式在 tools/judge1，不跟它放一起（11/23：DeepSeek 把同一個資料夾裡的系統程式全讀了，還對著這支檢查改設計）
 NAME_LINE = re.compile(r"(?:#+\s*)?(?:\d+[.、]\s*)?`?([^\W\d]\w*)`?(?:\(.*\))?")

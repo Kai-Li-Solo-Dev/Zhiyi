@@ -19,7 +19,7 @@ from pathlib import Path
 from typing import Any
 
 
-from zhiyi import config as zhiyi_config  # noqa: E402
+from zhiyi import config as zhiyi_config
 
 FACTORY_GUARD = {
     "strict": [],

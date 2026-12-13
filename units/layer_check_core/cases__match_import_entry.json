@@ -1,0 +1,140 @@
+{
+ "函式": "_match_import_entry",
+ "題": [
+  {
+   "名字": "import語句命中",
+   "reqs": [
+    1
+   ],
+   "參數": [
+    {
+     "kind": "import",
+     "line": 1,
+     "level": 0,
+     "module": "",
+     "names": [
+      "zhiyi.pipeline",
+      "os"
+     ]
+    },
+    [
+     "zhiyi"
+    ],
+    [
+     "pipeline",
+     "cli"
+    ]
+   ],
+   "預期": [
+    "zhiyi.pipeline"
+   ]
+  },
+  {
+   "名字": "相對from命中",
+   "reqs": [
+    1
+   ],
+   "參數": [
+    {
+     "kind": "from",
+     "line": 2,
+     "level": 2,
+     "module": "cli",
+     "names": [
+      "main"
+     ]
+    },
+    [
+     "zhiyi"
+    ],
+    [
+     "pipeline",
+     "cli"
+    ]
+   ],
+   "預期": [
+    "..cli"
+   ]
+  },
+  {
+   "名字": "相對無模組from命中",
+   "reqs": [
+    1
+   ],
+   "參數": [
+    {
+     "kind": "from",
+     "line": 3,
+     "level": 1,
+     "module": "",
+     "names": [
+      "pipeline",
+      "guard"
+     ]
+    },
+    [
+     "zhiyi"
+    ],
+    [
+     "pipeline",
+     "cli"
+    ]
+   ],
+   "預期": [
+    ".pipeline"
+   ]
+  },
+  {
+   "名字": "絕對from套件命中",
+   "reqs": [
+    1
+   ],
+   "參數": [
+    {
+     "kind": "from",
+     "line": 4,
+     "level": 0,
+     "module": "zhiyi",
+     "names": [
+      "pipeline"
+     ]
+    },
+    [
+     "zhiyi"
+    ],
+    [
+     "pipeline",
+     "cli"
+    ]
+   ],
+   "預期": [
+    "zhiyi.pipeline"
+   ]
+  },
+  {
+   "名字": "絕對from低層無命中",
+   "reqs": [
+    1
+   ],
+   "參數": [
+    {
+     "kind": "from",
+     "line": 5,
+     "level": 0,
+     "module": "zhiyi.guard",
+     "names": [
+      "x"
+     ]
+    },
+    [
+     "zhiyi"
+    ],
+    [
+     "pipeline",
+     "cli"
+    ]
+   ],
+   "預期": []
+  }
+ ]
+}

@@ -18,7 +18,7 @@ import sys
 from pathlib import Path
 
 from zhiyi import data_dir
-from zhiyi.config import msg   # noqa: E402
+from zhiyi.config import msg
 
 QUESTION = re.compile(r"[^.?!\n]{15,220}\?")   # 跟 N版本/記問題.py 同一個數法
 WORD = re.compile(r"[A-Za-z_]{3,}|[一-鿿]+")

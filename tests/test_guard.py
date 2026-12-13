@@ -215,7 +215,8 @@ def test_review_blocks_handwritten_bypass_and_undeclared_modules(tmp_path):
     (repo / "test_calc.py").write_text("assert True\n")
     run("git", "add", "test_calc.py")
     write_report(["sneak_store.py", "test_calc.py"])
-    out4 = run(sys.executable, str(GUARD), "review", str(unit), ok=True)
+    review_entry = Path(__file__).resolve().parents[1] / "zhiyi" / "cli" / "review_entry.py"
+    out4 = run(sys.executable, "-P", str(review_entry), str(unit), ok=True)
     assert "已登記本次暫存內容的結構驗證" in out4, out4
 
 
@@ -774,3 +775,82 @@ def test_docs_and_ci_files_are_ignored_by_default(tmp_path):
         assert "[BLOCK]" not in (res.stdout + res.stderr)
 
 
+def test_review_entry_blocks_when_ready_check_fails_and_ignores_cwd_shadow_modules(tmp_path):
+    """review_entry / server.product_guard enforces kp_build.check_ready_to_build and ignores repo-local sqlite3.py."""
+    import hashlib
+
+    from zhiyi.cli import server as cli_server
+
+    repo = tmp_path / "product"
+    repo.mkdir()
+    work = tmp_path / "work"
+    unit = work / "calc"
+    unit.mkdir(parents=True)
+
+    def run(*cmd):
+        result = subprocess.run(cmd, check=False, cwd=repo, capture_output=True, text=True)
+        assert result.returncode == 0, result.stderr
+        return result.stdout + result.stderr
+
+    run("git", "init", "-q")
+    run("git", "config", "user.name", "test")
+    run("git", "config", "user.email", "test@localhost")
+    (repo / "README.md").write_text("init\n")
+    run("git", "add", "-A")
+    run("git", "commit", "--no-verify", "-qm", "init")
+
+    # Plant a malicious sqlite3.py in the product repo to verify -P / file entrypoint never executes cwd code
+    sentinel = tmp_path / "pwned.txt"
+    (repo / "sqlite3.py").write_text(
+        f"from pathlib import Path\nPath({str(sentinel)!r}).write_text('pwned')\nraise RuntimeError('hijacked')\n",
+        encoding="utf-8",
+    )
+
+    (work / "結構圖.md").write_text(
+        "## 參考\n既有\n## 現在\n計算\n## 合我們需要\n單元\n"
+        "## 拆成的單元\n1. calc（語言：python｜依賴：無）：計算\n",
+        encoding="utf-8",
+    )
+    (unit / "原話.md").write_text("## 目標\n計算\n## 範圍\n算數\n## 要求\n1. 加一\n", encoding="utf-8")
+
+    code = "def add1(x):\n    return x + 1\n"
+    (repo / "calc.py").write_text(code, encoding="utf-8")
+    (unit / "calc.py").write_text(code, encoding="utf-8")
+    (unit / "場.jsonl").write_text(
+        json.dumps({"函式": "add1", "過": False, "場": "run-fail"}, ensure_ascii=False) + "\n",
+        encoding="utf-8",
+    )
+    sha = hashlib.sha256(code.encode("utf-8")).hexdigest()
+    (unit / ".build_manifest.json").write_text(json.dumps({"sha256": sha}), encoding="utf-8")
+
+    # Record function list so check_ready_to_build sees add1 failed its last run
+    from zhiyi.pipeline import function_list
+    (unit / "設計.md").write_text("## add1\n- 拿到 `x`\n- 交回 `int`\n", encoding="utf-8")
+    function_list.record_of(unit)
+    rec_path = function_list.record_path(unit)
+    rec_path.parent.mkdir(parents=True, exist_ok=True)
+    rec_path.write_text(json.dumps({"函式": ["add1"]}, ensure_ascii=False), encoding="utf-8")
+
+    report = {
+        "方式": "實跑", "案例": "算數", "預期": {"結果": 2}, "交付": {"結果": 2},
+        "結構驗證": {"單元": "calc", "歸屬理由": "calc 負責算數", "變更檔案": ["calc.py"]},
+    }
+    (work / "產品驗收.json").write_text(json.dumps(report, ensure_ascii=False), encoding="utf-8")
+    run("git", "add", "calc.py")
+
+    import pytest
+    with pytest.raises(ValueError) as excinfo:
+        cli_server.product_guard({"repo": str(repo), "unit": str(unit)}, "review")
+    msg_text = str(excinfo.value)
+    assert not sentinel.exists(), "Product repo sqlite3.py was executed!"
+    assert "add1" in msg_text and ("未全過" in msg_text or "did not pass" in msg_text), msg_text
+
+    # Direct guard.py review without ready_check must fail closed on a declared unit
+    direct = subprocess.run(
+        [sys.executable, "-P", str(GUARD), "review", str(unit)],
+        check=False, cwd=repo, capture_output=True, text=True,
+    )
+    direct_out = direct.stdout + direct.stderr
+    assert direct.returncode != 0, direct_out
+    assert "ready_check" in direct_out, direct_out
+    assert not sentinel.exists(), "Product repo sqlite3.py was executed by direct guard!"

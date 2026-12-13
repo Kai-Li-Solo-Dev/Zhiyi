@@ -1,0 +1,21 @@
+task = {
+    "def": 'def check_personal_paths(rel_path, source, forbidden_markers)',
+    "gets": 'rel_path: str, source: str, forbidden_markers: list[str]',
+    "returns": 'list[dict]（每筆為 `{"file": rel_path, "line": int, "marker": str}`，依 `(line, marker)` 去重排序）',
+    "example": r'''check_personal_paths("a.py", 'P = "/Users/bob/x"', ["/Users/"]) -> [{"file": "a.py", "line": 1, "marker": "/Users/"}]；check_personal_paths("a.py", '# /Users/bob/x\nP = "ok"', ["/Users/"]) -> []；check_personal_paths("a.py", '"""/Users/bob"""', ["/Users/"]) -> [{"file": "a.py", "line": 1, "marker": "/Users/"}]；check_personal_paths("a.py", "def (:", ["/Users/"]) -> [{"file": "a.py", "line": 1, "marker": "syntax_error"}]。''',
+    "called_by": '_match_config_call',
+}
+
+must_do = [
+    {"what": '呼叫 `err = _check_syntax(source)`，若 `err is not None` 則回傳 `[{"file": rel_path, "line": err, "marker": "syntax_error"}]`'},
+    {"what": '令 `markers = list(filter(None, forbidden_markers))`、`seen = set()`'},
+    {"what": '對 `_extract_string_literals(source)` 的每個 `item`，再對 `markers` 的每個 `marker`，若 `marker in item["value"]` 則 `seen.add((item["line"], marker))`'},
+    {"what": '最後回傳 `_build_records(rel_path, sorted(seen), "marker")`。'},
+]
+
+terms = {
+    "scope": 'Imports from import.txt are already in scope | Exact import.txt lines: import ast. Write ONLY the function definition; do NOT run code at top level; NO docstrings, NO extra comments, and do NOT invent filters/conditions not in must_do.',
+    "upstream": 'def _check_syntax(source); def _build_records(rel_path, pairs, field); def _extract_string_literals(source)',
+}
+
+# job: write the Python function in task. Do each item in must_do.

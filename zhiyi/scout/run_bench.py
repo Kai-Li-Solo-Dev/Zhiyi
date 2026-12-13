@@ -13,7 +13,7 @@ import urllib.request
 from pathlib import Path
 from typing import Any
 
-from zhiyi.scout.cases import CASES, grade_response
+from zhiyi.scout.cases import get_cases, grade_response
 from zhiyi.scout.prompt import SCOUT_SYSTEM_PROMPT, build_scout_user_prompt
 
 RESULTS_DIR = Path(__file__).resolve().parent / "results"
@@ -154,7 +154,7 @@ def run_self_test() -> int:
         },
     }
     ok_all = True
-    for case in CASES:
+    for case in get_cases():
         res = grade_response(case, gold[case["task_id"]])
         print(f"[SELF-TEST] {case['task_id']}: passed={res['passed']} reasons={res['reasons']}")
         ok_all = ok_all and res["passed"]
@@ -191,7 +191,7 @@ def main() -> int:
     total_pass = 0
     total_trials = 0
 
-    for case in CASES:
+    for case in get_cases():
         user_prompt = build_scout_user_prompt(
             task_id=case["task_id"],
             query=case["query"],

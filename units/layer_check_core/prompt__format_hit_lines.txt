@@ -1,0 +1,19 @@
+task = {
+    "def": 'def _format_hit_lines(hits, tag, field)',
+    "gets": 'hits: list[dict], tag: str, field: str',
+    "returns": 'list[str]',
+    "example": '_format_hit_lines([{"file": "guard/a.py", "line": 2, "target": "zhiyi.cli"}], "layer", "target") -> ["  [layer] guard/a.py:2 -> zhiyi.cli"]；_format_hit_lines([], "path", "marker") -> []。',
+    "called_by": 'format_layer_violations',
+}
+
+must_do = [
+    {"what": '令 `lines = []`'},
+    {"what": '對 `hits` 的每個 `h`，執行 `lines.append(f"  [{tag}] {h[\'file\']}:{h[\'line\']} -> {h[field]}")`'},
+    {"what": '回傳 `lines`。'},
+]
+
+terms = {
+    "scope": 'Imports from import.txt are already in scope | Exact import.txt lines: import ast. Write ONLY the function definition; do NOT run code at top level; NO docstrings, NO extra comments, and do NOT invent filters/conditions not in must_do.',
+}
+
+# job: write the Python function in task. Do each item in must_do.

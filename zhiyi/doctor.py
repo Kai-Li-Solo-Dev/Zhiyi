@@ -17,10 +17,10 @@ import sys
 from pathlib import Path
 from typing import Any
 
-from zhiyi import command_backend  # noqa: E402
-from zhiyi import status_io  # noqa: E402
-from zhiyi import config as zhiyi_config  # noqa: E402
-from zhiyi import data_dir  # noqa: E402
+from zhiyi import command_backend
+from zhiyi import status_io
+from zhiyi import config as zhiyi_config
+from zhiyi import data_dir
 
 
 def _check(name: str, status: str, detail: str, fix: str = "") -> dict[str, str]:

@@ -1,0 +1,130 @@
+{
+ "函式": "_match_config_call",
+ "題": [
+  {
+   "名字": "完整點鏈命中",
+   "reqs": [
+    3
+   ],
+   "參數": [
+    "os.environ.get",
+    [
+     "os.environ.get",
+     "os.getenv",
+     "get_slot",
+     "os.environ"
+    ]
+   ],
+   "預期": "os.environ.get"
+  },
+  {
+   "名字": "無點規則尾段命中",
+   "reqs": [
+    3
+   ],
+   "參數": [
+    "zhiyi_config.get_slot",
+    [
+     "os.environ.get",
+     "os.getenv",
+     "get_slot",
+     "os.environ"
+    ]
+   ],
+   "預期": "get_slot"
+  },
+  {
+   "名字": "裸函式名命中",
+   "reqs": [
+    3
+   ],
+   "參數": [
+    "get_slot",
+    [
+     "os.environ.get",
+     "os.getenv",
+     "get_slot",
+     "os.environ"
+    ]
+   ],
+   "預期": "get_slot"
+  },
+  {
+   "名字": "帶點規則不匹配一般dict_get",
+   "reqs": [
+    3
+   ],
+   "參數": [
+    "data.get",
+    [
+     "os.environ.get"
+    ]
+   ],
+   "預期": ""
+  },
+  {
+   "名字": "非純點鏈呼叫忽略",
+   "reqs": [
+    3
+   ],
+   "參數": [
+    "get_cfg().get_slot",
+    [
+     "os.environ.get",
+     "os.getenv",
+     "get_slot",
+     "os.environ"
+    ]
+   ],
+   "預期": ""
+  },
+  {
+   "名字": "空字串忽略",
+   "reqs": [
+    3
+   ],
+   "參數": [
+    "",
+    [
+     "os.environ.get",
+     "os.getenv",
+     "get_slot",
+     "os.environ"
+    ]
+   ],
+   "預期": ""
+  },
+  {
+   "名字": "None開頭非識別字鏈忽略",
+   "reqs": [
+    3
+   ],
+   "參數": [
+    "None.get_slot",
+    [
+     "os.environ.get",
+     "os.getenv",
+     "get_slot",
+     "os.environ"
+    ]
+   ],
+   "預期": ""
+  },
+  {
+   "名字": "未命中規則",
+   "reqs": [
+    3
+   ],
+   "參數": [
+    "print",
+    [
+     "os.environ.get",
+     "os.getenv",
+     "get_slot",
+     "os.environ"
+    ]
+   ],
+   "預期": ""
+  }
+ ]
+}

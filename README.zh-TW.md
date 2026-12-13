@@ -47,7 +47,7 @@ Claude Code、Cursor、Codex、Antigravity、OpenCode，或任何能執行 CLI �
 | **Maintainer**（你的 AI 代理） | 起草結構圖和 spec、操作 `zhiyi` CLI。絕不親手寫產品程式碼。 |
 | **產線**（Architect → Auditor → Builder） | 一個單元接一個單元照結構圖建置，不對勁就大聲失敗。 |
 
-<p align="center"><img src="docs/images/pipeline.zh-TW.png" width="780" alt="Zhiyi 產線：你和你的代理寫 structure_map.md 和 spec.md；選用的 Overall Auditor 在 KP1 前執行 zhiyi gate map（BLOCK 退回給你）；KP1 準備檢查；Architect 寫設計和測試案例；KP2 設計檢查與冷審核；Builder 一次寫一個函式，看不到測試；KP3 在沙箱中跑測試；KP4 組裝並經過 Git 防護；產出驗證完成的單元；開 PR 前選用 zhiyi gate diff（FAIL 退回給你）。KP1、KP2 失敗回到你；KP3 失敗回到 Architect。"></p>
+<p align="center"><img src="docs/images/pipeline.zh-TW.gif" width="760" alt="Zhiyi 產線分步動畫：1. 你 + Maintainer 代理（structure_map.md、spec.md，選用 zhiyi gate map）；2. KP1 準備檢查；3. Architect（設計 + 測試案例）；4. KP2 設計檢查 + 冷審核；5. Builder（一次寫一函式，看不到測試）；6. KP3 沙箱跑測試（失敗退回 Architect）；7. KP4 組裝 + Git 防護；8. 驗證完成的單元 → Pull Request（開 PR 前選用 zhiyi gate diff）。"></p>
 
 <!-- Source: docs/images/render_pipeline.py. Regenerate: python3 docs/images/render_pipeline.py -->
 

@@ -47,7 +47,7 @@ The problem is not "AI writes wrong code" but **expansion**: an agent misreads i
 | **Maintainer** (your AI agent) | Drafts the map and specs, drives the `zhiyi` CLI. Never hand-writes product code. |
 | **Pipeline** (Architect → Auditor → Builder) | Builds the agreed map unit by unit; fails loudly when something doesn't fit. |
 
-<p align="center"><img src="docs/images/pipeline.en.png" width="780" alt="Zhiyi pipeline: you and your agent write structure_map.md and spec.md; optional zhiyi gate map checks the map (BLOCK returns to you); KP1 prep check; Architect writes design and test cases; KP2 design check and cold audit; Builder writes one function at a time without seeing the tests; KP3 runs tests in a sandbox; KP4 assembles with a Git guard; result is a verified unit; optional zhiyi gate diff checks before PR (FAIL returns to you). KP1 and KP2 failures go back to you; KP3 failures go back to the Architect."></p>
+<p align="center"><img src="docs/images/pipeline.en.gif" width="760" alt="Zhiyi pipeline step-by-step animation: 1. You + Maintainer Agent (structure_map.md, spec.md, optional zhiyi gate map); 2. KP1 Prep Check; 3. Architect (design + test cases); 4. KP2 Design Check + Cold Audit; 5. Builder (one function at a time, never sees tests); 6. KP3 Sandbox Tests (fail routes back to Architect); 7. KP4 Assemble + Git Guard; 8. Verified Unit → Pull Request (optional zhiyi gate diff)."></p>
 
 <!-- Source: docs/images/render_pipeline.py. Regenerate: python3 docs/images/render_pipeline.py -->
 

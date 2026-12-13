@@ -3,7 +3,7 @@
 > Zhiyi (執藝) — from Zuo Zhuan (《左傳·襄公十四年》): 「工執藝事以諫」
 > "Craftspeople hold fast to their craft to keep things in check."
 
-[![Zhiyi CI](https://github.com/Kai-Li-Solo-Dev/Zhiyi/actions/workflows/ci.yml/badge.svg)](https://github.com/Kai-Li-Solo-Dev/Zhiyi/actions/workflows/ci.yml)
+[![Zhiyi CI](https://github.com/Kai-Li-Solo-Dev/Zhiyi/actions/workflows/ci.yml/badge.svg)](https://github.com/Kai-Li-Solo-Dev/Zhiyi/actions/workflows/ci.yml) [![PyPI](https://img.shields.io/pypi/v/zhiyi.svg)](https://pypi.org/project/zhiyi/)
 
 > **English** | [繁體中文](README.zh-TW.md)
 
@@ -47,9 +47,9 @@ The problem is not "AI writes wrong code" but **expansion**: an agent misreads i
 | **Maintainer** (your AI agent) | Drafts the map and specs, drives the `zhiyi` CLI. Never hand-writes product code. |
 | **Pipeline** (Architect → Auditor → Builder) | Builds the agreed map unit by unit; fails loudly when something doesn't fit. |
 
-<p align="center"><img src="docs/images/pipeline.en.png" width="400" alt="Zhiyi pipeline: you and your agent write structure_map.md and spec.md; KP1 prep check; Architect writes design and test cases; KP2 design check and cold audit; Builder writes one function at a time without seeing the tests; KP3 runs tests in a sandbox; KP4 assembles with a Git guard; result is a verified unit. An optional Overall Auditor runs zhiyi gate map before KP1 and zhiyi gate diff before the pull request; only major problems (BLOCK or FAIL) stop you. KP1 and KP2 failures go back to you; KP3 failures go back to the Architect."></p>
+<p align="center"><img src="docs/images/pipeline.en.png" width="780" alt="Zhiyi pipeline: you and your agent write structure_map.md and spec.md; optional zhiyi gate map checks the map (BLOCK returns to you); KP1 prep check; Architect writes design and test cases; KP2 design check and cold audit; Builder writes one function at a time without seeing the tests; KP3 runs tests in a sandbox; KP4 assembles with a Git guard; result is a verified unit; optional zhiyi gate diff checks before PR (FAIL returns to you). KP1 and KP2 failures go back to you; KP3 failures go back to the Architect."></p>
 
-<!-- Source: docs/images/pipeline.en.mmd. Regenerate: npx @mermaid-js/mermaid-cli -i docs/images/pipeline.en.mmd -o docs/images/pipeline.en.png -s 2 -b white -->
+<!-- Source: docs/images/render_pipeline.py. Regenerate: python3 docs/images/render_pipeline.py -->
 
 1. **The map is the source; unit code is disposable.** Delete and rebuild at will — while building units. A live product with real users still needs some changes made and reviewed by hand.
 2. **Separation of powers.** Each role is a separate model call. The Auditor has no chat history; the Builder never sees the tests it is graded on.
@@ -65,22 +65,14 @@ Day-to-day use, signals to watch and the optional Overall Auditor: [`docs/using-
 Python ≥ 3.11. The sandboxed build (KP3/KP4) needs Linux or WSL2 with `bwrap`.
 
 ```bash
-git clone https://github.com/Kai-Li-Solo-Dev/Zhiyi.git zhiyi && cd zhiyi
-python3 -m venv .venv && source .venv/bin/activate
-pip install -e ".[dev]"
+pip install zhiyi
 
-mkdir -p ~/.config/zhiyi ~/.local/share/zhiyi
-cp zhiyi.toml.example ~/.config/zhiyi/zhiyi.toml
-
-# Preset all pipeline roles at once (architect, auditor, builder; add `--slot all` to include `gate`):
-zhiyi models use claude-cli                        # all Claude (subscription CLI, no API key)
-# zhiyi models use gemini-cli                      # all Gemini (subscription CLI, no API key)
-# zhiyi models use gemini --model <gemini-model>   # all Gemini API (export GEMINI_API_KEY)
-# zhiyi models use xai --model <grok-model>        # all Grok (export XAI_API_KEY)
-# zhiyi models use openrouter --model <vendor/id>  # any cloud model (Claude / Gemini / Grok / …)
-zhiyi doctor                                       # check your setup
+# One-line setup (writes ~/.config/zhiyi/zhiyi.toml; presets: claude-cli, gemini-cli, gemini, xai, openrouter)
+zhiyi setup --preset claude-cli --gate on
+zhiyi doctor
 ```
 
+From source: `git clone https://github.com/Kai-Li-Solo-Dev/Zhiyi.git zhiyi && cd zhiyi && pip install -e ".[dev]"`.
 First unit: [`docs/quickstart.md`](docs/quickstart.md). All-cloud presets and per-role models: [`docs/models.md`](docs/models.md).
 
 ---

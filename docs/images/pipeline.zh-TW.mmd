@@ -5,10 +5,10 @@ flowchart TB
   KP2 --> B["Builder<br/>一次寫一個函式，<br/>看不到測試"] --> KP3{{"KP3<br/>在沙箱中<br/>跑測試"}}
   KP3 --> KP4{{"KP4<br/>組裝 +<br/>Git 防護"}} --> P["✅ 驗證完成的單元"]
   P --> G2{{"Overall Auditor（選用）<br/>zhiyi gate diff，開 PR 前"}} --> PR["Pull request"]
-  G1 -.->|FLAG / BLOCK| M
+  G1 -.->|BLOCK| M
   KP1 -.->|失敗| M
   KP2 -.->|失敗| M
   KP3 -.->|失敗：往上游修| A
-  G2 -.->|FLAG / BLOCK| M
+  G2 -.->|FAIL| M
   classDef auditor fill:#fff4dd,stroke:#d08a00
   class G1,G2 auditor

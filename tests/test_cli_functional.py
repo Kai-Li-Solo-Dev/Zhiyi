@@ -1,8 +1,8 @@
-"""test_cli_functional.py：Zunft CLI 契約測試（clig.dev）＋全指令黑盒功能測試（含本機 Mock OpenAI HTTP）。
+"""test_cli_functional.py：Zhiyi CLI 契約測試（clig.dev）＋全指令黑盒功能測試（含本機 Mock OpenAI HTTP）。
 
 設計原則：
-- 全部透過真實 subprocess 執行 `python -m zunft`（不靠內部 import 偷跑）。
-- 每個測試都在完全隔離的乾淨 `HOME`、`ZUNFT_DATA_DIR`、`ZUNFT_CONFIG` 下執行，保證不依賴開發者本機環境。
+- 全部透過真實 subprocess 執行 `python -m zhiyi`（不靠內部 import 偷跑）。
+- 每個測試都在完全隔離的乾淨 `HOME`、`ZHIYI_DATA_DIR`、`ZHIYI_CONFIG` 下執行，保證不依賴開發者本機環境。
 """
 from __future__ import annotations
 
@@ -17,9 +17,9 @@ from pathlib import Path
 import pytest
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
-CLI = [sys.executable, "-m", "zunft"]   # the `zunft` command, without depending on PATH
+CLI = [sys.executable, "-m", "zhiyi"]   # the `zhiyi` command, without depending on PATH
 
-from zunft.cli import server as mcp_server  # noqa: E402
+from zhiyi.cli import server as mcp_server  # noqa: E402
 
 
 def _clean_env(tmp_path: Path, lang: str = "en", extra: dict[str, str] | None = None) -> dict[str, str]:
@@ -30,8 +30,8 @@ def _clean_env(tmp_path: Path, lang: str = "en", extra: dict[str, str] | None = 
     env = {
         "PATH": os.environ.get("PATH", "/usr/bin:/bin"),
         "HOME": str(home),
-        "ZUNFT_DATA_DIR": str(data_dir),
-        "ZUNFT_LANG": lang,
+        "ZHIYI_DATA_DIR": str(data_dir),
+        "ZHIYI_LANG": lang,
         "LANG": "C.UTF-8",
     }
     if extra:
@@ -59,7 +59,7 @@ def test_cli_contract_top_level_and_every_subcommand_help(tmp_path):
 
     # --version
     ver = _run_cli(["--version"], env)
-    assert ver.returncode == 0 and "zunft 0.1.0" in ver.stdout and ver.stderr == ""
+    assert ver.returncode == 0 and "zhiyi 0.1.0" in ver.stdout and ver.stderr == ""
 
     # default help hides low-level; --all shows all
     h_default = _run_cli(["--help"], env)
@@ -74,7 +74,7 @@ def test_cli_contract_top_level_and_every_subcommand_help(tmp_path):
         res = _run_cli([tool["name"], "--help"], env)
         assert res.returncode == 0, f"{tool['name']} --help failed: {res.stderr}"
         assert "Traceback" not in res.stdout + res.stderr
-        assert f"Usage: zunft {tool['name']}" in res.stdout
+        assert f"Usage: zhiyi {tool['name']}" in res.stdout
 
 
 def test_cli_contract_errors_go_to_stderr_and_never_leak_chinese_in_en(tmp_path):
@@ -89,7 +89,7 @@ def test_cli_contract_errors_go_to_stderr_and_never_leak_chinese_in_en(tmp_path)
     # Missing required arg -> stderr + concise Usage + no Chinese
     miss = _run_cli(["init-product"], env)
     assert miss.returncode != 0 and miss.stdout == ""
-    assert "Usage: zunft init-product <folder>" in miss.stderr
+    assert "Usage: zhiyi init-product <folder>" in miss.stderr
     assert "錯誤" not in miss.stderr
 
 
@@ -99,7 +99,7 @@ def test_cli_contract_errors_go_to_stderr_and_never_leak_chinese_in_en(tmp_path)
 
 def test_functional_lang_persistence_and_switch(tmp_path):
     env = _clean_env(tmp_path, lang="en")
-    env.pop("ZUNFT_LANG")  # 讓它真的從 ~/.config/zunft/zunft.toml 讀
+    env.pop("ZHIYI_LANG")  # 讓它真的從 ~/.config/zhiyi/zhiyi.toml 讀
 
     # 預設英文（LANG=C.UTF-8）
     r0 = _run_cli(["lang"], env)
@@ -108,10 +108,10 @@ def test_functional_lang_persistence_and_switch(tmp_path):
     # 切換繁中並持久化
     r1 = _run_cli(["lang", "zh-TW"], env)
     assert r1.returncode == 0 and "zh-TW" in r1.stdout
-    cfg_file = tmp_path / "clean_home" / ".config" / "zunft" / "zunft.toml"
+    cfg_file = tmp_path / "clean_home" / ".config" / "zhiyi" / "zhiyi.toml"
     assert cfg_file.is_file() and 'lang = "zh-TW"' in cfg_file.read_text(encoding="utf-8")
 
-    # 下次不帶 env 直接跑 zunft，真的變成中文
+    # 下次不帶 env 直接跑 zhiyi，真的變成中文
     r2 = _run_cli(["--help"], env)
     assert r2.returncode == 0 and "核心開發管線" in r2.stdout
 
@@ -127,7 +127,7 @@ def test_functional_lang_persistence_and_switch(tmp_path):
 
 
 def test_functional_init_prep_doctor_status_and_spaces_in_path(tmp_path):
-    env = _clean_env(tmp_path, lang="en", extra={"DEEPSEEK_API_KEY": "sk-functional-test", "ZUNFT_ARCHITECT_URL": "https://api.example.com/v1/chat/completions", "ZUNFT_ARCHITECT_MODEL": "m", "ZUNFT_BUILDER_URL": "https://api.example.com/v1/chat/completions", "ZUNFT_BUILDER_MODEL": "m"})
+    env = _clean_env(tmp_path, lang="en", extra={"DEEPSEEK_API_KEY": "sk-functional-test", "ZHIYI_ARCHITECT_URL": "https://api.example.com/v1/chat/completions", "ZHIYI_ARCHITECT_MODEL": "m", "ZHIYI_BUILDER_URL": "https://api.example.com/v1/chat/completions", "ZHIYI_BUILDER_MODEL": "m"})
     # 刻意包含空白＋中文路徑，驗證跨平台路徑安全
     prod = tmp_path / "my app"
     unit = prod / "py工作" / "core_unit"
@@ -135,14 +135,14 @@ def test_functional_init_prep_doctor_status_and_spaces_in_path(tmp_path):
     # 1. init-product (lang=en -> creates English filenames: structure_map.md, acceptance.json, units/)
     r_prod = _run_cli(["init-product", str(prod)], env)
     assert r_prod.returncode == 0, r_prod.stderr
-    assert "Next:" in r_prod.stdout and "zunft init-unit" in r_prod.stdout
+    assert "Next:" in r_prod.stdout and "zhiyi init-unit" in r_prod.stdout
     assert (prod / "structure_map.md").is_file() and (prod / "acceptance.json").is_file() and (prod / "AGENTS.md").is_file()
 
     # 2. init-unit (lang=en -> creates spec.md, mode.txt, import.txt)
     unit = prod / "units" / "core_unit"
     r_unit = _run_cli(["init-unit", str(unit)], env)
     assert r_unit.returncode == 0, r_unit.stderr
-    assert "Next:" in r_unit.stdout and "zunft check-prep" in r_unit.stdout
+    assert "Next:" in r_unit.stdout and "zhiyi check-prep" in r_unit.stdout
     assert (unit / "spec.md").is_file() and (unit / "mode.txt").is_file() and (unit / "import.txt").is_file()
 
     # 3. KP1 check-prep 直接通過
@@ -198,7 +198,7 @@ def test_functional_compare_and_py_report(tmp_path):
 
 
 # ---------------------------------------------------------------------------
-# 3. Functional E2E with Local Mock OpenAI HTTP Server (`zunft audit` cloud mode)
+# 3. Functional E2E with Local Mock OpenAI HTTP Server (`zhiyi audit` cloud mode)
 # ---------------------------------------------------------------------------
 
 def test_functional_audit_cli_against_mock_http_server(tmp_path):
@@ -225,14 +225,14 @@ def test_functional_audit_cli_against_mock_http_server(tmp_path):
     thread = threading.Thread(target=httpd.serve_forever, daemon=True)
     thread.start()
     try:
-        cfg = tmp_path / "zunft.toml"
+        cfg = tmp_path / "zhiyi.toml"
         cfg.write_text(
-            '[zunft]\nmode = "cloud"\nlang = "en"\n\n'
+            '[zhiyi]\nmode = "cloud"\nlang = "en"\n\n'
             f'[models.auditor]\nmode = "cloud"\nurl = "http://127.0.0.1:{port}/v1/chat/completions"\n'
             'model = "mock-auditor"\napi_key_env = "MOCK_AUDIT_KEY"\n',
             encoding="utf-8",
         )
-        env = _clean_env(tmp_path, lang="en", extra={"ZUNFT_CONFIG": str(cfg), "MOCK_AUDIT_KEY": "sk-mock-audit"})
+        env = _clean_env(tmp_path, lang="en", extra={"ZHIYI_CONFIG": str(cfg), "MOCK_AUDIT_KEY": "sk-mock-audit"})
 
         prod = tmp_path / "audit_prod"
         unit = prod / "units" / "core_unit"
@@ -260,8 +260,8 @@ def test_functional_rules_customize_guard_enforcement_and_factory_reset(tmp_path
     prod = tmp_path / "rules_prod"
     assert _run_cli(["init-product", str(prod)], env).returncode == 0
 
-    # 先放一個 [zunft] 區塊，驗證 rules set/reset 不會洗掉其他區塊
-    (prod / "zunft.toml").write_text('[zunft]\nmode = "cloud"\n', encoding="utf-8")
+    # 先放一個 [zhiyi] 區塊，驗證 rules set/reset 不會洗掉其他區塊
+    (prod / "zhiyi.toml").write_text('[zhiyi]\nmode = "cloud"\n', encoding="utf-8")
 
     # 1. 初始為 FACTORY
     r0 = _run_cli(["rules", "--json", str(prod)], env)
@@ -278,37 +278,37 @@ def test_functional_rules_customize_guard_enforcement_and_factory_reset(tmp_path
     d1 = json.loads(r1.stdout)
     assert d1["profile"] == "custom" and d1["guarded_limit"] == 1
     assert d1["strict"] == ["core/*.py"] and d1["sandbox"] == ["scratch/*"]
-    assert 'mode = "cloud"' in (prod / "zunft.toml").read_text(encoding="utf-8")
+    assert 'mode = "cloud"' in (prod / "zhiyi.toml").read_text(encoding="utf-8")
 
     # status 同步呈現 custom
     st = json.loads(_run_cli(["status", str(prod)], env).stdout)
     assert st["products"][0]["rules_profile"] == "custom"
 
-    # 3. Fail-Closed：拒絕 guarded_limit=0 與把 zunft.toml 放進 sandbox
+    # 3. Fail-Closed：拒絕 guarded_limit=0 與把 zhiyi.toml 放進 sandbox
     assert _run_cli(["rules", "set", "guarded_limit", "0", str(prod)], env).returncode != 0
-    assert _run_cli(["rules", "set", "sandbox", "zunft.toml", str(prod)], env).returncode != 0
+    assert _run_cli(["rules", "set", "sandbox", "zhiyi.toml", str(prod)], env).returncode != 0
 
-    # 4. 驗證 guard.py 真的吃到 zunft.toml 的 guarded_limit=1（直接呼叫 guard.py 檢查）
-    from zunft.guard import guard as PG  # noqa: E402
+    # 4. 驗證 guard.py 真的吃到 zhiyi.toml 的 guarded_limit=1（直接呼叫 guard.py 檢查）
+    from zhiyi.guard import guard as PG  # noqa: E402
     assert PG.guarded_limit(prod) == 1
     assert "core/*.py" in PG.core_patterns(prod)
     assert "scratch/*" in PG.ignore_patterns(prod)
     assert PG.is_ignored("scratch/tmp.py", PG.ignore_patterns(prod)) is True
-    assert PG.is_ignored("zunft.toml", PG.ignore_patterns(prod)) is False
+    assert PG.is_ignored("zhiyi.toml", PG.ignore_patterns(prod)) is False
 
-    # 5. 一鍵回復原廠預設（Factory Reset），保留 [zunft] 區塊
+    # 5. 一鍵回復原廠預設（Factory Reset），保留 [zhiyi] 區塊
     r_reset = _run_cli(["rules", "reset", "--json", str(prod)], env)
     assert r_reset.returncode == 0, r_reset.stderr
     d_reset = json.loads(r_reset.stdout)
     assert d_reset["profile"] == "factory" and d_reset["guarded_limit"] == 3 and d_reset["strict"] == []
-    assert 'mode = "cloud"' in (prod / "zunft.toml").read_text(encoding="utf-8")
+    assert 'mode = "cloud"' in (prod / "zhiyi.toml").read_text(encoding="utf-8")
 
 
 def test_architect_notes_with_an_apostrophe_reach_the_architect(monkeypatch, tmp_path):
-    """`zunft architect <unit> --only f "the audit's note"` used to die with "No closing quotation"."""
+    """`zhiyi architect <unit> --only f "the audit's note"` used to die with "No closing quotation"."""
     import shlex
     import subprocess as sp
-    from zunft.cli import main as cli_main, server
+    from zhiyi.cli import main as cli_main, server
 
     seen = {}
 
@@ -317,7 +317,7 @@ def test_architect_notes_with_an_apostrophe_reach_the_architect(monkeypatch, tmp
         return sp.CompletedProcess(cmd, 0, "ok", "")
 
     monkeypatch.setattr(sp, "run", fake_run)
-    monkeypatch.setattr(sys, "argv", ["zunft", "architect", str(tmp_path), "--only", "f", "the audit's note"])
+    monkeypatch.setattr(sys, "argv", ["zhiyi", "architect", str(tmp_path), "--only", "f", "the audit's note"])
     cli_main.main()
     assert seen["cmd"][-3:] == ["--only", "f", "the audit's note"]
     # an MCP client sends free text: an unmatched apostrophe falls back to plain words instead of failing

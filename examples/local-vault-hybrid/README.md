@@ -1,6 +1,6 @@
-# local-vault-hybrid (Group A1 — Hybrid Local Zunft)
+# local-vault-hybrid (Group A1 — Hybrid Local Zhiyi)
 
-A local-first Markdown knowledge vault engine (Phase 1, same prompt as `examples/local-vault`) built with **Hybrid Local Zunft** on a consumer Linux PC (**AMD Ryzen 5 3500X**, **32 GB RAM**, **RTX 3060 12 GB** + **RTX 2060 6 GB**):
+A local-first Markdown knowledge vault engine (Phase 1, same prompt as `examples/local-vault`) built with **Hybrid Local Zhiyi** on a consumer Linux PC (**AMD Ryzen 5 3500X**, **32 GB RAM**, **RTX 3060 12 GB** + **RTX 2060 6 GB**):
 
 - **Cold Auditor (KP2b)**: Local **Gemma 4 12B CPT-LoRA** on **RTX 3060 (12 GB)** (`\$0.0000`, 13 calls, 132,768 tokens — caught real fence state-machine, case-sensitivity, and sorting-rule bugs).
 - **Code Builder (KP3)**: Local **Gemma 4 E4B CPT-LoRA** on **RTX 2060 (6 GB)** (`\$0.0000`, 16 calls — passed **100% of both TypeScript units** (`search_core` 59/59, `graph_core` 25/25) and 3/6 Rust functions), with **DeepSeek V4.1 1017** fallback (14 calls, `\$0.0606`) for the 3 hardest Rust tokenizer/rewriter functions.
@@ -22,7 +22,7 @@ rustc --edition 2021 --test examples/local-vault-hybrid/rust_cli.rs -o /tmp/loca
 node examples/local-vault-hybrid/test_local_vault.ts
 ```
 
-## Verifiable Pipeline Cost (`zunft cost examples/local-vault-hybrid`)
+## Verifiable Pipeline Cost (`zhiyi cost examples/local-vault-hybrid`)
 
 Every Architect, Cold Auditor, and blind Code Builder call is logged in `units/*/usage.jsonl`, and every unit carries its SHA-256 KP2b `.audit_pass.json` receipt:
 
@@ -35,7 +35,7 @@ Every Architect, Cold Auditor, and blind Code Builder call is logged in `units/*
 
 Reproduce anytime with:
 ```bash
-zunft cost examples/local-vault-hybrid
+zhiyi cost examples/local-vault-hybrid
 ```
 
 ## Maintainer Token Usage (Recorded from Session Transcript)

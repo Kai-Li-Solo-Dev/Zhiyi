@@ -58,11 +58,11 @@
     ]
    ],
    "預期": [
-    "const __zunft_prop_1_1 = __zunft_prop(__zunft_prop(__zunft_got_1, \"a\"), \"b\");"
+    "const __zhiyi_prop_1_1 = __zhiyi_prop(__zhiyi_prop(__zhiyi_got_1, \"a\"), \"b\");"
    ]
   },
   {
-   "名字": "空路徑直接使用 __zunft_got_k",
+   "名字": "空路徑直接使用 __zhiyi_got_k",
    "reqs": [
     2,
     3
@@ -79,11 +79,11 @@
     ]
    ],
    "預期": [
-    "const __zunft_prop_1_1 = __zunft_got_1;"
+    "const __zhiyi_prop_1_1 = __zhiyi_got_1;"
    ]
   },
   {
-   "名字": "數字索引路徑 a.0 使用 __zunft_idx",
+   "名字": "數字索引路徑 a.0 使用 __zhiyi_idx",
    "reqs": [
     2,
     3
@@ -100,7 +100,7 @@
     ]
    ],
    "預期": [
-    "const __zunft_prop_1_1 = __zunft_idx(__zunft_prop(__zunft_got_1, \"a\"), 0);"
+    "const __zhiyi_prop_1_1 = __zhiyi_idx(__zhiyi_prop(__zhiyi_got_1, \"a\"), 0);"
    ]
   },
   {
@@ -121,7 +121,7 @@
     ]
    ],
    "預期": [
-    "const __zunft_prop_1_1 = __zunft_idx(__zunft_prop(__zunft_got_1, \"a\"), 0 as number);"
+    "const __zhiyi_prop_1_1 = __zhiyi_idx(__zhiyi_prop(__zhiyi_got_1, \"a\"), 0 as number);"
    ]
   },
   {
@@ -142,7 +142,7 @@
     ]
    ],
    "預期": [
-    "const __zunft_prop_1_1 = __zunft_prop(__zunft_idx(__zunft_prop(__zunft_got_1, \"a\"), 0), \"b\");"
+    "const __zhiyi_prop_1_1 = __zhiyi_prop(__zhiyi_idx(__zhiyi_prop(__zhiyi_got_1, \"a\"), 0), \"b\");"
    ]
   },
   {
@@ -163,7 +163,7 @@
     ]
    ],
    "預期": [
-    "const __zunft_prop_1_1 = __zunft_prop(__zunft_idx(__zunft_got_1, 0 as number), \"a\");"
+    "const __zhiyi_prop_1_1 = __zhiyi_prop(__zhiyi_idx(__zhiyi_got_1, 0 as number), \"a\");"
    ]
   },
   {
@@ -184,7 +184,7 @@
     ]
    ],
    "預期": [
-    "const __zunft_prop_1_1 = __zunft_prop(__zunft_got_1, \"_a\");"
+    "const __zhiyi_prop_1_1 = __zhiyi_prop(__zhiyi_got_1, \"_a\");"
    ]
   },
   {
@@ -344,8 +344,8 @@
     ]
    ],
    "預期": [
-    "const __zunft_prop_2_1 = __zunft_prop(__zunft_got_2, \"a\");",
-    "const __zunft_prop_2_3 = __zunft_prop(__zunft_prop(__zunft_got_2, \"b\"), \"c\");"
+    "const __zhiyi_prop_2_1 = __zhiyi_prop(__zhiyi_got_2, \"a\");",
+    "const __zhiyi_prop_2_3 = __zhiyi_prop(__zhiyi_prop(__zhiyi_got_2, \"b\"), \"c\");"
    ]
   },
   {
@@ -366,7 +366,7 @@
     ]
    ],
    "預期": [
-    "const __zunft_prop_7_1 = __zunft_got_7;"
+    "const __zhiyi_prop_7_1 = __zhiyi_got_7;"
    ]
   },
   {

@@ -1,7 +1,7 @@
 # structure_map_parser
 
 ## Goal
-Provide a pure, zero-I/O Python parser and validator for bilingual Zunft `structure_map.md` / `結構圖.md` files, serving as the single source of truth for section structure, unread/placeholder checks, unit list extraction, and dependency DAG validation.
+Provide a pure, zero-I/O Python parser and validator for bilingual Zhiyi `structure_map.md` / `結構圖.md` files, serving as the single source of truth for section structure, unread/placeholder checks, unit list extraction, and dependency DAG validation.
 
 ## Scope
 - Input: raw markdown string `text: str` (never raises on arbitrary text).

@@ -20,7 +20,7 @@
   - Rust `parse_log_line` -> `Ok(LogEntry { timestamp: "2026-04-10T12:00:00Z", level: "ERROR", service: "auth", status: 503, latency_ms: 1200 })`; `is_error_entry` -> `true`; `filter_valid_logs` -> `(vec![entry], 0)`
   - Python `compute_service_metrics([entry_dict])` -> `[{"service": "auth", "total": 1, "error_count": 1, "error_rate_bps": 10000, "p50_ms": 1200, "p95_ms": 1200}]`
   - TypeScript `classifyHealth(metric)` -> `"critical"`; `buildServiceCards([metric], true)` -> 1 card with `error_rate_pct: "100.00%"`; `summarizeDashboard([metric])` -> `overall_health: "critical"`.
-  - Every function fits comfortably inside Zunft simplicity limits (Rust <=40 lines/<=10 branches, Python <=25 lines/<=6 branches, TS <=40 lines/<=10 branches).
+  - Every function fits comfortably inside Zhiyi simplicity limits (Rust <=40 lines/<=10 branches, Python <=25 lines/<=6 branches, TS <=40 lines/<=10 branches).
 
 ## 4. Units
 1. `parse_core` (lang: rust | deps: none): Pure Rust pipe-delimited log parser and error classifier

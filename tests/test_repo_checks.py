@@ -1,4 +1,4 @@
-"""Unit tests for deterministic Step 0 repo checks (`zunft check-repo`, `product-review`, `py` unit size)."""
+"""Unit tests for deterministic Step 0 repo checks (`zhiyi check-repo`, `product-review`, `py` unit size)."""
 from __future__ import annotations
 
 import json
@@ -7,8 +7,8 @@ from pathlib import Path
 
 import pytest
 
-from zunft.cli import fact_report, server
-from zunft.guard import repo_checks
+from zhiyi.cli import fact_report, server
+from zhiyi.guard import repo_checks
 
 
 def test_auto_mode_skips_missing_tools(tmp_path: Path, monkeypatch):
@@ -18,8 +18,8 @@ def test_auto_mode_skips_missing_tools(tmp_path: Path, monkeypatch):
     statuses = {c["name"]: c["status"] for c in report["checks"]}
     assert statuses == {
         "complexity_ratchet": "skipped",
-        "zunenv": "skipped",
-        "zunftlink": "skipped",
+        "zhiyienv": "skipped",
+        "zhiyilink": "skipped",
     }
 
 
@@ -27,13 +27,13 @@ def test_required_mode_fails_closed_when_missing(tmp_path: Path, monkeypatch):
     monkeypatch.setattr(repo_checks.shutil, "which", lambda _name: None)
     report = repo_checks.run_repo_checks(
         tmp_path,
-        modes={"complexity_ratchet": "required", "zunenv": "required", "zunftlink": "off"},
+        modes={"complexity_ratchet": "required", "zhiyienv": "required", "zhiyilink": "off"},
     )
     assert report["passed"] is False
     statuses = {c["name"]: c["status"] for c in report["checks"]}
     assert statuses["complexity_ratchet"] == "failed"
-    assert statuses["zunenv"] == "failed"
-    assert statuses["zunftlink"] == "skipped"
+    assert statuses["zhiyienv"] == "failed"
+    assert statuses["zhiyilink"] == "skipped"
 
 
 def test_complexity_ratchet_pass_and_fail(tmp_path: Path, monkeypatch):
@@ -57,7 +57,7 @@ def test_complexity_ratchet_pass_and_fail(tmp_path: Path, monkeypatch):
 
 
 def test_cli_tool_json_pass_and_fail(tmp_path: Path, monkeypatch):
-    fake_bin = tmp_path / "fake_zunenv.py"
+    fake_bin = tmp_path / "fake_zhiyienv.py"
     fake_bin.write_text(
         "import json, sys\n"
         "print(json.dumps({'counts': {'aligned': 2, 'drift': 0}}))\n"
@@ -66,7 +66,7 @@ def test_cli_tool_json_pass_and_fail(tmp_path: Path, monkeypatch):
     )
 
     def _fake_which(name):
-        return sys.executable if name == "zunenv" else None
+        return sys.executable if name == "zhiyienv" else None
 
     orig_run = repo_checks.subprocess.run
 
@@ -80,10 +80,10 @@ def test_cli_tool_json_pass_and_fail(tmp_path: Path, monkeypatch):
 
     rep = repo_checks.run_repo_checks(tmp_path)
     assert rep["passed"] is True
-    zunenv_res = next(c for c in rep["checks"] if c["name"] == "zunenv")
-    assert zunenv_res["status"] == "passed"
-    assert "aligned=2" in zunenv_res["summary"]
-    assert zunenv_res["json"]["counts"]["aligned"] == 2
+    zhiyienv_res = next(c for c in rep["checks"] if c["name"] == "zhiyienv")
+    assert zhiyienv_res["status"] == "passed"
+    assert "aligned=2" in zhiyienv_res["summary"]
+    assert zhiyienv_res["json"]["counts"]["aligned"] == 2
 
     # Now simulate drift failure (exit 1)
     fake_bin.write_text(
@@ -105,23 +105,23 @@ def test_check_repo_json_output(tmp_path: Path, monkeypatch):
 
 
 def test_py_report_shows_unit_size_ceiling(monkeypatch):
-    monkeypatch.setenv("ZUNFT_MAX_FUNCTIONS_PER_UNIT", "20")
+    monkeypatch.setenv("ZHIYI_MAX_FUNCTIONS_PER_UNIT", "20")
     ok_line = fact_report._unit_size_line({"函式": [f"f{i}" for i in range(12)]}, {})
     assert "12/20" in ok_line and "PASS" in ok_line
     over_line = fact_report._unit_size_line({"函式": [f"f{i}" for i in range(25)]}, {})
     assert "25/20" in over_line and "⚠" in over_line
 
 
-def test_zunftlink_missing_baseline_skips_in_auto_and_fails_in_required(tmp_path: Path, monkeypatch):
-    monkeypatch.setattr(repo_checks.shutil, "which", lambda name: "/usr/bin/zunftlink" if name == "zunftlink" else None)
-    rep_auto = repo_checks.run_repo_checks(tmp_path, modes={"zunftlink": "auto"})
-    zl_auto = next(c for c in rep_auto["checks"] if c["name"] == "zunftlink")
+def test_zhiyilink_missing_baseline_skips_in_auto_and_fails_in_required(tmp_path: Path, monkeypatch):
+    monkeypatch.setattr(repo_checks.shutil, "which", lambda name: "/usr/bin/zhiyilink" if name == "zhiyilink" else None)
+    rep_auto = repo_checks.run_repo_checks(tmp_path, modes={"zhiyilink": "auto"})
+    zl_auto = next(c for c in rep_auto["checks"] if c["name"] == "zhiyilink")
     assert rep_auto["passed"] is True
     assert zl_auto["status"] == "skipped"
-    assert "no .zunftlink.json baseline" in zl_auto["summary"]
+    assert "no .zhiyilink.json baseline" in zl_auto["summary"]
 
-    rep_req = repo_checks.run_repo_checks(tmp_path, modes={"zunftlink": "required"})
-    zl_req = next(c for c in rep_req["checks"] if c["name"] == "zunftlink")
+    rep_req = repo_checks.run_repo_checks(tmp_path, modes={"zhiyilink": "required"})
+    zl_req = next(c for c in rep_req["checks"] if c["name"] == "zhiyilink")
     assert rep_req["passed"] is False
     assert zl_req["status"] == "failed"
 

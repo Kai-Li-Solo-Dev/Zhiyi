@@ -1,10 +1,10 @@
 flowchart TB
-  M["You + your agent<br/>structure_map.md · spec.md"] --> G1{{"Overall Auditor (optional)<br/>zunft gate map"}}
+  M["You + your agent<br/>structure_map.md · spec.md"] --> G1{{"Overall Auditor (optional)<br/>zhiyi gate map"}}
   G1 --> KP1{{"KP1<br/>prep check"}}
   KP1 --> A["Architect<br/>design + test cases"] --> KP2{{"KP2<br/>design check +<br/>cold audit"}}
   KP2 --> B["Builder<br/>one function at a time,<br/>never sees the tests"] --> KP3{{"KP3<br/>run tests<br/>in sandbox"}}
   KP3 --> KP4{{"KP4<br/>assemble +<br/>Git guard"}} --> P["✅ Verified unit"]
-  P --> G2{{"Overall Auditor (optional)<br/>zunft gate diff, before PR"}} --> PR["Pull request"]
+  P --> G2{{"Overall Auditor (optional)<br/>zhiyi gate diff, before PR"}} --> PR["Pull request"]
   G1 -.->|FLAG / BLOCK| M
   KP1 -.->|fail| M
   KP2 -.->|fail| M

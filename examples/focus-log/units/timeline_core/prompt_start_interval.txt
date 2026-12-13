@@ -2,7 +2,7 @@ task = {
     "def": 'def start_interval(intervals, start_ts, tags, note)',
     "gets": '`intervals: List[Dict]`, `start_ts: str`, `tags: Optional[List[str]]`, `note: str = ""`',
     "returns": '`List[Dict]`',
-    "example": '`start_interval([], "2026-12-10T09:00", ["DeepWork", " zunft "], "Design gates")` -> `[{"start": "2026-12-10T09:00", "end": None, "tags": ["deepwork", "zunft"], "note": "Design gates"}]`；`start_interval([{"start": "2026-12-10T09:00", "end": "2026-12-10T10:00", "tags": ["work"]}], "2026-12-10T10:30", None, "")` -> `[{"start": "2026-12-10T09:00", "end": "2026-12-10T10:00", "tags": ["work"]}, {"start": "2026-12-10T10:30", "end": None, "tags": [], "note": ""}]`；`start_interval([{"start": "2026-12-10T09:00", "end": None, "tags": ["work"]}], "2026-12-10T10:30", ["work"], "")` -> raises `ValueError`',
+    "example": '`start_interval([], "2026-12-10T09:00", ["DeepWork", " zhiyi "], "Design gates")` -> `[{"start": "2026-12-10T09:00", "end": None, "tags": ["deepwork", "zhiyi"], "note": "Design gates"}]`；`start_interval([{"start": "2026-12-10T09:00", "end": "2026-12-10T10:00", "tags": ["work"]}], "2026-12-10T10:30", None, "")` -> `[{"start": "2026-12-10T09:00", "end": "2026-12-10T10:00", "tags": ["work"]}, {"start": "2026-12-10T10:30", "end": None, "tags": [], "note": ""}]`；`start_interval([{"start": "2026-12-10T09:00", "end": None, "tags": ["work"]}], "2026-12-10T10:30", ["work"], "")` -> raises `ValueError`',
     "called_by": 'stop_interval',
 }
 

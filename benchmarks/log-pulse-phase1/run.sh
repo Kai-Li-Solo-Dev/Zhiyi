@@ -9,7 +9,7 @@ MUT="$ROOT/benchmarks/sub-ledger-phase1/mutate.py"
 T="$HERE/tests"
 
 score() { echo "######## $1"; bash "$T/run_eval.sh" "$2" "$3" "$4" 2>&1 | grep -E "^==|^FAILED|hard:|policy\]|COMPILE"; }
-score "A (Zunft)"        "$A/core/parse_core.rs"            "$A/core/metrics_core.py"             "$A/core/view_core.ts"
+score "A (Zhiyi)"        "$A/core/parse_core.rs"            "$A/core/metrics_core.py"             "$A/core/view_core.ts"
 score "B (brief only)"   "$B/rust/parse_core/src/lib.rs"    "$B/python/metrics_core.py"           "$B/ts/view_core.ts"
 score "C (brief + map)"  "$C/units/parse_core/src/lib.rs"   "$C/units/metrics_core/metrics_core.py" "$C/units/view_core/view_core.ts"
 

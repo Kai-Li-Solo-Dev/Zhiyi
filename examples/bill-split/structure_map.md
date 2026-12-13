@@ -9,7 +9,7 @@
   4. **UI/Persistence Layer**: web form + database storage.
 
 ## 2. Current Structure
-- Fresh TypeScript project initialized via `zunft init-product` (`units/split_core/`).
+- Fresh TypeScript project initialized via `zhiyi init-product` (`units/split_core/`).
 
 ## 3. Target Structure
 - **Keep**: integer-cent math, deterministic remainder distribution, greedy minimum-transfer debt settlement.

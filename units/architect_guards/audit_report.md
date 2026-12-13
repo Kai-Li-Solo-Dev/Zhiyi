@@ -32,5 +32,5 @@
 **VERDICT: PASS**
 
 ---
-Next: `zunft build-unit /home/kai/repos/Zunft/units/architect_guards`
+Next: `zhiyi build-unit /home/kai/repos/Zhiyi/units/architect_guards`
 [MAINTAINER CHECK]: NEVER hand-write unit core code — run `build-unit` so the blind Code Builder + AST simplicity gate prove every function.

@@ -2,11 +2,11 @@
 
 Tests both directions against a real temporary git repo + bare origin + real guard.py:
   1. Positive (no false FLAG/BLOCK):
-     - Zunft-built module matching `units/<u/.build_manifest.json` (audit_verdict=PASS) -> 0 FLAG.
+     - Zhiyi-built module matching `units/<u/.build_manifest.json` (audit_verdict=PASS) -> 0 FLAG.
      - 4 consecutive regression test additions under `tests/` -> 0 BLOCK.
      - Remote squash merge + `git reset --hard origin/main` -> 0 BLOCK.
   2. Negative (no false clean / anti-bypass):
-     - Hand-editing product code outside Zunft build -> FLAG on edits 1..3, BLOCK on edit 4.
+     - Hand-editing product code outside Zhiyi build -> FLAG on edits 1..3, BLOCK on edit 4.
      - Manifest with `audit_verdict != "PASS"` -> still FLAGs.
 """
 from __future__ import annotations
@@ -21,8 +21,8 @@ from pathlib import Path
 
 import pytest
 
-from zunft.guard import guard as pg
-from zunft.guard import guard_proof_core as gpc
+from zhiyi.guard import guard as pg
+from zhiyi.guard import guard_proof_core as gpc
 
 
 def _git(cwd: Path, *args: str) -> str:
@@ -56,7 +56,7 @@ def test_guard_proof_core_unit_contracts():
 
 
 def test_connected_product_guard_bidirectional_living_flow(monkeypatch):
-    tmp = Path(tempfile.mkdtemp(prefix="zunft_living_guard_"))
+    tmp = Path(tempfile.mkdtemp(prefix="zhiyi_living_guard_"))
     old_cwd = os.getcwd()
     try:
         origin = tmp / "origin.git"
@@ -65,12 +65,12 @@ def test_connected_product_guard_bidirectional_living_flow(monkeypatch):
         repo.mkdir()
         _git(origin, "init", "--bare")
         _git(repo, "init", "-b", "main")
-        _git(repo, "config", "user.email", "ci@zunft.dev")
-        _git(repo, "config", "user.name", "Zunft CI")
+        _git(repo, "config", "user.email", "ci@zhiyi.dev")
+        _git(repo, "config", "user.name", "Zhiyi CI")
         _git(repo, "remote", "add", "origin", str(origin))
         os.chdir(repo)
 
-        def write_zunft_build(code: str, audit_verdict: str = "PASS"):
+        def write_zhiyi_build(code: str, audit_verdict: str = "PASS"):
             (repo / "core.py").write_text(code, encoding="utf-8")
             u_dir = repo / "units" / "core"
             u_dir.mkdir(parents=True, exist_ok=True)
@@ -84,15 +84,15 @@ def test_connected_product_guard_bidirectional_living_flow(monkeypatch):
                 encoding="utf-8",
             )
 
-        # 1. Baseline commit with Zunft-built module (PASS)
-        write_zunft_build("def f(x):\n    return x + 1\n", audit_verdict="PASS")
+        # 1. Baseline commit with Zhiyi-built module (PASS)
+        write_zhiyi_build("def f(x):\n    return x + 1\n", audit_verdict="PASS")
         _git(repo, "add", ".")
-        _git(repo, "commit", "-m", "init zunft build")
+        _git(repo, "commit", "-m", "init zhiyi build")
         base_sha = _git(repo, "rev-parse", "HEAD")
         pg.guard([("", base_sha)])
         _git(repo, "push", "-u", "origin", "main")
 
-        # Verify 0 flags after Zunft build
+        # Verify 0 flags after Zhiyi build
         with pg.connect() as db:
             raw = db.execute("SELECT state FROM commits WHERE id=?", (base_sha,)).fetchone()[0]
             assert pg.summarize_flags(raw) == []
@@ -111,7 +111,7 @@ def test_connected_product_guard_bidirectional_living_flow(monkeypatch):
             raw = db.execute("SELECT state FROM commits WHERE id=?", (prev,)).fetchone()[0]
             assert pg.summarize_flags(raw) == []
 
-        # 3. Hand-edit core.py outside Zunft build -> FLAG on edits 1..3, BLOCK on edit 4
+        # 3. Hand-edit core.py outside Zhiyi build -> FLAG on edits 1..3, BLOCK on edit 4
         for i in range(1, 4):
             (repo / "core.py").write_text(f"def f(x):\n    return x + {10 + i}  # hand edit\n", encoding="utf-8")
             _git(repo, "add", "core.py")
@@ -133,11 +133,11 @@ def test_connected_product_guard_bidirectional_living_flow(monkeypatch):
         with pytest.raises(ValueError, match=r"\[BLOCK\]"):
             pg.guard([(prev, cur4)])
 
-        # 4. Rebuilding via Zunft (matching .build_manifest.json with audit PASS) clears flag cleanly
+        # 4. Rebuilding via Zhiyi (matching .build_manifest.json with audit PASS) clears flag cleanly
         _git(repo, "reset", "--hard", prev)
-        write_zunft_build("def f(x):\n    return x + 2\n", audit_verdict="PASS")
+        write_zhiyi_build("def f(x):\n    return x + 2\n", audit_verdict="PASS")
         _git(repo, "add", ".")
-        _git(repo, "commit", "-m", "rebuild via zunft")
+        _git(repo, "commit", "-m", "rebuild via zhiyi")
         rebuilt_sha = _git(repo, "rev-parse", "HEAD")
         pg.guard([(prev, rebuilt_sha)])
         with pg.connect() as db:
@@ -145,7 +145,7 @@ def test_connected_product_guard_bidirectional_living_flow(monkeypatch):
             assert pg.summarize_flags(raw) == []
 
         # 5. Unaudited manifest (audit_verdict != PASS) MUST still FLAG
-        write_zunft_build("def f(x):\n    return x + 3\n", audit_verdict="FLAG")
+        write_zhiyi_build("def f(x):\n    return x + 3\n", audit_verdict="FLAG")
         _git(repo, "add", ".")
         _git(repo, "commit", "-m", "unaudited build")
         unaudited_sha = _git(repo, "rev-parse", "HEAD")

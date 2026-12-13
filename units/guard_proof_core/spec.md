@@ -1,7 +1,7 @@
 # guard_proof_core Specification
 
 ## Goal
-Pure, zero-I/O single-source-of-proof helpers for `zunft/guard/guard.py` so Zunft-built modules verified by `.build_manifest.json` (with `audit_verdict == "PASS"`), regression tests under `tests/`, and remote branch syncs (`git reset --hard origin/main`) never trigger false-positive `[FLAG]` / `[BLOCK]` errors, while unverified hand-edits to product code are still strictly caught.
+Pure, zero-I/O single-source-of-proof helpers for `zhiyi/guard/guard.py` so Zhiyi-built modules verified by `.build_manifest.json` (with `audit_verdict == "PASS"`), regression tests under `tests/`, and remote branch syncs (`git reset --hard origin/main`) never trigger false-positive `[FLAG]` / `[BLOCK]` errors, while unverified hand-edits to product code are still strictly caught.
 
 ## Requirements
 1. **Collect verified manifest hashes (`collect_verified_hashes`)**:
@@ -20,7 +20,7 @@ Pure, zero-I/O single-source-of-proof helpers for `zunft/guard/guard.py` so Zunf
    - Return `True` if any of the following hold:
      - `p.startswith("tests/")` or `p.startswith("units/")`
      - `p.endswith(".md")`
-     - `p` is in `{"acceptance.json", "zunenv.toml", "zunft.toml", "pyproject.toml"}`.
+     - `p` is in `{"acceptance.json", "zhiyienv.toml", "zhiyi.toml", "pyproject.toml"}`.
    - Otherwise return `False`.
 
 3. **Classify touched files (`classify_touched_files`)**:

@@ -1,5 +1,5 @@
 // Shared types and usage bounds for split_core.
-// No imports: the Zunft build places this file ahead of the functions in the same file.
+// No imports: the Zhiyi build places this file ahead of the functions in the same file.
 // No functions here: only types and constants.
 
 type Expense = {

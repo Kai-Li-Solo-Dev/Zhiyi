@@ -20,8 +20,8 @@
     true
    ],
    "預期": [
-    "const __zunft_got_1 = add(1, 2);",
-    "const __zunft_want_1: Awaited<ReturnType<typeof add>> = 3;"
+    "const __zhiyi_got_1 = add(1, 2);",
+    "const __zhiyi_want_1: Awaited<ReturnType<typeof add>> = 3;"
    ]
   },
   {
@@ -62,7 +62,7 @@
     true
    ],
    "預期": [
-    "const __zunft_got_3 = f(\"é\");"
+    "const __zhiyi_got_3 = f(\"é\");"
    ]
   },
   {
@@ -81,7 +81,7 @@
     false
    ],
    "預期": [
-    "const __zunft_got_4 = log();"
+    "const __zhiyi_got_4 = log();"
    ]
   },
   {
@@ -107,8 +107,8 @@
     true
    ],
    "預期": [
-    "const __zunft_got_5 = g(1);",
-    "const __zunft_want_5: Awaited<ReturnType<typeof g>> = {\"a\": [1, \"b\"]};"
+    "const __zhiyi_got_5 = g(1);",
+    "const __zhiyi_want_5: Awaited<ReturnType<typeof g>> = {\"a\": [1, \"b\"]};"
    ]
   },
   {
@@ -136,8 +136,8 @@
     true
    ],
    "預期": [
-    "const __zunft_got_7 = h(\"é\", [1, 2], {\"a\": null});",
-    "const __zunft_want_7: Awaited<ReturnType<typeof h>> = \"ok\";"
+    "const __zhiyi_got_7 = h(\"é\", [1, 2], {\"a\": null});",
+    "const __zhiyi_want_7: Awaited<ReturnType<typeof h>> = \"ok\";"
    ]
   },
   {
@@ -155,8 +155,8 @@
     true
    ],
    "預期": [
-    "const __zunft_got_1 = f();",
-    "const __zunft_want_1: Awaited<ReturnType<typeof f>> = 1;"
+    "const __zhiyi_got_1 = f();",
+    "const __zhiyi_want_1: Awaited<ReturnType<typeof f>> = 1;"
    ]
   },
   {
@@ -177,8 +177,8 @@
     true
    ],
    "預期": [
-    "const __zunft_got_1 = b(true);",
-    "const __zunft_want_1: Awaited<ReturnType<typeof b>> = false;"
+    "const __zhiyi_got_1 = b(true);",
+    "const __zhiyi_want_1: Awaited<ReturnType<typeof b>> = false;"
    ]
   },
   {
@@ -198,8 +198,8 @@
     true
    ],
    "預期": [
-    "const __zunft_got_2 = z(0);",
-    "const __zunft_want_2: Awaited<ReturnType<typeof z>> = 0;"
+    "const __zhiyi_got_2 = z(0);",
+    "const __zhiyi_want_2: Awaited<ReturnType<typeof z>> = 0;"
    ]
   },
   {
@@ -222,8 +222,8 @@
     true
    ],
    "預期": [
-    "const __zunft_got_6 = l([]);",
-    "const __zunft_want_6: Awaited<ReturnType<typeof l>> = [1, null];"
+    "const __zhiyi_got_6 = l([]);",
+    "const __zhiyi_want_6: Awaited<ReturnType<typeof l>> = [1, null];"
    ]
   }
  ]

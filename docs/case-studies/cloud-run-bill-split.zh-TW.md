@@ -2,9 +2,9 @@
 
 > [English](cloud-run-bill-split.md) | **繁體中文**
 
-**我們嘗試做什麼：** 在完全雲端的環境裡，從頭到尾用 Zunft 做一次。環境是 Claude Code 的雲端容器，沒有 GPU、沒有本機模型、沒有 API key，網路只放行特定網址。每個角色（Architect、規格稽核、Builder、整體稽核）都用 `claude` CLI。題目是照 map 重建 [`examples/bill-split`](../../examples/bill-split/)。
+**我們嘗試做什麼：** 在完全雲端的環境裡，從頭到尾用 Zhiyi 做一次。環境是 Claude Code 的雲端容器，沒有 GPU、沒有本機模型、沒有 API key，網路只放行特定網址。每個角色（Architect、規格稽核、Builder、整體稽核）都用 `claude` CLI。題目是照 map 重建 [`examples/bill-split`](../../examples/bill-split/)。
 
-**做到什麼程度：** KP1 到 KP4 全部通過，實跑驗收逐字核對 `node cli.ts trip.json` 印出的報告。結果放在原範例旁邊，叫 [`examples/bill-split-cloud`](../../examples/bill-split-cloud/)，下面提到的檔案都在那裡。更大的收穫是發現 *structure map* 本身缺兩樣東西：沒有「使用情境」，也沒有地方寫「刻意接受」。這兩點記在 [#104](https://github.com/Kai-Li-Solo-Dev/Zunft/issues/104)。
+**做到什麼程度：** KP1 到 KP4 全部通過，實跑驗收逐字核對 `node cli.ts trip.json` 印出的報告。結果放在原範例旁邊，叫 [`examples/bill-split-cloud`](../../examples/bill-split-cloud/)，下面提到的檔案都在那裡。更大的收穫是發現 *structure map* 本身缺兩樣東西：沒有「使用情境」，也沒有地方寫「刻意接受」。這兩點記在 [#104](https://github.com/Kai-Li-Solo-Dev/Zhiyi/issues/104)。
 
 ## 1. 設定環境
 
@@ -14,8 +14,8 @@
 |---|---|
 | 沒有 `bwrap`，KP2a、KP3、KP4 的沙盒跑不起來 | `apt-get install bubblewrap`，這個容器裝了就能用 |
 | 網路政策擋住 DeepSeek | 改用容器裡本來就有的 `claude` CLI |
-| 選模型要手改 `[models.*]`，而且預設指向作者本機的代理 | `zunft models use claude-cli`（#103 新增） |
-| Node 22 在沙盒 2GB 記憶體限制下跑不動 TypeScript | 改裝 Node 24（CI 本來就用 24）。`zunft doctor` 現在會提醒 |
+| 選模型要手改 `[models.*]`，而且預設指向作者本機的代理 | `zhiyi models use claude-cli`（#103 新增） |
+| Node 22 在沙盒 2GB 記憶體限制下跑不動 TypeScript | 改裝 Node 24（CI 本來就用 24）。`zhiyi doctor` 現在會提醒 |
 
 ## 2. 第一次嘗試：用原本的 map
 
@@ -24,7 +24,7 @@ Architect 設計了 4 個函式、83 個測試案例。冷審（KP2b）接著給
 1. **沒定義溢位怎麼辦。** 餘額超過 `Number.MAX_SAFE_INTEGER` 時該怎麼處理，map 和 spec 都沒寫。人決定：直接報錯。
 2. **我補進 spec 的溢位規則跟加總順序有關**，結果 `settleDebts` 會拒絕 `computeBalances` 算出來的合法結果。只有空白的名字、「排序」指的是哪種排序，也都沒定義。
 
-**人喊停：** 打開整體稽核，回頭重看 map，想清楚這個工具到底要做什麼，問題出在「沒定義清楚」還是「根本性落差」。`zunft gate map` 對原本的 map 給了 FLAG：
+**人喊停：** 打開整體稽核，回頭重看 map，想清楚這個工具到底要做什麼，問題出在「沒定義清楚」還是「根本性落差」。`zhiyi gate map` 對原本的 map 給了 FLAG：
 
 - **根本性落差：** map 自己的參考結構寫「欠最多的付給應收最多的，讓轉帳最少」，但它的試跑和 spec 都是**照字母順序**配對。用 `trip.json` 這趟行程算，要轉 3 次，不是 2 次。單元層級的冷審看不到這點，因為它只拿設計去對 spec。
 - **根本性落差：** 目標寫的是 `node cli.ts`，卻沒有任何單元負責 CLI。`acceptance.json` 只有 `{"ok": true}`，什麼都沒檢查。
@@ -87,16 +87,16 @@ Architect 設計了 4 個函式、83 個測試案例。冷審（KP2b）接著給
 
 | 問題 | 狀態 |
 |---|---|
-| Architect、Builder 的預設端點是作者本機的代理（`127.0.0.1:8789`） | 已在 #103 修好（會停下並指向 `zunft models`） |
+| Architect、Builder 的預設端點是作者本機的代理（`127.0.0.1:8789`） | 已在 #103 修好（會停下並指向 `zhiyi models`） |
 | 指定了自己 key 的 slot，可能被送出別家的 key | 已在 #103 修好 |
 | 繁中版 `init-unit` 寫入 `writer: gemma4`（作者的 GPU 預設） | 已在 #103 修好 |
-| `zunft architect` 的說明文字只要有英文撇號就會失敗（「No closing quotation」） | 跟這份案例研究在同一次修改中修好 |
+| `zhiyi architect` 的說明文字只要有英文撇號就會失敗（「No closing quotation」） | 跟這份案例研究在同一次修改中修好 |
 | Node 22 在沙盒記憶體限制下跑不動 TypeScript，`doctor` 不會提醒 | 已修：Node 低於 24 時 `doctor` 會提醒 |
-| `doctor` 建議用 `--slot scout`，但 `zunft models` 不接受這個角色 | 已修：`doctor` 改檢查選用的 `gate`；Scout 用自己的本機小模型 |
-| map 沒有使用情境，也沒有「刻意接受」清單；稽核會一路推向完美 | [#104](https://github.com/Kai-Li-Solo-Dev/Zunft/issues/104) |
+| `doctor` 建議用 `--slot scout`，但 `zhiyi models` 不接受這個角色 | 已修：`doctor` 改檢查選用的 `gate`；Scout 用自己的本機小模型 |
+| map 沒有使用情境，也沒有「刻意接受」清單；稽核會一路推向完美 | [#104](https://github.com/Kai-Li-Solo-Dev/Zhiyi/issues/104) |
 
 ## 這次實跑看到的
 
 - **使用情境就是秤。** 沒有它，每個邊界都只能猜，稽核就一層一層往下挖。
 - **角色之間要平衡。** 整體稽核抓到了任何單元層級檢查都看不到的偏離。但放著不管，它的*完美*標準也會讓 map 一直變大。什麼是必要、什麼可以接受，由人決定，§3a 把這個決定寫下來。
-- **好改裝跟關卡一樣重要。** 設定時遇到的每個問題都跟環境有關。把每個跟環境有關的部分做成可以替換、有預設的零件（就像 `zunft models` 對模型做的那樣），是 #104 記下的方向。
+- **好改裝跟關卡一樣重要。** 設定時遇到的每個問題都跟環境有關。把每個跟環境有關的部分做成可以替換、有預設的零件（就像 `zhiyi models` 對模型做的那樣），是 #104 記下的方向。

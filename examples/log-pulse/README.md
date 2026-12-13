@@ -1,6 +1,6 @@
-# `log-pulse` — 3-Language Zunft Example (Rust + Python + TypeScript)
+# `log-pulse` — 3-Language Zhiyi Example (Rust + Python + TypeScript)
 
-A zero-dependency, 3-language log diagnostic pipeline built end-to-end through Zunft (`KP1 -> KP4`, zero hand-written core code):
+A zero-dependency, 3-language log diagnostic pipeline built end-to-end through Zhiyi (`KP1 -> KP4`, zero hand-written core code):
 
 - **`core/parse_core.rs` (Rust)**: strict pipe-delimited log parser (`parse_log_line`, `is_error_entry`, `filter_valid_logs`)
 - **`core/metrics_core.py` (Python)**: nearest-rank percentiles, integer basis-point error rates, and latency spike detection (`percentile_ms`, `compute_service_metrics`, `detect_latency_spikes`)

@@ -2,7 +2,7 @@
 one blocked.
 
 The 46 situations below are the ones that characterized the old `precheck_all` (PR #47, closed on purpose: the
-rebuild changes behavior, and the new behavior is defined by the structure map and spec, proven through the Zunft
+rebuild changes behavior, and the new behavior is defined by the structure map and spec, proven through the Zhiyi
 pipeline — see examples/dogfood-precheck/). Here each situation states what the new precheck must do:
 - `OLD_BLOCKED`: the old precheck raised an error -> the new one must raise an error too (the baseline);
 - every other situation must pass, except the ones in `INTENDED_CHANGES`, each with its reason.
@@ -18,7 +18,7 @@ from pathlib import Path
 
 import pytest
 
-from zunft.pipeline import kp_precheck
+from zhiyi.pipeline import kp_precheck
 
 # ---------------------------------------------------------------------------
 # Small helpers to write design.md and cases files
@@ -456,7 +456,7 @@ def run_case(spec, root, monkeypatch):
 
 
 
-from zunft.sandbox.agent_entry import BWRAP_MISSING   # noqa: E402
+from zhiyi.sandbox.agent_entry import BWRAP_MISSING   # noqa: E402
 
 # The new precheck runs every case through the language's own compiler / runtime, so it needs that tool.
 LANGUAGE_TOOLS = {"rust": ["rustc"], "c": ["gcc", "x86_64"], "typescript": ["node", "tsc"], "go": ["go"]}

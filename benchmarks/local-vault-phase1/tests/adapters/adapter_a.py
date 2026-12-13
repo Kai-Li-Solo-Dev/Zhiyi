@@ -1,4 +1,4 @@
-"""Adapter for group A (Zunft). Calls A's own Rust core (md_core / link_core, via a harness main that #[path]-includes
+"""Adapter for group A (Zhiyi). Calls A's own Rust core (md_core / link_core, via a harness main that #[path]-includes
 A's core files unchanged) and, for vault, A's own `rust_cli scan` output fed to A's own TypeScript graph_core/search_core,
 exactly as A's test_local_vault.ts wires them. Format translation only (A's lowercase keys -> A's own `title` field)."""
 import json, os, shutil, subprocess, sys, tempfile

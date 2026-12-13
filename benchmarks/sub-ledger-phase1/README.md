@@ -1,17 +1,17 @@
-# Benchmark: `sub-ledger` Phase 1 — Zunft vs. a Plain AI Coding Agent
+# Benchmark: `sub-ledger` Phase 1 — Zhiyi vs. a Plain AI Coding Agent
 
 > **English** | [繁體中文](README.zh-TW.md)
 
-**Question**: Given the same product request, does the full Zunft pipeline produce code that matches its spec better than an ordinary AI coding agent working alone?
+**Question**: Given the same product request, does the full Zhiyi pipeline produce code that matches its spec better than an ordinary AI coding agent working alone?
 
 This is **phase 1** (build from scratch). Phase 2 (apply the same change requests to both and compare how maintainable each codebase is) is not done yet.
 
 ## Groups
 
-| | Group A — Zunft | Group B — Plain agent |
+| | Group A — Zhiyi | Group B — Plain agent |
 |---|---|---|
 | Code | [`examples/sub-ledger/`](../../examples/sub-ledger/) (existing example, not re-run) | [`baseline-claude/`](baseline-claude/) |
-| Process | Full Zunft: `structure-map` → `spec.md` → Architect (KP2a) → Auditor (KP2b) → blind Builder (KP3) → KP4 | One fresh Claude agent, no Zunft files visible, working the way it normally would |
+| Process | Full Zhiyi: `structure-map` → `spec.md` → Architect (KP2a) → Auditor (KP2b) → blind Builder (KP3) → KP4 | One fresh Claude agent, no Zhiyi files visible, working the way it normally would |
 | Models | Pipeline slots: DeepSeek (All-Cloud) | Claude (one agent) |
 | Starting point | Plain-language product request | Same product scope in plain language ([`prompt-b.md`](prompt-b.md)), **without** any design decisions from `spec.md` |
 
@@ -28,7 +28,7 @@ Because the tests come from group A's spec, they favour group A. Every group B f
 
 ## Results
 
-| | A — Zunft | B — Plain agent |
+| | A — Zhiyi | B — Plain agent |
 |---|---|---|
 | Spec conformance (52 tests) | 43 pass | 46 pass |
 | **Real bugs** (violate any reasonable reading) | **8** | **0** |
@@ -66,19 +66,19 @@ The blind Builder was **not** at fault — it implemented `design.md` faithfully
 3. **Auditor FLAGs must cite requirement numbers** — a FLAG with no concrete clause is treated as invalid, not as a pass.
 4. **Property cases** — one rule such as "result is never before `as_of`" catches bug 1 in a single case.
 
-A useful next run: apply these fixes, rebuild `sub-ledger` through Zunft, and re-score. A before/after on the same benchmark is stronger evidence than any one-off comparison.
+A useful next run: apply these fixes, rebuild `sub-ledger` through Zhiyi, and re-score. A before/after on the same benchmark is stronger evidence than any one-off comparison.
 
 ## Limits
 
 - One run per group (n = 1). AI output varies; do not generalise from a single run.
 - Different models per group (DeepSeek pipeline vs. Claude), by design: this compares setups, not models.
-- Only phase 1. Zunft's main claim — easier to change later — is tested in phase 2.
+- Only phase 1. Zhiyi's main claim — easier to change later — is tested in phase 2.
 
 ## Update: Re-run After the Pipeline Fix (sub-ledger v2)
 
-After phase 1, the pipeline was changed (commit `9d417fa`): KP2a now enforces requirement traceability (`REQ-<n>` per `spec.md` clause), and the KP2b Auditor must give a `PASS`/`FLAG` line per requirement — a FLAG without a requirement number is invalid. `sub-ledger` was then rebuilt through Zunft. `spec.md` did not change, so the same 52 tests apply.
+After phase 1, the pipeline was changed (commit `9d417fa`): KP2a now enforces requirement traceability (`REQ-<n>` per `spec.md` clause), and the KP2b Auditor must give a `PASS`/`FLAG` line per requirement — a FLAG without a requirement number is invalid. `sub-ledger` was then rebuilt through Zhiyi. `spec.md` did not change, so the same 52 tests apply.
 
-| Group A (Zunft) | v1 (before) | v2 (after fix) |
+| Group A (Zhiyi) | v1 (before) | v2 (after fix) |
 |---|---|---|
 | Spec conformance (52 tests) | 43 pass | **52 pass** |
 | Real bugs | 8 | **0** |

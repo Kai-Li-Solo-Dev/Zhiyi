@@ -16,7 +16,7 @@
     "",
     []
    ],
-   "預期": "H\n\nstatic int judge1_case = 0;\nstatic void judge1_stub_reached(void) __attribute__((noreturn));\nstatic void judge1_stub_reached(void) { printf(\"JUDGE1\\t%d\\tfalse\\tstopped: ZUNFT_STUB\\n\", judge1_case); fflush(stdout); exit(0); }\n\nint main(int argc, char **argv) {\n    int k = argc > 1 ? atoi(argv[1]) : 0;\n    judge1_case = k;\n\n    return 0;\n}\n"
+   "預期": "H\n\nstatic int judge1_case = 0;\nstatic void judge1_stub_reached(void) __attribute__((noreturn));\nstatic void judge1_stub_reached(void) { printf(\"JUDGE1\\t%d\\tfalse\\tstopped: ZHIYI_STUB\\n\", judge1_case); fflush(stdout); exit(0); }\n\nint main(int argc, char **argv) {\n    int k = argc > 1 ? atoi(argv[1]) : 0;\n    judge1_case = k;\n\n    return 0;\n}\n"
   },
   {
    "名字": "None types/front/code/cases treated as empty",
@@ -32,7 +32,7 @@
     null,
     null
    ],
-   "預期": "H\n\nstatic int judge1_case = 0;\nstatic void judge1_stub_reached(void) __attribute__((noreturn));\nstatic void judge1_stub_reached(void) { printf(\"JUDGE1\\t%d\\tfalse\\tstopped: ZUNFT_STUB\\n\", judge1_case); fflush(stdout); exit(0); }\n\nint main(int argc, char **argv) {\n    int k = argc > 1 ? atoi(argv[1]) : 0;\n    judge1_case = k;\n\n    return 0;\n}\n"
+   "預期": "H\n\nstatic int judge1_case = 0;\nstatic void judge1_stub_reached(void) __attribute__((noreturn));\nstatic void judge1_stub_reached(void) { printf(\"JUDGE1\\t%d\\tfalse\\tstopped: ZHIYI_STUB\\n\", judge1_case); fflush(stdout); exit(0); }\n\nint main(int argc, char **argv) {\n    int k = argc > 1 ? atoi(argv[1]) : 0;\n    judge1_case = k;\n\n    return 0;\n}\n"
   },
   {
    "名字": "empty head skipped, stub comes first",
@@ -48,7 +48,7 @@
     "",
     []
    ],
-   "預期": "static int judge1_case = 0;\nstatic void judge1_stub_reached(void) __attribute__((noreturn));\nstatic void judge1_stub_reached(void) { printf(\"JUDGE1\\t%d\\tfalse\\tstopped: ZUNFT_STUB\\n\", judge1_case); fflush(stdout); exit(0); }\n\nint main(int argc, char **argv) {\n    int k = argc > 1 ? atoi(argv[1]) : 0;\n    judge1_case = k;\n\n    return 0;\n}\n"
+   "預期": "static int judge1_case = 0;\nstatic void judge1_stub_reached(void) __attribute__((noreturn));\nstatic void judge1_stub_reached(void) { printf(\"JUDGE1\\t%d\\tfalse\\tstopped: ZHIYI_STUB\\n\", judge1_case); fflush(stdout); exit(0); }\n\nint main(int argc, char **argv) {\n    int k = argc > 1 ? atoi(argv[1]) : 0;\n    judge1_case = k;\n\n    return 0;\n}\n"
   },
   {
    "名字": "newlines stripped from head and types, one value case",
@@ -74,7 +74,7 @@
      }
     ]
    ],
-   "預期": "H\n\nstatic int judge1_case = 0;\nstatic void judge1_stub_reached(void) __attribute__((noreturn));\nstatic void judge1_stub_reached(void) { printf(\"JUDGE1\\t%d\\tfalse\\tstopped: ZUNFT_STUB\\n\", judge1_case); fflush(stdout); exit(0); }\n\ntypedef int T;\n\nint add(int a,int b){return a+b;}\n\nint main(int argc, char **argv) {\n    int k = argc > 1 ? atoi(argv[1]) : 0;\n    judge1_case = k;\n\n    if (k == 1) {\n        __typeof__(add(1, 2)) got = add(1, 2);\n        int ok = (got == (3)) || (got != got && (3) != (3));\n        JUDGE1_SHOW(got);\n        printf(\"JUDGE1\\t1\\t%s\\t%s\\n\", ok ? \"true\" : \"false\", judge1_buf);\n    }\n\n    return 0;\n}\n"
+   "預期": "H\n\nstatic int judge1_case = 0;\nstatic void judge1_stub_reached(void) __attribute__((noreturn));\nstatic void judge1_stub_reached(void) { printf(\"JUDGE1\\t%d\\tfalse\\tstopped: ZHIYI_STUB\\n\", judge1_case); fflush(stdout); exit(0); }\n\ntypedef int T;\n\nint add(int a,int b){return a+b;}\n\nint main(int argc, char **argv) {\n    int k = argc > 1 ? atoi(argv[1]) : 0;\n    judge1_case = k;\n\n    if (k == 1) {\n        __typeof__(add(1, 2)) got = add(1, 2);\n        int ok = (got == (3)) || (got != got && (3) != (3));\n        JUDGE1_SHOW(got);\n        printf(\"JUDGE1\\t1\\t%s\\t%s\\n\", ok ? \"true\" : \"false\", judge1_buf);\n    }\n\n    return 0;\n}\n"
   },
   {
    "名字": "dry run end-to-end: value + watch + bad",
@@ -120,7 +120,7 @@
      }
     ]
    ],
-   "預期": "#include <stdio.h>\n\nstatic int judge1_case = 0;\nstatic void judge1_stub_reached(void) __attribute__((noreturn));\nstatic void judge1_stub_reached(void) { printf(\"JUDGE1\\t%d\\tfalse\\tstopped: ZUNFT_STUB\\n\", judge1_case); fflush(stdout); exit(0); }\n\nint add(int a,int b){return a+b;}\n\nint main(int argc, char **argv) {\n    int k = argc > 1 ? atoi(argv[1]) : 0;\n    judge1_case = k;\n\n    if (k == 1) {\n        __typeof__(add(1, 2)) got = add(1, 2);\n        int ok = (got == (3)) || (got != got && (3) != (3));\n        JUDGE1_SHOW(got);\n        printf(\"JUDGE1\\t1\\t%s\\t%s\\n\", ok ? \"true\" : \"false\", judge1_buf);\n    }\n\n    if (k == 2) {\n        struct P p = {0};\n        add(p);\n        int ok = 1;\n        { __typeof__(p.x) got = p.x; ok = ok && judge1_same((double)got, (double)(1), 0.01); JUDGE1_SHOW(got); }\n        { __typeof__(p.y) got = p.y; ok = ok && judge1_same((double)got, (double)(2), 0.01); judge1_put(\", \"); JUDGE1_SHOW(got); }\n        printf(\"JUDGE1\\t2\\t%s\\t%s\\n\", ok ? \"true\" : \"false\", judge1_buf);\n    }\n\n    if (k == 3) {\n#error \"case 3: use either no 看 with one 預期 string, or 看 and 預期 lists of the same length\"\n    }\n\n    return 0;\n}\n"
+   "預期": "#include <stdio.h>\n\nstatic int judge1_case = 0;\nstatic void judge1_stub_reached(void) __attribute__((noreturn));\nstatic void judge1_stub_reached(void) { printf(\"JUDGE1\\t%d\\tfalse\\tstopped: ZHIYI_STUB\\n\", judge1_case); fflush(stdout); exit(0); }\n\nint add(int a,int b){return a+b;}\n\nint main(int argc, char **argv) {\n    int k = argc > 1 ? atoi(argv[1]) : 0;\n    judge1_case = k;\n\n    if (k == 1) {\n        __typeof__(add(1, 2)) got = add(1, 2);\n        int ok = (got == (3)) || (got != got && (3) != (3));\n        JUDGE1_SHOW(got);\n        printf(\"JUDGE1\\t1\\t%s\\t%s\\n\", ok ? \"true\" : \"false\", judge1_buf);\n    }\n\n    if (k == 2) {\n        struct P p = {0};\n        add(p);\n        int ok = 1;\n        { __typeof__(p.x) got = p.x; ok = ok && judge1_same((double)got, (double)(1), 0.01); JUDGE1_SHOW(got); }\n        { __typeof__(p.y) got = p.y; ok = ok && judge1_same((double)got, (double)(2), 0.01); judge1_put(\", \"); JUDGE1_SHOW(got); }\n        printf(\"JUDGE1\\t2\\t%s\\t%s\\n\", ok ? \"true\" : \"false\", judge1_buf);\n    }\n\n    if (k == 3) {\n#error \"case 3: use either no 看 with one 預期 string, or 看 and 預期 lists of the same length\"\n    }\n\n    return 0;\n}\n"
   },
   {
    "名字": "spaces kept, only newlines stripped; cases numbered from 1 in order",
@@ -147,7 +147,7 @@
      }
     ]
    ],
-   "預期": "  #include <x.h>  \n\nstatic int judge1_case = 0;\nstatic void judge1_stub_reached(void) __attribute__((noreturn));\nstatic void judge1_stub_reached(void) { printf(\"JUDGE1\\t%d\\tfalse\\tstopped: ZUNFT_STUB\\n\", judge1_case); fflush(stdout); exit(0); }\n\nstatic int g;\n\nint main(int argc, char **argv) {\n    int k = argc > 1 ? atoi(argv[1]) : 0;\n    judge1_case = k;\n\n    if (k == 1) {\n        __typeof__(f()) got = f();\n        int ok = (got == (1)) || (got != got && (1) != (1));\n        JUDGE1_SHOW(got);\n        printf(\"JUDGE1\\t1\\t%s\\t%s\\n\", ok ? \"true\" : \"false\", judge1_buf);\n    }\n\n    if (k == 2) {\n        __typeof__(f()) got = f();\n        int ok = judge1_same((double)got, (double)(2), 0.5);\n        JUDGE1_SHOW(got);\n        printf(\"JUDGE1\\t2\\t%s\\t%s\\n\", ok ? \"true\" : \"false\", judge1_buf);\n    }\n\n    return 0;\n}\n"
+   "預期": "  #include <x.h>  \n\nstatic int judge1_case = 0;\nstatic void judge1_stub_reached(void) __attribute__((noreturn));\nstatic void judge1_stub_reached(void) { printf(\"JUDGE1\\t%d\\tfalse\\tstopped: ZHIYI_STUB\\n\", judge1_case); fflush(stdout); exit(0); }\n\nstatic int g;\n\nint main(int argc, char **argv) {\n    int k = argc > 1 ? atoi(argv[1]) : 0;\n    judge1_case = k;\n\n    if (k == 1) {\n        __typeof__(f()) got = f();\n        int ok = (got == (1)) || (got != got && (1) != (1));\n        JUDGE1_SHOW(got);\n        printf(\"JUDGE1\\t1\\t%s\\t%s\\n\", ok ? \"true\" : \"false\", judge1_buf);\n    }\n\n    if (k == 2) {\n        __typeof__(f()) got = f();\n        int ok = judge1_same((double)got, (double)(2), 0.5);\n        JUDGE1_SHOW(got);\n        printf(\"JUDGE1\\t2\\t%s\\t%s\\n\", ok ? \"true\" : \"false\", judge1_buf);\n    }\n\n    return 0;\n}\n"
   },
   {
    "名字": "only a bad case yields #error block",
@@ -168,7 +168,7 @@
      }
     ]
    ],
-   "預期": "H\n\nstatic int judge1_case = 0;\nstatic void judge1_stub_reached(void) __attribute__((noreturn));\nstatic void judge1_stub_reached(void) { printf(\"JUDGE1\\t%d\\tfalse\\tstopped: ZUNFT_STUB\\n\", judge1_case); fflush(stdout); exit(0); }\n\nint main(int argc, char **argv) {\n    int k = argc > 1 ? atoi(argv[1]) : 0;\n    judge1_case = k;\n\n    if (k == 1) {\n#error \"case 1: use either no 看 with one 預期 string, or 看 and 預期 lists of the same length\"\n    }\n\n    return 0;\n}\n"
+   "預期": "H\n\nstatic int judge1_case = 0;\nstatic void judge1_stub_reached(void) __attribute__((noreturn));\nstatic void judge1_stub_reached(void) { printf(\"JUDGE1\\t%d\\tfalse\\tstopped: ZHIYI_STUB\\n\", judge1_case); fflush(stdout); exit(0); }\n\nint main(int argc, char **argv) {\n    int k = argc > 1 ? atoi(argv[1]) : 0;\n    judge1_case = k;\n\n    if (k == 1) {\n#error \"case 1: use either no 看 with one 預期 string, or 看 and 預期 lists of the same length\"\n    }\n\n    return 0;\n}\n"
   },
   {
    "名字": "watch-shape case with empty lists inside program",
@@ -191,7 +191,7 @@
      }
     ]
    ],
-   "預期": "H\n\nstatic int judge1_case = 0;\nstatic void judge1_stub_reached(void) __attribute__((noreturn));\nstatic void judge1_stub_reached(void) { printf(\"JUDGE1\\t%d\\tfalse\\tstopped: ZUNFT_STUB\\n\", judge1_case); fflush(stdout); exit(0); }\n\nvoid f(void){}\n\nint main(int argc, char **argv) {\n    int k = argc > 1 ? atoi(argv[1]) : 0;\n    judge1_case = k;\n\n    if (k == 1) {\n        f();\n        int ok = 1;\n        printf(\"JUDGE1\\t1\\t%s\\t%s\\n\", ok ? \"true\" : \"false\", judge1_buf);\n    }\n\n    return 0;\n}\n"
+   "預期": "H\n\nstatic int judge1_case = 0;\nstatic void judge1_stub_reached(void) __attribute__((noreturn));\nstatic void judge1_stub_reached(void) { printf(\"JUDGE1\\t%d\\tfalse\\tstopped: ZHIYI_STUB\\n\", judge1_case); fflush(stdout); exit(0); }\n\nvoid f(void){}\n\nint main(int argc, char **argv) {\n    int k = argc > 1 ? atoi(argv[1]) : 0;\n    judge1_case = k;\n\n    if (k == 1) {\n        f();\n        int ok = 1;\n        printf(\"JUDGE1\\t1\\t%s\\t%s\\n\", ok ? \"true\" : \"false\", judge1_buf);\n    }\n\n    return 0;\n}\n"
   }
  ]
 }

@@ -10,7 +10,7 @@
   5. Thin Local-First Vault Shell: reads `.md` files -> Rust (`md_core` + `link_core`) -> JSON -> TypeScript (`graph_core` + `search_core`).
 
 ## 2. Current Structure
-- Fresh Rust + TypeScript product initialized under `examples/local-vault-hybrid/` (Group A1: Hybrid Local Zunft on RTX 3060 12B Auditor + RTX 2060 E4B Builder); no core implementation code exists yet.
+- Fresh Rust + TypeScript product initialized under `examples/local-vault-hybrid/` (Group A1: Hybrid Local Zhiyi on RTX 3060 12B Auditor + RTX 2060 E4B Builder); no core implementation code exists yet.
 
 ## 3. Target Structure
 - **Unit 1 (`units/md_core`, Rust)**: `escape_html`, `render_inline`, `render_markdown`.

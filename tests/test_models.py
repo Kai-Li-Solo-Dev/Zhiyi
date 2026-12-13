@@ -1,4 +1,4 @@
-"""`zunft models`: show each role's model, switch with a preset, keep the rest of zunft.toml."""
+"""`zhiyi models`: show each role's model, switch with a preset, keep the rest of zhiyi.toml."""
 from __future__ import annotations
 
 import shutil
@@ -9,19 +9,19 @@ from pathlib import Path
 
 import pytest
 
-from zunft import models as M
+from zhiyi import models as M
 
 REPO = Path(__file__).resolve().parents[1]
 
 
 @pytest.fixture
 def cfg(tmp_path, monkeypatch):
-    path = tmp_path / "zunft.toml"
-    shutil.copyfile(REPO / "zunft.toml.example", path)
-    monkeypatch.setenv("ZUNFT_CONFIG", str(path))
-    monkeypatch.setenv("ZUNFT_LANG", "en")
+    path = tmp_path / "zhiyi.toml"
+    shutil.copyfile(REPO / "zhiyi.toml.example", path)
+    monkeypatch.setenv("ZHIYI_CONFIG", str(path))
+    monkeypatch.setenv("ZHIYI_LANG", "en")
     for var in ("DEEPSEEK_API_KEY", "OPENAI_API_KEY", "OPENROUTER_API_KEY",
-                "ZUNFT_ARCHITECT_API_KEY", "ZUNFT_AUDITOR_API_KEY", "ZUNFT_BUILDER_API_KEY", "ZUNFT_GATE_API_KEY"):
+                "ZHIYI_ARCHITECT_API_KEY", "ZHIYI_AUDITOR_API_KEY", "ZHIYI_BUILDER_API_KEY", "ZHIYI_GATE_API_KEY"):
         monkeypatch.delenv(var, raising=False)
     monkeypatch.setenv("HOME", str(tmp_path))   # no ~/.config/openrouter/key fallback
     return path
@@ -43,7 +43,7 @@ def test_use_cli_preset_switches_the_three_roles_and_keeps_the_rest(cfg):
     assert "gate" not in models
     text = cfg.read_text(encoding="utf-8")
     assert "# Subscription CLI Mode" in text and 'lang = "en"' in text   # comments and other tables kept
-    assert cfg.with_name("zunft.toml.bak").read_text(encoding="utf-8") == (REPO / "zunft.toml.example").read_text(encoding="utf-8")
+    assert cfg.with_name("zhiyi.toml.bak").read_text(encoding="utf-8") == (REPO / "zhiyi.toml.example").read_text(encoding="utf-8")
 
 
 def test_use_api_preset_with_model_slot_and_key_hint(cfg):
@@ -89,41 +89,41 @@ def test_show_reports_each_role_state(cfg, monkeypatch):
 
 
 def test_replace_slots_appends_new_tables_and_quotes_values():
-    text = '[zunft]\nlang = "en"\n'
+    text = '[zhiyi]\nlang = "en"\n'
     out = M.replace_slots(text, {"gate": M.render_slot("gate", {"command": ["a\"b", ""], "timeout": 5})})
     assert tomllib.loads(out)["models"]["gate"] == {"command": ['a"b', ""], "timeout": 5}
-    assert out.startswith('[zunft]\nlang = "en"\n\n[models.gate]')
+    assert out.startswith('[zhiyi]\nlang = "en"\n\n[models.gate]')
 
 
 def test_first_setup_creates_the_file(tmp_path, monkeypatch):
-    target = tmp_path / "new" / "zunft.toml"
-    monkeypatch.delenv("ZUNFT_CONFIG", raising=False)
+    target = tmp_path / "new" / "zhiyi.toml"
+    monkeypatch.delenv("ZHIYI_CONFIG", raising=False)
     monkeypatch.setattr(M, "target_config_path", lambda: target)
-    monkeypatch.setenv("ZUNFT_LANG", "en")
+    monkeypatch.setenv("ZHIYI_LANG", "en")
     out = M.run("use claude-cli")
     assert str(target) in out and "kept as" not in out
     data = tomllib.loads(target.read_text(encoding="utf-8"))
-    assert data["zunft"]["mode"] == "cloud" and data["models"]["builder"]["mode"] == "command"
+    assert data["zhiyi"]["mode"] == "cloud" and data["models"]["builder"]["mode"] == "command"
 
 
 def test_cli_entry_point(cfg):
-    done = subprocess.run([sys.executable, "-m", "zunft", "models", "use", "codex-cli", "--slot", "auditor"],
+    done = subprocess.run([sys.executable, "-m", "zhiyi", "models", "use", "codex-cli", "--slot", "auditor"],
                           capture_output=True, text=True, cwd=REPO)
     assert done.returncode == 0, done.stderr
     assert _models(cfg)["auditor"]["command"][0] == "codex"
-    listing = subprocess.run([sys.executable, "-m", "zunft", "--help"], capture_output=True, text=True, cwd=REPO).stdout
+    listing = subprocess.run([sys.executable, "-m", "zhiyi", "--help"], capture_output=True, text=True, cwd=REPO).stdout
     assert "  models " in listing
 
 
 # ---------------------------------------------------------------- no silent fallback to the author's proxy
 
 def test_no_slot_stops_with_a_pointer_instead_of_calling_a_local_proxy(cfg, monkeypatch):
-    from zunft.pipeline import architect_direct, builder_direct
-    cfg.write_text('[zunft]\nmode = "cloud"\n', encoding="utf-8")
+    from zhiyi.pipeline import architect_direct, builder_direct
+    cfg.write_text('[zhiyi]\nmode = "cloud"\n', encoding="utf-8")
     monkeypatch.setenv("DEEPSEEK_API_KEY", "sk-test")   # a key alone is not a model
     for var in ("JUDGE1_ARCH_BACKEND", "JUDGE1_DIRECT_BACKEND"):
         monkeypatch.delenv(var, raising=False)
-    with pytest.raises(ValueError, match=r"No architect model is set.*zunft models use <preset> --slot architect"):
+    with pytest.raises(ValueError, match=r"No architect model is set.*zhiyi models use <preset> --slot architect"):
         architect_direct._backend_cfg()
     with pytest.raises(ValueError, match=r"No builder model is set.*--slot builder"):
         builder_direct._endpoint("deepseek", {}, "")
@@ -138,12 +138,12 @@ def test_no_slot_stops_with_a_pointer_instead_of_calling_a_local_proxy(cfg, monk
 
 
 def test_doctor_and_board_need_a_model_not_just_a_key(cfg, monkeypatch, tmp_path):
-    from zunft import doctor, status_io
-    cfg.write_text(f'[zunft]\nmode = "cloud"\ndata_dir = "{tmp_path}"\n', encoding="utf-8")
+    from zhiyi import doctor, status_io
+    cfg.write_text(f'[zhiyi]\nmode = "cloud"\ndata_dir = "{tmp_path}"\n', encoding="utf-8")
     monkeypatch.setenv("DEEPSEEK_API_KEY", "sk-test")
     checks = {c["name"]: c for c in doctor.run_doctor([])["checks"]}
     for role in ("architect", "builder"):
-        assert checks[f"slot:{role}"]["status"] == "FAIL" and "zunft models use" in checks[f"slot:{role}"]["fix"]
+        assert checks[f"slot:{role}"]["status"] == "FAIL" and "zhiyi models use" in checks[f"slot:{role}"]["fix"]
     assert len(status_io._model_issues()) == 2
     M.write_slots(cfg, {r: {"mode": "command", "command": [sys.executable], "timeout": 5} for r in ("architect", "builder")})
     checks = {c["name"]: c for c in doctor.run_doctor([])["checks"]}
@@ -152,8 +152,8 @@ def test_doctor_and_board_need_a_model_not_just_a_key(cfg, monkeypatch, tmp_path
 
 
 def test_zh_init_unit_uses_the_configured_builder(tmp_path, monkeypatch):
-    from zunft import init_product
-    monkeypatch.setenv("ZUNFT_LANG", "zh-TW")
+    from zhiyi import init_product
+    monkeypatch.setenv("ZHIYI_LANG", "zh-TW")
     unit = tmp_path / "prod" / "py工作" / "core_unit"
     init_product.init_unit(str(unit))
     mode = next(p for p in (unit / "模式.txt", unit / "mode.txt") if p.exists()).read_text(encoding="utf-8")
@@ -193,11 +193,11 @@ def test_per_role_form_checks_everything_before_writing(cfg):
 
 
 def test_a_slot_that_names_its_key_never_gets_another_providers_key(monkeypatch, tmp_path):
-    from zunft import config
+    from zhiyi import config
     monkeypatch.setenv("HOME", str(tmp_path))
     monkeypatch.setenv("DEEPSEEK_API_KEY", "sk-deepseek")
     monkeypatch.delenv("OPENAI_API_KEY", raising=False)
-    monkeypatch.delenv("ZUNFT_GATE_API_KEY", raising=False)
+    monkeypatch.delenv("ZHIYI_GATE_API_KEY", raising=False)
     assert config.resolve_api_key({"api_key_env": "OPENAI_API_KEY"}, "gate") == ""
     assert config.resolve_api_key({}, "gate") == "sk-deepseek"            # no key named: old shared fallback
     monkeypatch.setenv("OPENAI_API_KEY", "sk-openai")
@@ -207,8 +207,8 @@ def test_a_slot_that_names_its_key_never_gets_another_providers_key(monkeypatch,
 # ---------------------------------------------------------------- doctor checks what the pipeline reads
 
 def test_doctor_checks_gate_not_scout_and_gate_is_optional(cfg, monkeypatch, tmp_path):
-    from zunft import doctor
-    cfg.write_text(f'[zunft]\nmode = "cloud"\ndata_dir = "{tmp_path}"\n', encoding="utf-8")
+    from zhiyi import doctor
+    cfg.write_text(f'[zhiyi]\nmode = "cloud"\ndata_dir = "{tmp_path}"\n', encoding="utf-8")
     M.write_slots(cfg, {r: {"mode": "command", "command": [sys.executable], "timeout": 5} for r in M.ROLES})
     report = doctor.run_doctor([])
     checks = {c["name"]: c for c in report["checks"]}
@@ -219,8 +219,8 @@ def test_doctor_checks_gate_not_scout_and_gate_is_optional(cfg, monkeypatch, tmp
 
 
 def test_doctor_warns_when_node_is_too_old_for_typescript(monkeypatch):
-    from zunft import doctor
-    monkeypatch.setenv("ZUNFT_LANG", "en")
+    from zhiyi import doctor
+    monkeypatch.setenv("ZHIYI_LANG", "en")
     monkeypatch.setattr(doctor.shutil, "which", lambda tool: f"/usr/bin/{tool}")   # every tool present
     monkeypatch.setattr(doctor, "_node_major", lambda: 22)
     check = doctor._language_tools_check("en")
@@ -232,7 +232,7 @@ def test_doctor_warns_when_node_is_too_old_for_typescript(monkeypatch):
 
 
 def test_doctor_fails_when_bwrap_cannot_start_a_sandbox(monkeypatch):
-    from zunft import doctor
+    from zhiyi import doctor
     monkeypatch.setattr(doctor.sys, "platform", "linux")
     monkeypatch.setattr(doctor.shutil, "which", lambda tool: "/usr/bin/bwrap")
     monkeypatch.setattr(doctor, "_bwrap_probe", lambda _bin: "bwrap: setting up uid map: Permission denied")

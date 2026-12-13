@@ -8,7 +8,7 @@ rename breaks the harness in ways the functional tests may not reach:
    package, or a harness module that still exists (imports inside functions
    included, since server.py loads most modules lazily).
 3. Every script the harness runs by file name (for example `send.sh`) still exists.
-4. `zunft <command> --help` works for every registered command.
+4. `zhiyi <command> --help` works for every registered command.
 """
 from __future__ import annotations
 
@@ -23,11 +23,11 @@ from pathlib import Path
 import pytest
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
-PACKAGE = REPO_ROOT / "zunft"
+PACKAGE = REPO_ROOT / "zhiyi"
 TESTS = REPO_ROOT / "tests"
-CLI = [sys.executable, "-m", "zunft"]   # the `zunft` command, without depending on PATH
+CLI = [sys.executable, "-m", "zhiyi"]   # the `zhiyi` command, without depending on PATH
 
-from zunft.cli import server as mcp_server  # noqa: E402
+from zhiyi.cli import server as mcp_server  # noqa: E402
 
 
 def _python_sources() -> list[Path]:
@@ -61,14 +61,14 @@ def _optional_import_nodes(tree: ast.AST) -> set[int]:
 
 
 def _package_imports(path: Path) -> list[tuple[int, str]]:
-    """`from zunft[.sub] import name` / `import zunft.sub` targets, as dotted module paths."""
+    """`from zhiyi[.sub] import name` / `import zhiyi.sub` targets, as dotted module paths."""
     tree = ast.parse(path.read_text(encoding="utf-8"), filename=str(path))
     found = []
     for node in ast.walk(tree):
-        if isinstance(node, ast.ImportFrom) and node.level == 0 and node.module and node.module.split(".")[0] == "zunft":
+        if isinstance(node, ast.ImportFrom) and node.level == 0 and node.module and node.module.split(".")[0] == "zhiyi":
             found += [(node.lineno, f"{node.module}.{a.name}") for a in node.names]
         elif isinstance(node, ast.Import):
-            found += [(node.lineno, a.name) for a in node.names if a.name.split(".")[0] == "zunft"]
+            found += [(node.lineno, a.name) for a in node.names if a.name.split(".")[0] == "zhiyi"]
     return found
 
 
@@ -78,8 +78,8 @@ def _module_exists(dotted: str) -> bool:
     return (
         base.with_suffix(".py").exists()
         or (base / "__init__.py").exists()
-        or parent.with_suffix(".py").exists()  # `from zunft.x import some_name`
-        or dotted == "zunft"
+        or parent.with_suffix(".py").exists()  # `from zhiyi.x import some_name`
+        or dotted == "zhiyi"
     )
 
 
@@ -89,7 +89,7 @@ def test_package_imports_point_at_real_modules() -> None:
         for lineno, dotted in _package_imports(path):
             if not _module_exists(dotted):
                 missing.append(f"{path.relative_to(REPO_ROOT)}:{lineno} imports '{dotted}'")
-    assert not missing, "Imports of missing zunft modules:\n" + "\n".join(missing)
+    assert not missing, "Imports of missing zhiyi modules:\n" + "\n".join(missing)
 
 
 def _top_level_imports(path: Path) -> list[tuple[int, str]]:
@@ -127,7 +127,7 @@ def test_all_imports_resolve() -> None:
     for path in _python_sources():
         rel = path.relative_to(REPO_ROOT).as_posix()
         for lineno, name in _top_level_imports(path):
-            if name in local or name in stdlib or name in {"__future__", "zunft"} or name in DEV_DEPENDENCIES:
+            if name in local or name in stdlib or name in {"__future__", "zhiyi"} or name in DEV_DEPENDENCIES:
                 continue
             if (rel, name) in KNOWN_LEGACY_IMPORTS:
                 continue
@@ -141,7 +141,7 @@ SCRIPT_REF = re.compile(r"""["']([^"'\s/{}]+\.(?:py|sh))["']""")
 
 
 def test_scripts_run_by_name_exist() -> None:
-    """Scripts that the CLI and send.sh launch by file name must exist in the zunft package."""
+    """Scripts that the CLI and send.sh launch by file name must exist in the zhiyi package."""
     existing = {p.name for p in PACKAGE.rglob("*") if p.is_file()}
     launchers = [PACKAGE / "cli" / "server.py", PACKAGE / "pipeline" / "send.sh"]
     # Names that are created at run time, not shipped with the harness.
@@ -166,8 +166,8 @@ def _clean_env(tmp_path: Path) -> dict[str, str]:
         "PATH": os.environ.get("PATH", "/usr/bin:/bin"),
         "HOME": str(home),
         "USERPROFILE": str(home),
-        "ZUNFT_DATA_DIR": str(data),
-        "ZUNFT_LANG": "en",
+        "ZHIYI_DATA_DIR": str(data),
+        "ZHIYI_LANG": "en",
         "LANG": "C.UTF-8",
         "PYTHONIOENCODING": "utf-8",
     }
@@ -184,11 +184,11 @@ def test_every_command_has_help(command: str, tmp_path: Path) -> None:
         timeout=60,
     )
     assert res.returncode == 0, res.stderr
-    assert f"Usage: zunft {command}" in res.stdout
+    assert f"Usage: zhiyi {command}" in res.stdout
 
 
-def test_every_zunft_subpackage_is_packaged() -> None:
-    """A new zunft/ subpackage must be listed in pyproject.toml, or an installed wheel silently lacks it."""
+def test_every_zhiyi_subpackage_is_packaged() -> None:
+    """A new zhiyi/ subpackage must be listed in pyproject.toml, or an installed wheel silently lacks it."""
     import tomllib
 
     listed = set(tomllib.loads((REPO_ROOT / "pyproject.toml").read_text(encoding="utf-8"))["tool"]["setuptools"]["packages"])
@@ -202,10 +202,10 @@ def test_every_zunft_subpackage_is_packaged() -> None:
 
 
 # Modules that are scripts by design and run work at import time.
-IMPORT_SKIP = {"zunft.sandbox.box_inner"}   # reads a JSON job from stdin (run inside bwrap via `python -c`)
+IMPORT_SKIP = {"zhiyi.sandbox.box_inner"}   # reads a JSON job from stdin (run inside bwrap via `python -c`)
 
 
-def test_every_zunft_module_imports(tmp_path: Path) -> None:
+def test_every_zhiyi_module_imports(tmp_path: Path) -> None:
     """Catch load-time crashes (e.g. a missing `import os`): `--help` never imports most modules."""
     modules = sorted(
         ".".join(p.relative_to(REPO_ROOT).with_suffix("").parts).removesuffix(".__init__")

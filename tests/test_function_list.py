@@ -1,6 +1,6 @@
 """函式清單的檢查。跑法：python -m pytest -q tests/test_function_list.py"""
 
-from zunft.pipeline import function_list as L   # noqa: E402
+from zhiyi.pipeline import function_list as L   # noqa: E402
 
 import pytest
 
@@ -9,7 +9,7 @@ import pytest
 def records_in_tmp(tmp_path, monkeypatch):
     """記清單的地方換到暫存的資料夾，不碰真的紀錄。這些檢查逐字讀 zh-TW 的字；英文的在最後。"""
     monkeypatch.setattr(L, "records", lambda: tmp_path / "紀錄")
-    monkeypatch.setenv("ZUNFT_LANG", "zh-TW")
+    monkeypatch.setenv("ZHIYI_LANG", "zh-TW")
 
 
 DESIGN = "## 函式（2 個）\nmake_a\n- 拿到：x\n- 交出：y\n\nmake_b\n- 拿到：y\n- 交出：z\n"
@@ -91,7 +91,7 @@ def test_law_matches_the_page():
 
 def test_refusals_and_law_in_english(tmp_path, monkeypatch):
     import re
-    monkeypatch.setenv("ZUNFT_LANG", "en")
+    monkeypatch.setenv("ZHIYI_LANG", "en")
     han = re.compile("[\u4e00-\u9fff]")
     ok, said = L.check(tmp_path)
     assert not ok and said.startswith("Refused:") and not han.search(said.replace("設計.md", "")), said

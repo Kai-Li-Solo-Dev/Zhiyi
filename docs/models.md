@@ -4,34 +4,34 @@
 
 ## Models and Cost
 
-Each pipeline role is a slot in `zunft.toml`. Any slot can use:
+Each pipeline role is a slot in `zhiyi.toml`. Any slot can use:
 
 - **an OpenAI-compatible API** (DeepSeek, OpenRouter, OpenAI, …),
 - **a subscription CLI** (`mode = "command"`, e.g. `claude -p`) run in an empty temp dir, or
-- **a local `llama-server`**, e.g. the companion [Gemma 4 CPT-LoRA adapters](https://huggingface.co/Kai-li-dev/Zunft-Gemma4-CPT-LoRA) (Apache 2.0).
+- **a local `llama-server`**, e.g. the companion [Gemma 4 CPT-LoRA adapters](https://huggingface.co/Kai-li-dev/Zhiyi-Gemma4-CPT-LoRA) (Apache 2.0).
 
-> **Local results depend on the CPT-LoRA training.** Every local-model run in this repo (for example [`local-vault-hybrid`](../examples/local-vault-hybrid/) and [`focus-log`](../examples/focus-log/)) uses these continued-pretraining adapters, not stock Gemma 4. In the author's runs, the untrained base models behaved differently in Zunft's roles: they got caught in thinking loops and did not follow the role formats reliably. Expect different results if you plug in an untrained local model.
+> **Local results depend on the CPT-LoRA training.** Every local-model run in this repo (for example [`local-vault-hybrid`](../examples/local-vault-hybrid/) and [`focus-log`](../examples/focus-log/)) uses these continued-pretraining adapters, not stock Gemma 4. In the author's runs, the untrained base models behaved differently in Zhiyi's roles: they got caught in thinking loops and did not follow the role formats reliably. Expect different results if you plug in an untrained local model.
 
-Pipeline cost (Architect + Auditor + Builder) is typically **a few cents per unit**; `zunft cost` reports the exact figure from committed `usage.jsonl` files. **Most of the real cost is your Maintainer agent session**, which Zunft does not run or bill (in the `local-vault` benchmark it used about 3× the pipeline's tokens). Training notes for the local adapters are in [`lora-data-concept.md`](lora-data-concept.md).
+Pipeline cost (Architect + Auditor + Builder) is typically **a few cents per unit**; `zhiyi cost` reports the exact figure from committed `usage.jsonl` files. **Most of the real cost is your Maintainer agent session**, which Zhiyi does not run or bill (in the `local-vault` benchmark it used about 3× the pipeline's tokens). Training notes for the local adapters are in [`lora-data-concept.md`](lora-data-concept.md).
 
-## Switching Models (`zunft models`)
+## Switching Models (`zhiyi models`)
 
 You do not need to edit the `[models.*]` tables by hand:
 
 ```bash
-zunft models                                        # each role, what it uses, ready or not
-zunft models use claude-cli                         # architect, auditor, builder -> `claude -p`
-zunft models use openai --model <name>              # all three -> OpenAI (then export OPENAI_API_KEY)
-zunft models use ollama --model <name> --slot builder   # only the Builder -> local Ollama
-zunft models use custom --url <https://.../v1/chat/completions> --model <name> --key-env MY_KEY
-zunft models use claude-cli --slot gate             # the optional Overall Auditor
+zhiyi models                                        # each role, what it uses, ready or not
+zhiyi models use claude-cli                         # architect, auditor, builder -> `claude -p`
+zhiyi models use openai --model <name>              # all three -> OpenAI (then export OPENAI_API_KEY)
+zhiyi models use ollama --model <name> --slot builder   # only the Builder -> local Ollama
+zhiyi models use custom --url <https://.../v1/chat/completions> --model <name> --key-env MY_KEY
+zhiyi models use claude-cli --slot gate             # the optional Overall Auditor
 ```
 
 Each role can use a different provider. Set them one by one with `--slot`, or all in one line with
 `role=preset[:model]`:
 
 ```bash
-zunft models use architect=deepseek builder=ollama:qwen3 auditor=gemini-cli gate=claude-cli
+zhiyi models use architect=deepseek builder=ollama:qwen3 auditor=gemini-cli gate=claude-cli
 ```
 
 Roles: `architect` (Architect), `builder` (Code Builder), `auditor` (KP2b spec audit), `gate` (Overall Auditor).
@@ -42,21 +42,21 @@ provider's.
 Presets: `claude-cli`, `codex-cli`, `gemini-cli` (no API key), `deepseek`, `openai`, `openrouter`, `ollama`,
 `custom`. `--slot` takes a comma list of `architect,auditor,builder,gate` (default: the first three).
 Only the tables being switched are rewritten; other settings and comments stay, and the old file is kept as
-`zunft.toml.bak`. A Builder set this way is used by units whose `mode.txt` says `writer: deepseek` or
+`zhiyi.toml.bak`. A Builder set this way is used by units whose `mode.txt` says `writer: deepseek` or
 `writer: config`. The rest of this page explains what the presets write.
 
 ## Slot Modes
 
-Every model slot in `zunft.toml` supports one of three modes:
+Every model slot in `zhiyi.toml` supports one of three modes:
 
 - **Standard (cloud, no GPU)**: point the slot at any OpenAI-compatible API (DeepSeek, OpenRouter, OpenAI, an Anthropic proxy, …).
-- **Subscription CLI (`mode = "command"`)**: for example `command = ["claude", "-p", "--tools", ""]`, or the Codex / Gemini CLI non-interactive flags (see `zunft.toml.example`). Zunft pipes the prompt via `stdin`, runs every call in a fresh empty temp directory with `shell=False` so the Builder stays blind to `cases_*.json`, and reads `stdout`. *Check your subscription's terms of service and rate limits before automated use.*
+- **Subscription CLI (`mode = "command"`)**: for example `command = ["claude", "-p", "--tools", ""]`, or the Codex / Gemini CLI non-interactive flags (see `zhiyi.toml.example`). Zhiyi pipes the prompt via `stdin`, runs every call in a fresh empty temp directory with `shell=False` so the Builder stays blind to `cases_*.json`, and reads `stdout`. *Check your subscription's terms of service and rate limits before automated use.*
 - **Hybrid local**: run `auditor` and `builder` on local `llama-server` endpoints (e.g. Gemma 4 12B / E4B CPT-LoRA) for $0 marginal cost and offline use.
 
-When `zunft build-unit` sends a function, the unit's `mode.txt` `writer` picks the Builder:
+When `zhiyi build-unit` sends a function, the unit's `mode.txt` `writer` picks the Builder:
 - `writer: config` — use exactly the `[models.builder]` slot (any mode above: a subscription CLI, an OpenAI-compatible url, a local server). If the slot is missing, the send stops with an error instead of using another model. Use this for any Builder that is not one of the presets below.
 - `gemma4` / `gemma4-e4b` / `gemma4-base` — the author's local presets.
-- `deepseek` — the cloud path (the name is historical; any model works): the `[models.builder]` slot. If the slot is missing, the send stops and points at `zunft models`; it no longer falls back to a built-in endpoint. A local preset that cannot get its GPU falls back to this path. `init-unit` writes this value.
+- `deepseek` — the cloud path (the name is historical; any model works): the `[models.builder]` slot. If the slot is missing, the send stops and points at `zhiyi models`; it no longer falls back to a built-in endpoint. A local preset that cannot get its GPU falls back to this path. `init-unit` writes this value.
 
 The run record (`場.jsonl`) names the model that was actually used.
 
@@ -74,11 +74,11 @@ mode = "command"
 command = ["claude", "-p", "--tools", "", "--setting-sources", "project"]
 ```
 
-**1-second smoke test before editing `zunft.toml`** (for Claude, Codex, Gemini, or any custom CLI):
+**1-second smoke test before editing `zhiyi.toml`** (for Claude, Codex, Gemini, or any custom CLI):
 ```bash
 printf "Reply with exactly: OK\n" | <your-cli-command>
 ```
-If it prints `OK` cleanly with exit code 0 and does not touch disk, drop that exact argv list into `command = [...]` and run `zunft doctor`.
+If it prints `OK` cleanly with exit code 0 and does not touch disk, drop that exact argv list into `command = [...]` and run `zhiyi doctor`.
 
 ## Recommended Presets by Role
 
@@ -88,8 +88,8 @@ If it prints `OK` cleanly with exit code 0 and does not touch disk, drop that ex
 | **Architect** | High-value reasoning API (e.g. DeepSeek) | Needs clean decomposition and JSON test-case design, not long chat history. |
 | **Auditor (KP2b)** | Local Gemma 4 12B CPT-LoRA, or a separate cloud model | Must be cold and independent (no chat history). No flagship needed. See [12B Base vs. CPT A/B note](../benchmarks/cpt-auditor-ab/README.md). |
 | **Builder (KP3)** | Local Gemma 4 E4B CPT-LoRA, or DeepSeek fallback | Narrow, single-function, blind execution. No flagship needed. |
-| **Overall Auditor (`[models.gate]`)** | Stateless read-only frontier CLI (e.g. `claude -p --tools ""`) | Runs `zunft gate map` (before KP1, `PASS / BLOCK` with optional notes) and `zunft gate diff` (before PR, `PASS / FAIL / UNSURE`) with no chat history and no rewrite proposals — checks overall fit and major problems only. |
-| **Scout / Log Gate** | Local 12B or a cheap fast cloud model | Mechanical AST compression and failure-log filtering (`zunft gate log`); keeps the Maintainer's context lean. |
+| **Overall Auditor (`[models.gate]`)** | Stateless read-only frontier CLI (e.g. `claude -p --tools ""`) | Runs `zhiyi gate map` (before KP1, `PASS / BLOCK` with optional notes) and `zhiyi gate diff` (before PR, `PASS / FAIL / UNSURE`) with no chat history and no rewrite proposals — checks overall fit and major problems only. |
+| **Scout / Log Gate** | Local 12B or a cheap fast cloud model | Mechanical AST compression and failure-log filtering (`zhiyi gate log`); keeps the Maintainer's context lean. |
 
 ## Author's Daily Setup
 
@@ -120,7 +120,7 @@ What it was like:
 - **It works**: 5 units, 40 functions, `precheck_all` CC 59 → 4. Architect calls took 69–264 s.
 - **Keep the CLI neutral.** A bare `claude -p` still loads your personal `CLAUDE.md` and hooks.
   `--setting-sources project` removes them; `--bare` would switch billing to an API key. Setup: see *Linking Your Own Subscription CLI* above.
-- **Cost is not visible.** 51 of 64 pipeline calls ran on the subscription, so `zunft cost` shows `sub (n/a)`, not
+- **Cost is not visible.** 51 of 64 pipeline calls ran on the subscription, so `zhiyi cost` shows `sub (n/a)`, not
   a price. API slots are measurable to the cent.
 - **The Maintainer still needed stopping.** Claude Code first wrote the map, spec and golden cases in one go without
   discussing them, then wanted to lock the old behavior as the proof. About ten stops from the human came before any
@@ -163,8 +163,8 @@ Pick whichever model's failure modes you read best.
 
 ## Other Local Builders the Author Tried
 
-**Flint 40B (terse, less-reasoning variant)** and **Inkling 2 Mini** both work as Code Builders, but take **several minutes per function**, while Gemma 4 E4B and DeepSeek finish in **20–70 seconds**. Their built-in presets were removed in the package refactor (#15); to use them or any other local model, point the `builder` slot in `zunft.toml` at its OpenAI-compatible endpoint (e.g. a `llama-server` on `http://127.0.0.1:8081/v1`).
+**Flint 40B (terse, less-reasoning variant)** and **Inkling 2 Mini** both work as Code Builders, but take **several minutes per function**, while Gemma 4 E4B and DeepSeek finish in **20–70 seconds**. Their built-in presets were removed in the package refactor (#15); to use them or any other local model, point the `builder` slot in `zhiyi.toml` at its OpenAI-compatible endpoint (e.g. a `llama-server` on `http://127.0.0.1:8081/v1`).
 
 ## Companion LoRA Adapters
 
-GGUF LoRA adapters: [`Kai-li-dev/Zunft-Gemma4-CPT-LoRA`](https://huggingface.co/Kai-li-dev/Zunft-Gemma4-CPT-LoRA) — `gemma4-e4b-cpt-lora-level1.gguf` (Builder) and `gemma4-12b-cpt-lora-level12.gguf` (Auditor). Apache 2.0. Read [`lora-data-concept.md`](lora-data-concept.md) before training or forking your own.
+GGUF LoRA adapters: [`Kai-li-dev/Zhiyi-Gemma4-CPT-LoRA`](https://huggingface.co/Kai-li-dev/Zhiyi-Gemma4-CPT-LoRA) — `gemma4-e4b-cpt-lora-level1.gguf` (Builder) and `gemma4-12b-cpt-lora-level12.gguf` (Auditor). Apache 2.0. Read [`lora-data-concept.md`](lora-data-concept.md) before training or forking your own.

@@ -1,10 +1,10 @@
-"""Tests for Zunft-built product_audit_core and product_audit shell."""
+"""Tests for Zhiyi-built product_audit_core and product_audit shell."""
 from __future__ import annotations
 
 from pathlib import Path
 
-from zunft.pipeline import product_audit
-from zunft.pipeline import product_audit_core as core
+from zhiyi.pipeline import product_audit
+from zhiyi.pipeline import product_audit_core as core
 
 
 def test_contract_drift_and_self_enrichment():
@@ -62,7 +62,7 @@ def test_e2e_audit_undecided_gate():
     assert "MISSING_STATE_TRANSITION_TEST" not in {f["kind"] for f in res_stale}
 
 
-def test_product_audit_passes_on_zunft_repo():
+def test_product_audit_passes_on_zhiyi_repo():
     repo_root = Path(__file__).resolve().parents[1]
     rep = product_audit.run_product_audit(str(repo_root))
     assert rep["summary"]["ok"] is True
@@ -70,7 +70,7 @@ def test_product_audit_passes_on_zunft_repo():
 
 
 def test_kp_design_nested_generic_params():
-    from zunft.pipeline import kp_design
+    from zhiyi.pipeline import kp_design
 
     sig = kp_design._canonical_def_sig(
         {

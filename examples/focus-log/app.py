@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""focus-log: thin zero-dependency local web shell over Zunft-verified core/timeline_core.py."""
+"""focus-log: thin zero-dependency local web shell over Zhiyi-verified core/timeline_core.py."""
 from __future__ import annotations
 
 import argparse
@@ -19,7 +19,7 @@ def _load_db(path: Path) -> list[dict]:
     if path.is_file():
         return json.loads(path.read_text(encoding="utf-8"))
     day = datetime.now().strftime("%Y-%m-%d")
-    ivs = TC.start_interval([], f"{day}T09:00", ["deepwork", "zunft"], "Design gates")
+    ivs = TC.start_interval([], f"{day}T09:00", ["deepwork", "zhiyi"], "Design gates")
     return TC.stop_interval(ivs, f"{day}T10:30")
 
 

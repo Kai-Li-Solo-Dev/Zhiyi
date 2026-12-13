@@ -21,19 +21,19 @@ from hypothesis import given, settings, strategies as st
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent   # repo root
-from zunft import config as zunft_config  # noqa: E402
-CLI = zunft_config.cli_command()
+from zhiyi import config as zhiyi_config  # noqa: E402
+CLI = zhiyi_config.cli_command()
 
-from zunft.pipeline import keypoints as KP  # noqa: E402
-from zunft.pipeline import audit_kp  # noqa: E402
-from zunft.pipeline import case_contract_check  # noqa: E402
-from zunft.pipeline import design_patcher  # noqa: E402
-from zunft.pipeline import direct_code_pack  # noqa: E402
-from zunft.pipeline import kp_audit_pack  # noqa: E402
-from zunft.pipeline import kp_design  # noqa: E402
-from zunft.pipeline import kp_prep  # noqa: E402
-from zunft.pipeline import architect_direct  # noqa: E402
-from zunft.pipeline import builder_direct  # noqa: E402
+from zhiyi.pipeline import keypoints as KP  # noqa: E402
+from zhiyi.pipeline import audit_kp  # noqa: E402
+from zhiyi.pipeline import case_contract_check  # noqa: E402
+from zhiyi.pipeline import design_patcher  # noqa: E402
+from zhiyi.pipeline import direct_code_pack  # noqa: E402
+from zhiyi.pipeline import kp_audit_pack  # noqa: E402
+from zhiyi.pipeline import kp_design  # noqa: E402
+from zhiyi.pipeline import kp_prep  # noqa: E402
+from zhiyi.pipeline import architect_direct  # noqa: E402
+from zhiyi.pipeline import builder_direct  # noqa: E402
 
 
 VALID_SMAP = (
@@ -113,7 +113,7 @@ def test_idempotent_scaffold_prompts(tmp_path):
 
 
 def test_reproducible_assemble_and_safe_import(tmp_path):
-    mod = importlib.import_module("zunft.pipeline.assemble_py")
+    mod = importlib.import_module("zhiyi.pipeline.assemble_py")
     assert hasattr(mod, "main")
 
     py_dir = tmp_path / "u1"
@@ -130,8 +130,8 @@ def test_reproducible_assemble_and_safe_import(tmp_path):
 
     out1 = tmp_path / "out1.py"
     out2 = tmp_path / "out2.py"
-    r1 = subprocess.run([sys.executable, "-m", "zunft.pipeline.assemble_py", str(py_dir), str(stages_dir), str(out1)], capture_output=True, text=True)
-    r2 = subprocess.run([sys.executable, "-m", "zunft.pipeline.assemble_py", str(py_dir), str(stages_dir), str(out2)], capture_output=True, text=True)
+    r1 = subprocess.run([sys.executable, "-m", "zhiyi.pipeline.assemble_py", str(py_dir), str(stages_dir), str(out1)], capture_output=True, text=True)
+    r2 = subprocess.run([sys.executable, "-m", "zhiyi.pipeline.assemble_py", str(py_dir), str(stages_dir), str(out2)], capture_output=True, text=True)
     assert r1.returncode == 0 and r2.returncode == 0
     assert out1.read_bytes() == out2.read_bytes()
 
@@ -253,36 +253,36 @@ def test_mock_http_code_direct_and_architect_direct(monkeypatch):
         architect_direct._chat_text("http://127.0.0.1:8789/v1/chat/completions", "m", "k", "s", "u")
 
 
-def test_zunft_config_cloud_mode_and_fail_closed(tmp_path, monkeypatch):
-    from zunft import config as zunft_config
-    from zunft import data_dir
+def test_zhiyi_config_cloud_mode_and_fail_closed(tmp_path, monkeypatch):
+    from zhiyi import config as zhiyi_config
+    from zhiyi import data_dir
 
-    # 1. ZUNFT_CONFIG 指到不存在的檔 → Fail-Closed
-    monkeypatch.setenv("ZUNFT_CONFIG", str(tmp_path / "missing.toml"))
+    # 1. ZHIYI_CONFIG 指到不存在的檔 → Fail-Closed
+    monkeypatch.setenv("ZHIYI_CONFIG", str(tmp_path / "missing.toml"))
     with pytest.raises(ValueError, match="不存在|non-existent"):
-        zunft_config.load_config()
+        zhiyi_config.load_config()
 
     # 2. 損毀 TOML → Fail-Closed
     bad_toml = tmp_path / "bad.toml"
-    bad_toml.write_text("[zunft\nmode = ", encoding="utf-8")
-    monkeypatch.setenv("ZUNFT_CONFIG", str(bad_toml))
+    bad_toml.write_text("[zhiyi\nmode = ", encoding="utf-8")
+    monkeypatch.setenv("ZHIYI_CONFIG", str(bad_toml))
     with pytest.raises(ValueError, match="無法解析|Failed to parse"):
-        zunft_config.load_config()
+        zhiyi_config.load_config()
 
-    # 3. 合法全雲端 zunft.toml + ZUNFT_DATA_DIR + cloud auditor（不需啟動本地 12B）
-    data_path = tmp_path / "zunft_data"
+    # 3. 合法全雲端 zhiyi.toml + ZHIYI_DATA_DIR + cloud auditor（不需啟動本地 12B）
+    data_path = tmp_path / "zhiyi_data"
     data_path.mkdir()
-    good_toml = tmp_path / "zunft.toml"
+    good_toml = tmp_path / "zhiyi.toml"
     good_toml.write_text(
-        f'[zunft]\nmode = "cloud"\ndata_dir = "{data_path}"\n\n'
-        '[models.architect]\nurl = "https://api.example.com/v1/chat/completions"\nmodel = "cloud-arch"\napi_key_env = "TEST_ZUNFT_KEY"\n\n'
-        '[models.auditor]\nmode = "cloud"\nurl = "https://api.example.com/v1/chat/completions"\nmodel = "cloud-auditor"\napi_key_env = "TEST_ZUNFT_KEY"\n',
+        f'[zhiyi]\nmode = "cloud"\ndata_dir = "{data_path}"\n\n'
+        '[models.architect]\nurl = "https://api.example.com/v1/chat/completions"\nmodel = "cloud-arch"\napi_key_env = "TEST_ZHIYI_KEY"\n\n'
+        '[models.auditor]\nmode = "cloud"\nurl = "https://api.example.com/v1/chat/completions"\nmodel = "cloud-auditor"\napi_key_env = "TEST_ZHIYI_KEY"\n',
         encoding="utf-8",
     )
-    monkeypatch.setenv("ZUNFT_CONFIG", str(good_toml))
-    monkeypatch.setenv("TEST_ZUNFT_KEY", "sk-test-123")
+    monkeypatch.setenv("ZHIYI_CONFIG", str(good_toml))
+    monkeypatch.setenv("TEST_ZHIYI_KEY", "sk-test-123")
     monkeypatch.delenv("JUDGE1_ARCH_BACKEND", raising=False)
-    monkeypatch.delenv("ZUNFT_DATA_DIR", raising=False)
+    monkeypatch.delenv("ZHIYI_DATA_DIR", raising=False)
 
     assert data_dir.where() == data_path
     url, model, key, _ = architect_direct._backend_cfg()
@@ -302,24 +302,24 @@ def test_zunft_config_cloud_mode_and_fail_closed(tmp_path, monkeypatch):
 
 
 def test_init_product_and_unit_idempotent_and_pass_kp1(tmp_path, monkeypatch):
-    from zunft import doctor as zunft_doctor
-    from zunft import init_product as zunft_init
+    from zhiyi import doctor as zhiyi_doctor
+    from zhiyi import init_product as zhiyi_init
 
     data_dir = tmp_path / "data"
     data_dir.mkdir()
-    monkeypatch.setenv("ZUNFT_DATA_DIR", str(data_dir))
+    monkeypatch.setenv("ZHIYI_DATA_DIR", str(data_dir))
     monkeypatch.setenv("DEEPSEEK_API_KEY", "sk-test")
-    # a key alone is not a model: architect and builder need a [models.*] slot (here via ZUNFT_<ROLE>_URL/_MODEL)
-    monkeypatch.setenv("ZUNFT_ARCHITECT_URL", "https://api.example.com/v1/chat/completions")
-    monkeypatch.setenv("ZUNFT_ARCHITECT_MODEL", "m")
-    monkeypatch.setenv("ZUNFT_BUILDER_URL", "https://api.example.com/v1/chat/completions")
-    monkeypatch.setenv("ZUNFT_BUILDER_MODEL", "m")
-    monkeypatch.setenv("ZUNFT_LANG", "zh-TW")
+    # a key alone is not a model: architect and builder need a [models.*] slot (here via ZHIYI_<ROLE>_URL/_MODEL)
+    monkeypatch.setenv("ZHIYI_ARCHITECT_URL", "https://api.example.com/v1/chat/completions")
+    monkeypatch.setenv("ZHIYI_ARCHITECT_MODEL", "m")
+    monkeypatch.setenv("ZHIYI_BUILDER_URL", "https://api.example.com/v1/chat/completions")
+    monkeypatch.setenv("ZHIYI_BUILDER_MODEL", "m")
+    monkeypatch.setenv("ZHIYI_LANG", "zh-TW")
 
     prod = tmp_path / "demo_prod"
     unit = prod / "py工作" / "core_unit"
-    r1 = zunft_init.init_product(str(prod))
-    u1 = zunft_init.init_unit(str(unit))
+    r1 = zhiyi_init.init_product(str(prod))
+    u1 = zhiyi_init.init_unit(str(unit))
     assert "結構圖.md" in r1["created"] and "原話.md" in u1["created"]
 
     # 開箱不改一字必過 KP1 check-prep
@@ -328,71 +328,71 @@ def test_init_product_and_unit_idempotent_and_pass_kp1(tmp_path, monkeypatch):
 
     # 冪等重跑：不覆蓋已存在檔案
     (unit / "原話.md").write_text((unit / "原話.md").read_text(encoding="utf-8") + "\n<!-- keep -->\n", encoding="utf-8")
-    r2 = zunft_init.init_product(str(prod))
-    u2 = zunft_init.init_unit(str(unit))
+    r2 = zhiyi_init.init_product(str(prod))
+    u2 = zhiyi_init.init_unit(str(unit))
     assert r2["created"] == [] and "結構圖.md" in r2["skipped"]
     assert u2["created"] == [] and "原話.md" in u2["skipped"]
     assert "<!-- keep -->" in (unit / "原話.md").read_text(encoding="utf-8")
 
     # Doctor 對新建產品必 PASS
-    doc = zunft_doctor.run_doctor([str(prod)])
+    doc = zhiyi_doctor.run_doctor([str(prod)])
     assert doc["ok"] is True
 
 
-def test_zunft_lang_switch_and_bilingual_cli(tmp_path, monkeypatch):
-    from zunft import config as zunft_config
-    from zunft import doctor as zunft_doctor
+def test_zhiyi_lang_switch_and_bilingual_cli(tmp_path, monkeypatch):
+    from zhiyi import config as zhiyi_config
+    from zhiyi import doctor as zhiyi_doctor
 
-    # 1. 未設 zunft.toml 且系統語系不在支援清單（如 ja_JP / 未設）→ 預設英文
-    monkeypatch.delenv("ZUNFT_LANG", raising=False)
-    monkeypatch.delenv("ZUNFT_CONFIG", raising=False)
+    # 1. 未設 zhiyi.toml 且系統語系不在支援清單（如 ja_JP / 未設）→ 預設英文
+    monkeypatch.delenv("ZHIYI_LANG", raising=False)
+    monkeypatch.delenv("ZHIYI_CONFIG", raising=False)
     monkeypatch.delenv("LC_ALL", raising=False)
     monkeypatch.setenv("LANG", "ja_JP.UTF-8")
-    assert zunft_config.get_lang(tmp_path) == "en"
+    assert zhiyi_config.get_lang(tmp_path) == "en"
 
     monkeypatch.setenv("LANG", "")
-    assert zunft_config.get_lang(tmp_path) == "en"
+    assert zhiyi_config.get_lang(tmp_path) == "en"
 
-    # 2. set_lang 寫入 zunft.toml 並保留其餘設定
-    cfg = tmp_path / "zunft.toml"
-    cfg.write_text('[zunft]\nmode = "cloud"\n', encoding="utf-8")
-    canonical, saved = zunft_config.set_lang("zh-TW", target_path=cfg)
+    # 2. set_lang 寫入 zhiyi.toml 並保留其餘設定
+    cfg = tmp_path / "zhiyi.toml"
+    cfg.write_text('[zhiyi]\nmode = "cloud"\n', encoding="utf-8")
+    canonical, saved = zhiyi_config.set_lang("zh-TW", target_path=cfg)
     assert canonical == "zh-TW" and saved == cfg
-    monkeypatch.setenv("ZUNFT_CONFIG", str(cfg))
-    assert zunft_config.get_lang() == "zh-TW"
-    assert zunft_config.get_runtime_mode() == "cloud"
+    monkeypatch.setenv("ZHIYI_CONFIG", str(cfg))
+    assert zhiyi_config.get_lang() == "zh-TW"
+    assert zhiyi_config.get_runtime_mode() == "cloud"
 
     # 切回英文
-    zunft_config.set_lang("en", target_path=cfg)
-    assert zunft_config.get_lang() == "en"
+    zhiyi_config.set_lang("en", target_path=cfg)
+    assert zhiyi_config.get_lang() == "en"
 
     # 3. 不支援的語言代碼 → Fail-Closed
     with pytest.raises(ValueError, match="Unsupported language"):
-        zunft_config.set_lang("fr-FR", target_path=cfg)
+        zhiyi_config.set_lang("fr-FR", target_path=cfg)
 
     # 4. 英文模式 doctor 輸出英文檢查項（含無參數 discover_repos 回歸檢查）
     data_dir = tmp_path / "d"
     data_dir.mkdir()
-    monkeypatch.setenv("ZUNFT_DATA_DIR", str(data_dir))
+    monkeypatch.setenv("ZHIYI_DATA_DIR", str(data_dir))
     monkeypatch.setenv("DEEPSEEK_API_KEY", "sk-test")
-    # a key alone is not a model: architect and builder need a [models.*] slot (here via ZUNFT_<ROLE>_URL/_MODEL)
-    monkeypatch.setenv("ZUNFT_ARCHITECT_URL", "https://api.example.com/v1/chat/completions")
-    monkeypatch.setenv("ZUNFT_ARCHITECT_MODEL", "m")
-    monkeypatch.setenv("ZUNFT_BUILDER_URL", "https://api.example.com/v1/chat/completions")
-    monkeypatch.setenv("ZUNFT_BUILDER_MODEL", "m")
-    rep = zunft_doctor.run_doctor([str(tmp_path)])
+    # a key alone is not a model: architect and builder need a [models.*] slot (here via ZHIYI_<ROLE>_URL/_MODEL)
+    monkeypatch.setenv("ZHIYI_ARCHITECT_URL", "https://api.example.com/v1/chat/completions")
+    monkeypatch.setenv("ZHIYI_ARCHITECT_MODEL", "m")
+    monkeypatch.setenv("ZHIYI_BUILDER_URL", "https://api.example.com/v1/chat/completions")
+    monkeypatch.setenv("ZHIYI_BUILDER_MODEL", "m")
+    rep = zhiyi_doctor.run_doctor([str(tmp_path)])
     assert rep["lang"] == "en" and rep["ok"] is True
-    assert "all guarded" in zunft_doctor.format_doctor(rep)
-    rep_default = zunft_doctor.run_doctor()
+    assert "all guarded" in zhiyi_doctor.format_doctor(rep)
+    rep_default = zhiyi_doctor.run_doctor()
     assert rep_default["lang"] == "en" and "checks" in rep_default
 
     # 4b. 未改 structure_map.md 範本佔位字時，Architect 入口必 Fail-Closed 擋下（強制走 structure-map skill）
-    from zunft import init_product as zunft_init
-    from zunft.pipeline import architect_direct as arch_direct
+    from zhiyi import init_product as zhiyi_init
+    from zhiyi.pipeline import architect_direct as arch_direct
     fresh_prod = tmp_path / "fresh_prod"
     fresh_unit = fresh_prod / "units" / "core_unit"
-    zunft_init.init_product(str(fresh_prod))
-    zunft_init.init_unit(str(fresh_unit))
+    zhiyi_init.init_product(str(fresh_prod))
+    zhiyi_init.init_unit(str(fresh_unit))
     with pytest.raises(ValueError, match="structure-map/SKILL.md"):
         arch_direct._require_real_structure_map(fresh_unit)
     assert "skills/structure-map/SKILL.md" in (fresh_prod / "AGENTS.md").read_text(encoding="utf-8")
@@ -400,14 +400,14 @@ def test_zunft_lang_switch_and_bilingual_cli(tmp_path, monkeypatch):
 
     # 5. CLI 英文模式下出錯不噴中文，且提供拼字建議與 --version
     import os
-    cli = zunft_config.cli_command()
-    env = {**os.environ, "ZUNFT_LANG": "en"}
+    cli = zhiyi_config.cli_command()
+    env = {**os.environ, "ZHIYI_LANG": "en"}
     ver = subprocess.run([*cli, "--version"], capture_output=True, text=True, env=env)
-    assert ver.returncode == 0 and "zunft 0.1.0" in ver.stdout
+    assert ver.returncode == 0 and "zhiyi 0.1.0" in ver.stdout
     typo = subprocess.run([*cli, "doctr"], capture_output=True, text=True, env=env)
     assert typo.returncode != 0 and "Did you mean: doctor" in typo.stderr and "錯誤" not in typo.stderr
     bad_args = subprocess.run([*cli, "init-product"], capture_output=True, text=True, env=env)
-    assert bad_args.returncode != 0 and "Usage: zunft init-product <folder>" in bad_args.stderr and "錯誤" not in bad_args.stderr
+    assert bad_args.returncode != 0 and "Usage: zhiyi init-product <folder>" in bad_args.stderr and "錯誤" not in bad_args.stderr
 
 
 @settings(max_examples=100, deadline=None)
@@ -460,7 +460,7 @@ def test_fuzz_case_contract_check(fn_name, cases):
 
 
 def test_design_patcher_preserves_requirement_coverage_and_audit_en_and_cmd_cost(tmp_path):
-    from zunft import cost_log
+    from zhiyi import cost_log
 
     # 1. --only targeting the LAST function must NOT drop trailing ## Requirement Coverage
     orig_with_cov = (
@@ -487,7 +487,7 @@ def test_design_patcher_preserves_requirement_coverage_and_audit_en_and_cmd_cost
     assert v_flag["human_decision_reqs"] == ["1"]
     assert v_flag["auto_fix_reqs"] == ["2"]
     s_flag = kp_audit_pack.format_audit_summary("demo", v_flag, 1.2, unit_path="units/demo", lang="en")
-    assert "zunft architect units/demo --only" in s_flag
+    assert "zhiyi architect units/demo --only" in s_flag
     assert "max 2 automatic retries" in s_flag
 
     # 3. Subscription CLI mode cost shows sub (n/a) instead of misleading $0.0000

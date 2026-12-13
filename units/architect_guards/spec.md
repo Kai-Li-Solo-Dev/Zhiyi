@@ -1,13 +1,13 @@
 # architect_guards Specification
 
 ## Goal
-Pure, zero-I/O guard and formatting helpers for `zunft/pipeline/architect_direct.py` so `run_direct` stays simple and below its complexity ratchet baseline.
+Pure, zero-I/O guard and formatting helpers for `zhiyi/pipeline/architect_direct.py` so `run_direct` stays simple and below its complexity ratchet baseline.
 
 ## Requirements
 1. **Preflight guard for `--only` (`validate_only_preflight`)**:
    - Signature: `validate_only_preflight(only_list: list[str], design_exists: bool, design_fname: str) -> None`.
    - If `only_list` is non-empty and `not design_exists`, raise `ValueError` with message:
-     `f"Cannot use --only before {design_fname} exists; run `zunft architect <folder>` first."`
+     `f"Cannot use --only before {design_fname} exists; run `zhiyi architect <folder>` first."`
    - Otherwise return `None`.
 
 2. **Usage detail string builder (`build_usage_detail`)**:

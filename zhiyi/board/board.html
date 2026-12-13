@@ -1,0 +1,379 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<title>Harness Board</title>
+<style>
+  :root {
+    --bg: #0b1020; --card: #121a2e; --card2: #18223a; --border: #253352;
+    --text: #e6edf7; --muted: #8ea0c0; --accent: #f2b705;
+    --green: #22c55e; --red: #ef4444; --amber: #f59e0b; --blue: #38bdf8;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--text); font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans TC", sans-serif; padding-bottom: 86px; }
+  .shell { max-width: 560px; margin: 0 auto; padding: 14px; }
+  .topbar { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; gap: 6px; flex-wrap: wrap; }
+  .brand { font-weight: 800; letter-spacing: 0.5px; color: var(--accent); font-size: 15px; display: flex; align-items: center; gap: 6px; }
+  .brand span.host { color: var(--muted); font-weight: 500; font-size: 11px; }
+  .controls { display: flex; gap: 5px; flex-wrap: wrap; }
+  .chip-btn { background: var(--card2); color: var(--text); border: 1px solid var(--border); border-radius: 999px; padding: 4px 9px; font-size: 11px; cursor: pointer; }
+  .chip-btn.active { border-color: var(--accent); color: var(--accent); }
+  .hw-card { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 11px 13px; margin-bottom: 10px; }
+  .hw-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(95px, 1fr)); gap: 8px; font-size: 12px; }
+  .hw-metric .lbl { color: var(--muted); font-size: 10px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .hw-metric .val { font-weight: 700; margin-top: 2px; font-size: 12px; }
+  .bar { height: 4px; background: #1f2b47; border-radius: 4px; margin-top: 4px; overflow: hidden; }
+  .bar > i { display: block; height: 100%; background: var(--green); }
+  .hw-foot { margin-top: 8px; font-size: 11px; color: var(--muted); display: flex; justify-content: space-between; }
+  .doctor-box { background: rgba(239,68,68,0.10); border: 1px solid rgba(239,68,68,0.5); border-radius: 12px; padding: 10px 12px; margin-bottom: 10px; }
+  .doctor-head { display: flex; justify-content: space-between; align-items: center; color: #fca5a5; font-size: 13px; font-weight: 700; cursor: pointer; }
+  .doctor-list { margin-top: 10px; display: flex; flex-direction: column; gap: 8px; }
+  .alert-capsule { background: rgba(245,158,11,0.12); border: 1px solid rgba(245,158,11,0.45); color: #fcd34d; border-radius: 12px; padding: 10px 12px; font-size: 13px; display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; cursor: pointer; }
+  .sec-title { font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.5px; margin: 14px 2px 8px; display: flex; justify-content: space-between; }
+  .card { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 13px 14px; margin-bottom: 10px; cursor: pointer; }
+  .card.danger { border-color: rgba(239,68,68,0.55); background: rgba(239,68,68,0.06); }
+  .card.waiting { border-color: rgba(245,158,11,0.55); }
+  .card-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+  .card-title { font-weight: 700; font-size: 15px; display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+  .pill { font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 999px; display: inline-flex; align-items: center; gap: 4px; }
+  .pill.pass { background: rgba(34,197,94,0.16); color: #86efac; }
+  .pill.fail { background: rgba(239,68,68,0.18); color: #fca5a5; }
+  .pill.wait { background: rgba(245,158,11,0.18); color: #fde68a; }
+  .pill.run  { background: rgba(56,189,248,0.18); color: #7dd3fc; }
+  .pill.idle, .pill.pending { background: #1e293b; color: #94a3b8; }
+  .owner-tag { font-size: 10px; font-weight: 800; padding: 2px 7px; border-radius: 6px; }
+  .owner-ENV { background: rgba(56,189,248,0.2); color: #7dd3fc; }
+  .owner-MAINTAINER { background: rgba(245,158,11,0.2); color: #fde68a; }
+  .owner-ARCHITECT { background: rgba(167,139,250,0.22); color: #ddd6fe; }
+  .owner-GUARD { background: rgba(239,68,68,0.22); color: #fca5a5; }
+  .err-card { background: #0d1426; border: 1px solid rgba(239,68,68,0.45); border-radius: 10px; padding: 10px 11px; margin-top: 8px; font-size: 12px; }
+  .err-head { display: flex; align-items: center; gap: 6px; font-weight: 700; color: #fecaca; flex-wrap: wrap; }
+  .err-ev { margin-top: 6px; color: #cbd5e1; background: #080d19; border-radius: 6px; padding: 6px 8px; font-family: ui-monospace, monospace; font-size: 11px; white-space: pre-wrap; }
+  .err-next { margin-top: 7px; display: flex; justify-content: space-between; align-items: center; gap: 8px; background: rgba(242,183,5,0.10); border: 1px solid rgba(242,183,5,0.35); border-radius: 7px; padding: 6px 8px; font-size: 11px; color: #fde68a; }
+  .err-next code { font-family: ui-monospace, monospace; word-break: break-all; }
+  .copy-btn { background: var(--card2); color: var(--accent); border: 1px solid rgba(242,183,5,0.5); border-radius: 6px; padding: 3px 8px; font-size: 11px; cursor: pointer; flex-shrink: 0; }
+  .q-btn { background: rgba(56,189,248,0.14); color: #7dd3fc; border: 1px solid rgba(56,189,248,0.4); border-radius: 999px; width: 20px; height: 20px; font-size: 11px; font-weight: 800; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; padding: 0; }
+  .ref-btn { background: rgba(167,139,250,0.14); color: #ddd6fe; border: 1px solid rgba(167,139,250,0.4); border-radius: 6px; padding: 2px 7px; font-size: 11px; cursor: pointer; font-family: ui-monospace, monospace; }
+  .sub { font-size: 12px; color: var(--muted); margin-top: 6px; line-height: 1.45; }
+  .stage-strip { display: grid; grid-template-columns: repeat(6, 1fr); gap: 4px; margin-top: 10px; }
+  .st-dot { font-size: 10px; text-align: center; padding: 4px 2px; border-radius: 6px; font-weight: 700; border: 1px solid transparent; }
+  .st-dot.pass { background: rgba(34,197,94,0.15); color: #86efac; border-color: rgba(34,197,94,0.35); }
+  .st-dot.fail { background: rgba(239,68,68,0.18); color: #fca5a5; border-color: rgba(239,68,68,0.45); }
+  .st-dot.wait { background: rgba(245,158,11,0.2); color: #fde68a; border-color: rgba(245,158,11,0.5); }
+  .st-dot.run  { background: rgba(56,189,248,0.2); color: #7dd3fc; border-color: rgba(56,189,248,0.5); }
+  .st-dot.pending { background: #18223a; color: #64748b; border-color: #253352; }
+  .unit-bar { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 4px; margin-bottom: 10px; }
+  .unit-pill { background: var(--card); border: 1px solid var(--border); color: var(--muted); border-radius: 999px; padding: 6px 11px; font-size: 12px; font-weight: 600; cursor: pointer; white-space: nowrap; }
+  .unit-pill.active { border-color: var(--accent); color: var(--text); background: var(--card2); }
+  .back-btn { background: none; border: 1px solid var(--border); color: var(--text); border-radius: 8px; padding: 5px 10px; font-size: 12px; cursor: pointer; margin-bottom: 10px; }
+  .stage-card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; margin-bottom: 8px; overflow: hidden; }
+  .stage-head { padding: 11px 13px; display: flex; justify-content: space-between; align-items: center; cursor: pointer; gap: 8px; }
+  .stage-body { padding: 0 13px 12px; border-top: 1px solid var(--border); font-size: 12px; line-height: 1.55; color: #cbd5e1; }
+  .code-box { background: #080d19; border: 1px solid #1e2a45; border-radius: 8px; padding: 8px 10px; font-family: ui-monospace, monospace; font-size: 11px; white-space: pre-wrap; color: #cbd5e1; margin-top: 8px; overflow-x: auto; }
+  .modal-bg { position: fixed; inset: 0; background: rgba(5,8,18,0.75); backdrop-filter: blur(4px); display: none; align-items: flex-end; justify-content: center; z-index: 120; }
+  .modal-bg.open { display: flex; }
+  .modal-sheet { width: 100%; max-width: 560px; background: var(--card); border: 1px solid var(--border); border-radius: 18px 18px 0 0; padding: 16px 16px 24px; max-height: 75vh; overflow-y: auto; }
+  .modal-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
+  .modal-title { font-weight: 800; font-size: 15px; color: var(--accent); }
+  .modal-close { background: var(--card2); border: 1px solid var(--border); color: var(--text); border-radius: 8px; padding: 4px 10px; font-size: 12px; cursor: pointer; }
+  .qa-block { margin-bottom: 10px; font-size: 13px; line-height: 1.55; }
+  .qa-q { color: #7dd3fc; font-weight: 700; margin-bottom: 3px; }
+  .toast { position: fixed; top: 14px; left: 50%; transform: translateX(-50%); background: #1e293b; border: 1px solid var(--accent); color: var(--text); padding: 8px 14px; border-radius: 10px; font-size: 12px; z-index: 130; display: none; }
+  .nav { position: fixed; bottom: 0; left: 0; right: 0; background: rgba(11,16,32,0.96); border-top: 1px solid var(--border); }
+  .nav-inner { max-width: 560px; margin: 0 auto; display: grid; grid-template-columns: repeat(3, 1fr); padding: 6px 10px 10px; gap: 8px; }
+  .nav-btn { background: transparent; border: 1px solid transparent; color: var(--muted); border-radius: 10px; padding: 8px 4px; font-size: 12px; font-weight: 600; cursor: pointer; }
+  .nav-btn.active { background: rgba(242,183,5,0.14); border-color: rgba(242,183,5,0.45); color: var(--accent); }
+</style>
+</head>
+<body>
+<div id="toast" class="toast"></div>
+<div id="modalBg" class="modal-bg" onclick="closeModal()">
+  <div class="modal-sheet" onclick="event.stopPropagation()">
+    <div class="modal-head"><div id="modalTitle" class="modal-title"></div><button class="modal-close" onclick="closeModal()">✕</button></div>
+    <div id="modalBody"></div>
+  </div>
+</div>
+<div class="shell">
+  <div class="topbar">
+    <div class="brand">✦ ZHIYI BOARD <span id="ts" class="host">LIVE</span></div>
+    <div class="controls">
+      <button class="chip-btn" onclick="loadStatus(true)">↻</button>
+      <button id="langBtn" class="chip-btn" onclick="toggleLang()">EN</button>
+      <button id="jsonBtn" class="chip-btn" onclick="toggleJson()">{JSON}</button>
+    </div>
+  </div>
+  <div id="doctorBox"></div>
+  <div id="hwBox"></div>
+  <div id="app">Loading...</div>
+  <div id="jsonPanel" style="display:none;margin-top:12px;">
+    <div class="sec-title"><span>Live /api/status JSON</span></div>
+    <div id="jsonDump" class="code-box"></div>
+  </div>
+</div>
+<div class="nav">
+  <div class="nav-inner">
+    <button id="tab-overview" class="nav-btn active" onclick="setTab('overview')"></button>
+    <button id="tab-waiting" class="nav-btn" onclick="setTab('waiting')"></button>
+    <button id="tab-alerts" class="nav-btn" onclick="setTab('alerts')"></button>
+  </div>
+</div>
+<script>
+let lang = 'zh', langManuallySet = false, activeTab = 'overview', selectedProductId = null, selectedUnitName = null, openStageIdx = null, showJson = false, doctorExpanded = false;
+let STATE = null;
+
+const I18N = {
+  zh: {
+    overview: '總覽', waiting: '等你', alerts: '警報',
+    products: '多產品實況（自動依緊急度排序）',
+    waitingTitle: '等你拍板（Level 5 人類決策）',
+    alertsTitle: '系統警報與防漂移守門',
+    back: '← 返回總覽', unitsTitle: '本產品單元清單', guardTitle: 'product_guard 防漂移狀態',
+    stagesTitle: '6 站流水線實況（點任一站展開）',
+    capsule: (w, a) => `⚠ ${w} 項等你拍板 · ${a} 項警報（點看詳情）`,
+    doctorHead: (n) => `🩺 環境診斷（Doctor）：${n} 項異常，點擊看修復指令`,
+    noWait: '目前沒有需要你拍板的項目。', noAlerts: '目前沒有警報，全部正常。',
+    stageNames: ['KP1 準備', 'Architect', 'KP2a 硬閘', 'KP2b 審查', 'KP3 寫碼', 'KP4 上線'],
+    statusLabel: { pass: '通過', fail: '失敗停下', wait: '等你拍板', run: '執行中', pending: '待執行' }
+  },
+  en: {
+    overview: 'Overview', waiting: 'Waiting', alerts: 'Alerts',
+    products: 'Live Products (Sorted by Urgency)',
+    waitingTitle: 'Waiting for You (Level 5 Decisions)',
+    alertsTitle: 'Alerts & Drift Guardrails',
+    back: '← Back to Overview', unitsTitle: 'Units in Product', guardTitle: 'product_guard Health',
+    stagesTitle: '6-Stage Pipeline Trace',
+    capsule: (w, a) => `⚠ ${w} awaiting decision · ${a} alerts`,
+    doctorHead: (n) => `🩺 Setup Doctor: ${n} issue(s) — tap for fix`,
+    noWait: 'Nothing waiting for your decision.', noAlerts: 'No active alerts.',
+    stageNames: ['KP1 Prep', 'Architect', 'KP2a Gate', 'KP2b Audit', 'KP3 Build', 'KP4 Ship'],
+    statusLabel: { pass: 'PASS', fail: 'FAIL-STOP', wait: 'WAITING', run: 'RUNNING', pending: 'PENDING' }
+  }
+};
+
+const GLOSSARY = {
+  kp1: { zh: { title: "KP1：施工準備與案例對帳", what: "動工前用一筆真實案例驗證預期與交付，確認 結構圖.md 與 原話.md 齊備。", why: "大多數 AI 寫歪是需求誤解；有歧義就先停下請人類拍板。" }, en: { title: "KP1: Prep & Real-Case Check", what: "Verifies Structure Map, Spec, and one real expected-vs-actual case before design.", why: "Stops requirement misunderstandings before writing any code." } },
+  arch: { zh: { title: "Architect：規格與結構設計", what: "鎖定函式清單（法）、產出 設計.md 與測試題（複雜函式選用 compare-save）。", why: "先挑最簡單的資料表示法，小模型就能一次寫過。" }, en: { title: "Architect: Spec & Structure", what: "Locks function list (Law), writes Design & test cases (optional compare-save).", why: "Simple data representation enables single-shot code generation." } },
+  kp2a: { zh: { title: "KP2a：確定性硬閘門", what: "純確定性檢查法、需求覆蓋、例外／鍵名契約與三語言空殼 precheck。", why: "零 API 成本把所有低級規格錯誤擋在寫碼前。" }, en: { title: "KP2a: Deterministic Gate", what: "Zero-LLM check of Law, contracts, and Python/Rust/C empty-shell precheck.", why: "Catches spec errors deterministically at $0 cost." } },
+  kp2b: { zh: { title: "KP2b：跨文件冷血審查", what: "由獨立只讀模型（本機或雲端插槽）比對 結構圖／原話／設計 抓漂移與邏輯漏洞。", why: "第二雙獨立眼睛抓語意與商業邏輯漏洞，不盲目說 PASS。" }, en: { title: "KP2b: Cold Cross-Doc Audit", what: "Independent read-only model (local or cloud slot) checks drift and logic gaps.", why: "Catches business logic flaws that syntax checks miss." } },
+  kp3: { zh: { title: "KP3：單函式直出與失敗即停", what: "單次直出每個函式並考測試題與簡單分數上限；失敗即停禁重試。", why: "避免無腦重試疊補丁，直接歸因回 KP1 或 Architect --only。" }, en: { title: "KP3: Direct Build & Fail-Stop", what: "Single-shot generation per function tested against cases + complexity limits.", why: "No blind retry loops; routes failures straight to root cause." } },
+  kp4: { zh: { title: "KP4：組裝、雜湊鎖與驗收", what: "組裝正式模組並鎖 .build_manifest.json 雜湊，過 product-review 才能 commit。", why: "防止繞過流程偷手改產品碼，確保長期可維護。" }, en: { title: "KP4: Assemble & Hash Lock", what: "Assembles module with .build_manifest.json hash verified by product-review.", why: "Prevents unverified hand edits from sneaking into production." } },
+  guard_addon_block: { zh: { title: "Add-on 3 次熔斷（BLOCK）", what: "未經結構驗證的外層修補允許 1～3 次靜默計次，第 4 次強制阻擋。", why: "防止越補越爛（over adding up layers），逼系統停下來重設計。" }, en: { title: "Add-on 3-Edit Circuit Breaker", what: "Unverified add-on edits are counted up to 3; edit #4 blocks.", why: "Prevents 'over adding up layers' spaghetti code." } },
+  kp3_fail_stop: { zh: { title: "KP3 失敗即停", what: "測不過或超線立刻停下，絕不自動重試。", why: "重試只會湊出難維護的碼；應回頭修正結構或規格。" }, en: { title: "KP3 Fail-Stop", what: "Stops on first failure or complexity limit violation.", why: "Forces fixing the root spec/structure instead of retry hacking." } },
+  kp2b_flag: { zh: { title: "KP2b 審查 FLAG", what: "獨立審查員發現規格漂移或反例缺口。", why: "開寫前修設計比寫完除錯便宜十倍。" }, en: { title: "KP2b Audit FLAG", what: "Auditor detected spec drift or missing edge cases.", why: "Fixing design before coding is 10x cheaper." } },
+  kp1_pending: { zh: { title: "KP1 待決結果", what: "需求容許兩種不同產品結果，不准 AI 自己猜。", why: "把產品決策權留給人類拍板。" }, en: { title: "KP1 Pending Decision", what: "Requirement allows 2 outcomes; AI is forbidden from guessing.", why: "Keeps product decisions in human hands." } },
+  doctor_env: { zh: { title: "環境設定異常（ENV）", what: "API Key、端點或本機工具尚未就緒。", why: "先把環境問題跟程式碼問題切開。" }, en: { title: "Setup Issue (ENV)", what: "Missing API key, endpoint, or required CLI tool.", why: "Separates environment setup from code bugs." } }
+};
+
+function t(k) { return I18N[lang][k]; }
+function escHtml(s) { return String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+function escAttr(s) { return escHtml(s); }
+function authHeaders() {
+  const tok = new URLSearchParams(window.location.search).get('token');
+  return tok ? { 'X-Zhiyi-Token': tok } : {};
+}
+function showToast(msg) { const el = document.getElementById('toast'); el.textContent = msg; el.style.display = 'block'; setTimeout(() => { el.style.display = 'none'; }, 2200); }
+function copyCmd(cmd) { if (navigator.clipboard) navigator.clipboard.writeText(cmd).catch(()=>{}); showToast((lang==='zh'?'已複製：':'Copied: ') + cmd); }
+function toggleLang() { langManuallySet = true; lang = lang === 'zh' ? 'en' : 'zh'; document.getElementById('langBtn').textContent = lang === 'zh' ? 'EN' : '繁中'; render(); }
+function toggleJson() { showJson = !showJson; document.getElementById('jsonBtn').classList.toggle('active', showJson); document.getElementById('jsonPanel').style.display = showJson ? 'block' : 'none'; if (STATE) document.getElementById('jsonDump').textContent = JSON.stringify(STATE, null, 2); }
+function setTab(tab) { activeTab = tab; selectedProductId = null; selectedUnitName = null; openStageIdx = null; render(); }
+function closeModal() { document.getElementById('modalBg').classList.remove('open'); }
+
+function openHelp(id) {
+  const g = GLOSSARY[id]; if (!g) return;
+  const item = g[lang];
+  document.getElementById('modalTitle').textContent = '💡 ' + item.title;
+  document.getElementById('modalBody').innerHTML =
+    `<div class="qa-block"><div class="qa-q">${lang==='zh'?'這是什麼？':'What is this?'}</div><div>${escHtml(item.what)}</div></div>` +
+    `<div class="qa-block"><div class="qa-q">${lang==='zh'?'為什麼要這樣設計？':'Why?'}</div><div>${escHtml(item.why)}</div></div>`;
+  document.getElementById('modalBg').classList.add('open');
+}
+async function openFile(repoId, ref) {
+  document.getElementById('modalTitle').textContent = `📄 ${repoId} / ${ref}`;
+  document.getElementById('modalBody').innerHTML = '<div class="sub">Loading...</div>';
+  document.getElementById('modalBg').classList.add('open');
+  const r = await fetch(`/api/file?repo=${encodeURIComponent(repoId)}&ref=${encodeURIComponent(ref)}`, { headers: authHeaders() });
+  const txt = await r.text();
+  document.getElementById('modalBody').innerHTML = `<div class="code-box">${escHtml(txt)}</div>`;
+}
+
+function renderErrorCard(err, repoId) {
+  const ownerSafe = String(err.owner || '').replace(/[^A-Za-z0-9_-]/g, '');
+  const qBtn = err.help_id ? `<button class="q-btn" data-help="${escAttr(err.help_id)}" onclick="openHelp(this.dataset.help)">?</button>` : '';
+  const refBtn = (err.source_ref && repoId) ? `<button class="ref-btn" data-repo="${escAttr(repoId)}" data-ref="${escAttr(err.source_ref)}" onclick="openFile(this.dataset.repo,this.dataset.ref)">📄 ${escHtml(err.source_ref)}</button>` : '';
+  return `<div class="err-card" onclick="event.stopPropagation()">
+    <div class="err-head"><span class="owner-tag owner-${ownerSafe}">[${escHtml(err.owner)}]</span><span>${escHtml(err.headline)}</span>${qBtn}${refBtn}</div>
+    <div class="err-ev">${escHtml(err.evidence)}</div>
+    <div class="err-next"><code>${escHtml(err.next_action)}</code><button class="copy-btn" data-cmd="${escAttr(err.next_action)}" onclick="copyCmd(this.dataset.cmd)">${lang==='zh'?'複製':'Copy'}</button></div>
+  </div>`;
+}
+
+function openProduct(id, uname) {
+  selectedProductId = id;
+  const p = STATE.products.find(x => x.id === id);
+  selectedUnitName = uname || p.focus_unit || (p.units[0] ? p.units[0].name : null);
+  openStageIdx = null;
+  render();
+}
+function selectUnit(name) { selectedUnitName = name; openStageIdx = null; render(); }
+function toggleStage(i) { openStageIdx = openStageIdx === i ? null : i; render(); }
+
+function render() {
+  if (!STATE) return;
+  document.getElementById('ts').textContent = (STATE.generated_at || '').slice(11, 19) || 'LIVE';
+  const totalWait = STATE.products.reduce((a, p) => a + (p.waiting_count || 0), 0);
+  const totalAlert = STATE.products.reduce((a, p) => a + (p.alert_count || 0), 0) + (STATE.doctor.issues || []).length;
+  document.getElementById('tab-overview').textContent = t('overview');
+  document.getElementById('tab-waiting').textContent = `${t('waiting')} (${totalWait})`;
+  document.getElementById('tab-alerts').textContent = `${t('alerts')} (${totalAlert})`;
+  ['overview','waiting','alerts'].forEach(k => document.getElementById('tab-'+k).classList.toggle('active', activeTab === k && !selectedProductId));
+
+  // Doctor
+  const docIssues = STATE.doctor.issues || [];
+  document.getElementById('doctorBox').innerHTML = docIssues.length
+    ? `<div class="doctor-box"><div class="doctor-head" onclick="doctorExpanded=!doctorExpanded;render()"><span>${t('doctorHead')(docIssues.length)}</span><span>${doctorExpanded?'▲':'▼'}</span></div>` +
+      (doctorExpanded ? `<div class="doctor-list">${docIssues.map(e => renderErrorCard(e, '')).join('')}</div>` : '') + `</div>`
+    : '';
+
+  // Hardware
+  const hw = STATE.hardware || {};
+  const gpus = hw.gpus || [];
+  const clampPct = (v) => Math.max(0, Math.min(100, Number(v) || 0));
+  let hwCols = `<div class="hw-metric"><div class="lbl">CPU</div><div class="val">${clampPct(hw.cpu_pct)}%</div><div class="bar"><i style="width:${clampPct(hw.cpu_pct)}%"></i></div></div>` +
+    `<div class="hw-metric"><div class="lbl">RAM</div><div class="val">${clampPct(hw.ram_pct)}%</div><div class="bar"><i style="width:${clampPct(hw.ram_pct)}%"></i></div></div>`;
+  for (const g of gpus) {
+    hwCols += `<div class="hw-metric"><div class="lbl">${escHtml(g.name)}</div><div class="val">${((Number(g.used_mb)||0)/1024).toFixed(1)}G/${((Number(g.total_mb)||0)/1024).toFixed(0)}G</div><div class="bar"><i style="width:${clampPct(g.pct)}%;background:#38bdf8"></i></div></div>`;
+  }
+  document.getElementById('hwBox').innerHTML = `<div class="hw-card"><div class="hw-row">${hwCols}</div></div>`;
+
+  const app = document.getElementById('app');
+  if (selectedProductId) {
+    const p = STATE.products.find(x => x.id === selectedProductId);
+    const u = p.units.find(x => x.name === selectedUnitName) || p.units[0];
+    const done = p.units.filter(x => x.overall === 'pass').length;
+    const files = p.files || {};
+    const smapFile = files.structure_map || '結構圖.md';
+    const acceptFile = files.acceptance || '產品驗收.json';
+    const unitsDir = files.units_dir || 'py工作';
+    const designName = files.design_name || '設計.md';
+    let html = `<button class="back-btn" onclick="selectedProductId=null;render()">${escHtml(t('back'))}</button>`;
+    html += `<div class="card" style="cursor:default;"><div class="card-head"><div class="card-title">${escHtml(p.name)} <span class="pill idle">${done}/${p.units.length}</span></div><span class="pill ${p.guard_status==='OK'?'pass':p.guard_status==='BLOCK'?'fail':'wait'}">Guard ${escHtml(p.guard_status)}</span></div>`;
+    html += `<div class="sub">${escHtml(p.path)} · <button class="ref-btn" data-repo="${escAttr(p.id)}" data-ref="${escAttr(smapFile)}" onclick="openFile(this.dataset.repo,this.dataset.ref)">📄 ${escHtml(smapFile)}</button> <button class="ref-btn" data-repo="${escAttr(p.id)}" data-ref="${escAttr(acceptFile)}" onclick="openFile(this.dataset.repo,this.dataset.ref)">📄 ${escHtml(acceptFile)}</button></div></div>`;
+
+    if (p.addons && p.addons.length) {
+      html += `<div class="sec-title"><span>${escHtml(t('guardTitle'))}</span></div>`;
+      for (const ad of p.addons) {
+        html += `<div class="card ${ad.state==='BLOCK'?'danger':'waiting'}" style="cursor:default;"><div class="card-head"><code>${escHtml(ad.file)}</code><span class="pill ${ad.state==='BLOCK'?'fail':'wait'}">${Number(ad.count)||0}/${Number(ad.limit)||0} · ${escHtml(ad.state)}</span></div></div>`;
+      }
+    }
+
+    if (p.units.length) {
+      html += `<div class="sec-title"><span>${escHtml(t('unitsTitle'))}</span></div><div class="unit-bar">`;
+      for (const one of p.units) {
+        const icon = one.overall==='pass'?'✅':one.overall==='fail'?'❌':one.overall==='wait'?'⚠':'⏸';
+        html += `<button class="unit-pill ${u && one.name===u.name?'active':''}" data-unit="${escAttr(one.name)}" onclick="selectUnit(this.dataset.unit)">${icon} ${escHtml(one.name)}</button>`;
+      }
+      html += `</div>`;
+    }
+
+    if (u) {
+      const designRef = `${unitsDir}/${u.name}/${designName}`;
+      html += `<div class="sec-title"><span>${escHtml(t('stagesTitle'))} (${escHtml(u.name)})</span><span><button class="ref-btn" data-repo="${escAttr(p.id)}" data-ref="${escAttr(designRef)}" onclick="openFile(this.dataset.repo,this.dataset.ref)">📄 ${escHtml(designName)}</button></span></div>`;
+      u.stages.forEach((st, i) => {
+        const open = openStageIdx === i;
+        const stSafe = String(st.status || 'pending').replace(/[^a-z]/g, '');
+        html += `<div class="stage-card"><div class="stage-head" onclick="toggleStage(${i})"><div><b style="display:inline-flex;align-items:center;gap:6px;">${escHtml(t('stageNames')[i])} <button class="q-btn" data-help="${escAttr(st.key)}" onclick="event.stopPropagation();openHelp(this.dataset.help)">?</button></b><div class="sub" style="margin-top:2px;">${escHtml(st.summary || '—')}${st.model_slot ? ' · ' + escHtml(st.model_slot) : ''}</div></div><span class="pill ${stSafe}">${escHtml(t('statusLabel')[st.status] || st.status)}</span></div>`;
+        if (open) {
+          html += `<div class="stage-body"><div style="padding-top:8px;">${escHtml(st.summary || '—')}</div>` + (st.error ? renderErrorCard(st.error, p.id) : '') + `</div>`;
+        }
+        html += `</div>`;
+      });
+    } else {
+      html += `<div class="sub">${lang==='zh'?'此產品尚未建立結構圖／單元。':'No units registered in this product yet.'}</div>`;
+    }
+    app.innerHTML = html;
+    return;
+  }
+
+  if (activeTab === 'overview') {
+    let html = (totalWait + totalAlert > 0) ? `<div class="alert-capsule" onclick="setTab('${totalWait?'waiting':'alerts'}')"><span>${escHtml(t('capsule')(totalWait, totalAlert))}</span><span>›</span></div>` : '';
+    html += `<div class="sec-title"><span>${escHtml(t('products'))}</span><span>${STATE.products.length} repos</span></div>`;
+    for (const p of STATE.products) {
+      const done = p.units.filter(x => x.overall === 'pass').length;
+      const fu = p.units.find(x => x.name === p.focus_unit) || p.units[p.units.length - 1];
+      html += `<div class="card ${p.urgency===0?'danger':p.urgency===1?'waiting':''}" data-repo="${escAttr(p.id)}" onclick="openProduct(this.dataset.repo)">`;
+      html += `<div class="card-head"><div class="card-title">${escHtml(p.name)} <span class="pill idle">${done}/${p.units.length}</span>${fu?`<span class="pill idle">${escHtml(fu.name)}</span>`:''}</div><span class="pill ${p.guard_status==='OK'?'pass':p.guard_status==='BLOCK'?'fail':'wait'}">Guard ${escHtml(p.guard_status)}</span></div>`;
+      if (fu) {
+        const activeSt = fu.stages.find(s => s.status==='fail'||s.status==='wait'||s.status==='run') || fu.stages[fu.stages.length - 1];
+        html += `<div class="sub">${escHtml(activeSt.summary || '—')}</div>`;
+        html += `<div class="stage-strip">` + fu.stages.map((s, idx) => `<div class="st-dot ${String(s.status||'pending').replace(/[^a-z]/g,'')}">${['KP1','ARCH','KP2a','KP2b','KP3','KP4'][idx]}</div>`).join('') + `</div>`;
+      } else {
+        html += `<div class="sub">${lang==='zh'?'尚未登記單元（點開查看 Git Guard 狀態）':'No units registered yet (tap for Git Guard status)'}</div>`;
+      }
+      html += `</div>`;
+    }
+    app.innerHTML = html;
+  } else if (activeTab === 'waiting') {
+    let html = `<div class="sec-title"><span>${escHtml(t('waitingTitle'))}</span></div>`;
+    let items = 0;
+    for (const p of STATE.products) {
+      if (p.guard_status === 'BLOCK') {
+        items++;
+        html += `<div class="card danger" data-repo="${escAttr(p.id)}" onclick="openProduct(this.dataset.repo)"><div class="card-head"><div class="card-title">${escHtml(p.name)}</div><span class="pill fail">${lang==='zh'?'3 次熔斷 BLOCK':'3-strike BLOCK'}</span></div><div class="sub">${lang==='zh'?'存在達上限的未驗證 Add-on，需討論重設計。':'An unverified add-on hit its limit; discuss a redesign.'}</div></div>`;
+      }
+      for (const u of p.units) {
+        u.stages.forEach((s, idx) => {
+          if (s.status === 'wait') {
+            items++;
+            html += `<div class="card waiting" data-repo="${escAttr(p.id)}" data-unit="${escAttr(u.name)}" onclick="openProduct(this.dataset.repo,this.dataset.unit)"><div class="card-head"><div class="card-title">${escHtml(p.name)} / ${escHtml(u.name)}</div><span class="pill wait">${escHtml(t('stageNames')[idx])}</span></div>${s.error ? renderErrorCard(s.error, p.id) : `<div class="sub">${escHtml(s.summary)}</div>`}</div>`;
+          }
+        });
+      }
+    }
+    if (!items) html += `<div class="sub">${escHtml(t('noWait'))}</div>`;
+    app.innerHTML = html;
+  } else {
+    let html = `<div class="sec-title"><span>${escHtml(t('alertsTitle'))}</span></div>`;
+    let items = 0;
+    for (const e of docIssues) { items++; html += renderErrorCard(e, ''); }
+    for (const p of STATE.products) {
+      for (const ad of (p.addons || [])) {
+        items++;
+        html += `<div class="card ${ad.state==='BLOCK'?'danger':'waiting'}" data-repo="${escAttr(p.id)}" onclick="openProduct(this.dataset.repo)"><div class="card-head"><div class="card-title">${escHtml(p.name)} · <code>${escHtml(ad.file)}</code></div><span class="pill ${ad.state==='BLOCK'?'fail':'wait'}">${Number(ad.count)||0}/${Number(ad.limit)||0} · ${escHtml(ad.state)}</span></div></div>`;
+      }
+      for (const u of p.units) {
+        u.stages.forEach((s, idx) => {
+          if (s.status === 'fail') {
+            items++;
+            html += `<div class="card danger" data-repo="${escAttr(p.id)}" data-unit="${escAttr(u.name)}" onclick="openProduct(this.dataset.repo,this.dataset.unit)"><div class="card-head"><div class="card-title">${escHtml(p.name)} / ${escHtml(u.name)}</div><span class="pill fail">${escHtml(t('stageNames')[idx])} FAIL</span></div>${s.error ? renderErrorCard(s.error, p.id) : `<div class="sub">${escHtml(s.summary)}</div>`}</div>`;
+          }
+        });
+      }
+    }
+    if (!items) html += `<div class="sub">${escHtml(t('noAlerts'))}</div>`;
+    app.innerHTML = html;
+  }
+  if (showJson) document.getElementById('jsonDump').textContent = JSON.stringify(STATE, null, 2);
+}
+
+async function loadStatus(toast) {
+  try {
+    const r = await fetch('/api/status', { headers: authHeaders() });
+    if (!r.ok) throw new Error(`HTTP ${r.status}`);
+    STATE = await r.json();
+    if (!langManuallySet && STATE.lang) {
+      lang = STATE.lang === 'en' ? 'en' : 'zh';
+      document.getElementById('langBtn').textContent = lang === 'zh' ? 'EN' : '繁中';
+    }
+    render();
+    if (toast) showToast(lang === 'zh' ? '已更新真實狀態' : 'Refreshed live status');
+  } catch (e) {
+    document.getElementById('app').innerHTML = `<div class="sub">${lang==='zh'?'無法連線 /api/status：':'Failed to reach /api/status: '}${escHtml(e)}</div>`;
+  }
+}
+loadStatus(false);
+setInterval(() => loadStatus(false), 15000);
+</script>
+</body>
+</html>

@@ -8,15 +8,15 @@ import sys
 
 import pytest
 
-GUARD = (Path(__file__).resolve().parents[1] / "zunft" / "guard" / "guard.py")   # moved in #15
+GUARD = (Path(__file__).resolve().parents[1] / "zhiyi" / "guard" / "guard.py")   # moved in #15
 HAN = re.compile(r"[一-鿿]")
 
 
 @pytest.fixture(autouse=True)
 def _zh_tw(monkeypatch):
     """The tests in this file check the Chinese wording (zh-TW), which must stay word for word;
-    the guard and its Git hook inherit ZUNFT_LANG. English is checked in the tests marked `en`."""
-    monkeypatch.setenv("ZUNFT_LANG", "zh-TW")
+    the guard and its Git hook inherit ZHIYI_LANG. English is checked in the tests marked `en`."""
+    monkeypatch.setenv("ZHIYI_LANG", "zh-TW")
 
 
 def _install_ref_tx_hook(repo: Path) -> None:
@@ -412,12 +412,12 @@ def test_review_enforces_core_purity(tmp_path):
 
 
 def test_init_product_installs_working_guard_hook(tmp_path):
-    """End-to-end check: `zunft init-product` installs a working reference-transaction hook that blocks core edits."""
-    from zunft import init_product as zunft_init  # noqa: E402
-    from zunft import status_io  # noqa: E402
+    """End-to-end check: `zhiyi init-product` installs a working reference-transaction hook that blocks core edits."""
+    from zhiyi import init_product as zhiyi_init  # noqa: E402
+    from zhiyi import status_io  # noqa: E402
 
     repo = tmp_path / "guarded_product"
-    res = zunft_init.init_product(str(repo))
+    res = zhiyi_init.init_product(str(repo))
     assert res["ok"]
     assert status_io._has_guard_hook(repo)
 
@@ -450,7 +450,7 @@ def test_hook_skips_symbolic_ref_updates_such_as_git_init(tmp_path):
 
 
 def _hook_target(repo: Path) -> str:
-    from zunft import status_io  # noqa: E402
+    from zhiyi import status_io  # noqa: E402
     hook = repo / ".git" / "hooks" / "reference-transaction"
     return str(status_io.hook_guard_path(hook.read_text(encoding="utf-8")))
 
@@ -458,17 +458,17 @@ def _hook_target(repo: Path) -> str:
 def test_hook_pointing_at_a_missing_guard_is_reported_and_repaired(tmp_path):
     """A hook whose guard.py was moved or deleted blocks every commit: doctor must not call it guarded,
     and re-running init-product must repair it (#15)."""
-    from zunft import init_product as zunft_init  # noqa: E402
-    from zunft import status_io  # noqa: E402
+    from zhiyi import init_product as zhiyi_init  # noqa: E402
+    from zhiyi import status_io  # noqa: E402
 
     repo = tmp_path / "products" / "app"
-    zunft_init.init_product(str(repo))
+    zhiyi_init.init_product(str(repo))
     hook = repo / ".git" / "hooks" / "reference-transaction"
     gone = tmp_path / "old_harness" / "tools" / "product_guard" / "guard.py"   # never created
-    hook.write_text(f"#!/bin/sh\n# Zunft product_guard hook\nexec {sys.executable} {gone} hook \"$@\"\n", encoding="utf-8")
+    hook.write_text(f"#!/bin/sh\n# Zhiyi product_guard hook\nexec {sys.executable} {gone} hook \"$@\"\n", encoding="utf-8")
 
     assert not status_io._has_guard_hook(repo)
-    res = zunft_init.init_product(str(repo))
+    res = zhiyi_init.init_product(str(repo))
     assert res["guard_hook"].startswith("updated"), res["guard_hook"]
     assert _hook_target(repo) == str(GUARD)
     assert status_io._has_guard_hook(repo)
@@ -477,11 +477,11 @@ def test_hook_pointing_at_a_missing_guard_is_reported_and_repaired(tmp_path):
 def test_init_product_repoints_hooks_running_another_guard(tmp_path):
     """A hook running some other, still-existing guard.py (e.g. an older checkout or the old
     tools/product_guard/guard.py shim) is repointed at the current guard."""
-    from zunft import init_product as zunft_init  # noqa: E402
-    from zunft import status_io  # noqa: E402
+    from zhiyi import init_product as zhiyi_init  # noqa: E402
+    from zhiyi import status_io  # noqa: E402
 
     repo = tmp_path / "products" / "app"
-    zunft_init.init_product(str(repo))
+    zhiyi_init.init_product(str(repo))
     other = tmp_path / "old_checkout" / "tools" / "product_guard" / "guard.py"
     other.parent.mkdir(parents=True)
     other.write_text("import sys\nsys.exit(0)\n", encoding="utf-8")
@@ -489,18 +489,18 @@ def test_init_product_repoints_hooks_running_another_guard(tmp_path):
     hook.write_text(f"#!/bin/sh\nexec {sys.executable} {other} hook \"$@\"\n", encoding="utf-8")
     assert status_io._has_guard_hook(repo)          # it exists, so it counts as installed
 
-    res = zunft_init.init_product(str(repo))
+    res = zhiyi_init.init_product(str(repo))
     assert res["guard_hook"].startswith("updated"), res["guard_hook"]
     assert _hook_target(repo) == str(GUARD)
-    assert zunft_init.init_product(str(repo))["guard_hook"].startswith("installed")   # idempotent afterwards
+    assert zhiyi_init.init_product(str(repo))["guard_hook"].startswith("installed")   # idempotent afterwards
 
 
 def test_doctor_flags_a_broken_hook(tmp_path, monkeypatch):
-    monkeypatch.setenv("ZUNFT_LANG", "en")   # this test checks the English doctor text
-    from zunft import doctor, init_product as zunft_init  # noqa: E402
+    monkeypatch.setenv("ZHIYI_LANG", "en")   # this test checks the English doctor text
+    from zhiyi import doctor, init_product as zhiyi_init  # noqa: E402
 
     repo = tmp_path / "products" / "app"
-    zunft_init.init_product(str(repo))
+    zhiyi_init.init_product(str(repo))
     hook = repo / ".git" / "hooks" / "reference-transaction"
     hook.write_text(f"#!/bin/sh\nexec {sys.executable} /nonexistent/guard.py hook \"$@\"\n", encoding="utf-8")
     text = doctor.format_doctor(doctor.run_doctor([str(repo)]))
@@ -508,7 +508,7 @@ def test_doctor_flags_a_broken_hook(tmp_path, monkeypatch):
 
 
 def test_review_and_status_follow_custom_guarded_limit(tmp_path):
-    """zunft.toml 設 guarded_limit=2：product-review 與 status 都照 2，不寫死 3。"""
+    """zhiyi.toml 設 guarded_limit=2：product-review 與 status 都照 2，不寫死 3。"""
     repo = tmp_path / "product"
     repo.mkdir()
 
@@ -523,8 +523,8 @@ def test_review_and_status_follow_custom_guarded_limit(tmp_path):
     run("git", "init", "-q")
     run("git", "config", "user.name", "test")
     run("git", "config", "user.email", "test@localhost")
-    (repo / "zunft.toml").write_text("[guard]\nguarded_limit = 2\n", encoding="utf-8")
-    run("git", "add", "zunft.toml")
+    (repo / "zhiyi.toml").write_text("[guard]\nguarded_limit = 2\n", encoding="utf-8")
+    run("git", "add", "zhiyi.toml")
     run("git", "commit", "--no-verify", "-qm", "config")
     _install_ref_tx_hook(repo)
 
@@ -556,7 +556,7 @@ def test_review_and_status_follow_custom_guarded_limit(tmp_path):
 def test_en_hook_and_status_messages_have_no_chinese(tmp_path, monkeypatch):
     """`en`: FLAG, the add-on circuit breaker, the core-change block and status are English;
     the counting and blocking are the same as in zh-TW."""
-    monkeypatch.setenv("ZUNFT_LANG", "en")
+    monkeypatch.setenv("ZHIYI_LANG", "en")
     repo = tmp_path / "product"
     repo.mkdir()
 
@@ -598,7 +598,7 @@ def test_en_hook_and_status_messages_have_no_chinese(tmp_path, monkeypatch):
 def test_en_review_gate_messages_have_no_chinese(tmp_path, monkeypatch):
     """`en`: the thin-shell, Core-purity and acceptance gates block the same input as in zh-TW, in English.
     Data-format words (report keys such as 真模型實跑 / 盲測, file names) stay as they are."""
-    from zunft.guard import guard as G
+    from zhiyi.guard import guard as G
     repo = tmp_path / "product"
     repo.mkdir()
     subprocess.run(["git", "init", "-q"], cwd=repo, check=True)
@@ -631,12 +631,12 @@ def test_en_review_gate_messages_have_no_chinese(tmp_path, monkeypatch):
     }
     data_words = re.compile(r"產品驗收\.json|真模型實跑|模型|非模擬|結果|盲測|案例數|場景|退路驗證")
     for name, call in cases.items():
-        monkeypatch.setenv("ZUNFT_LANG", "en")
+        monkeypatch.setenv("ZHIYI_LANG", "en")
         with pytest.raises(ValueError) as en:
             call()
         assert expected_en[name] in str(en.value), str(en.value)
         assert not HAN.search(data_words.sub("", str(en.value))), str(en.value)
-        monkeypatch.setenv("ZUNFT_LANG", "zh-TW")
+        monkeypatch.setenv("ZHIYI_LANG", "zh-TW")
         with pytest.raises(ValueError) as zh:
             call()
         assert expected_zh[name] in str(zh.value), str(zh.value)
@@ -645,8 +645,8 @@ def test_en_review_gate_messages_have_no_chinese(tmp_path, monkeypatch):
 def test_review_accepts_english_keys(tmp_path, monkeypatch):
     """acceptance.json written with English keys (structure_review / unit / reason / changed_files /
     owner_decision, real_model_run, blind_test) releases a change exactly like the Chinese keys."""
-    from zunft.guard import guard as G
-    monkeypatch.setenv("ZUNFT_LANG", "en")
+    from zhiyi.guard import guard as G
+    monkeypatch.setenv("ZHIYI_LANG", "en")
     repo = tmp_path / "product"
     repo.mkdir()
 
@@ -764,7 +764,7 @@ def test_docs_and_ci_files_are_ignored_by_default(tmp_path):
     for i in range(5):
         (repo / "README.md").write_text(f"# v{i}\n")
         (repo / ".github" / "workflows" / "ci.yml").write_text(f"name: CI {i}\n")
-        (repo / "zunftlink.toml").write_text(f"[scope]\nmax_depth = {i + 1}\n")
+        (repo / "zhiyilink.toml").write_text(f"[scope]\nmax_depth = {i + 1}\n")
         subprocess.run(["git", "add", "-A"], cwd=repo, check=True)
         res = subprocess.run(["git", "commit", "--no-verify", "-qm", f"docs/ci {i}"], cwd=repo, capture_output=True, text=True)
         assert res.returncode == 0, res.stdout + res.stderr

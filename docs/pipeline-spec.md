@@ -1,19 +1,19 @@
-# Zunft 4-Keypoint Pipeline Specification (`KP1 -> KP4`)
+# Zhiyi 4-Keypoint Pipeline Specification (`KP1 -> KP4`)
 
 > **English** | [繁體中文](pipeline-spec.zh-TW.md)
 
-Zunft enforces **only four deterministic keypoints** at role boundaries and
+Zhiyi enforces **only four deterministic keypoints** at role boundaries and
 leaves everything between keypoints free.
 
 Who reads this: the agent building a unit, before it starts; anyone changing
-Zunft itself, before adding anything. The original Chinese working notes
+Zhiyi itself, before adding anything. The original Chinese working notes
 (2026-11 to 12) are kept in [`judge1.0/做一支py.md`](../judge1.0/做一支py.md).
 
 File names: every file has an English and a Chinese name, and both are
 accepted (`structure_map.md` / `結構圖.md`, `acceptance.json` / `產品驗收.json`,
 `spec.md` / `原話.md`, `design.md` / `設計.md`, `mode.txt` / `模式.txt`). This
 page uses the English names. Which model fills each role is set per slot in
-`zunft.toml`; see [`models.md`](models.md).
+`zhiyi.toml`; see [`models.md`](models.md).
 
 ## The Law
 
@@ -28,7 +28,7 @@ printed.
 
 ## Complexity & Readability Targets
 
-Zunft enforces per-function simplicity limits in code (`zunft/metrics/complexity.py`) across all five supported unit languages:
+Zhiyi enforces per-function simplicity limits in code (`zhiyi/metrics/complexity.py`) across all five supported unit languages:
 
 | Language | Build Gate: Max Cyclomatic Paths | Max Nesting Depth | Max Non-Empty Lines / Function | Measurement |
 |---|---:|---:|---:|---|
@@ -42,7 +42,7 @@ Zunft enforces per-function simplicity limits in code (`zunft/metrics/complexity
 
 ## The Four Keypoints
 
-### KP1 — Human ↔ Maintainer (`zunft check-prep <unit_dir>`)
+### KP1 — Human ↔ Maintainer (`zhiyi check-prep <unit_dir>`)
 
 - **One real case first.** Before cutting units, the Maintainer picks one real
   piece of work that separates different readings of the request, and writes
@@ -80,17 +80,17 @@ Zunft enforces per-function simplicity limits in code (`zunft/metrics/complexity
   Maintainer. A pending decision → to the human. Only when the case matches
   and preparation is complete does the Architect start.
 
-### KP2 — Architect → Code Builder (`zunft architect`, `zunft check-design`, `zunft audit`)
+### KP2 — Architect → Code Builder (`zhiyi architect`, `zhiyi check-design`, `zhiyi audit`)
 
 - **The Maintainer never hand-writes `design.md` or `cases_*.json`.** It hands
-  the unit to the Architect slot (`zunft architect <unit_dir>`) and records the
+  the unit to the Architect slot (`zhiyi architect <unit_dir>`) and records the
   Architect stage's time and cost.
 - Between gates the Architect is free: shared types (`import.txt` /
   `型別.rs` / `型別.h`), a standard `design.md`, `cases_<fn>.json`. Use
-  `zunft compare-save` to compare two drafts only when unsure about a complex
+  `zhiyi compare-save` to compare two drafts only when unsure about a complex
   function's structure. For small fixes to an existing unit, use
   `--only fn1,fn2` so stable functions are not rewritten.
-- **System helper:** `zunft scaffold-prompts <unit_dir>` fills in standard
+- **System helper:** `zhiyi scaffold-prompts <unit_dir>` fills in standard
   `prompt_<fn>.txt` cards from `design.md`, without overwriting unchanged
   functions.
 - **KP2a (`check-design`), hard gate:** checks only what this role must
@@ -103,7 +103,7 @@ Zunft enforces per-function simplicity limits in code (`zunft/metrics/complexity
   It looks for spec drift, redundancy, logic gaps and missing counterexamples,
   emits `VERDICT: PASS` or `VERDICT: FLAG`, and writes `審查報告.md`.
 
-### KP3 — Blind Code Builder (`zunft build-unit <unit_dir>`)
+### KP3 — Blind Code Builder (`zhiyi build-unit <unit_dir>`)
 
 - Implements **one function at a time** from its `prompt_<fn>.txt` card, and
   only functions that changed, failed or went over the limit.
@@ -114,19 +114,19 @@ Zunft enforces per-function simplicity limits in code (`zunft/metrics/complexity
   enough or the Architect's design missed it. Never grind through retries with
   an outer script.
 
-### KP4 — Report, Assembly & Product Guard (`zunft py`, `zunft build`, `product_guard`)
+### KP4 — Report, Assembly & Product Guard (`zhiyi py`, `zhiyi build`, `product_guard`)
 
-- `zunft py <unit_dir>` lists, per function,
+- `zhiyi py <unit_dir>` lists, per function,
   `[compare 對照] estimate → actual | Δ` with drift warnings, so the human and
   the Maintainer can improve `compare` and the standard prompts.
-- When everything passes within limits, `zunft build` assembles the product
+- When everything passes within limits, `zhiyi build` assembles the product
   module, verifies all unit tests together, and writes `.build_manifest.json`
   hashes.
 - **Closing a unit, the Maintainer reports these four together:**
-  1. the `zunft py` report and complexity scores;
+  1. the `zhiyi py` report and complexity scores;
   2. where the built and wired code actually is;
   3. how it was tested for real, and the result;
-  4. model cost (USD, Architect and Code Builder) and total time (`zunft cost`).
+  4. model cost (USD, Architect and Code Builder) and total time (`zhiyi cost`).
 - The `product_guard` Git hook enforces the `[guard]` layers
   (`strict` / `guarded_limit` / `shell` / `sandbox`) on every commit. See below.
 
@@ -142,21 +142,21 @@ verified. The guard speaks only twice:
   `[BLOCK] this is now over adding up layers`. The Maintainer stops, discusses
   a redesign with the human, and rebuilds through the standard pipeline.
 
-Core files are registered in `zunft.toml` `[guard].strict` or with
+Core files are registered in `zhiyi.toml` `[guard].strict` or with
 `git config --local --add productGuard.core <path or glob>`. Changing a Core
 file needs verification the first time. Sources, files, counts and
 verification results live in the repo's Git common directory.
 
-- `zunft product-status <product_repo>` shows the current commit's verdict, all
+- `zhiyi product-status <product_repo>` shows the current commit's verdict, all
   unverified add-ons with their edit counts, and the working tree.
-  `python -m zunft.guard.guard status --staged`, run inside the product repo,
+  `python -m zhiyi.guard.guard status --staged`, run inside the product repo,
   shows which staged files this verification covers.
 - Tracking follows file history. Renames, and files split out together with
   the original, keep counting. To extend the same feature with a brand-new
   file in another commit, add the trailer `Product-Addon: <original path>`.
   Features in the same file share one count.
 
-### Releasing a flagged change (`zunft product-review <product_repo> <unit_dir>`)
+### Releasing a flagged change (`zhiyi product-review <product_repo> <unit_dir>`)
 
 1. Re-check which unit owns the work, adjust the design if needed, and run the
    real product case.
@@ -166,12 +166,12 @@ verification results live in the repo's Git common directory.
    a redesign with the human and also fill in `"owner_decision":"…"`.
    The Chinese keys work too (`結構驗證` / `單元` / `變更檔案` / `歸屬理由` /
    `kai討論決議`, `真模型實跑`, `盲測`).
-3. Run `zunft product-review`. It checks:
+3. Run `zhiyi product-review`. It checks:
    - **No smuggled hand-written code:** every staged unit `.py` listed in
-     `structure_map.md` must match the `zunft build` output and its
+     `structure_map.md` must match the `zhiyi build` output and its
      `.build_manifest.json` hashes, and pass the ready-to-build check. A new
      production `.py` module not in the structure map is blocked (tests and
-     replay scripts excepted) unless it goes through Zunft or is registered as
+     replay scripts excepted) unless it goes through Zhiyi or is registered as
      a thin I/O shell (`[guard].shell` or `productGuard.shell`).
    - **Thin-shell limits:** a shell `.py` may not import `fcntl` to lock files,
      and is limited to 120 lines per embedded string, 120 lines per function and

@@ -2,7 +2,7 @@ task = {
     "def": 'def runner_problems(file, result, marker)',
     "gets": 'file: str, result: dict, marker: str',
     "returns": 'list[dict]',
-    "example": 'runner_problems("cases_add.json", {"載入": "error: expected \';\'"}, "ZUNFT_STUB") -> [{"file": "cases_add.json", "case": None, "name": None, "reason": "load_failed", "detail": "error: expected \';\'"}]; runner_problems("cases_add.json", {"題": [{"名字": "a", "給了": "panic: ZUNFT_STUB"}, {"名字": "b", "給了": "TypeError: bad arg"}]}, "ZUNFT_STUB") -> [{"file": "cases_add.json", "case": 2, "name": "b", "reason": "did_not_reach_stub", "detail": "TypeError: bad arg"}]; runner_problems("cases_add.json", {"題": []}, "ZUNFT_STUB") -> []; runner_problems("cases_add.json", {}, "ZUNFT_STUB") -> []',
+    "example": 'runner_problems("cases_add.json", {"載入": "error: expected \';\'"}, "ZHIYI_STUB") -> [{"file": "cases_add.json", "case": None, "name": None, "reason": "load_failed", "detail": "error: expected \';\'"}]; runner_problems("cases_add.json", {"題": [{"名字": "a", "給了": "panic: ZHIYI_STUB"}, {"名字": "b", "給了": "TypeError: bad arg"}]}, "ZHIYI_STUB") -> [{"file": "cases_add.json", "case": 2, "name": "b", "reason": "did_not_reach_stub", "detail": "TypeError: bad arg"}]; runner_problems("cases_add.json", {"題": []}, "ZHIYI_STUB") -> []; runner_problems("cases_add.json", {}, "ZHIYI_STUB") -> []',
     "called_by": 'caller',
 }
 

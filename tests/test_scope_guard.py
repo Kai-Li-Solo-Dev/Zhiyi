@@ -9,9 +9,9 @@ from pathlib import Path
 
 import pytest
 
-from zunft import init_product as zunft_init
-from zunft import status_io
-from zunft.guard import scope
+from zhiyi import init_product as zhiyi_init
+from zhiyi import status_io
+from zhiyi.guard import scope
 
 
 def _git(repo: Path, *args: str) -> subprocess.CompletedProcess:
@@ -93,7 +93,7 @@ def test_brownfield_repo_working_check_rename_and_clear_flag(tmp_path: Path):
 
 def test_commit_hook_blocks_out_of_scope_and_notifies(tmp_path: Path, monkeypatch):
     prod = tmp_path / "guarded_app"
-    zunft_init.init_product(str(prod))
+    zhiyi_init.init_product(str(prod))
     (prod / "src").mkdir(exist_ok=True)
     (prod / "src" / "allowed.py").write_text("a = 1\n", encoding="utf-8")
     (prod / "src" / "neighbor.py").write_text("b = 1\n", encoding="utf-8")
@@ -145,11 +145,11 @@ def test_worktree_scope_locks_are_isolated(tmp_path: Path):
 
 def test_cli_scope_commands_end_to_end(tmp_path: Path):
     repo = _init_brownfield_repo(tmp_path / "cli_scope_repo")
-    env = {**os.environ, "ZUNFT_NO_NOTIFY": "1", "ZUNFT_LANG": "en"}
+    env = {**os.environ, "ZHIYI_NO_NOTIFY": "1", "ZHIYI_LANG": "en"}
 
     def _run(*args: str) -> subprocess.CompletedProcess:
         return subprocess.run(
-            [sys.executable, "-m", "zunft", "scope", *args],
+            [sys.executable, "-m", "zhiyi", "scope", *args],
             capture_output=True, text=True, env=env,
         )
 

@@ -7,13 +7,13 @@ dist/
 build/
 *.egg-info/
 .coverage
-zunft.toml
+zhiyi.toml
 tools/judge1/core/外面.json
-zunft/外面.json
+zhiyi/外面.json
 tools/scout_bench/usage.jsonl
 tools/scout_bench/results/*.json
-zunft/scout/usage.jsonl
-zunft/scout/results/*.json
+zhiyi/scout/usage.jsonl
+zhiyi/scout/results/*.json
 *.sqlite
 *.db
 .DS_Store

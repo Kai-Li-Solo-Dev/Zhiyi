@@ -1,6 +1,6 @@
 # Recording the README demo
 
-The GIF at the top of the README is a **real run**: real models from your own `zunft.toml`, real gates, nothing
+The GIF at the top of the README is a **real run**: real models from your own `zhiyi.toml`, real gates, nothing
 mocked. The only change from real time is that waits for the models are shortened, and the first line on screen
 says so. [`demo.sh`](demo.sh) is the exact script that was recorded.
 
@@ -18,7 +18,7 @@ This block happens on every run, so the demo does not depend on a model happenin
 
 ## Before recording
 
-- Linux (or WSL2) with `bwrap`; `zunft doctor` passes with your model slots configured.
+- Linux (or WSL2) with `bwrap`; `zhiyi doctor` passes with your model slots configured.
 - A terminal about **100 columns × 30 rows**, dark theme, a plain prompt.
 - Tools: [`asciinema`](https://asciinema.org) (recording), [`agg`](https://github.com/asciinema/agg)
   (cast → GIF), `gifsicle` (size).
@@ -41,8 +41,8 @@ it, or record again. Do not edit the cast.
 
 ```bash
 agg --font-size 16 demo.cast demo.gif
-gifsicle -O3 --lossy=80 --colors 128 demo.gif -o docs/demo/zunft-demo.gif
-ls -lh docs/demo/zunft-demo.gif     # aim for under 5 MB
+gifsicle -O3 --lossy=80 --colors 128 demo.gif -o docs/demo/zhiyi-demo.gif
+ls -lh docs/demo/zhiyi-demo.gif     # aim for under 5 MB
 ```
 
 ## Put it in the README
@@ -50,5 +50,5 @@ ls -lh docs/demo/zunft-demo.gif     # aim for under 5 MB
 Replace the `<!-- TODO: … GIF … -->` line in `README.md` and `README.zh-TW.md` with:
 
 ```markdown
-![One unit from KP1 to KP4, with one gate block (real run, waiting sped up)](docs/demo/zunft-demo.gif)
+![One unit from KP1 to KP4, with one gate block (real run, waiting sped up)](docs/demo/zhiyi-demo.gif)
 ```

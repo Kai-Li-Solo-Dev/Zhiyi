@@ -1,9 +1,9 @@
 # go_case_program Specification
 
 ## Goal
-- Build the text of the Go test program (`main.go`) that Zunft's exam runner compiles and runs for one function
+- Build the text of the Go test program (`main.go`) that Zhiyi's exam runner compiles and runs for one function
   and its cases. It replaces `exam._go_program`. Two things change on purpose: a panic inside one case is reported
-  as that case's result and the remaining cases still run (so a stub that panics with `ZUNFT_STUB` is seen per
+  as that case's result and the remaining cases still run (so a stub that panics with `ZHIYI_STUB` is seen per
   case by precheck), and imports follow Go's own naming rules (the old code dropped aliased imports such as
   `m "math"`).
 - Done when `go_program` passes its cases; the runner reads the output lines unchanged.

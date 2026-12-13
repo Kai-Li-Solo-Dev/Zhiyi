@@ -36,10 +36,10 @@
     ]
    ],
    "預期": [
-    "const __zunft_got_1 = add(1, 2);",
-    "const __zunft_want_1: Awaited<ReturnType<typeof add>> = 3;",
-    "const __zunft_got_3 = add(0, 0);",
-    "const __zunft_want_3: Awaited<ReturnType<typeof add>> = 0;"
+    "const __zhiyi_got_1 = add(1, 2);",
+    "const __zhiyi_want_1: Awaited<ReturnType<typeof add>> = 3;",
+    "const __zhiyi_got_3 = add(0, 0);",
+    "const __zhiyi_want_3: Awaited<ReturnType<typeof add>> = 0;"
    ]
   },
   {
@@ -60,7 +60,7 @@
     ]
    ],
    "預期": [
-    "const __zunft_got_1 = f(1);"
+    "const __zhiyi_got_1 = f(1);"
    ]
   },
   {
@@ -105,7 +105,7 @@
     ]
    ],
    "預期": [
-    "const __zunft_got_1 = f(1);"
+    "const __zhiyi_got_1 = f(1);"
    ]
   },
   {
@@ -126,7 +126,7 @@
     ]
    ],
    "預期": [
-    "const __zunft_got_1 = f(1);"
+    "const __zhiyi_got_1 = f(1);"
    ]
   },
   {
@@ -145,8 +145,8 @@
     ]
    ],
    "預期": [
-    "const __zunft_got_1 = p();",
-    "const __zunft_want_1: Awaited<ReturnType<typeof p>> = 1;"
+    "const __zhiyi_got_1 = p();",
+    "const __zhiyi_want_1: Awaited<ReturnType<typeof p>> = 1;"
    ]
   },
   {
@@ -175,8 +175,8 @@
     ]
    ],
    "預期": [
-    "const __zunft_got_2 = g(\"a\");",
-    "const __zunft_want_2: Awaited<ReturnType<typeof g>> = \"A\";"
+    "const __zhiyi_got_2 = g(\"a\");",
+    "const __zhiyi_want_2: Awaited<ReturnType<typeof g>> = \"A\";"
    ]
   },
   {

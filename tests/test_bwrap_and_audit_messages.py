@@ -1,8 +1,8 @@
 """Regression tests for clean missing-bwrap error, doctor FAIL, and accurate audit downgrade warning."""
 from __future__ import annotations
 
-from zunft.pipeline import kp_audit_pack
-from zunft.sandbox import box
+from zhiyi.pipeline import kp_audit_pack
+from zhiyi.sandbox import box
 
 
 def test_box_missing_bwrap_returns_clean_broken_message(monkeypatch):
@@ -42,8 +42,8 @@ def test_check_design_without_bwrap_stops_with_clear_message(tmp_path, monkeypat
 
     import pytest
 
-    from zunft.pipeline import keypoints
-    from zunft.sandbox import agent_entry
+    from zhiyi.pipeline import keypoints
+    from zhiyi.sandbox import agent_entry
 
     src = Path(__file__).resolve().parents[1] / "examples" / "dogfood-precheck"
     product = tmp_path / "product"

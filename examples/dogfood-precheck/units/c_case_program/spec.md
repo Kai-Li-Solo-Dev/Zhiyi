@@ -1,11 +1,11 @@
 # c_case_program Specification
 
 ## Goal
-- Build the text of the C test program (`main.c`) that Zunft's exam runner compiles and then runs once per case
+- Build the text of the C test program (`main.c`) that Zhiyi's exam runner compiles and then runs once per case
   (`./main <k>` runs case k). It replaces `exam.c_program` / `exam.c_case`. Each case calls the function, compares
   what it returned (or the watched expressions `看`) with `預期`, and prints one `JUDGE1` line the runner parses.
   Two things change on purpose: a function `judge1_stub_reached()` that a stub body can call (it reports the
-  current case as stopped with the marker `ZUNFT_STUB` and ends the process; C has no exceptions, so this is how
+  current case as stopped with the marker `ZHIYI_STUB` and ends the process; C has no exceptions, so this is how
   precheck sees a stub per case), and a case written in any shape other than the two real ones below fails to
   compile with a clear message, instead of being checked only partly (the old code silently skipped extra items).
 - Real use (1178 cases in the 7 C units in the author's history, checked 2026-12-10) has exactly two shapes:
@@ -22,7 +22,7 @@
    ```
    static int judge1_case = 0;
    static void judge1_stub_reached(void) __attribute__((noreturn));
-   static void judge1_stub_reached(void) { printf("JUDGE1\t%d\tfalse\tstopped: ZUNFT_STUB\n", judge1_case); fflush(stdout); exit(0); }
+   static void judge1_stub_reached(void) { printf("JUDGE1\t%d\tfalse\tstopped: ZHIYI_STUB\n", judge1_case); fflush(stdout); exit(0); }
    ```
    (`\t` and `\n` inside the C string are the two-character C escapes.)
 3. Program = these parts, each with leading/trailing newlines stripped, empty ones skipped, joined by `"\n\n"`, plus

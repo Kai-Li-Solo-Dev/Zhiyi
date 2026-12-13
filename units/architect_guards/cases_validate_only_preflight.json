@@ -41,7 +41,7 @@
    ],
    "預期": {
     "丟出": "ValueError",
-    "訊息": "Cannot use --only before design.md exists; run `zunft architect <folder>` first."
+    "訊息": "Cannot use --only before design.md exists; run `zhiyi architect <folder>` first."
    }
   },
   {
@@ -59,7 +59,7 @@
    ],
    "預期": {
     "丟出": "ValueError",
-    "訊息": "Cannot use --only before foo.md exists; run `zunft architect <folder>` first."
+    "訊息": "Cannot use --only before foo.md exists; run `zhiyi architect <folder>` first."
    }
   },
   {

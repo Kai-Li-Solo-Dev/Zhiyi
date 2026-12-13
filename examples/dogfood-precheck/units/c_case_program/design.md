@@ -17,7 +17,7 @@ The output is the following parts, joined by `"\n\n"`, plus a final `"\n"`. `typ
 
 static int judge1_case = 0;
 static void judge1_stub_reached(void) __attribute__((noreturn));
-static void judge1_stub_reached(void) { printf("JUDGE1\t%d\tfalse\tstopped: ZUNFT_STUB\n", judge1_case); fflush(stdout); exit(0); }
+static void judge1_stub_reached(void) { printf("JUDGE1\t%d\tfalse\tstopped: ZHIYI_STUB\n", judge1_case); fflush(stdout); exit(0); }
 
 int add(int a,int b){return a+b;}
 
@@ -54,8 +54,8 @@ int main(int argc, char **argv) {
 ### stub_text
 - 拿到：（無）
 - 交出：str, the 3 stub support lines joined by "\n", with no leading or trailing newline
-- 要做的事：takes no parameters; the signature is `stub_text() -> str`. Return a list of three fixed Python string literals joined by `"\n"`. Use a fixed list of lines, not concatenation logic. Line 1 is exactly `static int judge1_case = 0;`. Line 2 is exactly `static void judge1_stub_reached(void) __attribute__((noreturn));`. Line 3 is exactly the Python literal `'static void judge1_stub_reached(void) { printf("JUDGE1\\t%d\\tfalse\\tstopped: ZUNFT_STUB\\n", judge1_case); fflush(stdout); exit(0); }'`. Inside that literal, `\\t` and `\\n` stay as the two-character C escapes (backslash + letter) in the output text. There are no branches.
-- 例子：`stub_text().splitlines()[0] == "static int judge1_case = 0;"`; `len(stub_text().split("\n")) == 3`; `"\\tstopped: ZUNFT_STUB\\n" in stub_text()` is True, meaning the backslashes appear literally in the text.
+- 要做的事：takes no parameters; the signature is `stub_text() -> str`. Return a list of three fixed Python string literals joined by `"\n"`. Use a fixed list of lines, not concatenation logic. Line 1 is exactly `static int judge1_case = 0;`. Line 2 is exactly `static void judge1_stub_reached(void) __attribute__((noreturn));`. Line 3 is exactly the Python literal `'static void judge1_stub_reached(void) { printf("JUDGE1\\t%d\\tfalse\\tstopped: ZHIYI_STUB\\n", judge1_case); fflush(stdout); exit(0); }'`. Inside that literal, `\\t` and `\\n` stay as the two-character C escapes (backslash + letter) in the output text. There are no branches.
+- 例子：`stub_text().splitlines()[0] == "static int judge1_case = 0;"`; `len(stub_text().split("\n")) == 3`; `"\\tstopped: ZHIYI_STUB\\n" in stub_text()` is True, meaning the backslashes appear literally in the text.
 
 ### join_parts
 - 拿到：parts: list[str | None]

@@ -6,8 +6,8 @@ from pathlib import Path
 
 import pytest
 
-from zunft.pipeline import keypoints as kp
-from zunft.pipeline import kp_precheck
+from zhiyi.pipeline import keypoints as kp
+from zhiyi.pipeline import kp_precheck
 
 
 def _make_unit(tmp_path: Path, n_fns: int) -> Path:
@@ -54,7 +54,7 @@ def _make_unit(tmp_path: Path, n_fns: int) -> Path:
 
 
 def test_max_functions_default_allows_20(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
-    monkeypatch.delenv("ZUNFT_MAX_FUNCTIONS_PER_UNIT", raising=False)
+    monkeypatch.delenv("ZHIYI_MAX_FUNCTIONS_PER_UNIT", raising=False)
     monkeypatch.setattr(kp_precheck, "precheck_all", lambda folder: "PASS precheck (mock)")
     u = _make_unit(tmp_path, 20)
     out = kp.check_design(u)
@@ -62,7 +62,7 @@ def test_max_functions_default_allows_20(tmp_path: Path, monkeypatch: pytest.Mon
 
 
 def test_max_functions_default_blocks_21(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
-    monkeypatch.delenv("ZUNFT_MAX_FUNCTIONS_PER_UNIT", raising=False)
+    monkeypatch.delenv("ZHIYI_MAX_FUNCTIONS_PER_UNIT", raising=False)
     monkeypatch.setattr(kp_precheck, "precheck_all", lambda folder: "PASS precheck (mock)")
     u = _make_unit(tmp_path, 21)
     with pytest.raises(ValueError, match=r"Too many functions in one unit: 21 > 20"):
@@ -73,17 +73,17 @@ def test_max_functions_env_override_and_disable(tmp_path: Path, monkeypatch: pyt
     monkeypatch.setattr(kp_precheck, "precheck_all", lambda folder: "PASS precheck (mock)")
     u = _make_unit(tmp_path, 16)
 
-    monkeypatch.setenv("ZUNFT_MAX_FUNCTIONS_PER_UNIT", "15")
+    monkeypatch.setenv("ZHIYI_MAX_FUNCTIONS_PER_UNIT", "15")
     with pytest.raises(ValueError, match=r"Too many functions in one unit: 16 > 15"):
         kp.check_design(u)
 
-    monkeypatch.setenv("ZUNFT_MAX_FUNCTIONS_PER_UNIT", "0")
+    monkeypatch.setenv("ZHIYI_MAX_FUNCTIONS_PER_UNIT", "0")
     out = kp.check_design(u)
     assert "PASS check-design" in out
 
 
 def test_max_functions_allows_already_locked_legacy_unit(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
-    monkeypatch.delenv("ZUNFT_MAX_FUNCTIONS_PER_UNIT", raising=False)
+    monkeypatch.delenv("ZHIYI_MAX_FUNCTIONS_PER_UNIT", raising=False)
     monkeypatch.setattr(kp_precheck, "precheck_all", lambda folder: "PASS precheck (mock)")
     u = _make_unit(tmp_path, 21)
     locked = {"函式": [f"fn_{i:02d}" for i in range(21)]}

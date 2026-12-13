@@ -1,4 +1,4 @@
-"""Security & i18n tests for Zunft Board server and HTML UI."""
+"""Security & i18n tests for Zhiyi Board server and HTML UI."""
 from __future__ import annotations
 
 import json
@@ -10,9 +10,9 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 
-from zunft.board import server as BS  # noqa: E402
-from zunft import status_io  # noqa: E402
-from zunft import init_product as zunft_init  # noqa: E402
+from zhiyi.board import server as BS  # noqa: E402
+from zhiyi import status_io  # noqa: E402
+from zhiyi import init_product as zhiyi_init  # noqa: E402
 
 
 def test_board_read_ref_blocks_sibling_prefix_traversal_and_sensitive_files(tmp_path):
@@ -64,11 +64,11 @@ def test_board_lan_token_authentication_and_cookie(tmp_path):
         with urllib.request.urlopen(f"{base}/?token={token}", timeout=3) as resp:
             assert resp.status == 200
             set_cookie = resp.headers.get("Set-Cookie", "")
-            assert f"zunft_board_token={token}" in set_cookie
+            assert f"zhiyi_board_token={token}" in set_cookie
             assert "HttpOnly" in set_cookie
 
-        # 3. With X-Zunft-Token header on /api/status -> 200 valid JSON
-        req = urllib.request.Request(f"{base}/api/status", headers={"X-Zunft-Token": token})
+        # 3. With X-Zhiyi-Token header on /api/status -> 200 valid JSON
+        req = urllib.request.Request(f"{base}/api/status", headers={"X-Zhiyi-Token": token})
         with urllib.request.urlopen(req, timeout=3) as resp:
             assert resp.status == 200
             data = json.loads(resp.read().decode("utf-8"))
@@ -88,7 +88,7 @@ def test_board_lan_token_authentication_and_cookie(tmp_path):
 
 
 def test_board_html_escapes_dynamic_fields():
-    html = (HERE.parent / "zunft" / "board" / "board.html").read_text(encoding="utf-8")
+    html = (HERE.parent / "zhiyi" / "board" / "board.html").read_text(encoding="utf-8")
     assert "function escHtml(" in html
     assert "escHtml(err.next_action)" in html
     assert "escHtml(err.evidence)" in html
@@ -100,9 +100,9 @@ def test_board_html_escapes_dynamic_fields():
 
 
 def test_status_io_exposes_english_filenames_for_board(tmp_path, monkeypatch):
-    monkeypatch.setenv("ZUNFT_LANG", "en")
+    monkeypatch.setenv("ZHIYI_LANG", "en")
     repo = tmp_path / "en_app"
-    zunft_init.init_product(str(repo))
+    zhiyi_init.init_product(str(repo))
     summary = status_io._scan_product(repo)
     assert summary["files"] == {
         "structure_map": "structure_map.md",

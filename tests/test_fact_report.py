@@ -6,15 +6,15 @@ import json
 import os
 import pytest
 
-from zunft.cli import fact_report as R   # noqa: E402
+from zhiyi.cli import fact_report as R   # noqa: E402
 
-from zunft.metrics import question_trace   # noqa: E402
+from zhiyi.metrics import question_trace   # noqa: E402
 
 
 @pytest.fixture(autouse=True)
 def _zh_tw(monkeypatch):
     """These checks read the zh-TW text word for word; the English output has its own tests below."""
-    monkeypatch.setenv("ZUNFT_LANG", "zh-TW")
+    monkeypatch.setenv("ZHIYI_LANG", "zh-TW")
 
 
 def bad_lines(text):
@@ -45,10 +45,10 @@ def test_every_run_reports_and_keeps_every_bad_line():
 @pytest.fixture
 def fake_stages(tmp_path, monkeypatch):
     """建立獨立於本機歷史資料的合成 stages 目錄（CI / 任何開發者電腦皆可跑）。"""
-    data_dir = tmp_path / "zunft_data"
+    data_dir = tmp_path / "zhiyi_data"
     stages = data_dir / "stages"
     stages.mkdir(parents=True)
-    monkeypatch.setenv("ZUNFT_DATA_DIR", str(data_dir))
+    monkeypatch.setenv("ZHIYI_DATA_DIR", str(data_dir))
 
     # 1. 完整成功場次（含推理自問句）
     r1 = stages / "demo-pass-1"
@@ -156,7 +156,7 @@ def test_py_report_takes_last_run_of_each_function(tmp_path, fake_stages):
 
 
 def test_compare_rust_and_python(tmp_path):
-    from zunft.cli import server
+    from zhiyi.cli import server
 
     a = tmp_path / "a.rs"
     b = tmp_path / "b.rs"
@@ -186,7 +186,7 @@ HAN = __import__("re").compile("[\u4e00-\u9fff]")
 
 
 def test_py_report_in_english_has_no_chinese(tmp_path, monkeypatch):
-    monkeypatch.setenv("ZUNFT_LANG", "en")
+    monkeypatch.setenv("ZHIYI_LANG", "en")
     monkeypatch.setattr(R, "stages", lambda: tmp_path / "stages")
     (tmp_path / "stages").mkdir()
     py = tmp_path / "unit"
@@ -199,13 +199,13 @@ def test_py_report_in_english_has_no_chinese(tmp_path, monkeypatch):
 
 
 def test_score_lines_in_english(tmp_path, monkeypatch):
-    from zunft.metrics import complexity
-    monkeypatch.setenv("ZUNFT_LANG", "en")
+    from zhiyi.metrics import complexity
+    monkeypatch.setenv("ZHIYI_LANG", "en")
     row = {"def": "f", "路數": 9, "巢狀": 1, "行數": 10, "變數": 1}
     line = complexity.score_line(row, complexity.COMFORT, "", "", "structure: x")
     assert line.startswith("{'def': 'f', 'paths': 9")
     assert "| over: paths 9 > 6" in line and not HAN.search(line)
-    monkeypatch.setenv("ZUNFT_LANG", "zh-TW")
+    monkeypatch.setenv("ZHIYI_LANG", "zh-TW")
     line = complexity.score_line(row, complexity.COMFORT, "", "", "結構：x")
     assert line == "{} ｜標準：路數 6、巢狀 3、行數 25 ｜超過：路數 9 > 6 ｜結構：x".format(row)
 

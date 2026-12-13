@@ -1,5 +1,5 @@
 {
-  "case": "brownfield_scope_boundary_check (Zunft KP1-KP4 Hybrid dogfood)",
+  "case": "brownfield_scope_boundary_check (Zhiyi KP1-KP4 Hybrid dogfood)",
   "method": "real_run",
   "command": "pytest tests/test_scope_guard.py -v",
   "expected": {

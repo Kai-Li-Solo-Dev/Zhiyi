@@ -1,9 +1,9 @@
 # precheck_core Specification
 
 ## Goal
-- Language-free rules of Zunft's KP2a empty-shell precheck: are a unit's case files usable exam material?
+- Language-free rules of Zhiyi's KP2a empty-shell precheck: are a unit's case files usable exam material?
 - The shell reads the case files, builds a stub for every function whose body stops at once with the marker
-  `ZUNFT_STUB`, runs the normal exam runner on it, and passes the results here. This unit decides which problems
+  `ZHIYI_STUB`, runs the normal exam runner on it, and passes the results here. This unit decides which problems
   exist; it never reads files, runs programs, or knows any programming language.
 - Output is a list of problem records; the shell turns them into text. A problem record is a dict
   `{"file": str, "case": int | None, "name": str | None, "reason": str, "detail": str}` where `file` is

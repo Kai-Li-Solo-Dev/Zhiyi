@@ -8,7 +8,7 @@
   3. **Comparator / Caret Matcher (`VersionReq`)**: evaluates caret (`^`) compatibility (`^1.2.3` -> `>=1.2.3, <2.0.0`; `^0.2.3` -> `>=0.2.3, <0.3.0`; `^0.0.3` -> `==0.0.3`).
 
 ## 2. Current Structure
-- Fresh Rust project initialized via `zunft init-product` (`units/semver_core/`).
+- Fresh Rust project initialized via `zhiyi init-product` (`units/semver_core/`).
 
 ## 3. Target Structure
 - **Keep**: `SemVer` value struct, strict zero-`unwrap()` parser, exact SemVer 2.0 caret (`^`) matcher, and latest-matching selector in pure `std` Rust.

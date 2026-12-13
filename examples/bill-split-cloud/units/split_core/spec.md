@@ -11,7 +11,7 @@
 
 ## Scope & Boundaries
 - `types.ts` holds the shared types (at least `Expense { payer: string; amountCents: number; participants: string[] }` and `Transfer { from: string; to: string; amountCents: number }`; internal helper types may be added) and the single owner of the usage bounds: `MAX_EXPENSES = 10000`, `MAX_AMOUNT_CENTS = 100000000`, `MAX_PEOPLE = 100`, `MAX_BALANCE_CENTS = MAX_EXPENSES * MAX_AMOUNT_CENTS`. Checks use these constants, never literals.
-- Pure TypeScript compatible with Node.js native strip-types (no enums, no namespaces). No `import` statements: the Zunft build places `types.ts` ahead of the functions in the same file, so its types and constants are in scope directly. Zero disk I/O, zero network calls; `cli.ts` is a separate thin shell.
+- Pure TypeScript compatible with Node.js native strip-types (no enums, no namespaces). No `import` statements: the Zhiyi build places `types.ts` ahead of the functions in the same file, so its types and constants are in scope directly. Zero disk I/O, zero network calls; `cli.ts` is a separate thin shell.
 - Fail-closed: invalid input throws `Error` with a message naming what is wrong. No rules beyond these: the cases in structure_map.md §3a are accepted as they are.
 - Human Owner decisions (structure_map.md §3a, recorded after KP2b round 2):
   - REQ-2 "inserted in default `.sort()` order": JavaScript lists integer-like keys (`"1"`) first. This is accepted, and no rule is added for it.

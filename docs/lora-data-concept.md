@@ -2,16 +2,16 @@
 
 > **English** | [繁體中文](lora-data-concept.zh-TW.md)
 
-Zunft does not treat local small models as "cheaper clones of frontier models."
-Instead, Zunft pairs **external deterministic discipline** with **small models
+Zhiyi does not treat local small models as "cheaper clones of frontier models."
+Instead, Zhiyi pairs **external deterministic discipline** with **small models
 trained on classical critical-thinking loops** — achieving surprising
 cross-domain transfer even at **4B** and **12B** scale.
 
 This guide documents **our first principles, dataset structure, real failures,
 and a practical Q&A** for anyone who wants to CPT / LoRA-train their own models
-for Zunft or fork the methodology.
+for Zhiyi or fork the methodology.
 
-> Ready to use our pre-trained adapters? Download the lightweight `.gguf` LoRAs from **[`Kai-li-dev/Zunft-Gemma4-CPT-LoRA`](https://huggingface.co/Kai-li-dev/Zunft-Gemma4-CPT-LoRA)** on Hugging Face.
+> Ready to use our pre-trained adapters? Download the lightweight `.gguf` LoRAs from **[`Kai-li-dev/Zhiyi-Gemma4-CPT-LoRA`](https://huggingface.co/Kai-li-dev/Zhiyi-Gemma4-CPT-LoRA)** on Hugging Face.
 > Ready to author your own dataset? See **[`docs/cpt-authoring-template.md`](cpt-authoring-template.md)** for a bad-vs-good format example, JSONL schema, and 4-step training checklist.
 
 ---
@@ -31,7 +31,7 @@ has been scrubbed away.
   grows. Expecting "zero hallucination + infinite context" from scaling alone
   fights the grain of the architecture.
 
-**Zunft's response is two-sided**:
+**Zhiyi's response is two-sided**:
 1. **Move memory and enforcement outside the model** (Git, `structure_map.md`,
    `product_guard`, `KP1 -> KP4`).
 2. **Train the model's reasoning loop itself** using classical master-apprentice
@@ -59,9 +59,9 @@ tradition) that expose the author's real internal critical-thinking loop:
 - **Role Match — 4B Code Builder (`Gemma 4 E4B CPT-LoRA`, Level 1)**:
   - Even though the Level 1 curriculum contains **zero software-engineering
     drills**, acquiring the disciplined reasoning loop allows a 4B model —
-    locked inside Zunft's narrow per-function card — to **rival / approach
+    locked inside Zhiyi's narrow per-function card — to **rival / approach
     cloud models like DeepSeek on tightly scoped, single-function cards**
-    (e.g., 7/7 functions passing blind on the first pass in our Zunft Board
+    (e.g., 7/7 functions passing blind on the first pass in our Zhiyi Board
     dogfooding run at \$0 marginal cost).
 
 ### Level 2 — Direct, Higher-Difficulty Reasoning Loops
@@ -79,7 +79,7 @@ tradition) that expose the author's real internal critical-thinking loop:
 
 ## 3. Training Economics: Consumer GPU Inference + Ephemeral RunPod Training
 
-You do **not** need an enterprise cluster to train Zunft adapters. Our entire
+You do **not** need an enterprise cluster to train Zhiyi adapters. Our entire
 workflow is pocket-money scale for an individual developer:
 
 - **Inference (Local)**: Runs on consumer GPUs (e.g., RTX 2060 for 4B Builder,
@@ -101,10 +101,10 @@ We intentionally document what did **not** work so you don't burn GPU weeks
 repeating it:
 
 - **What we tried**: Training **Inkling-2-Mini** (and its LoRA iteration
-  **k08**) to follow Zunft's terse, fail-closed engineering discipline.
+  **k08**) to follow Zhiyi's terse, fail-closed engineering discipline.
 - **What happened**:
   - Inkling's base model was originally trained with an expansive,
-    conversational, free-form bias — the **exact opposite** of Zunft's
+    conversational, free-form bias — the **exact opposite** of Zhiyi's
     constraint-first behavior.
   - `k08` improved slightly on simple tasks, but **collapsed in Architect and
     complex constraint roles** (ignoring negative rules, sprawling structure,
@@ -127,7 +127,7 @@ modern base models already know. What small models lack is **structural
 judgment under ambiguity** — knowing when to zoom out (macro), when to zoom in
 (micro), and when to stop and flag a contradiction. Historical and real-world
 cases isolate that cognitive loop cleanly, and it transfers directly to code
-and architecture once Zunft constrains the task format.
+and architecture once Zhiyi constrains the task format.
 
 ### Q2: My dataset is small (dozens of carefully written examples, not 100k rows). Will CPT even work?
 Yes — **density and honesty of the reasoning trace beat volume**. A small set
@@ -137,7 +137,7 @@ pairs. Keep learning rate conservative (e.g. `1e-5`–`2e-5`, 1–2 epochs) so y
 reshape the reasoning loop without destroying base language/coding capability.
 
 ### Q3: How do I test if a base model is worth CPT-ing before spending GPU hours?
-Run the **untouched base model** zero-shot on 5–10 real Zunft unit cards first
+Run the **untouched base model** zero-shot on 5–10 real Zhiyi unit cards first
 and measure:
 1. Does it respect `must_not` / negative constraints without arguing?
 2. How many self-questioning turning points appear in its reasoning? (High
@@ -156,8 +156,8 @@ at Level 1 and reserve Level 2 for 12B+.
 ### Q5: How do I know my CPT actually taught the thinking loop (and didn't just memorize my examples)?
 Test **strictly out-of-domain**:
 - Train on historical / real-world reasoning narratives.
-- Evaluate on **unseen software specs** via `zunft audit` (KP2b) and
-  `zunft build-unit` (KP3).
+- Evaluate on **unseen software specs** via `zhiyi audit` (KP2b) and
+  `zhiyi build-unit` (KP3).
 - Check two concrete signals: (a) does it catch real planted contradictions
   with `VERDICT: FLAG` instead of rubber-stamping `PASS`? (b) on Builder cards,
   does it pass unit tests within complexity limits (`<= 25 lines`, `C901 <= 6`,
@@ -171,9 +171,9 @@ Because the two roles require opposite cognitive postures:
   `structure_map.md`, `spec.md`, and `design.md` with zero chat history.
 Separating weights physically enforces separation of powers.
 
-### Q7: Do I *have* to train a local model to use Zunft?
-**No.** Zunft's **Standard Mode** runs 100% on cloud OpenAI-compatible APIs
-with 0 GPU (`zunft.toml` -> `mode = "cloud"`). Externalizing memory,
+### Q7: Do I *have* to train a local model to use Zhiyi?
+**No.** Zhiyi's **Standard Mode** runs 100% on cloud OpenAI-compatible APIs
+with 0 GPU (`zhiyi.toml` -> `mode = "cloud"`). Externalizing memory,
 enforcing KP1–KP4, and isolating the Auditor cold already eliminates most
 long-context decay even on commercial cloud models. Local CPT/LoRA is your
 path to \$0 marginal cost, offline independence, and deeper behavioral alignment.
@@ -187,7 +187,7 @@ path to \$0 marginal cost, offline independence, and deeper behavioral alignment
   why `Inkling` failed).
 - **Swap freely**: If platform terms or regional access prevent you from using
   a specific cloud API (for example, avoiding Google APIs or using only
-  DeepSeek / local models), every step of Zunft — Maintainer, Architect,
+  DeepSeek / local models), every step of Zhiyi — Maintainer, Architect,
   Auditor, Builder, and CPT dataset authoring — works with alternative
   providers or fully local open-weight models.
 
@@ -195,7 +195,7 @@ path to \$0 marginal cost, offline independence, and deeper behavioral alignment
 
 ## 6. Licensing & Base Model Compliance
 
-- The v1 companion LoRA weights released by Zunft are licensed under the
+- The v1 companion LoRA weights released by Zhiyi are licensed under the
   [Apache License 2.0](https://www.apache.org/licenses/LICENSE-2.0) (free for everyone, including commercial use).
   Future adapter versions will state their own license.
 - **Base Model (Gemma 4 — Apache 2.0)**: These adapters target Gemma 4 base

@@ -6,10 +6,10 @@ import shutil
 
 import pytest
 
-from zunft.pipeline import keypoints as KP  # noqa: E402
-from zunft.pipeline import exam  # noqa: E402
-from zunft.metrics import complexity  # noqa: E402
-from zunft import init_product as zunft_init  # noqa: E402
+from zhiyi.pipeline import keypoints as KP  # noqa: E402
+from zhiyi.pipeline import exam  # noqa: E402
+from zhiyi.metrics import complexity  # noqa: E402
+from zhiyi import init_product as zhiyi_init  # noqa: E402
 
 
 def test_ts_and_go_complexity_measures():
@@ -45,11 +45,11 @@ func AddPositive(a int, b int) int {
 
 
 def test_ts_prep_precheck_and_sandbox_runner(tmp_path, monkeypatch):
-    monkeypatch.setenv("ZUNFT_LANG", "en")
+    monkeypatch.setenv("ZHIYI_LANG", "en")
     prod = tmp_path / "ts_app"
     unit = prod / "units" / "math_core"
-    zunft_init.init_product(str(prod))
-    zunft_init.init_unit(str(unit), language="typescript")
+    zhiyi_init.init_product(str(prod))
+    zhiyi_init.init_unit(str(unit), language="typescript")
 
     assert (unit / "types.ts").is_file()
     assert exam.language_of(unit) == "typescript"
@@ -102,11 +102,11 @@ def test_ts_prep_precheck_and_sandbox_runner(tmp_path, monkeypatch):
 
 
 def test_go_prep_precheck_and_sandbox_runner(tmp_path, monkeypatch):
-    monkeypatch.setenv("ZUNFT_LANG", "en")
+    monkeypatch.setenv("ZHIYI_LANG", "en")
     prod = tmp_path / "go_app"
     unit = prod / "units" / "math_core"
-    zunft_init.init_product(str(prod))
-    zunft_init.init_unit(str(unit), language="go")
+    zhiyi_init.init_product(str(prod))
+    zhiyi_init.init_unit(str(unit), language="go")
 
     assert (unit / "types.go").is_file()
     assert exam.language_of(unit) == "go"

@@ -1,0 +1,6 @@
+# Example Git 2.54+ config-based hook snippet.
+# For universal Git compatibility (2.28+), prefer `zhiyi init-product <repo>`,
+# which installs an executable `.git/hooks/reference-transaction` script.
+[hook "harness-product-structure"]
+    event = reference-transaction
+    command = python3 /path/to/zhiyi/zhiyi/guard/guard.py hook

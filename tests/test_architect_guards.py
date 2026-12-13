@@ -7,7 +7,7 @@ from pathlib import Path
 
 import pytest
 
-from zunft.pipeline import architect_direct
+from zhiyi.pipeline import architect_direct
 
 
 def _make_unit(tmp_path: Path, lang: str = "python") -> Path:
@@ -44,7 +44,7 @@ class _FakeResp(io.BytesIO):
 def _configure_cloud_slot(monkeypatch):
     monkeypatch.delenv("JUDGE1_ARCH_BACKEND", raising=False)
     monkeypatch.setattr(
-        architect_direct.zunft_config,
+        architect_direct.zhiyi_config,
         "get_slot",
         lambda role, folder=None: {
             "mode": "cloud",

@@ -6,13 +6,13 @@ import shutil
 
 import pytest
 
-from zunft.pipeline import case_contract_check as CCC  # noqa: E402
-from zunft.pipeline import exam  # noqa: E402
-from zunft.pipeline import keypoints as KP  # noqa: E402
-from zunft.pipeline import kp_audit_pack  # noqa: E402
-from zunft.pipeline import property_core as P  # noqa: E402
-from zunft.pipeline import ts_typecheck_program as TS  # noqa: E402
-from zunft import init_product as zunft_init  # noqa: E402
+from zhiyi.pipeline import case_contract_check as CCC  # noqa: E402
+from zhiyi.pipeline import exam  # noqa: E402
+from zhiyi.pipeline import keypoints as KP  # noqa: E402
+from zhiyi.pipeline import kp_audit_pack  # noqa: E402
+from zhiyi.pipeline import property_core as P  # noqa: E402
+from zhiyi.pipeline import ts_typecheck_program as TS  # noqa: E402
+from zhiyi import init_product as zhiyi_init  # noqa: E402
 
 
 def _case(checks):
@@ -94,8 +94,8 @@ def test_case_contract_and_ts_typecheck_and_kp2b_prompt():
     assert CCC.check_spec_key_coverage("split", "returns { pos_x }", cases)
 
     lines = TS.case_lines("split", 1, cases[0], typed=True)
-    assert any('__zunft_prop(__zunft_idx(__zunft_got_1, 0 as number), "radius");' in ln for ln in lines)
-    assert any('__zunft_prop(__zunft_idx(__zunft_got_1, 0 as number), "pos_x");' in ln for ln in lines)
+    assert any('__zhiyi_prop(__zhiyi_idx(__zhiyi_got_1, 0 as number), "radius");' in ln for ln in lines)
+    assert any('__zhiyi_prop(__zhiyi_idx(__zhiyi_got_1, 0 as number), "pos_x");' in ln for ln in lines)
 
     sys_en, _ = kp_audit_pack.build_audit_messages("u", "", "", "", lang="en")
     sys_zh, _ = kp_audit_pack.build_audit_messages("u", "", "", "", lang="zh-TW")
@@ -103,11 +103,11 @@ def test_case_contract_and_ts_typecheck_and_kp2b_prompt():
 
 
 def _ts_unit(tmp_path, monkeypatch, cases, ret_type="{ x: number, r: number }[]"):
-    monkeypatch.setenv("ZUNFT_LANG", "en")
+    monkeypatch.setenv("ZHIYI_LANG", "en")
     prod = tmp_path / "ts_app"
     unit = prod / "units" / "drop_core"
-    zunft_init.init_product(str(prod))
-    zunft_init.init_unit(str(unit), language="typescript")
+    zhiyi_init.init_product(str(prod))
+    zhiyi_init.init_unit(str(unit), language="typescript")
     (prod / "structure_map.md").write_text(
         "# ts_app Structure Map\n\n## 1. Reference Structure\n- Peer.\n\n"
         "## 2. Current Structure\n- Fresh.\n\n## 3. Target Structure\n- Pure.\n\n"
@@ -188,11 +188,11 @@ def test_bad_property_case_and_typo_field_fail_check_design(tmp_path, monkeypatc
 
 
 def _union_ts_unit(tmp_path, monkeypatch, cases):
-    monkeypatch.setenv("ZUNFT_LANG", "en")
+    monkeypatch.setenv("ZHIYI_LANG", "en")
     prod = tmp_path / "union_app"
     unit = prod / "units" / "encounter_core"
-    zunft_init.init_product(str(prod))
-    zunft_init.init_unit(str(unit), language="typescript")
+    zhiyi_init.init_product(str(prod))
+    zhiyi_init.init_unit(str(unit), language="typescript")
     (prod / "structure_map.md").write_text(
         "# union_app Structure Map\n\n## 1. Reference Structure\n- Peer.\n\n"
         "## 2. Current Structure\n- Fresh.\n\n## 3. Target Structure\n- Pure.\n\n"

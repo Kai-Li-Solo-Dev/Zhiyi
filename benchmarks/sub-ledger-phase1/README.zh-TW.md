@@ -1,17 +1,17 @@
-# 基準測試：`sub-ledger` 第一階段 — Zunft 對比一般 AI 寫程式代理
+# 基準測試：`sub-ledger` 第一階段 — Zhiyi 對比一般 AI 寫程式代理
 
 > [English](README.md) | **繁體中文**
 
-**要回答的問題**：同樣的產品需求，完整走 Zunft 流程做出來的程式，會不會比一般 AI 代理單獨寫的程式更符合規格？
+**要回答的問題**：同樣的產品需求，完整走 Zhiyi 流程做出來的程式，會不會比一般 AI 代理單獨寫的程式更符合規格？
 
 這是**第一階段**（從零開始寫）。第二階段（對兩邊丟同樣的變更需求，比較哪一邊比較好改）還沒做。
 
 ## 兩組
 
-| | A 組：Zunft | B 組：一般代理 |
+| | A 組：Zhiyi | B 組：一般代理 |
 |---|---|---|
 | 程式碼 | [`examples/sub-ledger/`](../../examples/sub-ledger/)（現成範例，沒有重跑） | [`baseline-claude/`](baseline-claude/) |
-| 流程 | 完整 Zunft：`structure-map` → `spec.md` → Architect（KP2a）→ Auditor（KP2b）→ 看不到測試的 Builder（KP3）→ KP4 | 一個全新的 Claude，看不到任何 Zunft 檔案，用它平常的方式寫 |
+| 流程 | 完整 Zhiyi：`structure-map` → `spec.md` → Architect（KP2a）→ Auditor（KP2b）→ 看不到測試的 Builder（KP3）→ KP4 | 一個全新的 Claude，看不到任何 Zhiyi 檔案，用它平常的方式寫 |
 | 模型 | Pipeline 角色：DeepSeek（全雲端） | Claude（單一代理） |
 | 起點 | 白話的產品需求 | 同樣範圍的白話需求（[`prompt-b.md`](prompt-b.md)），**不含** `spec.md` 裡的任何設計決定 |
 
@@ -28,7 +28,7 @@
 
 ## 結果
 
-| | A 組：Zunft | B 組：一般代理 |
+| | A 組：Zhiyi | B 組：一般代理 |
 |---|---|---|
 | 規格測試（52 題） | 通過 43 題 | 通過 46 題 |
 | **真正的 bug**（違反任何合理解讀） | **8** | **0** |
@@ -66,19 +66,19 @@
 3. **Auditor 的 FLAG 必須引用需求編號**：沒有指出具體條文的 FLAG 一律視為無效，不能當作放行。
 4. **property case**：像「結果一定不早於 `as_of`」這樣一條規則，一題就能抓到 bug 1。
 
-建議下一步：套用這些修正，用 Zunft 重做 `sub-ledger`，再用同一套測試評分。同一個基準的修正前後對照，比任何一次性的比較都更有說服力。
+建議下一步：套用這些修正，用 Zhiyi 重做 `sub-ledger`，再用同一套測試評分。同一個基準的修正前後對照，比任何一次性的比較都更有說服力。
 
 ## 限制
 
 - 每組只跑一次（n = 1）。AI 每次輸出都不同，不要從單次結果推論。
 - 兩組模型不同（DeepSeek pipeline 對 Claude），這是刻意的設計：比的是配置，不是模型。
-- 只有第一階段。Zunft 最主要的主張「之後比較好改」要到第二階段才會驗證。
+- 只有第一階段。Zhiyi 最主要的主張「之後比較好改」要到第二階段才會驗證。
 
 ## 更新：修正 pipeline 後重跑（sub-ledger v2）
 
-第一階段之後，pipeline 做了修正（commit `9d417fa`）：KP2a 現在強制需求可追溯性（`spec.md` 每一條都有 `REQ-<n>` 編號），KP2b 的 Auditor 必須對每一條需求給出 `PASS` 或 `FLAG`，沒有引用需求編號的 FLAG 一律無效。接著用 Zunft 重做了 `sub-ledger`。`spec.md` 沒有改，所以同樣的 52 題測試照樣適用。
+第一階段之後，pipeline 做了修正（commit `9d417fa`）：KP2a 現在強制需求可追溯性（`spec.md` 每一條都有 `REQ-<n>` 編號），KP2b 的 Auditor 必須對每一條需求給出 `PASS` 或 `FLAG`，沒有引用需求編號的 FLAG 一律無效。接著用 Zhiyi 重做了 `sub-ledger`。`spec.md` 沒有改，所以同樣的 52 題測試照樣適用。
 
-| A 組（Zunft） | v1（修正前） | v2（修正後） |
+| A 組（Zhiyi） | v1（修正前） | v2（修正後） |
 |---|---|---|
 | 規格測試（52 題） | 通過 43 題 | **通過 52 題** |
 | 真正的 bug | 8 | **0** |

@@ -12,7 +12,7 @@
 
 2. Redundancy or Over-Engineering:
 - `needs_helper` uses `int(needs_helper(case_block))` to multiply the `helper_block` list. This is a clean way to handle the "only included if" requirement without complex branching.
-- `prop_expr` logic correctly nests `__zunft_prop` and `__zunft_idx` calls.
+- `prop_expr` logic correctly nests `__zhiyi_prop` and `__zhiyi_idx` calls.
 
 3. Business Logic / Mutual-Exclusion Bugs:
 - `case_lines` correctly skips `k` reuse for throw cases (it returns `[]` and the loop in `ts_typecheck_program` continues to the next `k`).
@@ -34,5 +34,5 @@ REQ-3: PASS - `prop_lines` and `prop_expr` correctly implement the path-to-TS-ex
 VERDICT: PASS
 
 ---
-Next: `zunft build-unit /tmp/zunft-property-checks/units/ts_typecheck_program`
+Next: `zhiyi build-unit /tmp/zhiyi-property-checks/units/ts_typecheck_program`
 [MAINTAINER CHECK]: NEVER hand-write unit core code — run `build-unit` so the blind Code Builder + AST simplicity gate prove every function.

@@ -111,5 +111,5 @@
 **VERDICT: PASS**
 
 ---
-Next: `zunft build-unit /home/kai/repos/Zunft/units/product_audit_core`
+Next: `zhiyi build-unit /home/kai/repos/Zhiyi/units/product_audit_core`
 [MAINTAINER CHECK]: NEVER hand-write unit core code — run `build-unit` so the blind Code Builder + AST simplicity gate prove every function.

@@ -5,8 +5,8 @@ from pathlib import Path
 
 import pytest
 
-from zunft.pipeline import function_list as L   # noqa: E402
-from zunft.pipeline import keypoints as KP   # noqa: E402
+from zhiyi.pipeline import function_list as L   # noqa: E402
+from zhiyi.pipeline import keypoints as KP   # noqa: E402
 
 
 @pytest.fixture(autouse=True)
@@ -17,7 +17,7 @@ def isolate_records(tmp_path, monkeypatch):
     monkeypatch.setattr(L, "records", lambda: tmp_path / "紀錄")
     # These tests check the Chinese wording (zh-TW), which must stay word for word;
     # English is checked in test_gate_messages_follow_lang and test_kp1_kp2a_messages_follow_lang.
-    monkeypatch.setenv("ZUNFT_LANG", "zh-TW")
+    monkeypatch.setenv("ZHIYI_LANG", "zh-TW")
 
 
 VALID_SMAP = """# demo 結構圖
@@ -246,7 +246,7 @@ def test_post_drift_and_failure_routing(tmp_path, monkeypatch):
     assert "Maintainer" in diag and "Architect" in diag
 
     # The same drift in English (en): same counts, English lines that server.py's report filter keeps
-    monkeypatch.setenv("ZUNFT_LANG", "en")
+    monkeypatch.setenv("ZHIYI_LANG", "en")
     drift = KP.check_post_drift(unit)
     assert len(drift["over_limit"]) == 1 and len(drift["drift_warnings"]) == 1
     joined_lines = "\n".join(drift["lines"])
@@ -278,7 +278,7 @@ def test_wrong_entrypoints_all_blocked(tmp_path, monkeypatch):
     with pytest.raises(ValueError, match="結構圖.md"):
         KP.check_design(unit)
     _root = Path(__file__).resolve().parents[1]   # same places kp_precheck looks for the optional binary
-    hcore_bin = next((p for p in (_root / "zunft" / "pipeline" / "harness_core", _root / "tools" / "judge1" / "harness_core") if p.is_file()), None)
+    hcore_bin = next((p for p in (_root / "zhiyi" / "pipeline" / "harness_core", _root / "tools" / "judge1" / "harness_core") if p.is_file()), None)
     if hcore_bin is not None:
         hcore_res = subprocess.run(
             [str(hcore_bin), "build-unit", str(unit)],
@@ -371,14 +371,14 @@ def test_product_handoff_routing(tmp_path):
         KP.check_prep(unit)
 
     # 走 Architect 本人的入口（direct），確認待決結果在呼叫任何模型前就返回。
-    from zunft.pipeline import architect_direct
+    from zhiyi.pipeline import architect_direct
     with pytest.raises(ValueError, match="交 Human Owner 決定"):
         architect_direct.run_direct(str(unit))
 
 
 def test_kp2_requirement_traceability_and_audit_enforcement(tmp_path):
     """Verify KP2a requirement traceability (spec -> design -> cases) and KP2b per-REQ audit enforcement."""
-    from zunft.pipeline import kp_audit_pack
+    from zhiyi.pipeline import kp_audit_pack
 
     (tmp_path / "結構圖.md").write_text(VALID_SMAP, encoding="utf-8")
     unit = tmp_path / "calc_u"
@@ -467,8 +467,8 @@ def test_kp2_requirement_traceability_and_audit_enforcement(tmp_path):
 
 
 def test_true_ast_complexity_and_cost_ledger(tmp_path):
-    from zunft import cost_log
-    from zunft.metrics import complexity
+    from zhiyi import cost_log
+    from zhiyi.metrics import complexity
 
     # 1. True AST CC catches boolean chains + comprehensions that ruff C901 undercounts
     tricky = (
@@ -527,7 +527,7 @@ def test_kp2b_audit_pass_fingerprint_lock(tmp_path, monkeypatch):
     )
 
     # 1. No audit run -> blocked (messages checked in Chinese here; English in test_gate_messages_follow_lang)
-    monkeypatch.setenv("ZUNFT_LANG", "zh-TW")
+    monkeypatch.setenv("ZHIYI_LANG", "zh-TW")
     with pytest.raises(ValueError, match="KP2b 未通過"):
         KP.check_audit_pass(unit)
 
@@ -572,7 +572,7 @@ def test_gate_messages_follow_lang(tmp_path, monkeypatch):
         json.dumps({"函式": "fn", "題": [{"名字": "a", "reqs": [1], "參數": [1], "預期": 1}]}), encoding="utf-8")
     han = re.compile(r"[一-鿿]")
 
-    monkeypatch.setenv("ZUNFT_LANG", "en")
+    monkeypatch.setenv("ZHIYI_LANG", "en")
     with pytest.raises(ValueError, match="KP2b not passed") as e:
         KP.check_audit_pass(unit)
     assert not han.search(str(e.value))
@@ -585,7 +585,7 @@ def test_gate_messages_follow_lang(tmp_path, monkeypatch):
         KP.check_audit_pass(unit)
     assert "design.md" in str(e.value) and not han.search(str(e.value))
 
-    monkeypatch.setenv("ZUNFT_LANG", "zh-TW")
+    monkeypatch.setenv("ZHIYI_LANG", "zh-TW")
     with pytest.raises(ValueError, match="KP2b 審查指紋已失效（擋在 KP3 build-unit 前）") as e:
         KP.check_audit_pass(unit)
     assert "在上次 audit PASS 後有檔案變動 ['design.md']" in str(e.value)
@@ -595,7 +595,7 @@ def test_kp1_kp2a_messages_follow_lang(tmp_path, monkeypatch):
     """KP1 (check-prep) and KP2a (design, compare-save, prompt, precheck problems) say why they block
     in English under `en`, and keep the Chinese wording under `zh-TW`. Data-format words (file names,
     design.md field names such as 拿到 / 交出, cases-file keys) stay as written."""
-    from zunft.pipeline import kp_precheck
+    from zhiyi.pipeline import kp_precheck
 
     han = re.compile(r"[一-鿿]")
     # The "結構：..." line comes from metrics/complexity.py (Layer B of #81) and is still Chinese.
@@ -603,7 +603,7 @@ def test_kp1_kp2a_messages_follow_lang(tmp_path, monkeypatch):
                             r"要求對到哪個函式|不超過 N 行|函式|題|參數|結構：[^\n]*")
 
     def en_error(call, expected):
-        monkeypatch.setenv("ZUNFT_LANG", "en")
+        monkeypatch.setenv("ZHIYI_LANG", "en")
         with pytest.raises(ValueError) as e:
             call()
         text = str(e.value)
@@ -635,12 +635,12 @@ def test_kp1_kp2a_messages_follow_lang(tmp_path, monkeypatch):
     (tmp_path / "acceptance.json").write_text(json.dumps(
         {"case": "score 95", "pending_decision": ["give a grade", "give the raw score"]}))
     en_error(lambda: KP.check_prep(unit), "For the Human Owner to decide: score 95 | give a grade or give the raw score")
-    monkeypatch.setenv("ZUNFT_LANG", "zh-TW")
+    monkeypatch.setenv("ZHIYI_LANG", "zh-TW")
     with pytest.raises(ValueError, match="交 Human Owner 決定：score 95｜give a grade 或 give the raw score"):
         KP.check_prep(unit)
 
     # KP2a: design.md fields, compare-save, prompt wording, per-case precheck problems
-    monkeypatch.setenv("ZUNFT_LANG", "en")
+    monkeypatch.setenv("ZHIYI_LANG", "en")
     errs = KP.parse_design_md("# calc_u\n\n### grade\n", strict=True)["errors"]
     assert errs and all("is missing `- " in e for e in errs), errs
     deep = tmp_path / "deep.py"
@@ -654,5 +654,5 @@ def test_kp1_kp2a_messages_follow_lang(tmp_path, monkeypatch):
     problem = {"file": "cases_grade.json", "case": 2, "name": "neg", "reason": "did_not_reach_stub", "detail": ""}
     assert kp_precheck._problem_text(problem) == (
         "cases_grade.json case 2 (neg): the call did not reach the function body (wrong argument count, types or syntax)")
-    monkeypatch.setenv("ZUNFT_LANG", "zh-TW")
+    monkeypatch.setenv("ZHIYI_LANG", "zh-TW")
     assert kp_precheck._problem_text(problem) == "cases_grade.json 第 2 題（neg）：呼叫沒有走到函式本體（參數個數、型別或寫法不對）"

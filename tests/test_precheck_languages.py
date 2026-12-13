@@ -1,6 +1,6 @@
 """Shared verification table for the KP2a empty-shell precheck (#30).
 
-Every language takes the same situations, through the same path (a stub that stops with ZUNFT_STUB, run by the
+Every language takes the same situations, through the same path (a stub that stops with ZHIYI_STUB, run by the
 normal exam runner). A situation a language cannot catch is written down as a KNOWN GAP, not hidden; if a gap
 starts being caught, this test fails so the table gets updated.
 
@@ -17,7 +17,7 @@ import shutil
 
 import pytest
 
-from zunft.pipeline import kp_precheck
+from zhiyi.pipeline import kp_precheck
 
 # language -> (params in design.md, return type, good arguments, good expected, tools it needs)
 LANGS = {
@@ -57,7 +57,7 @@ def _unit(tmp_path, lang, cases):
     return unit
 
 
-from zunft.sandbox.agent_entry import BWRAP_MISSING   # noqa: E402
+from zhiyi.sandbox.agent_entry import BWRAP_MISSING   # noqa: E402
 
 
 def _outcome(unit):
@@ -99,7 +99,7 @@ def test_missing_tool_is_an_error(tmp_path, monkeypatch):
 
 
 def test_doctor_reports_missing_language_tool(monkeypatch):
-    from zunft import doctor
+    from zhiyi import doctor
     real_which = shutil.which
     monkeypatch.setattr(shutil, "which", lambda name, *a, **k: None if name == "tsc" else real_which(name, *a, **k))
     item = doctor._language_tools_check("en")

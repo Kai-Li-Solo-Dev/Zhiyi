@@ -1,22 +1,22 @@
-# 基準測試：`mini-tokei` 第一階段 — Zunft 對比一般代理、對比代理加結構圖
+# 基準測試：`mini-tokei` 第一階段 — Zhiyi 對比一般代理、對比代理加結構圖
 
 > [English](README.md) | **繁體中文**
 
-**要回答的問題**：從同一份中等詳細的需求（「做一個像 tokei 的工具」，加上它必須遵守的規則）出發，完整的 Zunft 流程做出來的程式，會不會比 AI 代理單獨寫的更好？
+**要回答的問題**：從同一份中等詳細的需求（「做一個像 tokei 的工具」，加上它必須遵守的規則）出發，完整的 Zhiyi 流程做出來的程式，會不會比 AI 代理單獨寫的更好？
 
 跟 [`log-pulse`](../log-pulse-phase1/) 不同，這份需求（[`prompt.md`](prompt.md)）**沒有**規定函式名稱、資料格式，也沒有列出每個邊界情況。每一組都得自己設計 API。
 
 ## 三組
 
-| | A：Zunft | B：一般代理 | C：代理加結構圖 |
+| | A：Zhiyi | B：一般代理 | C：代理加結構圖 |
 |---|---|---|---|
 | 程式碼 | [`examples/mini-tokei/`](../../examples/mini-tokei/) | [`baseline-b/`](baseline-b/) | [`baseline-c/`](baseline-c/) |
 | 起點 | `prompt.md` | `prompt.md` | `prompt.md` 加上 A 組的 [`structure_map.md`](../../examples/mini-tokei/structure_map.md) |
-| 流程 | 完整 Zunft（structure-map → KP1 → KP4） | 一個全新的 Claude | 一個全新的 Claude，不走 KP 流程 |
+| 流程 | 完整 Zhiyi（structure-map → KP1 → KP4） | 一個全新的 Claude | 一個全新的 Claude，不走 KP 流程 |
 
-B、C 兩組都看不到 Zunft 的檔案、評分測試，也看不到彼此的成果。
+B、C 兩組都看不到 Zhiyi 的檔案、評分測試，也看不到彼此的成果。
 
-**Zunft 的版本**：A 組在 05:13（UTC+8）提交，**早於** commit `fffdaec`。那個 commit 加入了真正的 AST 複雜度檢查、KP2b 的規格矛盾檢查，以及成本記錄。所以這一場測的是**修正之前**的 Zunft。
+**Zhiyi 的版本**：A 組在 05:13（UTC+8）提交，**早於** commit `fffdaec`。那個 commit 加入了真正的 AST 複雜度檢查、KP2b 的規格矛盾檢查，以及成本記錄。所以這一場測的是**修正之前**的 Zhiyi。
 
 ## 評分方式
 
@@ -34,7 +34,7 @@ B、C 兩組都看不到 Zunft 的檔案、評分測試，也看不到彼此的�
 
 ## 結果
 
-| | A：Zunft | B：一般代理 | C：代理加結構圖 |
+| | A：Zhiyi | B：一般代理 | C：代理加結構圖 |
 |---|---|---|---|
 | `.gitignore`（1,167 項，對照真正的 git） | **1,167** | **1,167** | **1,167** |
 | 行數計算（30 題） | **30** | **30** | **30** |
@@ -51,7 +51,7 @@ B、C 兩組都看不到 Zunft 的檔案、評分測試，也看不到彼此的�
 
 **2. A 組自己的結構圖有一個錯誤的 dry-run，沒有任何關卡抓到。** 它預測 `"…; // ok\n/* /* nested */ */\n\n"` 會得到 `lines: 2, blanks: 0`，旁邊還留著一段沒寫完的註記：「(wait: `str::lines()` drops trailing empty after final `\n`…)」。三組的實作（包括 A 組自己）都回傳 `lines: 3, blanks: 1`，這才是正確答案。也就是 A 組的程式碼是對的，但它的設計文件是錯的，KP1 和 KP2b 都沒發現。拿到這份結構圖的 C 組反而抓出了錯誤，並在自己的測試裡更正。
 
-**3. A 組的 Rust 計數器又超過了 Zunft 自己的上限。** `classify_line` 量出來是 24（Rust 上限是 10）。這一版早於 `fffdaec` 的 AST 複雜度檢查，所以是已知、而且已經處理的問題。B、C 兩組不受 Zunft 的規則約束，但它們也都有超過 10 的函式。
+**3. A 組的 Rust 計數器又超過了 Zhiyi 自己的上限。** `classify_line` 量出來是 24（Rust 上限是 10）。這一版早於 `fffdaec` 的 AST 複雜度檢查，所以是已知、而且已經處理的問題。B、C 兩組不受 Zhiyi 的規則約束，但它們也都有超過 10 的函式。
 
 **4. 差別在範圍，不在正確性。** B、C 兩組都額外支援了需求沒要求的 `.gitignore` 語法（`?`、`[...]`、`**`），所以 Go 的程式碼比較大。A 組比較緊貼需求的範圍。
 

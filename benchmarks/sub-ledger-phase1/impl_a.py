@@ -1,4 +1,4 @@
-"""Adapter for group A (Zunft): examples/sub-ledger/core/ledger_core.py already exposes the spec API."""
+"""Adapter for group A (Zhiyi): examples/sub-ledger/core/ledger_core.py already exposes the spec API."""
 import sys
 from pathlib import Path
 

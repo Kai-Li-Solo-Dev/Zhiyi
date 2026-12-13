@@ -10,7 +10,7 @@
     1,
     ""
    ],
-   "預期": "__zunft_got_1"
+   "預期": "__zhiyi_got_1"
   },
   {
    "名字": "single_property",
@@ -21,7 +21,7 @@
     1,
     "a"
    ],
-   "預期": "__zunft_prop(__zunft_got_1, \"a\")"
+   "預期": "__zhiyi_prop(__zhiyi_got_1, \"a\")"
   },
   {
    "名字": "property_then_index",
@@ -32,7 +32,7 @@
     1,
     "a.0"
    ],
-   "預期": "__zunft_idx(__zunft_prop(__zunft_got_1, \"a\"), 0)"
+   "預期": "__zhiyi_idx(__zhiyi_prop(__zhiyi_got_1, \"a\"), 0)"
   },
   {
    "名字": "property_then_wildcard",
@@ -43,7 +43,7 @@
     1,
     "a.*"
    ],
-   "預期": "__zunft_idx(__zunft_prop(__zunft_got_1, \"a\"), 0 as number)"
+   "預期": "__zhiyi_idx(__zhiyi_prop(__zhiyi_got_1, \"a\"), 0 as number)"
   },
   {
    "名字": "pure_wildcard",
@@ -54,7 +54,7 @@
     1,
     "*"
    ],
-   "預期": "__zunft_idx(__zunft_got_1, 0 as number)"
+   "預期": "__zhiyi_idx(__zhiyi_got_1, 0 as number)"
   },
   {
    "名字": "pure_numeric_index",
@@ -65,7 +65,7 @@
     3,
     "0"
    ],
-   "預期": "__zunft_idx(__zunft_got_3, 0)"
+   "預期": "__zhiyi_idx(__zhiyi_got_3, 0)"
   },
   {
    "名字": "three_segments_mixed",
@@ -76,7 +76,7 @@
     5,
     "x.1.y"
    ],
-   "預期": "__zunft_prop(__zunft_idx(__zunft_prop(__zunft_got_5, \"x\"), 1), \"y\")"
+   "預期": "__zhiyi_prop(__zhiyi_idx(__zhiyi_prop(__zhiyi_got_5, \"x\"), 1), \"y\")"
   },
   {
    "名字": "nested_properties",
@@ -87,7 +87,7 @@
     2,
     "a.b.c"
    ],
-   "預期": "__zunft_prop(__zunft_prop(__zunft_prop(__zunft_got_2, \"a\"), \"b\"), \"c\")"
+   "預期": "__zhiyi_prop(__zhiyi_prop(__zhiyi_prop(__zhiyi_got_2, \"a\"), \"b\"), \"c\")"
   },
   {
    "名字": "multi_digit_index",
@@ -98,7 +98,7 @@
     4,
     "a.12"
    ],
-   "預期": "__zunft_idx(__zunft_prop(__zunft_got_4, \"a\"), 12)"
+   "預期": "__zhiyi_idx(__zhiyi_prop(__zhiyi_got_4, \"a\"), 12)"
   }
  ]
 }

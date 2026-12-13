@@ -1,6 +1,6 @@
 """Tests for the pure structure_map_parser unit wired into kp_prep and architect_direct."""
 
-from zunft.pipeline import kp_prep, structure_map_parser
+from zhiyi.pipeline import kp_prep, structure_map_parser
 
 
 VALID_EN = """# demo
@@ -49,7 +49,7 @@ def test_parse_valid_zh_variants_and_fullwidth_punctuation():
 
 
 def test_parse_catches_unread_duplicate_unknown_and_cycle_and_placeholder_helper(monkeypatch):
-    monkeypatch.setenv("ZUNFT_LANG", "zh-TW")
+    monkeypatch.setenv("ZHIYI_LANG", "zh-TW")
     bad = """## 1. Reference Structure
 Describe a well-built peer product's layering
 ## 2. Current Structure

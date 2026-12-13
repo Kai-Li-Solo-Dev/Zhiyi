@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""sub-ledger: thin zero-dependency local web shell over Zunft-verified core/ledger_core.py."""
+"""sub-ledger: thin zero-dependency local web shell over Zhiyi-verified core/ledger_core.py."""
 from __future__ import annotations
 
 import argparse

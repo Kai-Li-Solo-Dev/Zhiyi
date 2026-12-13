@@ -1,5 +1,5 @@
 {
-  "case": "zunft-precheck round 1: precheck runs the exam runner on ZUNFT_STUB stubs; Go and C runners report every case",
+  "case": "zhiyi-precheck round 1: precheck runs the exam runner on ZHIYI_STUB stubs; Go and C runners report every case",
   "method": "real_run",
   "expected": {
     "units_built": 5,
@@ -14,9 +14,9 @@
     "ok": true
   },
   "evidence": {
-    "zunft_pr": "#58",
+    "zhiyi_pr": "#58",
     "precheck_all_cc": "59 -> 4",
-    "tests": "305 passed, 1 skipped (empty ZUNFT_CONFIG)",
+    "tests": "305 passed, 1 skipped (empty ZHIYI_CONFIG)",
     "baseline": "tests/test_precheck_baseline.py: every situation the old precheck blocked is still blocked; intended changes listed",
     "shared_table": "tests/test_precheck_languages.py: known gaps = wrong expected type in Python, C, Go",
     "language_branches": "precheck_all and its helpers name no language; per-language differences live only in the LANGUAGES data table (label, tools, stub, optional design_check)"

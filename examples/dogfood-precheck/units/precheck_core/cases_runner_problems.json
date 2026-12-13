@@ -11,7 +11,7 @@
     {
      "載入": "error: expected ';'"
     },
-    "ZUNFT_STUB"
+    "ZHIYI_STUB"
    ],
    "預期": [
     {
@@ -43,7 +43,7 @@
       }
      ]
     },
-    "ZUNFT_STUB"
+    "ZHIYI_STUB"
    ],
    "預期": [
     {
@@ -65,7 +65,7 @@
     {
      "載入": ""
     },
-    "ZUNFT_STUB"
+    "ZHIYI_STUB"
    ],
    "預期": [
     {
@@ -87,7 +87,7 @@
     {
      "載入": 42
     },
-    "ZUNFT_STUB"
+    "ZHIYI_STUB"
    ],
    "預期": [
     {
@@ -109,7 +109,7 @@
     {
      "載入": "x"
     },
-    "ZUNFT_STUB"
+    "ZHIYI_STUB"
    ],
    "預期": [
     {
@@ -132,7 +132,7 @@
      "題": [
       {
        "名字": "a",
-       "給了": "panic: ZUNFT_STUB"
+       "給了": "panic: ZHIYI_STUB"
       },
       {
        "名字": "b",
@@ -140,7 +140,7 @@
       }
      ]
     },
-    "ZUNFT_STUB"
+    "ZHIYI_STUB"
    ],
    "預期": [
     {
@@ -162,7 +162,7 @@
     {
      "題": []
     },
-    "ZUNFT_STUB"
+    "ZHIYI_STUB"
    ],
    "預期": []
   },
@@ -174,7 +174,7 @@
    "參數": [
     "cases_add.json",
     {},
-    "ZUNFT_STUB"
+    "ZHIYI_STUB"
    ],
    "預期": []
   },
@@ -189,15 +189,15 @@
      "題": [
       {
        "名字": "a",
-       "給了": "ZUNFT_STUB"
+       "給了": "ZHIYI_STUB"
       },
       {
        "名字": "b",
-       "給了": "Exception: ZUNFT_STUB at line 3"
+       "給了": "Exception: ZHIYI_STUB at line 3"
       }
      ]
     },
-    "ZUNFT_STUB"
+    "ZHIYI_STUB"
    ],
    "預期": []
   },
@@ -216,7 +216,7 @@
       },
       {
        "名字": "b",
-       "給了": "ZUNFT_STUB"
+       "給了": "ZHIYI_STUB"
       },
       {
        "名字": "c",
@@ -224,7 +224,7 @@
       }
      ]
     },
-    "ZUNFT_STUB"
+    "ZHIYI_STUB"
    ],
    "預期": [
     {
@@ -254,11 +254,11 @@
      "題": [
       {
        "名字": "a",
-       "給了": "zunft_stub"
+       "給了": "zhiyi_stub"
       }
      ]
     },
-    "ZUNFT_STUB"
+    "ZHIYI_STUB"
    ],
    "預期": [
     {
@@ -266,7 +266,7 @@
      "case": 1,
      "name": "a",
      "reason": "did_not_reach_stub",
-     "detail": "zunft_stub"
+     "detail": "zhiyi_stub"
     }
    ]
   },
@@ -284,7 +284,7 @@
       }
      ]
     },
-    "ZUNFT_STUB"
+    "ZHIYI_STUB"
    ],
    "預期": [
     {
@@ -310,7 +310,7 @@
       }
      ]
     },
-    "ZUNFT_STUB"
+    "ZHIYI_STUB"
    ],
    "預期": [
     {
@@ -337,7 +337,7 @@
       }
      ]
     },
-    "ZUNFT_STUB"
+    "ZHIYI_STUB"
    ],
    "預期": [
     {
@@ -364,7 +364,7 @@
       },
       {
        "名字": "b",
-       "給了": "ZUNFT_STUB"
+       "給了": "ZHIYI_STUB"
       }
      ]
     },
@@ -376,7 +376,7 @@
      "case": 2,
      "name": "b",
      "reason": "did_not_reach_stub",
-     "detail": "ZUNFT_STUB"
+     "detail": "ZHIYI_STUB"
     }
    ]
   }

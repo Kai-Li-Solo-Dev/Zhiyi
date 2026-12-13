@@ -6,13 +6,13 @@ from core import timeline_core as TC
 
 
 def test_single_open_interval_invariant_and_summary():
-    ivs = TC.start_interval([], "2026-12-10T09:00", ["DeepWork", " zunft "], "Design gates")
+    ivs = TC.start_interval([], "2026-12-10T09:00", ["DeepWork", " zhiyi "], "Design gates")
     with pytest.raises(ValueError):
         TC.start_interval(ivs, "2026-12-10T09:30", ["other"], "")
     ivs = TC.stop_interval(ivs, "2026-12-10T10:30")
     ivs = TC.start_interval(ivs, "2026-12-10T11:00", ["deepwork"], "Audit")
     ivs = TC.stop_interval(ivs, "2026-12-10T12:00")
-    assert TC.summarize_by_tag(ivs) == {"deepwork": 150, "zunft": 90}
+    assert TC.summarize_by_tag(ivs) == {"deepwork": 150, "zhiyi": 90}
 
 
 def test_daily_markdown_log_formatting():

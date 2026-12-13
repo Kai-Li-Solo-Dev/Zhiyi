@@ -15,7 +15,7 @@
 - Fresh project initialized; no implementation code yet.
 
 ## 3. Target Structure
-- **Pure Core (`strict`)**: All parsing, validation, state transitions, and formatting live in pure units produced via Zunft `KP1 -> KP4`.
+- **Pure Core (`strict`)**: All parsing, validation, state transitions, and formatting live in pure units produced via Zhiyi `KP1 -> KP4`.
 - **Thin CLI Shell (`shell`)**: Handles `sys.argv`, loads config, calls Pure Core, prints result + `Next:` guidance.
 - **Seam Dry-Run**: `cli.py` reads input -> calls `core_unit.process(raw)` -> receives normalized dict or `ValueError` -> prints `stdout` (exit 0) or `stderr` (exit 1).
 

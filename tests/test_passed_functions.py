@@ -1,7 +1,7 @@
 """已有的函式的檢查。跑法：cd ~/harness/tools/judge1 && ~/harness/.venv/bin/python -m pytest -q test_已有的函式.py"""
 import json
 
-from zunft.pipeline import passed_functions as H   # noqa: E402
+from zhiyi.pipeline import passed_functions as H   # noqa: E402
 
 PROMPT_A = 'task = {\n    "def": \'make_a\',\n    "gets": \'x: int\',\n    "returns": \'an int\',\n    "example": \'1 -> 2\',\n}\n\n# job: write the function in task.\n'
 

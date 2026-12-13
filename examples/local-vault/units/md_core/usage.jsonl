@@ -1,4 +1,4 @@
-{"time": "2026-12-10 05:48:55", "role": "architect", "model": "deepseek/deepseek-chat (zunft.toml)", "prompt_tokens": 4868, "completion_tokens": 1381, "total_tokens": 6249, "cost_usd": 0.002833, "elapsed_s": 67.3, "detail": "calls=2"}
+{"time": "2026-12-10 05:48:55", "role": "architect", "model": "deepseek/deepseek-chat (zhiyi.toml)", "prompt_tokens": 4868, "completion_tokens": 1381, "total_tokens": 6249, "cost_usd": 0.002833, "elapsed_s": 67.3, "detail": "calls=2"}
 {"time": "2026-12-10 05:49:35", "role": "auditor", "model": "deepseek/deepseek-chat", "prompt_tokens": 3425, "completion_tokens": 222, "total_tokens": 3647, "cost_usd": 0.001169, "elapsed_s": 10.37, "detail": "PASS"}
 {"time": "2026-12-10 05:49:57", "role": "builder", "model": "deepseek/deepseek-v4.1-flash-1017", "prompt_tokens": 450, "completion_tokens": 109, "total_tokens": 559, "cost_usd": 0.0002, "elapsed_s": 1.46, "detail": "escape_html"}
 {"time": "2026-12-10 05:50:13", "role": "builder", "model": "deepseek/deepseek-v4.1-flash-1017", "prompt_tokens": 777, "completion_tokens": 4096, "total_tokens": 4873, "cost_usd": 0.0047, "elapsed_s": 15.91, "detail": "render_inline"}

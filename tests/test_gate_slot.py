@@ -1,4 +1,4 @@
-"""Tests for [models.gate] command/API dispatch and structure_map rule loading in zunft gate diff."""
+"""Tests for [models.gate] command/API dispatch and structure_map rule loading in zhiyi gate diff."""
 from __future__ import annotations
 
 import json
@@ -6,7 +6,7 @@ import os
 import subprocess
 from pathlib import Path
 
-from zunft.scout import gate
+from zhiyi.scout import gate
 
 
 def _git(repo: Path, *args: str) -> None:
@@ -33,13 +33,13 @@ def test_gate_diff_dispatches_to_command_slot_with_structure_map(tmp_path: Path,
     # Modify app.py so git diff HEAD is non-empty
     (repo / "app.py").write_text("x = 2\n", encoding="utf-8")
 
-    cfg = tmp_path / "zunft.toml"
+    cfg = tmp_path / "zhiyi.toml"
     cfg.write_text(
-        '[zunft]\nlang = "en"\nmode = "cloud"\n\n'
+        '[zhiyi]\nlang = "en"\nmode = "cloud"\n\n'
         '[models.gate]\nmode = "command"\ncommand = ["claude", "-p", "--tools", "", "--setting-sources", "project"]\n',
         encoding="utf-8",
     )
-    monkeypatch.setenv("ZUNFT_CONFIG", str(cfg))
+    monkeypatch.setenv("ZHIYI_CONFIG", str(cfg))
 
     captured: dict[str, str] = {}
 
@@ -71,14 +71,14 @@ def test_gate_diff_includes_guard_layers(tmp_path: Path, monkeypatch):
     _git(repo, "commit", "-m", "init")
     (repo / "app.py").write_text("x = 2\n", encoding="utf-8")
 
-    cfg = tmp_path / "zunft.toml"
+    cfg = tmp_path / "zhiyi.toml"
     cfg.write_text(
-        '[zunft]\nlang = "en"\nmode = "cloud"\n\n'
+        '[zhiyi]\nlang = "en"\nmode = "cloud"\n\n'
         '[models.gate]\nmode = "command"\ncommand = ["claude", "-p", "--tools", "", "--setting-sources", "project"]\n\n'
         '[guard]\nshell = ["app.py"]\nstrict = ["core/*.py"]\n',
         encoding="utf-8",
     )
-    monkeypatch.setenv("ZUNFT_CONFIG", str(cfg))
+    monkeypatch.setenv("ZHIYI_CONFIG", str(cfg))
 
     captured: dict[str, str] = {}
 
@@ -96,7 +96,7 @@ def test_gate_diff_includes_guard_layers(tmp_path: Path, monkeypatch):
 
 
 def test_gate_map_dispatches_and_aggregates_block_flag_pass(tmp_path: Path, monkeypatch):
-    from zunft.cli import server
+    from zhiyi.cli import server
 
     repo = tmp_path / "map_app"
     repo.mkdir()
@@ -104,13 +104,13 @@ def test_gate_map_dispatches_and_aggregates_block_flag_pass(tmp_path: Path, monk
     smap.write_text("# map_app\n## 1. Reference Structure\nref\n## 4. Units\n1. core (lang: python | deps: none): pure\n", encoding="utf-8")
     (repo / "acceptance.json").write_text('{"case": "demo"}\n', encoding="utf-8")
 
-    cfg = tmp_path / "zunft.toml"
+    cfg = tmp_path / "zhiyi.toml"
     cfg.write_text(
-        '[zunft]\nlang = "en"\nmode = "cloud"\n\n'
+        '[zhiyi]\nlang = "en"\nmode = "cloud"\n\n'
         '[models.gate]\nmode = "command"\ncommand = ["claude", "-p", "--tools", "", "--setting-sources", "project"]\n',
         encoding="utf-8",
     )
-    monkeypatch.setenv("ZUNFT_CONFIG", str(cfg))
+    monkeypatch.setenv("ZHIYI_CONFIG", str(cfg))
     monkeypatch.setattr(gate.command_backend, "validate_command_slot", lambda slot, label="gate": None)
     monkeypatch.setattr(gate, "_ensure_server", lambda: (_ for _ in ()).throw(AssertionError("should not touch local GPU")))
 
@@ -176,13 +176,13 @@ def test_gate_map_truncated_returns_unsure_when_no_block(tmp_path: Path, monkeyp
     smap = repo / "structure_map.md"
     smap.write_text("# huge\n" + ("x" * (gate.MAX_INPUT_BYTES + 100)), encoding="utf-8")
 
-    cfg = tmp_path / "zunft.toml"
+    cfg = tmp_path / "zhiyi.toml"
     cfg.write_text(
-        '[zunft]\nlang = "en"\nmode = "cloud"\n\n'
+        '[zhiyi]\nlang = "en"\nmode = "cloud"\n\n'
         '[models.gate]\nmode = "command"\ncommand = ["claude", "-p", "--tools", "", "--setting-sources", "project"]\n',
         encoding="utf-8",
     )
-    monkeypatch.setenv("ZUNFT_CONFIG", str(cfg))
+    monkeypatch.setenv("ZHIYI_CONFIG", str(cfg))
     monkeypatch.setattr(gate.command_backend, "validate_command_slot", lambda slot, label="gate": None)
     monkeypatch.setattr(
         gate.command_backend,
@@ -204,13 +204,13 @@ def test_gate_diff_includes_untracked_new_files(tmp_path: Path, monkeypatch):
     # Add an untracked new file without git add
     (repo / "brand_new.py").write_text("SECRET = 'abc'\n", encoding="utf-8")
 
-    cfg = tmp_path / "zunft.toml"
+    cfg = tmp_path / "zhiyi.toml"
     cfg.write_text(
-        '[zunft]\nlang = "en"\nmode = "cloud"\n\n'
+        '[zhiyi]\nlang = "en"\nmode = "cloud"\n\n'
         '[models.gate]\nmode = "command"\ncommand = ["claude", "-p", "--tools", "", "--setting-sources", "project"]\n',
         encoding="utf-8",
     )
-    monkeypatch.setenv("ZUNFT_CONFIG", str(cfg))
+    monkeypatch.setenv("ZHIYI_CONFIG", str(cfg))
     captured: dict[str, str] = {}
 
     def _fake_cmd(slot, sys_p, usr_p, label="gate"):
@@ -227,7 +227,7 @@ def test_gate_diff_includes_untracked_new_files(tmp_path: Path, monkeypatch):
 
 
 def test_gate_core_three_way_verdicts_and_padding():
-    from zunft.scout import gate_core
+    from zhiyi.scout import gate_core
 
     # Map: padded BLOCK still blocks; NOTE/FLAG never blocks
     assert gate_core.format_map_verdict([{"severity": " BLOCK ", "rule_id": "B1", "evidence": "bad"}], False)["verdict"] == "BLOCK"

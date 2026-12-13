@@ -7,7 +7,7 @@
     1
    ],
    "參數": [],
-   "預期": "type __ZunftKeys<T> = T extends unknown ? (T extends readonly unknown[] ? never : T extends object ? keyof T : never) : never;\ntype __ZunftAt<T, K extends PropertyKey> = T extends unknown ? (K extends keyof T ? T[K] : never) : never;\ndeclare function __zunft_prop<T, K extends __ZunftKeys<NonNullable<T>>>(v: T, k: K): __ZunftAt<NonNullable<T>, K>;\ntype __ZunftArr<T> = Extract<NonNullable<T>, readonly unknown[]>;\ntype __ZunftElem<T, N extends number> = T extends readonly unknown[] ? T[N] : never;\ndeclare function __zunft_idx<T, N extends number>(v: [__ZunftArr<T>] extends [never] ? never : T, n: N): __ZunftElem<__ZunftArr<T>, N>;"
+   "預期": "type __ZhiyiKeys<T> = T extends unknown ? (T extends readonly unknown[] ? never : T extends object ? keyof T : never) : never;\ntype __ZhiyiAt<T, K extends PropertyKey> = T extends unknown ? (K extends keyof T ? T[K] : never) : never;\ndeclare function __zhiyi_prop<T, K extends __ZhiyiKeys<NonNullable<T>>>(v: T, k: K): __ZhiyiAt<NonNullable<T>, K>;\ntype __ZhiyiArr<T> = Extract<NonNullable<T>, readonly unknown[]>;\ntype __ZhiyiElem<T, N extends number> = T extends readonly unknown[] ? T[N] : never;\ndeclare function __zhiyi_idx<T, N extends number>(v: [__ZhiyiArr<T>] extends [never] ? never : T, n: N): __ZhiyiElem<__ZhiyiArr<T>, N>;"
   },
   {
    "名字": "六行順序與精確字串固定",
@@ -15,7 +15,7 @@
     1
    ],
    "參數": [],
-   "預期": "type __ZunftKeys<T> = T extends unknown ? (T extends readonly unknown[] ? never : T extends object ? keyof T : never) : never;\ntype __ZunftAt<T, K extends PropertyKey> = T extends unknown ? (K extends keyof T ? T[K] : never) : never;\ndeclare function __zunft_prop<T, K extends __ZunftKeys<NonNullable<T>>>(v: T, k: K): __ZunftAt<NonNullable<T>, K>;\ntype __ZunftArr<T> = Extract<NonNullable<T>, readonly unknown[]>;\ntype __ZunftElem<T, N extends number> = T extends readonly unknown[] ? T[N] : never;\ndeclare function __zunft_idx<T, N extends number>(v: [__ZunftArr<T>] extends [never] ? never : T, n: N): __ZunftElem<__ZunftArr<T>, N>;"
+   "預期": "type __ZhiyiKeys<T> = T extends unknown ? (T extends readonly unknown[] ? never : T extends object ? keyof T : never) : never;\ntype __ZhiyiAt<T, K extends PropertyKey> = T extends unknown ? (K extends keyof T ? T[K] : never) : never;\ndeclare function __zhiyi_prop<T, K extends __ZhiyiKeys<NonNullable<T>>>(v: T, k: K): __ZhiyiAt<NonNullable<T>, K>;\ntype __ZhiyiArr<T> = Extract<NonNullable<T>, readonly unknown[]>;\ntype __ZhiyiElem<T, N extends number> = T extends readonly unknown[] ? T[N] : never;\ndeclare function __zhiyi_idx<T, N extends number>(v: [__ZhiyiArr<T>] extends [never] ? never : T, n: N): __ZhiyiElem<__ZhiyiArr<T>, N>;"
   }
  ]
 }

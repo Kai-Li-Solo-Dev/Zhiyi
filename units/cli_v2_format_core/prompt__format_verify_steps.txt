@@ -1,0 +1,22 @@
+task = {
+    "def": 'def _format_verify_steps(step_results)',
+    "gets": '`step_results: list[dict]`（每項 `{"label": str, "ok": bool, "brief": str}`）',
+    "returns": '`dict`，鍵為 `lines`（list[str]）與 `errors`（list[dict]）；每個 error dict 的鍵為 `code`（str）與 `message`（str）',
+    "example": '`_format_verify_steps([{"label": "scope check", "ok": True, "brief": "ok"}, {"label": "check-repo", "ok": False, "brief": "dirty"}])` -> `{"lines": ["  ✓ [zero-LLM] scope check    -> ok", "  ✗ [zero-LLM] check-repo     -> dirty"], "errors": [{"code": "STEP_CHECK_REPO", "message": "dirty"}]}`；`_format_verify_steps([])` -> `{"lines": [], "errors": []}`。',
+    "called_by": 'build_verify_result',
+}
+
+must_do = [
+    {"what": '初始化 `lines = []`、`errors = []`'},
+    {"what": '用 `for step in step_results` 逐項處理：令 `label = step.get("label", "")`、`ok = bool(step.get("ok"))`、`brief = step.get("brief", "")`'},
+    {"what": '令 `mark = "✓" if ok else "✗"`'},
+    {"what": '`lines.append(f"  {mark} [zero-LLM] {label:<14} -> {brief}")`'},
+    {"what": '若 `not ok` 則 `errors.append({"code": "STEP_" + label.upper().replace(" ", "_").replace("-", "_"), "message": brief})`'},
+    {"what": '回傳 `{"lines": lines, "errors": errors}`。'},
+]
+
+terms = {
+    "scope": 'Imports from import.txt are already in scope | Exact import.txt lines: import json. Write ONLY the function definition; do NOT run code at top level; NO docstrings, NO extra comments, and do NOT invent filters/conditions not in must_do.',
+}
+
+# job: write the Python function in task. Do each item in must_do.

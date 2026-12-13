@@ -1,0 +1,125 @@
+{
+ "函式": "build_setup_result",
+ "題": [
+  {
+   "名字": "all_ok_gate_on_doctor_ok",
+   "reqs": [
+    4
+   ],
+   "參數": [
+    "balanced",
+    "zhiyi.toml",
+    [
+     "architect",
+     "auditor",
+     "builder"
+    ],
+    true,
+    true
+   ],
+   "預期": {
+    "command": "setup",
+    "target": "balanced",
+    "passed": true,
+    "exit_code": 0,
+    "llm": "zero-LLM",
+    "headline": "Wrote 3 role slot(s) into zhiyi.toml",
+    "lines": [
+     "  Config file : zhiyi.toml",
+     "  Core roles  : architect, auditor, builder -> balanced",
+     "  Overall gate: enabled (balanced)",
+     "  Doctor check: PASS"
+    ],
+    "next": "zhiyi status ."
+   }
+  },
+  {
+   "名字": "gate_off_doctor_fail",
+   "reqs": [
+    4
+   ],
+   "參數": [
+    "p",
+    "c.toml",
+    [
+     "architect"
+    ],
+    false,
+    false
+   ],
+   "預期": {
+    "command": "setup",
+    "target": "p",
+    "passed": true,
+    "exit_code": 0,
+    "llm": "zero-LLM",
+    "headline": "Wrote 1 role slot(s) into zhiyi.toml",
+    "lines": [
+     "  Config file : c.toml",
+     "  Core roles  : architect, auditor, builder -> p",
+     "  Overall gate: skipped",
+     "  Doctor check: WARN/FAIL (run `zhiyi doctor`)"
+    ],
+    "next": "zhiyi doctor"
+   }
+  },
+  {
+   "名字": "empty_roles_gate_on_doctor_ok",
+   "reqs": [
+    4
+   ],
+   "參數": [
+    "minimal",
+    "z.toml",
+    [],
+    true,
+    true
+   ],
+   "預期": {
+    "command": "setup",
+    "target": "minimal",
+    "passed": true,
+    "exit_code": 0,
+    "llm": "zero-LLM",
+    "headline": "Wrote 0 role slot(s) into zhiyi.toml",
+    "lines": [
+     "  Config file : z.toml",
+     "  Core roles  : architect, auditor, builder -> minimal",
+     "  Overall gate: enabled (minimal)",
+     "  Doctor check: PASS"
+    ],
+    "next": "zhiyi status ."
+   }
+  },
+  {
+   "名字": "gate_off_doctor_ok",
+   "reqs": [
+    4
+   ],
+   "參數": [
+    "p",
+    "c.toml",
+    [
+     "architect"
+    ],
+    false,
+    true
+   ],
+   "預期": {
+    "command": "setup",
+    "target": "p",
+    "passed": true,
+    "exit_code": 0,
+    "llm": "zero-LLM",
+    "headline": "Wrote 1 role slot(s) into zhiyi.toml",
+    "lines": [
+     "  Config file : c.toml",
+     "  Core roles  : architect, auditor, builder -> p",
+     "  Overall gate: skipped",
+     "  Doctor check: PASS"
+    ],
+    "next": "zhiyi status ."
+   }
+  }
+ ]
+}

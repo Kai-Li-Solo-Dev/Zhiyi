@@ -1,0 +1,22 @@
+task = {
+    "def": 'def build_verify_result(repo_name, target_arg, step_results, no_llm)',
+    "gets": '`repo_name: str`、`target_arg: str`、`step_results: list[dict]`、`no_llm: bool`',
+    "returns": '`dict`（verify 的 `CommandResult`）；其中 `errors` 為 list[dict]，每個 error dict 的鍵為 `code`（str）與 `message`（str）',
+    "example": '`build_verify_result("repo", ".", [{"label": "scope check", "ok": True, "brief": "ok"}], True)` -> `{"command": "verify", "target": "repo", "passed": True, "exit_code": 0, "owner": "", "llm": "zero-LLM", "headline": "All zero-LLM checks passed", "lines": ["  ✓ [zero-LLM] scope check    -> ok"], "errors": [], "blind_spots": ["semantic cross-file diff review skipped (--no-llm)"], "next": "zhiyi gate diff ."}`；`build_verify_result("repo", "src", [{"label": "check-repo", "ok": False, "brief": "dirty"}], False)` -> passed False、exit_code 1、owner `"MAINTAINER"`、llm `"mixed"`、headline `"Blocked by deterministic pre-PR check(s)"`、blind_spots `[]`、next `"zhiyi check-repo src"`、errors `[{"code": "STEP_CHECK_REPO", "message": "dirty"}]`。',
+    "called_by": 'build_setup_result',
+}
+
+must_do = [
+    {"what": '呼叫 `_format_verify_steps(step_results)` 取得 `fmt`，令 `lines = fmt["lines"]`、`errors = fmt["errors"]`'},
+    {"what": '令 `all_ok = len(errors) == 0`'},
+    {"what": '用單一 `if all_ok:` / `else:` 一次解包四個值：`all_ok` 為 True 時 `exit_code, owner, headline, next_cmd = 0, "", "All zero-LLM checks passed", f"zhiyi gate diff {target_arg}"`，否則 `exit_code, owner, headline, next_cmd = 1, "MAINTAINER", "Blocked by deterministic pre-PR check(s)", f"zhiyi check-repo {target_arg}"`'},
+    {"what": '再用單一 `if no_llm:` / `else:` 一次解包兩個值：`no_llm` 為 True 時 `llm, blind_spots = "zero-LLM", ["semantic cross-file diff review skipped (--no-llm)"]`，否則 `llm, blind_spots = "mixed", []`'},
+    {"what": '回傳 `{"command": "verify", "target": repo_name, "passed": all_ok, "exit_code": exit_code, "owner": owner, "llm": llm, "headline": headline, "lines": lines, "errors": errors, "blind_spots": blind_spots, "next": next_cmd}`。'},
+]
+
+terms = {
+    "scope": 'Imports from import.txt are already in scope | Exact import.txt lines: import json. Write ONLY the function definition; do NOT run code at top level; NO docstrings, NO extra comments, and do NOT invent filters/conditions not in must_do.',
+    "upstream": 'def _format_verify_steps(step_results)',
+}
+
+# job: write the Python function in task. Do each item in must_do.

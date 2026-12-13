@@ -1,0 +1,63 @@
+{
+ "函式": "format_dry_run_plan",
+ "題": [
+  {
+   "名字": "text_mode_with_lines",
+   "reqs": [
+    5
+   ],
+   "參數": [
+    "run",
+    "u1",
+    [
+     "  step a"
+    ],
+    "zhiyi run u1",
+    false
+   ],
+   "預期": "[PLAN] run u1 [dry-run]\n  step a\nNext: zhiyi run u1"
+  },
+  {
+   "名字": "json_mode_empty_next",
+   "reqs": [
+    5
+   ],
+   "參數": [
+    "run",
+    "u1",
+    [],
+    "",
+    true
+   ],
+   "預期": "{\n  \"command\": \"run\",\n  \"target\": \"u1\",\n  \"passed\": true,\n  \"exit_code\": 0,\n  \"owner\": null,\n  \"llm\": \"zero-LLM\",\n  \"headline\": \"DRY-RUN plan (no actions executed)\",\n  \"errors\": [],\n  \"blind_spots\": [\n    \"dry-run: no actions executed\"\n  ],\n  \"report_path\": null,\n  \"next\": null\n}"
+  },
+  {
+   "名字": "json_mode_with_next",
+   "reqs": [
+    5
+   ],
+   "參數": [
+    "run",
+    "u1",
+    [],
+    "zhiyi run u1",
+    true
+   ],
+   "預期": "{\n  \"command\": \"run\",\n  \"target\": \"u1\",\n  \"passed\": true,\n  \"exit_code\": 0,\n  \"owner\": null,\n  \"llm\": \"zero-LLM\",\n  \"headline\": \"DRY-RUN plan (no actions executed)\",\n  \"errors\": [],\n  \"blind_spots\": [\n    \"dry-run: no actions executed\"\n  ],\n  \"report_path\": null,\n  \"next\": \"zhiyi run u1\"\n}"
+  },
+  {
+   "名字": "text_mode_empty_lines_and_next",
+   "reqs": [
+    5
+   ],
+   "參數": [
+    "run",
+    "u1",
+    [],
+    "",
+    false
+   ],
+   "預期": "[PLAN] run u1 [dry-run]\nNext: "
+  }
+ ]
+}

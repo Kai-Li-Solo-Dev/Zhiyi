@@ -44,7 +44,7 @@ EN_HELP = {
     "init-product": "Scaffold a new product repo (structure map, acceptance, AGENTS.md, guard hook)",
     "init-unit": "Scaffold a new unit folder ready to pass KP1 check-prep",
     "board": "Start local cross-platform Zhiyi Board web UI (--lan for phone/Tailscale)",
-    "status": "Emit 3-layer multi-product status JSON (Products -> Units -> Stages)",
+    "status": "Show concise repo/unit status summary with drift signals (`--json` for full 3-layer payload)",
     "check-prep": "KP1: Validate product structure map, unit spec, dependencies, and mode",
     "architect": "Run Architect slot to generate design.md and cases (supports `--only fn1,fn2` partial update)",
     "check-design": "KP2: Validate design.md, function cards, and test cases",
@@ -76,11 +76,22 @@ ZH_V2_HELP = {
     "verify": "執行送 PR 前零 LLM 靜態總檢（scope / check-repo / audit-product；`--dry-run` 僅印計畫）",
 }
 
+CMD_LLM = {
+    "setup": "zero-LLM", "status": "zero-LLM", "board": "zero-LLM", "cost": "zero-LLM",
+    "run": "mixed", "init-product": "zero-LLM", "init-unit": "zero-LLM",
+    "scope": "zero-LLM", "gate": "LLM", "verify": "mixed",
+    "doctor": "zero-LLM", "models": "zero-LLM", "rules": "zero-LLM",
+    "check-prep": "zero-LLM", "architect": "LLM", "check-design": "zero-LLM",
+    "audit": "LLM", "build-unit": "LLM", "build": "zero-LLM",
+}
+
+GEAR_CMDS = ["check-prep", "architect", "check-design", "audit", "build-unit", "build"]
+
 GROUPS = [
-    ("Recommended Entry Points (v2)", "常用高階入口（v2）", ["setup", "run", "verify"]),
-    ("Setup & Overview", "初始化與檢視", ["doctor", "models", "lang", "rules", "scope", "init-product", "init-unit", "board", "status"]),
-    ("Core Pipeline (KP1 -> KP4)", "核心開發管線（KP1 -> KP4）", ["check-prep", "architect", "check-design", "audit", "build-unit", "build", "audit-product"]),
-    ("Scout, Gate & Reports", "探路、門禁與報告", ["scout", "compress", "gate", "check-repo", "product-status", "product-review", "py", "cost", "report"]),
+    ("Daily (Start & Status)", "日常（上手與現況）", ["setup", "status", "board", "cost"]),
+    ("Pipeline", "核心管線", ["run", "init-product", "init-unit"]),
+    ("Guardrails & Review", "護欄與送審", ["scope", "gate", "verify"]),
+    ("Setup & Config", "設定與診斷", ["doctor", "models", "rules"]),
 ]
 
 LOW_LEVEL = ["compare", "compare-save", "design", "precheck", "scaffold-prompts", "send", "try"]
@@ -134,51 +145,61 @@ def _format_cmd_help(tool: dict, lang: str) -> str:
     return f"用法：{prog} {tool['name']}" + (f" {usage}" if usage else "") + f"\n\n{desc}"
 
 
-def listing(show_all: bool = False) -> str:
+def _format_cmd_row(name: str, tmap: dict[str, dict], lang: str) -> str | None:
+    tool = tmap.get(name)
+    if not tool and name not in ZH_V2_HELP:
+        return None
+    zh_desc = tool["一句"] if tool else ZH_V2_HELP[name]
+    desc = EN_HELP.get(name, zh_desc) if lang == "en" else zh_desc
+    tag = CMD_LLM.get(name, "zero-LLM")
+    return f"  {name:<14} [{tag:<8}]  {desc}"
+
+
+def listing(show_all: bool = False, show_gears: bool = False) -> str:
     prog = _prog()
     lang = _lang()
     tmap = _tool_map()
     if lang == "en":
         lines = [
             f"{prog} {VERSION} — A disciplined, fail-closed AI engineering harness",
-            f"Usage: {prog} <command> [args...]   (lang=en | switch: `{prog} lang zh-TW`)",
+            f"Usage: {prog} <command> [args...]   (lang=en | `--json` for machine contract; exit 0=pass 1=block 2=usage/env 3=internal)",
         ]
     else:
         lines = [
             f"{prog} {VERSION} — 紀律化、關鍵點把關的 AI 工程產線",
-            f"用法：{prog} <指令> [參數…]   （語系：zh-TW｜切換：`{prog} lang en`）",
+            f"用法：{prog} <指令> [參數…]   （語系：zh-TW｜加 `--json` 輸出機器合約；exit 0/1/2/3）",
         ]
 
-    shown = set()
-    for title_en, title_zh, names in GROUPS:
+    shown: set[str] = set()
+    active_groups = list(GROUPS)
+    if show_gears or show_all:
+        active_groups.append(("Single Gears (KP1 -> KP4)", "單獨齒輪（KP1 -> KP4）", GEAR_CMDS))
+    for title_en, title_zh, names in active_groups:
         lines.append("")
         lines.append(f"{title_en}:" if lang == "en" else f"{title_zh}：")
         for name in names:
-            tool = tmap.get(name)
-            if not tool and name not in ZH_V2_HELP:
-                continue
-            shown.add(name)
-            zh_desc = tool["一句"] if tool else ZH_V2_HELP[name]
-            desc = EN_HELP.get(name, zh_desc) if lang == "en" else zh_desc
-            lines.append(f"  {name:<16} {desc}")
+            row = _format_cmd_row(name, tmap, lang)
+            if row:
+                shown.add(name)
+                lines.append(row)
 
     remaining = [t["name"] for t in server.TOOLS if t["name"] not in shown]
-    if remaining:
+    if show_all and remaining:
         lines.append("")
-        if show_all:
-            lines.append("Advanced / Low-level:" if lang == "en" else "進階底層指令：")
-            for name in remaining:
-                tool = tmap[name]
-                desc = EN_HELP.get(name, tool["一句"]) if lang == "en" else tool["一句"]
-                lines.append(f"  {name:<16} {desc}")
+        lines.append("Advanced / Legacy:" if lang == "en" else "進階與舊版指令：")
+        for name in remaining:
+            row = _format_cmd_row(name, tmap, lang)
+            if row:
+                lines.append(row)
+    else:
+        gears_str = ", ".join(GEAR_CMDS)
+        lines.append("")
+        if lang == "en":
+            lines.append(f"Single gears (`{prog} --gears`): {gears_str}")
+            lines.append(f"Run `{prog} --all` for all commands  |  `{prog} help <command>` for usage.")
         else:
-            joined = ", ".join(remaining)
-            if lang == "en":
-                lines.append(f"Run `{prog} --all` to list {len(remaining)} low-level commands ({joined}).")
-                lines.append(f"Run `{prog} help <command>` for command usage.")
-            else:
-                lines.append(f"執行 `{prog} --all` 展開 {len(remaining)} 個進階底層指令（{joined}）。")
-                lines.append(f"執行 `{prog} help <指令>` 查看單一指令用法。")
+            lines.append(f"單獨齒輪（`{prog} --gears`）：{gears_str}")
+            lines.append(f"執行 `{prog} --all` 展開全部指令｜`{prog} help <指令>` 查看用法。")
     return "\n".join(lines)
 
 
@@ -233,13 +254,13 @@ def _emit_gate_result(wanted: str, target: str, ok: bool, msg: str) -> None:
 
 
 def _invoke_tool(wanted: str, tool: dict, given: list[str], lang: str) -> None:
-    as_json = wanted in commands_v2.GATE_COMMANDS and "--json" in given
-    clean = [g for g in given if g != "--json"] if as_json else given
-    if wanted == "status" and "--summary" in clean:
-        rest = [g for g in clean if g != "--summary"]
-        text, code = commands_v2.run_status_summary(rest[0] if rest else "", "--json" in given)
+    if wanted == "status" and "--json" not in given:
+        rest = [g for g in given if g != "--summary"]
+        text, code = commands_v2.run_status_summary(rest[0] if rest else "", False)
         print(text)
         sys.exit(code)
+    as_json = wanted in commands_v2.GATE_COMMANDS and "--json" in given
+    clean = [g for g in given if g not in ("--json", "--summary")] if (as_json or wanted == "status") else given
     clean = _pack_legacy_args(wanted, clean)
     if len(clean) != len(tool["參數"]):
         print(_arg_count_error(tool, len(clean), lang), file=sys.stderr)
@@ -265,11 +286,8 @@ def main() -> None:
     lang = _lang()
     tmap = _tool_map()
 
-    if not args or args[0] in ("-h", "--help"):
-        print(listing(show_all="--all" in args))
-        return
-    if args[0] == "--all":
-        print(listing(show_all=True))
+    if not args or args[0] in ("-h", "--help", "--all", "--gears"):
+        print(listing(show_all="--all" in args, show_gears="--gears" in args))
         return
     if args[0] in ("-V", "--version"):
         print(f"{_prog()} {VERSION}")

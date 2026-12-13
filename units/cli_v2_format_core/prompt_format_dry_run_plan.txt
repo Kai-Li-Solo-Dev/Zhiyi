@@ -1,0 +1,18 @@
+task = {
+    "def": 'def format_dry_run_plan(command, target, lines, next_cmd, as_json)',
+    "gets": '`command: str`、`target: str`、`lines: list[str]`、`next_cmd: str`、`as_json: bool`',
+    "returns": '`str`（`[PLAN]` 文字或 JSON 字串）',
+    "example": r'`format_dry_run_plan("run", "u1", ["  step a"], "zhiyi run u1", False)` -> `"[PLAN] run u1 [dry-run]\n  step a\nNext: zhiyi run u1"`；`format_dry_run_plan("run", "u1", [], "", True)` -> 以 `json.loads` 解析後 `next` 為 `None`、`headline` 為 `"DRY-RUN plan (no actions executed)"`、`blind_spots` 為 `["dry-run: no actions executed"]`、`owner` 為 `None`、`report_path` 為 `None`。',
+    "called_by": 'caller',
+}
+
+must_do = [
+    {"what": '若 `as_json` 為 True，回傳 `json.dumps({"command": command, "target": target, "passed": True, "exit_code": 0, "owner": None, "llm": "zero-LLM", "headline": "DRY-RUN plan (no actions executed)", "errors": [], "blind_spots": ["dry-run: no actions executed"], "report_path": None, "next": next_cmd or None}, indent=2, ensure_ascii=False)`'},
+    {"what": r'否則回傳 `"\n".join([f"[PLAN] {command} {target} [dry-run]", *lines, f"Next: {next_cmd}"])`。'},
+]
+
+terms = {
+    "scope": 'Imports from import.txt are already in scope | Exact import.txt lines: import json. Write ONLY the function definition; do NOT run code at top level; NO docstrings, NO extra comments, and do NOT invent filters/conditions not in must_do.',
+}
+
+# job: write the Python function in task. Do each item in must_do.

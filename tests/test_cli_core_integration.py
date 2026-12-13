@@ -81,16 +81,56 @@ def test_status_io_reconciles_manifest_and_is_read_only(tmp_path):
     assert not (udir / "報告.txt").exists()
 
 
-def test_cli_v2_commands_and_exit_codes():
-    r_setup = _run_zhiyi("setup", "--preset", "gemini-cli", "--gate", "on", "--json")
+def test_cli_v2_commands_and_exit_codes(tmp_path):
+    # Need 1: real `zhiyi setup` writes zhiyi.toml with core roles + gate + lang
+    cfg_file = tmp_path / "cfg" / "zhiyi.toml"
+    r_setup = _run_zhiyi("setup", "--preset", "claude-cli", "--gate", "on", "--lang", "en", "--config", str(cfg_file), "--json")
     assert r_setup.returncode == 0
     d_setup = json.loads(r_setup.stdout)
     assert d_setup["command"] == "setup" and d_setup["passed"] is True
+    assert cfg_file.is_file()
+    cfg_text = cfg_file.read_text(encoding="utf-8")
+    for role in ("architect", "auditor", "builder", "gate"):
+        assert f"[models.{role}]" in cfg_text
+    assert 'lang = "en"' in cfg_text
 
+    # Need 1 dry-run: prints [PLAN] and does NOT write file
+    dry_cfg = tmp_path / "dry" / "zhiyi.toml"
+    r_setup_dry = _run_zhiyi("setup", "--preset", "claude-cli", "--config", str(dry_cfg), "--dry-run")
+    assert r_setup_dry.returncode == 0 and r_setup_dry.stdout.startswith("[PLAN] setup")
+    assert not dry_cfg.exists()
+
+    # Need 2: real `zhiyi run` executes failing check-prep and stops fail-closed (exit 1)
+    bad_prod = tmp_path / "bad_prod"
+    bad_unit = bad_prod / "units" / "broken_u"
+    bad_unit.mkdir(parents=True)
+    r_run_block = _run_zhiyi("run", str(bad_unit), "--stop-after", "check-prep")
+    assert r_run_block.returncode == 1
+    assert "[BLOCK] run units/broken_u" in r_run_block.stdout
+    assert "owner: MAINTAINER" in r_run_block.stdout
+
+    # Need 2: missing arg -> exit 2
     r_run_missing = _run_zhiyi("run", "--json")
     assert r_run_missing.returncode == 2
     d_err = json.loads(r_run_missing.stdout)
     assert d_err["exit_code"] == 2 and d_err["owner"] == "ENV"
+
+    # Need 3: human-default `zhiyi status` vs `zhiyi status --json`
+    r_st_human = _run_zhiyi("status", str(REPO_ROOT))
+    assert r_st_human.returncode == 0
+    assert r_st_human.stdout.startswith("[PASS] status")
+    r_st_json = _run_zhiyi("status", str(REPO_ROOT), "--json")
+    assert r_st_json.returncode == 0
+    assert "products" in json.loads(r_st_json.stdout)
+
+    # Need 3: `--help` subtraction (13 main commands, gears hidden under `--gears`)
+    r_help = _run_zhiyi("--help")
+    assert r_help.returncode == 0
+    assert "[zero-LLM]" in r_help.stdout
+    assert "Single gears (`" in r_help.stdout
+    assert "  send " not in r_help.stdout
+    r_gears = _run_zhiyi("--gears")
+    assert r_gears.returncode == 0 and "  check-prep" in r_gears.stdout
 
     r_verify = _run_zhiyi("verify", str(REPO_ROOT), "--no-llm", "--stamp", "--dry-run", "--json")
     assert r_verify.returncode == 0

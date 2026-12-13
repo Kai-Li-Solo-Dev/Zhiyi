@@ -591,12 +591,7 @@ def verify_harness_provenance(kp, repo, folder, map_path, diff_rows, paths):
     verify_thin_shells(repo, declared_units, paths)
 
 
-def review(unit):
-    from zhiyi.pipeline import keypoints as kp
-    from zhiyi.guard import review_diag_core
-    folder = Path(unit).resolve()
-    print(kp.check_prep(folder))
-    map_path = kp.find_structure_map(folder)
+def _load_acceptance_report(map_path):
     en_report = map_path.with_name("acceptance.json")
     zh_report = map_path.with_name("產品驗收.json")
     if en_report.is_file():
@@ -611,6 +606,16 @@ def review(unit):
         report = json.loads(report_path.read_text(encoding="utf-8"))
     except json.JSONDecodeError as exc:
         raise ValueError(f"Where : {report_path}\nWhy   : invalid JSON ({exc})") from exc
+    return report_path, path_note, report
+
+
+def review(unit):
+    from zhiyi.pipeline import keypoints as kp
+    from zhiyi.guard import review_diag_core
+    folder = Path(unit).resolve()
+    print(kp.check_prep(folder))
+    map_path = kp.find_structure_map(folder)
+    report_path, path_note, report = _load_acceptance_report(map_path)
     expected_review = _field(report, "結構驗證", "structure_review") or {}
     tree = git("write-tree").decode().strip()
     parent = head() or empty_tree()

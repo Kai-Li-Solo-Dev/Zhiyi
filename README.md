@@ -75,6 +75,8 @@ zhiyi doctor
 From source: `git clone https://github.com/Kai-Li-Solo-Dev/Zhiyi.git zhiyi && cd zhiyi && pip install -e ".[dev]"`.
 First unit: [`docs/quickstart.md`](docs/quickstart.md). All-cloud presets and per-role models: [`docs/models.md`](docs/models.md).
 
+**Lightweight mode (skip the per-role pipeline):** Not every task needs the full Architect → Auditor → Builder loop. For targeted bug fixes and focused refactors, a strong model can write the change directly; keep Zhiyi's zero-LLM checks as your floor (`verify`, plus `check-prep` / `check-design` if you keep the unit's spec and design files current), then run `zhiyi gate diff` with `[models.gate]` set to a **different model family** to catch blind spots the two models would share. Building a new product from scratch still benefits from full per-role isolation and testing on a real machine before pushing.
+
 ---
 
 ## Is Zhiyi for you?

@@ -11,6 +11,15 @@ requires-python = ">=3.11"
 license = { file = "LICENSE" }
 authors = [{ name = "Kai" }]
 keywords = ["ai", "coding-agent", "harness", "engineering-discipline", "maintainability", "lora"]
+classifiers = [
+    "License :: Other/Proprietary License",
+    "Environment :: Console",
+    "Intended Audience :: Developers",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+]
 dependencies = [
     # Runtime dependency: zhiyi/metrics/complexity.py uses `ruff check --select C901`
     # to enforce cyclomatic complexity limits deterministically at KP2a/KP3/KP4.

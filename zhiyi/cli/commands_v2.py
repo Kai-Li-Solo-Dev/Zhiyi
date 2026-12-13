@@ -10,6 +10,9 @@ import sys
 from pathlib import Path
 from typing import Any
 
+from zhiyi import config as zhiyi_config
+from zhiyi import doctor as zhiyi_doctor
+from zhiyi import models as zhiyi_models
 from zhiyi import status_io
 from zhiyi.cli import cli_contract_core as CC
 from zhiyi.cli import cli_status_core as CS
@@ -17,7 +20,7 @@ from zhiyi.cli import cli_verify_core as CV
 
 GATE_COMMANDS = frozenset({"check-prep", "check-design", "audit", "precheck", "build-unit", "build"})
 VALUE_FLAGS = {
-    "setup": ["--preset", "--gate", "--lang"],
+    "setup": ["--preset", "--gate", "--lang", "--config", "--model", "--url"],
     "run": ["--stop-after"],
 }
 V2_COMMANDS = ("setup", "run", "verify")
@@ -124,24 +127,57 @@ def run_status_summary(target_str: str, as_json: bool) -> tuple[str, int]:
     return CC.render_result(norm, as_json), norm["exit_code"]
 
 
+def _apply_setup_config(preset: str, flags: dict[str, Any], as_json: bool) -> tuple[str, int]:
+    gate_on = flags.get("gate", "on") != "off"
+    cfg_path = Path(flags["config"]).expanduser().resolve() if flags.get("config") else zhiyi_models.target_config_path()
+    try:
+        slot = zhiyi_models.build_slot({"preset": preset, "model": flags.get("model"), "url": flags.get("url")})
+    except ValueError as exc:
+        res = {"command": "setup", "passed": False, "exit_code": 2, "owner": "ENV",
+               "errors": [{"code": "INVALID_PRESET", "message": str(exc)}],
+               "next": "zhiyi models"}
+        return CC.render_result(res, as_json), 2
+
+    roles = list(zhiyi_models.ROLES) + (["gate"] if gate_on else [])
+    if flags.get("dry_run"):
+        lines = [
+            f"  [DRY-RUN] Would write {cfg_path}",
+            f"  Roles: {', '.join(roles)} -> {preset}",
+        ]
+        if as_json:
+            res = {"command": "setup", "passed": True, "exit_code": 0, "llm": "zero-LLM",
+                   "headline": "DRY-RUN setup plan (nothing written)", "lines": lines,
+                   "blind_spots": ["dry-run: zhiyi.toml not modified"], "next": f"zhiyi setup --preset {preset}"}
+            return CC.render_result(res, True), 0
+        return "\n".join([f"[PLAN] setup {preset} [dry-run]", *lines, f"Next: zhiyi setup --preset {preset}"]), 0
+
+    cfg_path.parent.mkdir(parents=True, exist_ok=True)
+    zhiyi_models.write_slots(cfg_path, {r: slot for r in roles})
+    if flags.get("lang"):
+        zhiyi_config.set_lang(str(flags["lang"]), target_path=cfg_path)
+    doc = zhiyi_doctor.run_doctor()
+    doc_summary = "PASS" if doc.get("ok") else "WARN/FAIL (run `zhiyi doctor`)"
+    lines = [
+        f"  Config file : {cfg_path}",
+        f"  Core roles  : architect, auditor, builder -> {preset}",
+        f"  Overall gate: {'enabled (' + preset + ')' if gate_on else 'skipped'}",
+        f"  Doctor check: {doc_summary}",
+    ]
+    next_cmd = "zhiyi status ." if doc.get("ok") else "zhiyi doctor"
+    res = {"command": "setup", "target": preset, "passed": True, "exit_code": 0, "llm": "zero-LLM",
+           "headline": f"Wrote {len(roles)} role slot(s) into {cfg_path.name}",
+           "lines": lines, "next": next_cmd}
+    return CC.render_result(res, as_json), 0
+
+
 def run_setup_command(parsed: dict[str, Any]) -> tuple[str, int]:
     flags = parsed.get("flags", {})
     as_json = bool(flags.get("json"))
-    env = _detect_env()
-    preset = flags.get("preset", "")
+    preset = str(flags.get("preset", ""))
     if preset:
-        gate_on = flags.get("gate", "on") != "off"
-        lines = [
-            "  Config file : ~/.config/zhiyi/zhiyi.toml",
-            f"  Core roles  : architect, auditor, builder -> {preset}",
-            f"  Overall gate: {'enabled (' + preset + ')' if gate_on else 'skipped'}",
-            f"  Language    : {flags.get('lang', 'en')}",
-        ]
-        res = {"command": "setup", "passed": True, "exit_code": 0, "llm": "zero-LLM",
-               "headline": f"Preset `{preset}` selected (use `zhiyi models use {preset}` to apply)",
-               "lines": lines, "next": "zhiyi doctor"}
-        return CC.render_result(res, as_json), 0
-    rec = "hybrid-local" if (env["gpus"] or env["local_ports"]) else "gemini-cli"
+        return _apply_setup_config(preset, flags, as_json)
+    env = _detect_env()
+    rec = "ollama" if (env["gpus"] or env["local_ports"]) else "claude-cli"
     lines = [
         f"  Detected CLIs  : {', '.join(env['cli_tools']) or 'none'}",
         f"  Detected GPUs  : {' | '.join(env['gpus']) or 'none'}",
@@ -151,8 +187,58 @@ def run_setup_command(parsed: dict[str, Any]) -> tuple[str, int]:
         "  Overall Auditor (`gate`): checks whole map (`gate map`) & cross-file diff (`gate diff`) with a cold read-only model.",
     ]
     res = {"command": "setup", "passed": True, "exit_code": 0, "llm": "zero-LLM",
-           "headline": "Setup guide (pass `--preset <name> --gate on|off` for 1-line mode)",
+           "headline": "Setup guide (pass `--preset <name> --gate on|off` to write zhiyi.toml)",
            "lines": lines, "next": f"zhiyi setup --preset {rec} --gate on"}
+    return CC.render_result(res, as_json), 0
+
+
+def _exec_gear_streaming(cmd_name: str, unit_dir: Path) -> tuple[int, str, str]:
+    """Run a single gear subprocess, streaming live progress to stderr."""
+    print(f">>> [zhiyi run] {cmd_name} {unit_dir.name}", file=sys.stderr, flush=True)
+    proc = subprocess.Popen(
+        [sys.executable, "-m", "zhiyi.cli.main", cmd_name, str(unit_dir)],
+        stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True,
+    )
+    captured: list[str] = []
+    assert proc.stdout is not None
+    for line in proc.stdout:
+        sys.stderr.write(line)
+        sys.stderr.flush()
+        captured.append(line.rstrip("\n"))
+    proc.wait()
+    next_line = ""
+    for ln in reversed(captured):
+        if ln.strip().startswith("Next:"):
+            next_line = ln.strip().removeprefix("Next:").strip()
+            break
+    return proc.returncode, "\n".join(captured), next_line
+
+
+def _execute_gear_plan(unit_dir: Path, unit_rel: str, plan: dict[str, Any], as_json: bool) -> tuple[str, int]:
+    lines: list[str] = []
+    for step in plan["steps"]:
+        cmd_name = step["command"]
+        if step["action"] == "skip":
+            lines.append(f"  ✓ {cmd_name:<14} [{step['llm']:<13}] -> skip (already passed)")
+            continue
+        code, output, gear_next = _exec_gear_streaming(cmd_name, unit_dir)
+        human_stop = "[HUMAN_DECISION]" in output
+        if code != 0 or human_stop:
+            brief = CV.summarize_subcmd_output(output, "")
+            owner = "MAINTAINER" if (cmd_name == "check-prep" or human_stop) else "ARCHITECT"
+            lines.append(f"  ✗ {cmd_name:<14} [{step['llm']:<13}] -> BLOCKED")
+            res = {
+                "command": "run", "target": unit_rel, "passed": False, "exit_code": 1,
+                "owner": owner, "llm": step["llm"],
+                "headline": f"Stopped fail-closed at `{cmd_name}`" + (" ([HUMAN_DECISION])" if human_stop else ""),
+                "lines": lines, "errors": [{"code": f"GEAR_{cmd_name.upper().replace('-', '_')}", "message": brief}],
+                "next": gear_next or f"zhiyi status {unit_rel}",
+            }
+            return CC.render_result(res, as_json), 1
+        lines.append(f"  ✓ {cmd_name:<14} [{step['llm']:<13}] -> passed")
+    headline = f"Paused before `{plan['paused_before']}`" if plan["paused_before"] else "All planned gears passed"
+    res = {"command": "run", "target": unit_rel, "passed": True, "exit_code": 0, "llm": "mixed",
+           "headline": headline, "lines": lines, "next": plan["next_cmd"]}
     return CC.render_result(res, as_json), 0
 
 
@@ -176,11 +262,15 @@ def run_gear_plan_command(parsed: dict[str, Any]) -> tuple[str, int]:
     unit_obj = next((u for u in prod.get("units", []) if u["name"] == unit_dir.name), None)
     stages = unit_obj.get("stages", []) if unit_obj else []
     plan = CS.plan_gear_run(unit_rel, stages, str(flags.get("stop_after", "")))
-    lines = [f"    {_stage_glyph(s['status'])} {s['command']:<14} [{s['llm']:<13}] -> {s['action']}" + ("  <-- pause" if s["pause"] else "") for s in plan["steps"]]
-    headline = f"Next gear: `{plan['first_todo']}`" if plan["first_todo"] else ("Paused before `" + plan["paused_before"] + "`" if plan["paused_before"] else "All gears passed")
-    res = {"command": "run", "target": unit_rel, "passed": True, "exit_code": 0, "llm": "mixed",
-           "headline": headline, "lines": lines, "next": plan["next_cmd"]}
-    return CC.render_result(res, as_json), 0
+    if flags.get("dry_run"):
+        lines = [f"    {_stage_glyph(s['status'])} {s['command']:<14} [{s['llm']:<13}] -> {s['action']}" + ("  <-- pause" if s["pause"] else "") for s in plan["steps"]]
+        if as_json:
+            res = {"command": "run", "target": unit_rel, "passed": True, "exit_code": 0, "llm": "mixed",
+                   "headline": "DRY-RUN gear plan (no gears executed)", "lines": lines,
+                   "blind_spots": ["dry-run: no gears executed"], "next": plan["next_cmd"]}
+            return CC.render_result(res, True), 0
+        return "\n".join([f"[PLAN] run {unit_rel} [dry-run]", *lines, f"Next: {plan['next_cmd']}"]), 0
+    return _execute_gear_plan(unit_dir, unit_rel, plan, as_json)
 
 
 def _run_verify_step(label: str, cmd: list[str]) -> tuple[bool, str]:

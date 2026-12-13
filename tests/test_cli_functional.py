@@ -66,9 +66,9 @@ def test_cli_contract_top_level_and_every_subcommand_help(tmp_path):
     h_default = _run_cli(["--help"], env)
     h_all = _run_cli(["--all"], env)
     assert h_default.returncode == 0 and h_all.returncode == 0
-    assert "Setup & Overview:" in h_default.stdout and "Core Pipeline" in h_default.stdout
-    assert "Advanced / Low-level:" not in h_default.stdout
-    assert "Advanced / Low-level:" in h_all.stdout
+    assert "Daily (Start & Status):" in h_default.stdout and "Pipeline:" in h_default.stdout
+    assert "Advanced / Legacy:" not in h_default.stdout
+    assert "Advanced / Legacy:" in h_all.stdout
 
     # every single registered subcommand supports `--help` with exit 0 & zero traceback
     for tool in mcp_server.TOOLS:
@@ -114,13 +114,13 @@ def test_functional_lang_persistence_and_switch(tmp_path):
 
     # 下次不帶 env 直接跑 zhiyi，真的變成中文
     r2 = _run_cli(["--help"], env)
-    assert r2.returncode == 0 and "核心開發管線" in r2.stdout
+    assert r2.returncode == 0 and "核心管線：" in r2.stdout
 
     # 切回英文
     r3 = _run_cli(["lang", "en"], env)
     assert r3.returncode == 0 and "English" in r3.stdout
     r4 = _run_cli(["--help"], env)
-    assert r4.returncode == 0 and "Core Pipeline" in r4.stdout
+    assert r4.returncode == 0 and "Pipeline:" in r4.stdout
 
     # 無效語系 → Fail-Closed
     r5 = _run_cli(["lang", "xx-YY"], env)
@@ -164,8 +164,10 @@ def test_functional_init_prep_doctor_status_and_spaces_in_path(tmp_path):
     r_doc_fail = _run_cli(["doctor", "--json", str(prod)], env_no_key)
     assert r_doc_fail.returncode != 0
 
-    # 6. status：輸出合法 3 層 JSON
-    r_st = _run_cli(["status", str(prod)], env)
+    # 6. status：預設短摘要，加 --json 輸出合法 3 層 JSON
+    r_st_human = _run_cli(["status", str(prod)], env)
+    assert r_st_human.returncode == 0 and "[PASS] status" in r_st_human.stdout
+    r_st = _run_cli(["status", str(prod), "--json"], env)
     assert r_st.returncode == 0, r_st.stderr
     st_data = json.loads(r_st.stdout)
     assert st_data["schema_version"] == "1.1" and st_data["lang"] == "en"
@@ -281,8 +283,8 @@ def test_functional_rules_customize_guard_enforcement_and_factory_reset(tmp_path
     assert d1["strict"] == ["core/*.py"] and d1["sandbox"] == ["scratch/*"]
     assert 'mode = "cloud"' in (prod / "zhiyi.toml").read_text(encoding="utf-8")
 
-    # status 同步呈現 custom
-    st = json.loads(_run_cli(["status", str(prod)], env).stdout)
+    # status --json 同步呈現 custom
+    st = json.loads(_run_cli(["status", str(prod), "--json"], env).stdout)
     assert st["products"][0]["rules_profile"] == "custom"
 
     # 3. Fail-Closed：拒絕 guarded_limit=0 與把 zhiyi.toml 放進 sandbox

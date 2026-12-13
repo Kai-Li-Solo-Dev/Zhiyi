@@ -28,7 +28,7 @@ Claude Code、Cursor、Codex、Antigravity、OpenCode，或任何能執行 CLI �
 | **Zhiyienv**（`v0.3.1`） | 零 LLM、失敗即停的環境變數與部署設定檢查工具（Python，Apache-2.0） | 9 單元 · 327 函式 · 約 4.2k 行 · 0 執行期依賴 · 1,584 案例 · 約 $3.83 | [GitHub](https://github.com/Kai-Li-Solo-Dev/Zhiyienv) · [PyPI](https://pypi.org/project/zhiyienv/) |
 | **Zhiyimail**（`v0.1.0`） | 失敗即停的本地 Gmail/IMAP 安全層，供人類與 AI 代理使用（Rust 核心 + Python CLI，Apache-2.0） | 7 單元（2 Rust + 5 Python）· 122 函式 · 約 2.2k 行 · 0 核心依賴 · 26/26 E2E · 約 $2–3 | [GitHub](https://github.com/Kai-Li-Solo-Dev/Zhiyimail) |
 
-- **一週內做出三個工具，AI 總支出約 $35–36**（產線 API 約 $9 + Maintainer 訂閱額度分攤約 $27，不含人類時間）。修掉 Zhiyienv 4 個漏報只淨增約 39 行、0 新依賴。
+- **3 天內做出三個工具（2026-12-11 至 12-13），AI 總支出約 $35–36**（產線 API 約 $9 + Maintainer 訂閱額度分攤約 $27，不含人類時間；Zhiyimail 在重新定位後亦主動提早停手）。修掉 Zhiyienv 4 個漏報只淨增約 39 行、0 新依賴。
 - **先用 Prototype 找邊界，不對勁就提早停損。**在 Zhiyimail 上拿 18 萬封真信跑完 prototype 後，發現「歷史存量 vs. 未來流量」的限制與殘餘人工過大，因而改定位為 AI 代理的本地郵件安全層並在此停手。[Prototype 邊界指南](docs/prototype-boundary.zh-TW.md)
 - **人來切，關卡來守。**重建最複雜的函式（複雜度 59）時，人擋下 AI 鎖住舊行為；關卡守住這一刀，最後降到 4。[紀錄](docs/case-studies/two-maintainers.md)
 - **程式碼更小，跑得更慢。**無人介入 benchmark：通過 152–154／154（單純代理：153–154），程式碼只有四分之一到三分之一，代價約 3 倍 token、4 倍時間。[表格](benchmarks/README.zh-TW.md)
@@ -47,7 +47,7 @@ Claude Code、Cursor、Codex、Antigravity、OpenCode，或任何能執行 CLI �
 | **Maintainer**（你的 AI 代理） | 起草結構圖和 spec、操作 `zhiyi` CLI。絕不親手寫產品程式碼。 |
 | **產線**（Architect → Auditor → Builder） | 一個單元接一個單元照結構圖建置，不對勁就大聲失敗。 |
 
-<p align="center"><img src="docs/images/pipeline.zh-TW.png" width="780" alt="Zhiyi 產線：你和你的代理寫 structure_map.md 和 spec.md；選用的 Overall Auditor 在 KP1 前執行 zhiyi gate map（BLOCK 退回給你）；KP1 準備檢查；Architect 寫設計和測試案例；KP2 設計檢查與冷審核；Builder 一次寫一個函式，看不到測試；KP3 在沙箱中跑測試；KP4 組裝並經過 Git 防護；產出驗證完成的單元；開 PR 前選用 zhiyi gate diff（FAIL 退回給你）。KP1、KP2 失敗回到你；KP3 失敗回到 Architect。"></p>
+<p align="center"><img src="docs/images/pipeline.zh-TW.gif" width="760" alt="Zhiyi 產線分步動畫：1. 你 + Maintainer 代理（structure_map.md、spec.md，選用 zhiyi gate map）；2. KP1 準備檢查；3. Architect（設計 + 測試案例）；4. KP2 設計檢查 + 冷審核；5. Builder（一次寫一函式，看不到測試）；6. KP3 沙箱跑測試（失敗退回 Architect）；7. KP4 組裝 + Git 防護；8. 驗證完成的單元 → Pull Request（開 PR 前選用 zhiyi gate diff）。"></p>
 
 <!-- Source: docs/images/render_pipeline.py. Regenerate: python3 docs/images/render_pipeline.py -->
 

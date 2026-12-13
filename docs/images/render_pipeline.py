@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
-"""Render docs/images/pipeline.en.png and pipeline.zh-TW.png from crisp SVG.
+"""Generate big, mobile-friendly step-by-step animated pipeline GIFs (EN & zh-TW).
 
 Usage:
     python3 docs/images/render_pipeline.py
 Requires:
-    rsvg-convert (librsvg)
+    rsvg-convert (librsvg), magick (ImageMagick)
 """
 
 from __future__ import annotations
@@ -15,291 +15,356 @@ import tempfile
 from xml.sax.saxutils import escape
 
 OUT_DIR = pathlib.Path(__file__).resolve().parent
+W, H = 760, 440
 
-SPECS = {
+THEMES = {
+    "role": {
+        "bg": "#EEF2FF",
+        "border": "#4F46E5",
+        "pill_bg": "#4F46E5",
+        "pill_fg": "#FFFFFF",
+        "title": "#1E1B4B",
+        "body": "#312E81",
+        "sub": "#4338CA",
+    },
+    "gate": {
+        "bg": "#FEF2F2",
+        "border": "#DC2626",
+        "pill_bg": "#DC2626",
+        "pill_fg": "#FFFFFF",
+        "title": "#7F1D1D",
+        "body": "#991B1B",
+        "sub": "#B91C1C",
+    },
+    "done": {
+        "bg": "#ECFDF5",
+        "border": "#059669",
+        "pill_bg": "#059669",
+        "pill_fg": "#FFFFFF",
+        "title": "#064E3B",
+        "body": "#065F46",
+        "sub": "#047857",
+    },
+}
+
+DATA = {
     "en": {
-        "title": "Zhiyi Pipeline",
-        "subtitle": "You maintain the map · AI rebuilds the code · fail-closed gates",
-        "legend_role": "Human / Role",
-        "legend_gate": "Fail-closed Gate",
-        "legend_opt": "Optional Gate",
-        "legend_out": "Verified Output",
-        "you_title": "You + Maintainer Agent",
-        "you_sub": "structure_map.md · spec.md",
-        "g1_tag": "OPTIONAL GATE",
-        "g1_title": "zhiyi gate map",
-        "g1_sub": "Overall Auditor · PASS / BLOCK",
-        "block_lbl": "BLOCK",
-        "pipe_title": "ZHIYI PIPELINE (PER UNIT · FAIL-CLOSED)",
-        "kp1_title": "KP1 · Prep Check",
-        "kp1_sub": "Spec & map lint",
-        "arch_title": "Architect",
-        "arch_sub": "Design + test cases",
-        "kp2_title": "KP2 · Design + Cold Audit",
-        "kp2_sub": "Stateless check & review",
-        "build_title": "Builder",
-        "build_sub": "1 fn at a time · never sees tests",
-        "kp3_title": "KP3 · Sandbox Tests",
-        "kp3_sub": "Isolated bwrap run",
-        "kp4_title": "KP4 · Assemble",
-        "kp4_sub": "Package + Git guard",
-        "fail_lbl": "fail",
-        "fail_up_lbl": "fail: fix upstream",
-        "unit_title": "Verified Unit",
-        "unit_sub": "Low-CC · replaceable",
-        "g2_tag": "OPTIONAL GATE",
-        "g2_title": "zhiyi gate diff",
-        "g2_sub": "Before PR · PASS / FAIL / UNSURE",
-        "fail_gate_lbl": "FAIL",
-        "pr_title": "Pull Request",
-        "pr_sub": "Ready for human review",
         "font": "'Liberation Sans', 'Noto Sans', sans-serif",
         "mono": "'Liberation Mono', 'Noto Sans Mono CJK TC', monospace",
+        "header": "How Zhiyi Pipeline Works",
+        "stepper": ["Map", "KP1", "Arch", "KP2", "Build", "KP3", "KP4", "Unit"],
+        "steps": [
+            {
+                "kind": "role",
+                "badge": "STEP 1 · UPSTREAM",
+                "title": "You + Maintainer Agent",
+                "desc": "Agree on structure_map.md and spec.md before any code exists.",
+                "opt": "Optional: zhiyi gate map (Overall Auditor · BLOCK returns here)",
+                "pass_txt": "Next → KP1 Prep Check",
+                "fail_txt": "",
+                "footer": "You decide boundaries and press stop when the AI drifts.",
+            },
+            {
+                "kind": "gate",
+                "badge": "GATE KP1 · FAIL-CLOSED",
+                "title": "KP1 · Prep Check",
+                "desc": "Checks that the structure map and specs are complete and consistent.",
+                "opt": "",
+                "pass_txt": "PASS → Architect",
+                "fail_txt": "FAIL → Back to You + Maintainer",
+                "footer": "Catches missing boundaries before any model writes code.",
+            },
+            {
+                "kind": "role",
+                "badge": "STEP 2 · DESIGN",
+                "title": "Architect",
+                "desc": "Turns the agreed spec into a clean unit design and test cases.",
+                "opt": "Separate model call · no Builder bias",
+                "pass_txt": "Next → KP2 Design + Cold Audit",
+                "fail_txt": "",
+                "footer": "Tests are written before implementation begins.",
+            },
+            {
+                "kind": "gate",
+                "badge": "GATE KP2 · FAIL-CLOSED",
+                "title": "KP2 · Design Check + Cold Audit",
+                "desc": "Stateless Auditor reviews design & tests with zero chat history.",
+                "opt": "",
+                "pass_txt": "PASS → Builder",
+                "fail_txt": "FAIL → Back to You + Maintainer",
+                "footer": "No shared conversation history prevents quiet rubber-stamping.",
+            },
+            {
+                "kind": "role",
+                "badge": "STEP 3 · IMPLEMENT",
+                "title": "Builder",
+                "desc": "Writes one function at a time — never sees the grading tests.",
+                "opt": "Blind to tests · keeps code small and faithful to the spec",
+                "pass_txt": "Next → KP3 Sandbox Tests",
+                "fail_txt": "",
+                "footer": "Separation of powers: Builder cannot game tests it cannot read.",
+            },
+            {
+                "kind": "gate",
+                "badge": "GATE KP3 · FAIL-CLOSED",
+                "title": "KP3 · Sandbox Tests",
+                "desc": "Runs all tests and complexity caps inside an isolated bwrap sandbox.",
+                "opt": "",
+                "pass_txt": "PASS → KP4 Assemble + Guard",
+                "fail_txt": "FAIL → Back to Architect (fix upstream)",
+                "footer": "Failures route upstream instead of patching symptoms by hand.",
+            },
+            {
+                "kind": "gate",
+                "badge": "GATE KP4 · FAIL-CLOSED",
+                "title": "KP4 · Assemble + Git Guard",
+                "desc": "Packages the verified unit and enforces product_guard & scope rules.",
+                "opt": "",
+                "pass_txt": "PASS → Verified Unit",
+                "fail_txt": "FAIL → Blocks unverified edits",
+                "footer": "Unverified code cannot slip into the repository.",
+            },
+            {
+                "kind": "done",
+                "badge": "DONE · VERIFIED OUTPUT",
+                "title": "Verified Unit → Pull Request",
+                "desc": "Low-complexity, replaceable unit ready for human review.",
+                "opt": "Optional before PR: zhiyi gate diff (FAIL returns to You)",
+                "pass_txt": "Ship or delete & rebuild from the map anytime",
+                "fail_txt": "",
+                "footer": "You maintain the map; Zhiyi rebuilds the code.",
+            },
+        ],
     },
     "zh-TW": {
-        "title": "Zhiyi 產線運作流程",
-        "subtitle": "你維護結構圖 · AI 重建程式碼 · 失敗即停關卡",
-        "legend_role": "人 / 角色",
-        "legend_gate": "失敗即停關卡",
-        "legend_opt": "選用總審查",
-        "legend_out": "驗證產出",
-        "you_title": "你 + Maintainer 代理",
-        "you_sub": "structure_map.md · spec.md",
-        "g1_tag": "選用關卡",
-        "g1_title": "zhiyi gate map",
-        "g1_sub": "Overall Auditor · PASS / BLOCK",
-        "block_lbl": "BLOCK",
-        "pipe_title": "ZHIYI 產線（逐單元建置 · 失敗即停）",
-        "kp1_title": "KP1 · 準備檢查",
-        "kp1_sub": "結構圖與規格檢查",
-        "arch_title": "Architect",
-        "arch_sub": "設計 + 測試案例",
-        "kp2_title": "KP2 · 設計檢查 + 冷審核",
-        "kp2_sub": "無對話紀錄獨立審查",
-        "build_title": "Builder",
-        "build_sub": "一次寫一函式 · 看不到測試",
-        "kp3_title": "KP3 · 沙箱跑測試",
-        "kp3_sub": "bwrap 隔離執行",
-        "kp4_title": "KP4 · 組裝",
-        "kp4_sub": "合併 + Git 防護",
-        "fail_lbl": "失敗",
-        "fail_up_lbl": "失敗：往上游修",
-        "unit_title": "驗證完成的單元",
-        "unit_sub": "低複雜度 · 可隨時重建",
-        "g2_tag": "選用關卡",
-        "g2_title": "zhiyi gate diff",
-        "g2_sub": "開 PR 前 · PASS / FAIL / UNSURE",
-        "fail_gate_lbl": "FAIL",
-        "pr_title": "Pull Request",
-        "pr_sub": "交付人類審查",
         "font": "'Noto Sans CJK TC', 'Liberation Sans', sans-serif",
         "mono": "'Noto Sans Mono CJK TC', 'Liberation Mono', monospace",
+        "header": "Zhiyi 產線運作流程",
+        "stepper": ["結構圖", "KP1", "設計", "KP2", "實作", "KP3", "KP4", "交付"],
+        "steps": [
+            {
+                "kind": "role",
+                "badge": "步驟 1 · 上游定界",
+                "title": "你 + Maintainer 代理",
+                "desc": "在任何程式碼出現前，先講定 structure_map.md 與 spec.md。",
+                "opt": "選用：zhiyi gate map（Overall Auditor，遇 BLOCK 退回此處）",
+                "pass_txt": "下一步 → KP1 準備檢查",
+                "fail_txt": "",
+                "footer": "由你決定邊界；AI 偏離時隨時喊停。",
+            },
+            {
+                "kind": "gate",
+                "badge": "關卡 KP1 · 失敗即停",
+                "title": "KP1 · 準備檢查",
+                "desc": "檢查結構圖與規格是否完整、一致，沒有遺漏邊界。",
+                "opt": "",
+                "pass_txt": "通過 → Architect",
+                "fail_txt": "失敗 → 退回「你 + Maintainer」",
+                "footer": "在模型動手寫程式前，先攔下模糊規格。",
+            },
+            {
+                "kind": "role",
+                "badge": "步驟 2 · 設計與測試",
+                "title": "Architect",
+                "desc": "把講定的規格轉成乾淨的單元設計與測試案例。",
+                "opt": "獨立模型呼叫 · 與 Builder 權責分離",
+                "pass_txt": "下一步 → KP2 設計檢查 + 冷審核",
+                "fail_txt": "",
+                "footer": "測試先於實作完成，避免寫完才補測。",
+            },
+            {
+                "kind": "gate",
+                "badge": "關卡 KP2 · 失敗即停",
+                "title": "KP2 · 設計檢查 + 冷審核",
+                "desc": "無對話紀錄的 Auditor 獨立審查設計與測試案例。",
+                "opt": "",
+                "pass_txt": "通過 → Builder",
+                "fail_txt": "失敗 → 退回「你 + Maintainer」",
+                "footer": "不共享對話歷史，防止 AI 自己幫自己放行。",
+            },
+            {
+                "kind": "role",
+                "badge": "步驟 3 · 盲寫實作",
+                "title": "Builder",
+                "desc": "一次只寫一個函式，而且完全看不到評分用的測試。",
+                "opt": "看不到測試 · 保持實作精簡、忠於規格",
+                "pass_txt": "下一步 → KP3 沙箱跑測試",
+                "fail_txt": "",
+                "footer": "角色分權：Builder 無法針對測試作弊。",
+            },
+            {
+                "kind": "gate",
+                "badge": "關卡 KP3 · 失敗即停",
+                "title": "KP3 · 沙箱跑測試",
+                "desc": "在 bwrap 隔離沙箱中執行全部測試與複雜度上限檢查。",
+                "opt": "",
+                "pass_txt": "通過 → KP4 組裝 + Git 防護",
+                "fail_txt": "失敗 → 退回 Architect（往上游修）",
+                "footer": "沒過就往上游修設計或規格，不手動補洞。",
+            },
+            {
+                "kind": "gate",
+                "badge": "關卡 KP4 · 失敗即停",
+                "title": "KP4 · 組裝 + Git 防護",
+                "desc": "組裝驗證完成的單元，並執行 product_guard 與 scope 邊界防護。",
+                "opt": "",
+                "pass_txt": "通過 → 驗證完成的單元",
+                "fail_txt": "失敗 → 擋下未驗證的修改",
+                "footer": "未通過驗證的程式碼進不了儲存庫。",
+            },
+            {
+                "kind": "done",
+                "badge": "完成 · 驗證產出",
+                "title": "驗證完成的單元 → Pull Request",
+                "desc": "低複雜度、隨時可重建的乾淨單元，交付人類審查。",
+                "opt": "開 PR 前選用：zhiyi gate diff（遇 FAIL 退回給你）",
+                "pass_txt": "隨時可從結構圖刪掉重建",
+                "fail_txt": "",
+                "footer": "你維護結構圖，Zhiyi 負責重建程式碼。",
+            },
+        ],
     },
 }
 
 
-def build_svg(t: dict[str, str]) -> str:
-    f = t["font"]
-    m = t["mono"]
+def build_frame_svg(lang: str, step_idx: int) -> str:
+    d = DATA[lang]
+    s = d["steps"][step_idx]
+    th = THEMES[s["kind"]]
+    f = d["font"]
+    m = d["mono"]
     e = escape
+    total = len(d["steps"])
 
-    return f'''<svg xmlns="http://www.w3.org/2000/svg" width="940" height="630" viewBox="0 0 940 630">
+    # Stepper strip (8 pills across x=32..728)
+    stepper_svg = []
+    pill_w = 74
+    gap = 14
+    start_x = 34
+    y_step = 68
+    for i, label in enumerate(d["stepper"]):
+        px = start_x + i * (pill_w + gap)
+        if i == step_idx:
+            fill, stroke, txt = th["pill_bg"], th["pill_bg"], "#FFFFFF"
+            fw = "700"
+        elif i < step_idx:
+            fill, stroke, txt = "#E2E8F0", "#94A3B8", "#334155"
+            fw = "600"
+        else:
+            fill, stroke, txt = "#F8FAFC", "#CBD5E1", "#94A3B8"
+            fw = "600"
+        stepper_svg.append(
+            f'<rect x="{px}" y="{y_step}" width="{pill_w}" height="30" rx="15" '
+            f'fill="{fill}" stroke="{stroke}" stroke-width="1.5"/>'
+            f'<text x="{px + pill_w / 2:.1f}" y="{y_step + 20}" text-anchor="middle" '
+            f'font-family="{f}" font-size="13" font-weight="{fw}" fill="{txt}">{e(label)}</text>'
+        )
+        if i < total - 1:
+            ax1 = px + pill_w + 2
+            ax2 = px + pill_w + gap - 2
+            ac = "#475569" if i < step_idx else "#CBD5E1"
+            stepper_svg.append(
+                f'<line x1="{ax1}" y1="{y_step + 15}" x2="{ax2}" y2="{y_step + 15}" '
+                f'stroke="{ac}" stroke-width="2"/>'
+            )
+
+    # Optional note pill inside card
+    opt_svg = ""
+    if s["opt"]:
+        opt_svg = (
+            f'<rect x="58" y="236" width="644" height="36" rx="8" '
+            f'fill="#FFFBEB" stroke="#D97706" stroke-width="1.4" stroke-dasharray="5 3"/>'
+            f'<text x="74" y="259" font-family="{f}" font-size="14" font-weight="600" '
+            f'fill="#92400E">{e(s["opt"])}</text>'
+        )
+
+    # Outcome pills (Pass & Fail)
+    y_out = 290 if s["opt"] else 258
+    if s["fail_txt"]:
+        outcome_svg = (
+            f'<rect x="58" y="{y_out}" width="312" height="44" rx="10" fill="#ECFDF5" stroke="#059669" stroke-width="1.6"/>'
+            f'<text x="214" y="{y_out + 27}" text-anchor="middle" font-family="{f}" font-size="15" font-weight="700" fill="#065F46">{e(s["pass_txt"])}</text>'
+            f'<rect x="390" y="{y_out}" width="312" height="44" rx="10" fill="#FEF2F2" stroke="#DC2626" stroke-width="1.6"/>'
+            f'<text x="546" y="{y_out + 27}" text-anchor="middle" font-family="{f}" font-size="15" font-weight="700" fill="#991B1B">{e(s["fail_txt"])}</text>'
+        )
+    else:
+        outcome_svg = (
+            f'<rect x="58" y="{y_out}" width="644" height="44" rx="10" fill="#FFFFFF" stroke="{th["border"]}" stroke-width="1.6"/>'
+            f'<text x="380" y="{y_out + 27}" text-anchor="middle" font-family="{f}" font-size="15.5" font-weight="700" fill="{th["title"]}">{e(s["pass_txt"])}</text>'
+        )
+
+    return f'''<svg xmlns="http://www.w3.org/2000/svg" width="{W}" height="{H}" viewBox="0 0 {W} {H}">
   <defs>
-    <marker id="arr" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
-      <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#475569"/>
-    </marker>
-    <marker id="arr-red" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
-      <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#DC2626"/>
-    </marker>
-    <marker id="arr-amber" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
-      <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#D97706"/>
-    </marker>
-    <filter id="shadow" x="-4%" y="-6%" width="108%" height="118%">
-      <feDropShadow dx="0" dy="2" stdDeviation="3" flood-color="#0F172A" flood-opacity="0.06"/>
+    <filter id="card-shadow" x="-3%" y="-5%" width="106%" height="114%">
+      <feDropShadow dx="0" dy="3" stdDeviation="4" flood-color="#0F172A" flood-opacity="0.07"/>
     </filter>
   </defs>
 
-  <!-- Canvas card (works cleanly on both GitHub light & dark backgrounds) -->
-  <rect x="6" y="6" width="928" height="618" rx="18" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1.5"/>
+  <!-- Outer rounded card -->
+  <rect x="6" y="6" width="{W - 12}" height="{H - 12}" rx="18" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1.5"/>
 
   <!-- Header -->
-  <text x="34" y="42" font-family="{f}" font-size="20" font-weight="700" fill="#0F172A">{e(t["title"])}</text>
-  <text x="34" y="62" font-family="{f}" font-size="12.5" fill="#64748B">{e(t["subtitle"])}</text>
+  <text x="34" y="44" font-family="{f}" font-size="21" font-weight="700" fill="#0F172A">{e(d["header"])}</text>
+  <rect x="652" y="21" width="74" height="28" rx="14" fill="#E2E8F0"/>
+  <text x="689" y="40" text-anchor="middle" font-family="{m}" font-size="13.5" font-weight="700" fill="#334155">{step_idx + 1} / {total}</text>
 
-  <!-- Legend -->
-  <g transform="translate(446, 28)" font-family="{f}" font-size="11.5" font-weight="600" fill="#334155">
-    <rect x="0" y="0" width="12" height="12" rx="3" fill="#EEF2FF" stroke="#4F46E5" stroke-width="1.5"/>
-    <text x="18" y="10">{e(t["legend_role"])}</text>
+  <!-- Stepper bar -->
+  {"".join(stepper_svg)}
 
-    <rect x="112" y="0" width="12" height="12" rx="3" fill="#FEF2F2" stroke="#DC2626" stroke-width="1.5"/>
-    <text x="130" y="10">{e(t["legend_gate"])}</text>
-
-    <rect x="242" y="0" width="12" height="12" rx="3" fill="#FFFBEB" stroke="#D97706" stroke-width="1.5" stroke-dasharray="3 2"/>
-    <text x="260" y="10">{e(t["legend_opt"])}</text>
-
-    <rect x="358" y="0" width="12" height="12" rx="3" fill="#ECFDF5" stroke="#059669" stroke-width="1.5"/>
-    <text x="376" y="10">{e(t["legend_out"])}</text>
+  <!-- Big Focus Card -->
+  <g filter="url(#card-shadow)">
+    <rect x="34" y="118" width="692" height="244" rx="16" fill="{th["bg"]}" stroke="{th["border"]}" stroke-width="2.4"/>
   </g>
 
-  <!-- ==================== ROW 1: UPSTREAM ==================== -->
-  <!-- You + Maintainer -->
-  <g filter="url(#shadow)">
-    <rect x="36" y="92" width="404" height="72" rx="12" fill="#EEF2FF" stroke="#4F46E5" stroke-width="2"/>
-    <text x="58" y="122" font-family="{f}" font-size="15.5" font-weight="700" fill="#1E1B4B">{e(t["you_title"])}</text>
-    <text x="58" y="146" font-family="{m}" font-size="12.5" fill="#4338CA">{e(t["you_sub"])}</text>
-  </g>
+  <!-- Badge pill -->
+  <rect x="58" y="138" width="218" height="28" rx="14" fill="{th["pill_bg"]}"/>
+  <text x="167" y="157" text-anchor="middle" font-family="{f}" font-size="12.5" font-weight="700" letter-spacing="0.5" fill="{th["pill_fg"]}">{e(s["badge"])}</text>
 
-  <!-- Optional Gate 1: zhiyi gate map -->
-  <g filter="url(#shadow)">
-    <rect x="526" y="92" width="324" height="72" rx="12" fill="#FFFBEB" stroke="#D97706" stroke-width="1.8" stroke-dasharray="6 4"/>
-    <rect x="752" y="101" width="86" height="19" rx="9" fill="#FEF3C7" stroke="#F59E0B" stroke-width="1"/>
-    <text x="795" y="114" text-anchor="middle" font-family="{f}" font-size="9.5" font-weight="700" fill="#B45309">{e(t["g1_tag"])}</text>
-    <text x="546" y="122" font-family="{m}" font-size="14.5" font-weight="700" fill="#92400E">{e(t["g1_title"])}</text>
-    <text x="546" y="146" font-family="{f}" font-size="12" fill="#B45309">{e(t["g1_sub"])}</text>
-  </g>
+  <!-- Big Title & Description -->
+  <text x="58" y="198" font-family="{f}" font-size="26" font-weight="700" fill="{th["title"]}">{e(s["title"])}</text>
+  <text x="58" y="226" font-family="{f}" font-size="16" font-weight="500" fill="{th["body"]}">{e(s["desc"])}</text>
 
-  <!-- You -> Gate 1 (forward) -->
-  <path d="M 440 120 L 522 120" fill="none" stroke="#475569" stroke-width="2" marker-end="url(#arr)"/>
-  <!-- Gate 1 -> You (BLOCK return) -->
-  <path d="M 526 142 L 444 142" fill="none" stroke="#DC2626" stroke-width="1.8" stroke-dasharray="4 3" marker-end="url(#arr-red)"/>
-  <rect x="459" y="147" width="48" height="16" rx="4" fill="#FEF2F2"/>
-  <text x="483" y="159" text-anchor="middle" font-family="{m}" font-size="10.5" font-weight="700" fill="#DC2626">{e(t["block_lbl"])}</text>
+  {opt_svg}
+  {outcome_svg}
 
-  <!-- ==================== PIPELINE CONTAINER ==================== -->
-  <rect x="36" y="206" width="814" height="278" rx="14" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.5"/>
-  <text x="176" y="229" font-family="{f}" font-size="11.5" font-weight="700" letter-spacing="0.6" fill="#64748B">{e(t["pipe_title"])}</text>
-
-  <!-- Entry arrow from You/Gate1 down into KP1 -->
-  <path d="M 688 164 L 688 182 L 138 182 L 138 244" fill="none" stroke="#475569" stroke-width="2" marker-end="url(#arr)"/>
-
-  <!-- ==================== ROW 2 (LEFT -> RIGHT) ==================== -->
-  <!-- KP1 -->
-  <g filter="url(#shadow)">
-    <rect x="56" y="248" width="186" height="76" rx="11" fill="#FEF2F2" stroke="#DC2626" stroke-width="1.8"/>
-    <text x="149" y="280" text-anchor="middle" font-family="{f}" font-size="14" font-weight="700" fill="#991B1B">{e(t["kp1_title"])}</text>
-    <text x="149" y="303" text-anchor="middle" font-family="{f}" font-size="12" fill="#B91C1C">{e(t["kp1_sub"])}</text>
-  </g>
-
-  <!-- Architect -->
-  <g filter="url(#shadow)">
-    <rect x="292" y="248" width="236" height="76" rx="11" fill="#EEF2FF" stroke="#4F46E5" stroke-width="1.8"/>
-    <text x="410" y="280" text-anchor="middle" font-family="{f}" font-size="15" font-weight="700" fill="#1E1B4B">{e(t["arch_title"])}</text>
-    <text x="410" y="303" text-anchor="middle" font-family="{f}" font-size="12.5" fill="#4338CA">{e(t["arch_sub"])}</text>
-  </g>
-
-  <!-- KP2 -->
-  <g filter="url(#shadow)">
-    <rect x="578" y="248" width="252" height="76" rx="11" fill="#FEF2F2" stroke="#DC2626" stroke-width="1.8"/>
-    <text x="704" y="280" text-anchor="middle" font-family="{f}" font-size="14" font-weight="700" fill="#991B1B">{e(t["kp2_title"])}</text>
-    <text x="704" y="303" text-anchor="middle" font-family="{f}" font-size="12" fill="#B91C1C">{e(t["kp2_sub"])}</text>
-  </g>
-
-  <!-- Row 2 forward arrows -->
-  <path d="M 242 286 L 288 286" fill="none" stroke="#475569" stroke-width="2" marker-end="url(#arr)"/>
-  <path d="M 528 286 L 574 286" fill="none" stroke="#475569" stroke-width="2" marker-end="url(#arr)"/>
-
-  <!-- KP1 fail -> You -->
-  <path d="M 102 248 L 102 168" fill="none" stroke="#DC2626" stroke-width="1.8" stroke-dasharray="4 3" marker-end="url(#arr-red)"/>
-  <rect x="64" y="186" width="32" height="16" rx="4" fill="#FEF2F2"/>
-  <text x="80" y="198" text-anchor="middle" font-family="{f}" font-size="10.5" font-weight="700" fill="#DC2626">{e(t["fail_lbl"])}</text>
-
-  <!-- KP2 fail -> You (clean top channel at y=194) -->
-  <path d="M 730 248 L 730 194 L 366 194 L 366 168" fill="none" stroke="#DC2626" stroke-width="1.8" stroke-dasharray="4 3" marker-end="url(#arr-red)"/>
-  <rect x="530" y="186" width="38" height="16" rx="4" fill="#FEF2F2"/>
-  <text x="549" y="198" text-anchor="middle" font-family="{f}" font-size="10.5" font-weight="700" fill="#DC2626">{e(t["fail_lbl"])}</text>
-
-  <!-- ==================== ROW 3 (RIGHT -> LEFT) ==================== -->
-  <!-- Builder -->
-  <g filter="url(#shadow)">
-    <rect x="578" y="388" width="252" height="76" rx="11" fill="#EEF2FF" stroke="#4F46E5" stroke-width="1.8"/>
-    <text x="704" y="420" text-anchor="middle" font-family="{f}" font-size="15" font-weight="700" fill="#1E1B4B">{e(t["build_title"])}</text>
-    <text x="704" y="443" text-anchor="middle" font-family="{f}" font-size="12" fill="#4338CA">{e(t["build_sub"])}</text>
-  </g>
-
-  <!-- KP3 -->
-  <g filter="url(#shadow)">
-    <rect x="292" y="388" width="236" height="76" rx="11" fill="#FEF2F2" stroke="#DC2626" stroke-width="1.8"/>
-    <text x="410" y="420" text-anchor="middle" font-family="{f}" font-size="14" font-weight="700" fill="#991B1B">{e(t["kp3_title"])}</text>
-    <text x="410" y="443" text-anchor="middle" font-family="{f}" font-size="12" fill="#B91C1C">{e(t["kp3_sub"])}</text>
-  </g>
-
-  <!-- KP4 -->
-  <g filter="url(#shadow)">
-    <rect x="56" y="388" width="186" height="76" rx="11" fill="#FEF2F2" stroke="#DC2626" stroke-width="1.8"/>
-    <text x="149" y="420" text-anchor="middle" font-family="{f}" font-size="14" font-weight="700" fill="#991B1B">{e(t["kp4_title"])}</text>
-    <text x="149" y="443" text-anchor="middle" font-family="{f}" font-size="12" fill="#B91C1C">{e(t["kp4_sub"])}</text>
-  </g>
-
-  <!-- KP2 -> Builder (down) -->
-  <path d="M 704 324 L 704 384" fill="none" stroke="#475569" stroke-width="2" marker-end="url(#arr)"/>
-  <!-- Builder -> KP3 (left) -->
-  <path d="M 578 426 L 532 426" fill="none" stroke="#475569" stroke-width="2" marker-end="url(#arr)"/>
-  <!-- KP3 -> KP4 (left) -->
-  <path d="M 292 426 L 246 426" fill="none" stroke="#475569" stroke-width="2" marker-end="url(#arr)"/>
-
-  <!-- KP3 fail -> Architect (straight up!) -->
-  <path d="M 410 388 L 410 328" fill="none" stroke="#DC2626" stroke-width="1.8" stroke-dasharray="4 3" marker-end="url(#arr-red)"/>
-  <rect x="348" y="348" width="124" height="18" rx="4" fill="#FEF2F2"/>
-  <text x="410" y="361" text-anchor="middle" font-family="{f}" font-size="10.5" font-weight="700" fill="#DC2626">{e(t["fail_up_lbl"])}</text>
-
-  <!-- ==================== ROW 4: OUTPUT & PRE-PR GATE ==================== -->
-  <!-- KP4 -> Verified Unit -->
-  <path d="M 149 464 L 149 518" fill="none" stroke="#475569" stroke-width="2" marker-end="url(#arr)"/>
-
-  <!-- Verified Unit -->
-  <g filter="url(#shadow)">
-    <rect x="36" y="522" width="226" height="72" rx="12" fill="#ECFDF5" stroke="#059669" stroke-width="2"/>
-    <circle cx="62" cy="552" r="10" fill="#059669"/>
-    <path d="M 57.5 552 L 60.5 555 L 66.5 548.5" fill="none" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-    <text x="80" y="557" font-family="{f}" font-size="15" font-weight="700" fill="#065F46">{e(t["unit_title"])}</text>
-    <text x="80" y="578" font-family="{f}" font-size="12" fill="#047857">{e(t["unit_sub"])}</text>
-  </g>
-
-  <!-- Verified Unit -> Gate 2 -->
-  <path d="M 262 558 L 310 558" fill="none" stroke="#475569" stroke-width="2" marker-end="url(#arr)"/>
-
-  <!-- Optional Gate 2: zhiyi gate diff -->
-  <g filter="url(#shadow)">
-    <rect x="314" y="522" width="296" height="72" rx="12" fill="#FFFBEB" stroke="#D97706" stroke-width="1.8" stroke-dasharray="6 4"/>
-    <rect x="514" y="531" width="86" height="19" rx="9" fill="#FEF3C7" stroke="#F59E0B" stroke-width="1"/>
-    <text x="557" y="544" text-anchor="middle" font-family="{f}" font-size="9.5" font-weight="700" fill="#B45309">{e(t["g2_tag"])}</text>
-    <text x="334" y="552" font-family="{m}" font-size="14.5" font-weight="700" fill="#92400E">{e(t["g2_title"])}</text>
-    <text x="334" y="576" font-family="{f}" font-size="12" fill="#B45309">{e(t["g2_sub"])}</text>
-  </g>
-
-  <!-- Gate 2 -> PR -->
-  <path d="M 610 558 L 658 558" fill="none" stroke="#475569" stroke-width="2" marker-end="url(#arr)"/>
-
-  <!-- Pull Request -->
-  <g filter="url(#shadow)">
-    <rect x="662" y="522" width="188" height="72" rx="12" fill="#ECFDF5" stroke="#059669" stroke-width="2"/>
-    <text x="756" y="554" text-anchor="middle" font-family="{f}" font-size="15.5" font-weight="700" fill="#065F46">{e(t["pr_title"])}</text>
-    <text x="756" y="577" text-anchor="middle" font-family="{f}" font-size="12" fill="#047857">{e(t["pr_sub"])}</text>
-  </g>
-
-  <!-- Gate 2 FAIL -> You (clean right rail at x=892, up to top row) -->
-  <path d="M 462 594 L 462 610 L 894 610 L 894 76 L 238 76 L 238 88" fill="none" stroke="#DC2626" stroke-width="1.8" stroke-dasharray="4 3" marker-end="url(#arr-red)"/>
-  <rect x="872" y="340" width="44" height="18" rx="4" fill="#FEF2F2"/>
-  <text x="894" y="353" text-anchor="middle" font-family="{m}" font-size="10.5" font-weight="700" fill="#DC2626">{e(t["fail_gate_lbl"])}</text>
+  <!-- Bottom takeaway bar -->
+  <rect x="34" y="380" width="692" height="38" rx="10" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="1.2"/>
+  <text x="380" y="404" text-anchor="middle" font-family="{f}" font-size="14.5" font-weight="600" fill="#334155">{e(s["footer"])}</text>
 </svg>
 '''
 
 
-def main() -> None:
-    for lang, spec in SPECS.items():
-        svg_text = build_svg(spec)
-        out_png = OUT_DIR / f"pipeline.{lang}.png"
-        with tempfile.NamedTemporaryFile("w", suffix=".svg", delete=False, encoding="utf-8") as tmp:
-            tmp.write(svg_text)
-            tmp_path = pathlib.Path(tmp.name)
-        try:
+def generate_gif(lang: str, sample_dir: pathlib.Path | None = None) -> None:
+    out_gif = OUT_DIR / f"pipeline.{lang}.gif"
+    steps_count = len(DATA[lang]["steps"])
+    with tempfile.TemporaryDirectory() as tmp:
+        tmp_dir = pathlib.Path(tmp)
+        magick_args = ["magick", "-dispose", "background"]
+        for i in range(steps_count):
+            svg_path = tmp_dir / f"step_{i:02d}.svg"
+            png_path = tmp_dir / f"step_{i:02d}.png"
+            svg_path.write_text(build_frame_svg(lang, i), encoding="utf-8")
             subprocess.run(
-                ["rsvg-convert", "-z", "2", "-o", str(out_png), str(tmp_path)],
+                ["rsvg-convert", "-w", str(W), "-h", str(H), str(svg_path), "-o", str(png_path)],
                 check=True,
             )
-            print(f"Wrote {out_png}")
-        finally:
-            tmp_path.unlink(missing_ok=True)
+            if sample_dir is not None and i in (0, 1, 5, 7):
+                sample_dir.mkdir(parents=True, exist_ok=True)
+                (sample_dir / f"{lang}_step_{i}.png").write_bytes(png_path.read_bytes())
+            # 240 cs = 2.4s per step (3.0s on final step)
+            delay = 300 if i == steps_count - 1 else 240
+            magick_args += ["-delay", str(delay), str(png_path)]
+        magick_args += ["-loop", "0", "-layers", "Optimize", str(out_gif)]
+        subprocess.run(magick_args, check=True)
+    print(f"Generated {out_gif} ({steps_count} frames, {out_gif.stat().st_size / 1024:.1f} KB)")
+
+
+def main() -> None:
+    import os
+    sample_env = os.environ.get("SAMPLE_DIR")
+    sample_dir = pathlib.Path(sample_env) if sample_env else None
+    for lang in ("en", "zh-TW"):
+        generate_gif(lang, sample_dir=sample_dir)
 
 
 if __name__ == "__main__":

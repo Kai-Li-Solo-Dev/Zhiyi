@@ -28,7 +28,7 @@ Works with Claude Code, Cursor, Codex, Antigravity, OpenCode or any agent that c
 | **Zhiyienv** (`v0.3.1`) | Zero-LLM, fail-closed env & deployment config auditor (Python, Apache-2.0) | 9 units · 327 functions · ~4.2k LOC · 0 runtime deps · 1,584 cases · ~$3.83 | [GitHub](https://github.com/Kai-Li-Solo-Dev/Zhiyienv) · [PyPI](https://pypi.org/project/zhiyienv/) |
 | **Zhiyimail** (`v0.1.0`) | Fail-closed local Gmail/IMAP guardrail for humans & AI agents (Rust core + Python CLI, Apache-2.0) | 7 units (2 Rust + 5 Python) · 122 functions · ~2.2k LOC · 0 core deps · 26/26 E2E · ~$2–3 | [GitHub](https://github.com/Kai-Li-Solo-Dev/Zhiyimail) |
 
-- **Three tools in ~1 week, ~$35–36 total AI spend** (~$9 pipeline API + ~$27 Maintainer subscription quota share; human time excluded). Fixing 4 false-clean gaps in Zhiyienv added ~39 lines and 0 dependencies.
+- **Three tools in 3 days (Dec 11–13, 2026), ~$35–36 total AI spend** (~$9 pipeline API + ~$27 Maintainer subscription quota share; human time excluded, and Zhiyimail was intentionally stopped early once re-scoped). Fixing 4 false-clean gaps in Zhiyienv added ~39 lines and 0 dependencies.
 - **Prototype to find boundaries—and stop early when needed.** On Zhiyimail, running a real-data prototype on 180k emails exposed a stock-vs-flow limit and too much leftover human review, so the product was re-scoped to an AI-agent email guardrail and stopped there. [Prototype Boundary Guide](docs/prototype-boundary.md)
 - **The person cuts, the gates hold.** Rebuilding its hardest function (CC 59), the human stopped the AI from locking in old behaviour; the gates held the cut, ending at CC 4. [Record](docs/case-studies/two-maintainers.md)
 - **Smaller code, slower runs.** Unattended benchmark: 152–154 of 154 checks (plain agents: 153–154) with ¼–⅓ of the code, at ~3× tokens and ~4× time. [Tables](benchmarks/)
@@ -47,7 +47,7 @@ The problem is not "AI writes wrong code" but **expansion**: an agent misreads i
 | **Maintainer** (your AI agent) | Drafts the map and specs, drives the `zhiyi` CLI. Never hand-writes product code. |
 | **Pipeline** (Architect → Auditor → Builder) | Builds the agreed map unit by unit; fails loudly when something doesn't fit. |
 
-<p align="center"><img src="docs/images/pipeline.en.png" width="780" alt="Zhiyi pipeline: you and your agent write structure_map.md and spec.md; optional zhiyi gate map checks the map (BLOCK returns to you); KP1 prep check; Architect writes design and test cases; KP2 design check and cold audit; Builder writes one function at a time without seeing the tests; KP3 runs tests in a sandbox; KP4 assembles with a Git guard; result is a verified unit; optional zhiyi gate diff checks before PR (FAIL returns to you). KP1 and KP2 failures go back to you; KP3 failures go back to the Architect."></p>
+<p align="center"><img src="docs/images/pipeline.en.gif" width="760" alt="Zhiyi pipeline step-by-step animation: 1. You + Maintainer Agent (structure_map.md, spec.md, optional zhiyi gate map); 2. KP1 Prep Check; 3. Architect (design + test cases); 4. KP2 Design Check + Cold Audit; 5. Builder (one function at a time, never sees tests); 6. KP3 Sandbox Tests (fail routes back to Architect); 7. KP4 Assemble + Git Guard; 8. Verified Unit → Pull Request (optional zhiyi gate diff)."></p>
 
 <!-- Source: docs/images/render_pipeline.py. Regenerate: python3 docs/images/render_pipeline.py -->
 

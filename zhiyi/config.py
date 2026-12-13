@@ -95,24 +95,39 @@ def no_model_set(slot: str) -> str:
     )
 
 
+def _set_zhiyi_key(cfg_path: Path, key: str, value: str) -> None:
+    """Set one `key = "value"` line under [zhiyi] in zhiyi.toml, keeping every other line."""
+    cfg_path.parent.mkdir(parents=True, exist_ok=True)
+    line = f'{key} = "{value}"'
+    text = cfg_path.read_text(encoding="utf-8") if cfg_path.is_file() else ""
+    if not re.search(r"(?m)^\[zhiyi\]\s*$", text):
+        text = f"[zhiyi]\n{line}\n" + (f"\n{text}" if text else "")
+    elif re.search(rf"(?m)^\s*{key}\s*=", text):
+        text = re.sub(rf"(?m)^(\s*){key}\s*=.*$", lambda m: m.group(1) + line, text, count=1)
+    else:
+        text = re.sub(r"(?m)^(\[zhiyi\]\s*)$", lambda m: m.group(1) + "\n" + line, text, count=1)
+    cfg_path.write_text(text, encoding="utf-8")
+
+
+DEFAULT_DATA_DIR = "~/.local/share/zhiyi"
+
+
+def ensure_data_dir(target_path: Path) -> Path | None:
+    """If no data dir is configured yet, create ~/.local/share/zhiyi and record it; return it, else None."""
+    if get_data_dir() is not None:
+        return None
+    folder = Path(DEFAULT_DATA_DIR).expanduser()
+    folder.mkdir(parents=True, exist_ok=True)
+    _set_zhiyi_key(Path(target_path).expanduser(), "data_dir", DEFAULT_DATA_DIR)
+    return folder
+
+
 def set_lang(lang: str, target_path: Path | None = None) -> tuple[str, Path]:
     """驗證並持久化 [zhiyi].lang 至 zhiyi.toml（保留其餘設定不覆寫）。"""
     canonical = normalize_lang(lang)
     cfg_path = target_path or find_config_path() or DEFAULT_USER_CONFIG
     cfg_path = Path(cfg_path).expanduser()
-    cfg_path.parent.mkdir(parents=True, exist_ok=True)
-    if cfg_path.is_file():
-        text = cfg_path.read_text(encoding="utf-8")
-        if re.search(r"(?m)^\[zhiyi\]\s*$", text):
-            if re.search(r"(?m)^\s*lang\s*=", text):
-                text = re.sub(r'(?m)^(\s*lang\s*=\s*).*$', f'\\1"{canonical}"', text, count=1)
-            else:
-                text = re.sub(r"(?m)^(\[zhiyi\]\s*)$", f'\\1\nlang = "{canonical}"', text, count=1)
-        else:
-            text = f'[zhiyi]\nlang = "{canonical}"\n\n' + text
-    else:
-        text = f'[zhiyi]\nlang = "{canonical}"\n'
-    cfg_path.write_text(text, encoding="utf-8")
+    _set_zhiyi_key(cfg_path, "lang", canonical)
     return canonical, cfg_path
 
 

@@ -150,7 +150,10 @@ def _apply_setup_config(preset: str, flags: dict[str, Any], as_json: bool) -> tu
     zhiyi_models.write_slots(cfg_path, dict.fromkeys(roles, slot))
     if flags.get("lang"):
         zhiyi_config.set_lang(str(flags["lang"]), target_path=cfg_path)
+    data_dir = zhiyi_config.ensure_data_dir(cfg_path)
     res = CF.build_setup_result(preset, str(cfg_path), roles, gate_on, bool(zhiyi_doctor.run_doctor().get("ok")))
+    if data_dir is not None:
+        res["lines"].insert(1, f"  Data dir    : {data_dir} (created)")
     return CC.render_result(res, as_json), 0
 
 

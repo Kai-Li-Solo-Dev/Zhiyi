@@ -19,7 +19,7 @@ from pathlib import Path
 try:
     VERSION = _metadata.version("zhiyi")
 except Exception:
-    VERSION = "0.1.1"
+    VERSION = "0.1.2"
 
 for _stream in (sys.stdout, sys.stderr):
     if hasattr(_stream, "reconfigure"):
@@ -40,6 +40,7 @@ EN_HELP = {
     "lang": "List available languages or switch CLI & Board language (en / zh-TW)",
     "models": "Show which model each role uses, or switch with one preset (`use claude-cli`, `use openai --model ...`)",
     "rules": "Inspect, customize, or factory-reset project guard layers (strict/guarded/sandbox)",
+    "skill": "List bundled agent skills & structure-map templates, or print one (`zhiyi skill structure-map`)",
     "scope": "Manage single-task change-boundary lock (set/check/show/clear) for existing codebases",
     "init-product": "Scaffold a new product repo (structure map, acceptance, AGENTS.md, guard hook)",
     "init-unit": "Scaffold a new unit folder ready to pass KP1 check-prep",
@@ -80,7 +81,7 @@ CMD_LLM = {
     "setup": "zero-LLM", "status": "zero-LLM", "board": "zero-LLM", "cost": "zero-LLM",
     "run": "mixed", "init-product": "zero-LLM", "init-unit": "zero-LLM",
     "scope": "zero-LLM", "gate": "LLM", "verify": "mixed",
-    "doctor": "zero-LLM", "models": "zero-LLM", "rules": "zero-LLM",
+    "doctor": "zero-LLM", "models": "zero-LLM", "rules": "zero-LLM", "skill": "zero-LLM",
     "check-prep": "zero-LLM", "architect": "LLM", "check-design": "zero-LLM",
     "audit": "LLM", "build-unit": "LLM", "build": "zero-LLM",
 }
@@ -96,7 +97,7 @@ GROUPS = [
 
 LOW_LEVEL = ["compare", "compare-save", "design", "precheck", "scaffold-prompts", "send", "try"]
 
-OPTIONAL_ARG_CMDS = {"status", "board", "doctor", "models", "lang", "rules", "scope", "cost", "audit-product", "check-repo"}
+OPTIONAL_ARG_CMDS = {"skill", "status", "board", "doctor", "models", "lang", "rules", "scope", "cost", "audit-product", "check-repo"}
 
 
 def _prog() -> str:

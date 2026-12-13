@@ -7,17 +7,15 @@
 Requires Python ≥ 3.11. The sandboxed build (KP3/KP4) needs Linux or WSL2 with `bwrap`; everything else also runs on macOS and Windows.
 
 ```bash
-git clone https://github.com/Kai-Li-Solo-Dev/Zhiyi.git zhiyi && cd zhiyi
 python3 -m venv .venv && source .venv/bin/activate
-pip install -e ".[dev]"
+pip install zhiyi
 
-mkdir -p ~/.config/zhiyi ~/.local/share/zhiyi
-cp zhiyi.toml.example ~/.config/zhiyi/zhiyi.toml
-
-zhiyi models                            # which model each role uses, and the presets
-zhiyi models use claude-cli             # sets architect, auditor, builder (add `--slot all` for gate)
-zhiyi doctor                            # check your setup
+zhiyi setup --preset claude-cli --gate on   # writes ~/.config/zhiyi/zhiyi.toml and creates ~/.local/share/zhiyi
+zhiyi models                                # which model each role uses, and the presets
+zhiyi doctor                                # check your setup
 ```
+
+From source (contributors): `git clone https://github.com/Kai-Li-Solo-Dev/Zhiyi.git zhiyi && cd zhiyi && pip install -e ".[dev]"`.
 
 All-cloud presets: `claude-cli`, `codex-cli`, `gemini-cli` (no API key), `deepseek`, `openai --model <name>`,
 `gemini --model <name>`, `xai --model <name>`, `openrouter --model <vendor/model>`, `ollama --model <name>`,
@@ -51,7 +49,7 @@ zhiyi build        ./my-app/units/core_unit   # KP4
 zhiyi cost ./my-app                     # token + USD totals from usage.jsonl
 ```
 
-In practice you give your agent the [`structure-map`](../skills/structure-map/SKILL.md) skill and let it run these commands. Your job is the part above: argue about the map, watch the signals, and stop the agent when it drifts. Use `zhiyi board` to keep an eye on every unit while it runs.
+In practice you give your agent the [`structure-map`](../skills/structure-map/SKILL.md) skill (`zhiyi skill structure-map` prints it; `zhiyi skill` lists all skills and templates) and let it run these commands. Your job is the part above: argue about the map, watch the signals, and stop the agent when it drifts. Use `zhiyi board` to keep an eye on every unit while it runs.
 
 ## Tests
 

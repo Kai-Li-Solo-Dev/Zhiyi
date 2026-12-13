@@ -30,8 +30,6 @@ Zhiyi 在程式裡（`zhiyi/metrics/complexity.py`）對五種單元語言逐函
 | **Go** | `10` | `3` | `40` | `measure_go` |
 | **TypeScript** | `10` | `3` | `40` | `measure_ts` |
 
-*（建置前選用的 `compare-save` 草稿，Rust、C、Go、TypeScript 用稍緊的上限 `8 / 3 / 35`，讓盲寫的 Builder 有餘裕留在最後 `10 / 3 / 40` 的閘門內。）*
-
 ## 四個關鍵點
 
 ### KP1 — 人 ↔ Maintainer（`zhiyi check-prep <單元資料夾>`）
@@ -51,7 +49,7 @@ Zhiyi 在程式裡（`zhiyi/metrics/complexity.py`）對五種單元語言逐函
 ### KP2 — Architect → Code Builder（`zhiyi architect`、`zhiyi check-design`、`zhiyi audit`）
 
 - **Maintainer 不可自己手寫 `設計.md` 或 `cases_*.json`。** 一律交給 Architect 槽（`zhiyi architect <單元資料夾>`），並記錄 Architect 階段的耗時與費用。
-- 關鍵點之間 Architect 完全自由：共用型別（`import.txt` / `型別.rs` / `型別.h`）、標準 `設計.md`、`cases_<fn>.json`。只有對複雜函式結構沒把握時，才用 `zhiyi compare-save` 比兩份草稿。小修既有單元用 `--only fn1,fn2`，不覆寫已穩定的函式。
+- 關鍵點之間 Architect 完全自由：共用型別（`import.txt` / `型別.rs` / `型別.h`）、標準 `設計.md`、`cases_<fn>.json`。小修既有單元用 `--only fn1,fn2`，不覆寫已穩定的函式。
 - **System 幫手：** `zhiyi scaffold-prompts <單元資料夾>` 從 `設計.md` 補齊標準 `prompt_<fn>.txt`，不覆寫沒變的函式。
 - **KP2a（`check-design`）硬閘門：** 只守這個角色該交的東西：法（函式清單鎖）、需求覆蓋、不得引用不存在的私有 helper、`compare` 紀錄不超線、`cases_*.json` 契約、空殼預檢。不對說明文字做格式攔截。
 - **KP2b（`audit`）語意審查：** 零對話歷史、只讀，對照 `結構圖.md` + `原話.md` + `設計.md`，抓規格漂移、冗餘、邏輯漏洞與反例缺口，輸出 `VERDICT: PASS` 或 `VERDICT: FLAG`，並寫出 `審查報告.md`。

@@ -2,7 +2,6 @@
   "zhiyi/board/server.py::make_handler": [14],
   "zhiyi/cli/fact_report.py::engine_report": [17],
   "zhiyi/cli/fact_report.py::py_report": [19],
-  "zhiyi/cli/main.py::main": [16],
   "zhiyi/cli/server.py::build_rust": [15],
   "zhiyi/cli/server.py::run_build": [24],
   "zhiyi/cli/server.py::run_build_unit": [13],

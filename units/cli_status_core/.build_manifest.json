@@ -1,0 +1,7 @@
+{
+  "unit": "cli_status_core",
+  "file": "cli_status_core.py",
+  "sha256": "37fd7dbe2c6d31051a98a3ca172f9aa0d2cf6b49874223285261843fe5a03125",
+  "audit_verdict": "PASS",
+  "built_at": "2026-12-13 18:11:11"
+}

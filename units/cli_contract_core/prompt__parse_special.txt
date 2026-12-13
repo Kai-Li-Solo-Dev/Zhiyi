@@ -1,0 +1,17 @@
+task = {
+    "def": 'def _parse_special(argv, known_cmds)',
+    "gets": 'argv: list[str], known_cmds: list[str]',
+    "returns": 'dict | None',
+    "example": '_parse_special([], ["setup"]) -> {"ok": True, "exit_code": 0, "action": "help", "command": "", "positionals": [], "flags": {"gears": False}, "error": ""}; _parse_special(["-h","--gears"], ["setup"]) -> {"ok": True, "exit_code": 0, "action": "help", "command": "", "positionals": [], "flags": {"gears": True}, "error": ""}; _parse_special(["--gears"], ["setup"]) -> {"ok": True, "exit_code": 0, "action": "help", "command": "", "positionals": [], "flags": {"gears": True}, "error": ""}; _parse_special(["--help"], ["setup"]) -> {"ok": True, "exit_code": 0, "action": "help", "command": "", "positionals": [], "flags": {"gears": False}, "error": ""}; _parse_special(["-V"], ["setup"]) -> {"ok": True, "exit_code": 0, "action": "version", "command": "", "positionals": [], "flags": {}, "error": ""}; _parse_special(["--version"], ["setup"]) -> {"ok": True, "exit_code": 0, "action": "version", "command": "", "positionals": [], "flags": {}, "error": ""}; _parse_special(["help"], ["setup"]) -> {"ok": True, "exit_code": 0, "action": "help", "command": "", "positionals": [], "flags": {}, "error": ""}; _parse_special(["help","setup"], ["setup"]) -> {"ok": True, "exit_code": 0, "action": "help", "command": "setup", "positionals": [], "flags": {}, "error": ""}; _parse_special(["help","bogus"], ["setup"]) -> {"ok": False, "exit_code": 2, "action": "error", "command": "bogus", "positionals": [], "flags": {}, "error": "Unknown command: bogus"}; _parse_special(["run"], ["run"]) -> None; _parse_special(["run","--json"], ["run"]) -> None.',
+    "called_by": '_parse_command_args',
+}
+
+must_do = [
+    {"what": 'first = (argv + [""])[0]（無分支取得首元素，空 argv 時為 ""）; base = {"ok": True, "exit_code": 0, "action": "help", "command": "", "positionals": [], "flags": {}, "error": ""}（單一基底 dict，後續只改差異鍵）; if first in ("", "-h", "--help", "--gears"): base["flags"] = {"gears": "--gears" in argv}; return base; if first in ("-V", "--version"): base["action"] = "version"; return base; if first != "help": return None; if len(argv) == 1: return base; target = argv[1]; if target in known_cmds: base["command"] = target; return base; base.update({"ok": False, "exit_code": 2, "action": "error", "command": target, "error": f"Unknown command: {target}"}); return base.'},
+]
+
+terms = {
+    "scope": 'Imports from import.txt are already in scope | Exact import.txt lines: # no shared structs/enums/traits required for cli_contract_core. Write ONLY the function definition; do NOT run code at top level; NO docstrings, NO extra comments, and do NOT invent filters/conditions not in must_do.',
+}
+
+# job: write the Python function in task. Do each item in must_do.

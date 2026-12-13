@@ -1,0 +1,149 @@
+{
+ "函式": "_json_payload",
+ "題": [
+  {
+   "名字": "空字串欄位轉為null",
+   "reqs": [
+    3
+   ],
+   "參數": [
+    {
+     "command": "run",
+     "target": "",
+     "passed": true,
+     "exit_code": 0,
+     "owner": "",
+     "llm": "zero-LLM",
+     "headline": "",
+     "errors": [],
+     "blind_spots": [],
+     "report_path": "",
+     "next": ""
+    }
+   ],
+   "預期": {
+    "command": "run",
+    "target": "",
+    "passed": true,
+    "exit_code": 0,
+    "owner": null,
+    "llm": "zero-LLM",
+    "headline": "",
+    "errors": [],
+    "blind_spots": [],
+    "report_path": null,
+    "next": null
+   }
+  },
+  {
+   "名字": "完整欄位原樣保留包含errors",
+   "reqs": [
+    3
+   ],
+   "參數": [
+    {
+     "command": "run",
+     "target": "u1",
+     "passed": false,
+     "exit_code": 1,
+     "owner": "bob",
+     "llm": "zero-LLM",
+     "headline": "1 check failed",
+     "errors": [
+      {
+       "code": "E1",
+       "message": "bad",
+       "file": "a.py"
+      }
+     ],
+     "blind_spots": [
+      "x"
+     ],
+     "report_path": "r.json",
+     "next": "fix"
+    }
+   ],
+   "預期": {
+    "command": "run",
+    "target": "u1",
+    "passed": false,
+    "exit_code": 1,
+    "owner": "bob",
+    "llm": "zero-LLM",
+    "headline": "1 check failed",
+    "errors": [
+     {
+      "code": "E1",
+      "message": "bad",
+      "file": "a.py"
+     }
+    ],
+    "blind_spots": [
+     "x"
+    ],
+    "report_path": "r.json",
+    "next": "fix"
+   }
+  },
+  {
+   "名字": "errors保留message且不丟失file",
+   "reqs": [
+    3
+   ],
+   "參數": [
+    {
+     "command": "verify",
+     "target": "",
+     "passed": false,
+     "exit_code": 2,
+     "owner": "",
+     "llm": "gpt",
+     "headline": "fail",
+     "errors": [
+      {
+       "code": "E2",
+       "message": "missing",
+       "file": "b.py"
+      },
+      {
+       "code": "E3",
+       "message": "other"
+      }
+     ],
+     "blind_spots": [
+      "s1",
+      "s2"
+     ],
+     "report_path": "",
+     "next": ""
+    }
+   ],
+   "預期": {
+    "command": "verify",
+    "target": "",
+    "passed": false,
+    "exit_code": 2,
+    "owner": null,
+    "llm": "gpt",
+    "headline": "fail",
+    "errors": [
+     {
+      "code": "E2",
+      "message": "missing",
+      "file": "b.py"
+     },
+     {
+      "code": "E3",
+      "message": "other"
+     }
+    ],
+    "blind_spots": [
+     "s1",
+     "s2"
+    ],
+    "report_path": null,
+    "next": null
+   }
+  }
+ ]
+}

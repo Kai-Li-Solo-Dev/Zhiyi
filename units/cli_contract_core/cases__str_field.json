@@ -1,0 +1,141 @@
+{
+ "函式": "_str_field",
+ "題": [
+  {
+   "名字": "missing_key_returns_default",
+   "reqs": [
+    2
+   ],
+   "參數": [
+    {},
+    "owner",
+    ""
+   ],
+   "預期": ""
+  },
+  {
+   "名字": "missing_key_returns_nonempty_default",
+   "reqs": [
+    2
+   ],
+   "參數": [
+    {},
+    "llm",
+    "zero-LLM"
+   ],
+   "預期": "zero-LLM"
+  },
+  {
+   "名字": "none_value_returns_default",
+   "reqs": [
+    2
+   ],
+   "參數": [
+    {
+     "a": null
+    },
+    "a",
+    "x"
+   ],
+   "預期": "x"
+  },
+  {
+   "名字": "none_value_returns_empty_default",
+   "reqs": [
+    2
+   ],
+   "參數": [
+    {
+     "owner": null
+    },
+    "owner",
+    ""
+   ],
+   "預期": ""
+  },
+  {
+   "名字": "string_value_returned_verbatim",
+   "reqs": [
+    2
+   ],
+   "參數": [
+    {
+     "a": "hi"
+    },
+    "a",
+    ""
+   ],
+   "預期": "hi"
+  },
+  {
+   "名字": "empty_string_value_not_replaced_by_default",
+   "reqs": [
+    2
+   ],
+   "參數": [
+    {
+     "a": ""
+    },
+    "a",
+    "zero-LLM"
+   ],
+   "預期": ""
+  },
+  {
+   "名字": "integer_value_stringified",
+   "reqs": [
+    2
+   ],
+   "參數": [
+    {
+     "a": 5
+    },
+    "a",
+    ""
+   ],
+   "預期": "5"
+  },
+  {
+   "名字": "zero_value_stringified",
+   "reqs": [
+    2
+   ],
+   "參數": [
+    {
+     "a": 0
+    },
+    "a",
+    ""
+   ],
+   "預期": "0"
+  },
+  {
+   "名字": "boolean_value_stringified",
+   "reqs": [
+    2
+   ],
+   "參數": [
+    {
+     "a": true
+    },
+    "a",
+    ""
+   ],
+   "預期": "True"
+  },
+  {
+   "名字": "float_value_stringified",
+   "reqs": [
+    2
+   ],
+   "參數": [
+    {
+     "a": 1.5
+    },
+    "a",
+    ""
+   ],
+   "預期": "1.5"
+  }
+ ]
+}

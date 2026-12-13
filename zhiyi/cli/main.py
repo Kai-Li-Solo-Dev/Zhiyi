@@ -11,11 +11,15 @@ Supports:
 from __future__ import annotations
 
 import difflib
+from importlib import metadata as _metadata
 import shlex
 import sys
 from pathlib import Path
 
-VERSION = "0.1.0"
+try:
+    VERSION = _metadata.version("zhiyi")
+except Exception:
+    VERSION = "0.1.1"
 
 for _stream in (sys.stdout, sys.stderr):
     if hasattr(_stream, "reconfigure"):
@@ -25,6 +29,7 @@ for _stream in (sys.stdout, sys.stderr):
             pass
 
 from zhiyi.cli import server  # noqa: E402
+from zhiyi.cli import commands_v2  # noqa: E402
 from zhiyi import config as zhiyi_config  # noqa: E402
 
 EN_HELP = {
@@ -197,6 +202,53 @@ def _arg_count_error(tool: dict, got: int, lang: str) -> str:
     )
 
 
+def _pack_legacy_args(wanted: str, clean: list[str]) -> list[str]:
+    if wanted == "scout" and len(clean) >= 2:
+        return [clean[0], " ".join(clean[1:])]
+    if wanted == "architect":
+        return [clean[0], shlex.join(clean[1:])] if len(clean) >= 1 else []
+    if wanted == "build" and len(clean) == 1:
+        return [clean[0], ""]
+    if wanted in OPTIONAL_ARG_CMDS:
+        return [shlex.join(clean)]
+    return clean
+
+
+def _emit_gate_result(wanted: str, target: str, ok: bool, msg: str) -> None:
+    owner = "" if ok else ("MAINTAINER" if wanted == "check-prep" else "ARCHITECT")
+    text, code = commands_v2.render_gate_json(wanted, target, ok, msg, owner=owner)
+    print(text)
+    sys.exit(code)
+
+
+def _invoke_tool(wanted: str, tool: dict, given: list[str], lang: str) -> None:
+    as_json = wanted in commands_v2.GATE_COMMANDS and "--json" in given
+    clean = [g for g in given if g != "--json"] if as_json else given
+    if wanted == "status" and "--summary" in clean:
+        rest = [g for g in clean if g != "--summary"]
+        text, code = commands_v2.run_status_summary(rest[0] if rest else "", "--json" in given)
+        print(text)
+        sys.exit(code)
+    clean = _pack_legacy_args(wanted, clean)
+    if len(clean) != len(tool["參數"]):
+        print(_arg_count_error(tool, len(clean), lang), file=sys.stderr)
+        sys.exit(2)
+    arguments = dict(zip(tool["參數"], clean))
+    try:
+        out = tool["function"](arguments)
+        if as_json:
+            _emit_gate_result(wanted, clean[0] if clean else "", True, out or "")
+        if out:
+            print(out)
+    except ValueError as e:
+        if as_json:
+            _emit_gate_result(wanted, clean[0] if clean else "", False, str(e))
+        sys.exit(str(e))
+    except Exception as e:
+        print(f"[ERROR] {wanted}: {e}", file=sys.stderr)
+        sys.exit(3)
+
+
 def main() -> None:
     args = sys.argv[1:]
     lang = _lang()
@@ -217,39 +269,27 @@ def main() -> None:
             return
         target = tmap.get(args[1])
         if not target:
-            sys.exit(_unknown_cmd_error(args[1], tmap, lang))
+            print(_unknown_cmd_error(args[1], tmap, lang), file=sys.stderr)
+            sys.exit(2)
         print(_format_cmd_help(target, lang))
         return
+
+    v2 = commands_v2.dispatch_v2(args)
+    if v2 is not None:
+        print(v2[0])
+        sys.exit(v2[1])
 
     wanted = args[0]
     tool = tmap.get(wanted)
     if not tool:
-        sys.exit(_unknown_cmd_error(wanted, tmap, lang))
+        print(_unknown_cmd_error(wanted, tmap, lang), file=sys.stderr)
+        sys.exit(2)
 
     given = args[1:]
     if given and given[0] in ("-h", "--help"):
         print(_format_cmd_help(tool, lang))
         return
-
-    if wanted == "scout" and len(given) >= 2:
-        given = [given[0], " ".join(given[1:])]
-    elif wanted == "architect":
-        given = [given[0], shlex.join(given[1:])] if len(given) >= 1 else []   # quoted, so notes like "it's" survive
-    elif wanted == "build" and len(given) == 1:
-        given = [given[0], ""]
-    elif wanted in OPTIONAL_ARG_CMDS:
-        given = [shlex.join(given)]
-
-    if len(given) != len(tool["參數"]):
-        sys.exit(_arg_count_error(tool, len(given), lang))
-
-    arguments = dict(zip(tool["參數"], given))
-    try:
-        out = tool["function"](arguments)
-        if out:
-            print(out)
-    except ValueError as e:
-        sys.exit(str(e))
+    _invoke_tool(wanted, tool, given, lang)
 
 
 if __name__ == "__main__":

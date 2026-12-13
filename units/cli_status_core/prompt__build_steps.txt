@@ -1,0 +1,17 @@
+task = {
+    "def": 'def _build_steps(stages, stop_after)',
+    "gets": 'stages: list[dict], stop_after: str',
+    "returns": 'list[dict]',
+    "example": '`_build_steps([{"key":"kp1","status":"pass"},{"key":"arch","status":"fail"}], "architect")` -> `[{"key":"kp1","command":"check-prep","llm":"zero-LLM","status":"pass","action":"skip","pause":False},{"key":"arch","command":"architect","llm":"LLM:architect","status":"fail","action":"run","pause":True}]`; `_build_steps([], "")` -> all 6 steps with `status` `""`, `action` `"run"`, `pause` `False`.',
+    "called_by": '_paused_before',
+}
+
+must_do = [
+    {"what": 'gears = [("kp1", "check-prep", "zero-LLM"), ("arch", "architect", "LLM:architect"), ("kp2a", "check-design", "zero-LLM"), ("kp2b", "audit", "LLM:auditor"), ("kp3", "build-unit", "LLM:builder"), ("kp4", "build", "zero-LLM")]; lookup = {s.get("key"): s for s in stages}; steps = []; for key, cmd, llm in gears: st = lookup.get(key) or {}; stt = st.get("status", ""); steps.append({"key": key, "command": cmd, "llm": llm, "status": stt, "action": "skip" if stt == "pass" else "run", "pause": stop_after == cmd}); if stop_after == cmd: break; return steps.'},
+]
+
+terms = {
+    "scope": 'Imports from import.txt are already in scope | Exact import.txt lines: import json; import re. Write ONLY the function definition; do NOT run code at top level; NO docstrings, NO extra comments, and do NOT invent filters/conditions not in must_do.',
+}
+
+# job: write the Python function in task. Do each item in must_do.

@@ -1,0 +1,18 @@
+task = {
+    "def": 'def render_result(result, as_json)',
+    "gets": 'result: dict, as_json: bool',
+    "returns": 'str',
+    "example": r'render_result({"command": "run", "target": "u1", "passed": False, "exit_code": 1, "llm": "zero-LLM", "headline": "2 checks failed", "lines": ["  line1"], "errors": [{"code": "E1", "message": "bad", "file": "a.py"}], "blind_spots": ["x"], "report_path": "r.json", "next": "fix"}, False) -> "[BLOCK] run u1 [zero-LLM]\n  2 checks failed\n  line1\n  - [E1] bad (a.py)\n  Not checked: x\n  Report: r.json\nNext: fix"; render_result({"command": "status", "passed": True, "exit_code": 1}, True) -> "{\n  \"command\": \"status\",\n  \"target\": \"\",\n  \"passed\": true,\n  \"exit_code\": 0,\n  \"owner\": null,\n  \"llm\": \"zero-LLM\",\n  \"headline\": \"\",\n  \"errors\": [],\n  \"blind_spots\": [],\n  \"report_path\": null,\n  \"next\": null\n}".',
+    "called_by": 'caller',
+}
+
+must_do = [
+    {"what": r'''res = normalize_result(result); if as_json return json.dumps(_json_payload(res), indent=2, ensure_ascii=False); out = [_render_header(res)]; if res["headline"] out.append(f"  {res['headline']}"); out.extend(res["lines"]); out.extend(_render_errors(res["errors"])); if res["blind_spots"] out.append("  Not checked: " + "; ".join(res["blind_spots"])); if res["report_path"] out.append(f"  Report: {res['report_path']}"); if res["next"] out.append(f"Next: {res['next']}"); return "\n".join(out).'''},
+]
+
+terms = {
+    "scope": 'Imports from import.txt are already in scope | Exact import.txt lines: import json. Write ONLY the function definition; do NOT run code at top level; NO docstrings, NO extra comments, and do NOT invent filters/conditions not in must_do.',
+    "upstream": 'def normalize_result(raw); def _render_header(res); def _render_errors(errors); def _json_payload(res)',
+}
+
+# job: write the Python function in task. Do each item in must_do.

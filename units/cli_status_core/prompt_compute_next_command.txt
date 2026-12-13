@@ -1,0 +1,24 @@
+task = {
+    "def": 'def compute_next_command(unit_rel, stages)',
+    "gets": 'unit_rel: str, stages: list[dict]',
+    "returns": 'str',
+    "example": '`compute_next_command("u", [{"key":"kp1","status":"pass"},{"key":"arch","status":"pass"},{"key":"kp2a","status":"fail"}])` -> `"zhiyi check-design u"`；`compute_next_command("u", [{"key":"kp1","status":"pass"},{"key":"kp2a","status":"pass"},{"key":"kp2b","status":"pass"}])` -> `"zhiyi architect u"`（亂序且缺 `arch`：缺失的 `arch` 視為未通過，正規順序中 `arch` 排在 `kp2a` 之前，故回傳 architect 而非 check-design）；`compute_next_command("u", [])` -> `"zhiyi check-prep u"`；`compute_next_command("u", [{"key":"kp1","status":"pass"},{"key":"arch","status":"pass"},{"key":"kp2a","status":"pass"},{"key":"kp2b","status":"pass"},{"key":"kp3","status":"pass"},{"key":"kp4","status":"pass"}])` -> `"zhiyi verify ."`；`compute_next_command("u", [{"key":"kp1","status":"pass"},{"key":"arch","status":"pass"},{"key":"kp2a","status":"pass"},{"key":"kp2b","status":"pass"},{"key":"kp3","status":"fail","error":{"headline":"TypeError: foo_bar failed"}}])` -> `"zhiyi architect u --only foo_bar"`。',
+    "called_by": '_build_steps',
+}
+
+must_do = [
+    {"what": 'lookup = {s.get("key"): s for s in stages if isinstance(s, dict)}'},
+    {"what": 'simple = {"kp1": "check-prep", "arch": "architect", "kp2a": "check-design", "kp2b": "audit", "kp4": "build"}（僅查表）'},
+    {"what": '依正規順序 for key in ("kp1", "arch", "kp2a", "kp2b", "kp3", "kp4")：st = lookup.get(key, {})（缺失 stage 以空 dict 代入，其 status 為 None 即視同未通過）'},
+    {"what": 'if st.get("status") == "pass": continue'},
+    {"what": 'if key == "kp3": return _kp3_command(unit_rel, st)'},
+    {"what": 'return f"zhiyi {simple[key]} {unit_rel}"'},
+    {"what": '迴圈跑完（6 個 stage 全部 status == "pass"）則 return "zhiyi verify ."。'},
+]
+
+terms = {
+    "scope": 'Imports from import.txt are already in scope | Exact import.txt lines: import json; import re. Write ONLY the function definition; do NOT run code at top level; NO docstrings, NO extra comments, and do NOT invent filters/conditions not in must_do.',
+    "upstream": 'def _kp3_command(unit_rel, stage)',
+}
+
+# job: write the Python function in task. Do each item in must_do.

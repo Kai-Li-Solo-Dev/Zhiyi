@@ -1,0 +1,272 @@
+{
+ "函式": "reconcile_unit_stages",
+ "題": [
+  {
+   "名字": "設計範例：有效manifest且非重建時修復kp2a與kp3",
+   "reqs": [
+    1
+   ],
+   "參數": [
+    [
+     {
+      "key": "kp1",
+      "status": "pass"
+     },
+     {
+      "key": "kp2a",
+      "status": "fail",
+      "summary": "x",
+      "error": {
+       "a": 1
+      }
+     },
+     {
+      "key": "kp3",
+      "status": "fail"
+     }
+    ],
+    "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    100.0,
+    50.0
+   ],
+   "預期": [
+    {
+     "key": "kp1",
+     "status": "pass"
+    },
+    {
+     "key": "kp2a",
+     "status": "pass",
+     "summary": "Verified via .build_manifest.json",
+     "error": null
+    },
+    {
+     "key": "kp3",
+     "status": "pass",
+     "summary": "Verified via .build_manifest.json",
+     "error": null
+    }
+   ]
+  },
+  {
+   "名字": "重建進行中（log_mtime遠大於manifest_mtime）時不修復",
+   "reqs": [
+    1
+   ],
+   "參數": [
+    [
+     {
+      "key": "kp2a",
+      "status": "fail"
+     }
+    ],
+    "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    100.0,
+    200.0
+   ],
+   "預期": [
+    {
+     "key": "kp2a",
+     "status": "fail"
+    }
+   ]
+  },
+  {
+   "名字": "manifest無效時不修復",
+   "reqs": [
+    1
+   ],
+   "參數": [
+    [
+     {
+      "key": "kp2a",
+      "status": "fail"
+     }
+    ],
+    "bad",
+    100.0,
+    50.0
+   ],
+   "預期": [
+    {
+     "key": "kp2a",
+     "status": "fail"
+    }
+   ]
+  },
+  {
+   "名字": "空清單回傳空清單",
+   "reqs": [
+    1
+   ],
+   "參數": [
+    [],
+    "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    100.0,
+    50.0
+   ],
+   "預期": []
+  },
+  {
+   "名字": "邊界：log_mtime恰等於manifest_mtime+1.0時不算重建",
+   "reqs": [
+    1
+   ],
+   "參數": [
+    [
+     {
+      "key": "kp2a",
+      "status": "fail"
+     }
+    ],
+    "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    100.0,
+    101.0
+   ],
+   "預期": [
+    {
+     "key": "kp2a",
+     "status": "pass",
+     "summary": "Verified via .build_manifest.json",
+     "error": null
+    }
+   ]
+  },
+  {
+   "名字": "邊界：log_mtime略大於manifest_mtime+1.0時算重建",
+   "reqs": [
+    1
+   ],
+   "參數": [
+    [
+     {
+      "key": "kp2a",
+      "status": "fail"
+     }
+    ],
+    "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    100.0,
+    101.0001
+   ],
+   "預期": [
+    {
+     "key": "kp2a",
+     "status": "fail"
+    }
+   ]
+  },
+  {
+   "名字": "manifest為None時不修復",
+   "reqs": [
+    1
+   ],
+   "參數": [
+    [
+     {
+      "key": "kp3",
+      "status": "fail"
+     }
+    ],
+    null,
+    100.0,
+    50.0
+   ],
+   "預期": [
+    {
+     "key": "kp3",
+     "status": "fail"
+    }
+   ]
+  },
+  {
+   "名字": "manifest長度不足64時不修復",
+   "reqs": [
+    1
+   ],
+   "參數": [
+    [
+     {
+      "key": "kp3",
+      "status": "fail"
+     }
+    ],
+    "abc",
+    100.0,
+    50.0
+   ],
+   "預期": [
+    {
+     "key": "kp3",
+     "status": "fail"
+    }
+   ]
+  },
+  {
+   "名字": "多階段混合：僅kp2a/kp3被修復，其他保持",
+   "reqs": [
+    1
+   ],
+   "參數": [
+    [
+     {
+      "key": "kp1",
+      "status": "fail"
+     },
+     {
+      "key": "arch",
+      "status": "fail"
+     },
+     {
+      "key": "kp2a",
+      "status": "fail"
+     },
+     {
+      "key": "kp2b",
+      "status": "fail"
+     },
+     {
+      "key": "kp3",
+      "status": "fail"
+     },
+     {
+      "key": "kp4",
+      "status": "fail"
+     }
+    ],
+    "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef",
+    10.0,
+    5.0
+   ],
+   "預期": [
+    {
+     "key": "kp1",
+     "status": "fail"
+    },
+    {
+     "key": "arch",
+     "status": "fail"
+    },
+    {
+     "key": "kp2a",
+     "status": "pass",
+     "summary": "Verified via .build_manifest.json",
+     "error": null
+    },
+    {
+     "key": "kp2b",
+     "status": "fail"
+    },
+    {
+     "key": "kp3",
+     "status": "pass",
+     "summary": "Verified via .build_manifest.json",
+     "error": null
+    },
+    {
+     "key": "kp4",
+     "status": "fail"
+    }
+   ]
+  }
+ ]
+}

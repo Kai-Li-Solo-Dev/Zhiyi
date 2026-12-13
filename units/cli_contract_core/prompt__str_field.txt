@@ -1,0 +1,17 @@
+task = {
+    "def": 'def _str_field(raw, key, default)',
+    "gets": 'raw: dict, key: str, default: str（三個參數皆為必填，呼叫端一律傳滿三個位置參數，例如 _str_field(raw, "owner", "")）',
+    "returns": 'str',
+    "example": '_str_field({"a": None}, "a", "x") -> "x"; _str_field({}, "a", "") -> ""; _str_field({"a": 5}, "a", "") -> "5"; _str_field({"a": "hi"}, "a", "") -> "hi"; _str_field({"a": 0}, "a", "") -> "0"; _str_field({"a": ""}, "a", "zero-LLM") -> ""; _str_field({}, "llm", "zero-LLM") -> "zero-LLM".',
+    "called_by": '_clamp_exit_code',
+}
+
+must_do = [
+    {"what": 'val = raw.get(key, default); if val is None return default; return str(val).'},
+]
+
+terms = {
+    "scope": 'Imports from import.txt are already in scope | Exact import.txt lines: import json. Write ONLY the function definition; do NOT run code at top level; NO docstrings, NO extra comments, and do NOT invent filters/conditions not in must_do.',
+}
+
+# job: write the Python function in task. Do each item in must_do.

@@ -1,0 +1,280 @@
+{
+ "函式": "_parse_special",
+ "題": [
+  {
+   "名字": "空 argv 回傳 help 且 gears 為 False",
+   "reqs": [
+    1
+   ],
+   "參數": [
+    [],
+    [
+     "setup",
+     "status"
+    ]
+   ],
+   "預期": {
+    "ok": true,
+    "exit_code": 0,
+    "action": "help",
+    "command": "",
+    "positionals": [],
+    "flags": {
+     "gears": false
+    },
+    "error": ""
+   }
+  },
+  {
+   "名字": "-h 回傳 help 且 gears 為 False",
+   "reqs": [
+    1
+   ],
+   "參數": [
+    [
+     "-h"
+    ],
+    [
+     "setup"
+    ]
+   ],
+   "預期": {
+    "ok": true,
+    "exit_code": 0,
+    "action": "help",
+    "command": "",
+    "positionals": [],
+    "flags": {
+     "gears": false
+    },
+    "error": ""
+   }
+  },
+  {
+   "名字": "--help 回傳 help 且 gears 為 False",
+   "reqs": [
+    1
+   ],
+   "參數": [
+    [
+     "--help"
+    ],
+    [
+     "setup"
+    ]
+   ],
+   "預期": {
+    "ok": true,
+    "exit_code": 0,
+    "action": "help",
+    "command": "",
+    "positionals": [],
+    "flags": {
+     "gears": false
+    },
+    "error": ""
+   }
+  },
+  {
+   "名字": "--gears 單獨出現回傳 help 且 gears 為 True",
+   "reqs": [
+    1
+   ],
+   "參數": [
+    [
+     "--gears"
+    ],
+    [
+     "setup"
+    ]
+   ],
+   "預期": {
+    "ok": true,
+    "exit_code": 0,
+    "action": "help",
+    "command": "",
+    "positionals": [],
+    "flags": {
+     "gears": true
+    },
+    "error": ""
+   }
+  },
+  {
+   "名字": "-h 搭配 --gears 回傳 help 且 gears 為 True",
+   "reqs": [
+    1
+   ],
+   "參數": [
+    [
+     "-h",
+     "--gears"
+    ],
+    [
+     "setup"
+    ]
+   ],
+   "預期": {
+    "ok": true,
+    "exit_code": 0,
+    "action": "help",
+    "command": "",
+    "positionals": [],
+    "flags": {
+     "gears": true
+    },
+    "error": ""
+   }
+  },
+  {
+   "名字": "-V 回傳 version 且 flags 為空",
+   "reqs": [
+    1
+   ],
+   "參數": [
+    [
+     "-V"
+    ],
+    [
+     "setup"
+    ]
+   ],
+   "預期": {
+    "ok": true,
+    "exit_code": 0,
+    "action": "version",
+    "command": "",
+    "positionals": [],
+    "flags": {},
+    "error": ""
+   }
+  },
+  {
+   "名字": "--version 回傳 version 且 flags 為空",
+   "reqs": [
+    1
+   ],
+   "參數": [
+    [
+     "--version"
+    ],
+    [
+     "setup"
+    ]
+   ],
+   "預期": {
+    "ok": true,
+    "exit_code": 0,
+    "action": "version",
+    "command": "",
+    "positionals": [],
+    "flags": {},
+    "error": ""
+   }
+  },
+  {
+   "名字": "help 單獨出現回傳 help 且 command 為空",
+   "reqs": [
+    1
+   ],
+   "參數": [
+    [
+     "help"
+    ],
+    [
+     "setup"
+    ]
+   ],
+   "預期": {
+    "ok": true,
+    "exit_code": 0,
+    "action": "help",
+    "command": "",
+    "positionals": [],
+    "flags": {},
+    "error": ""
+   }
+  },
+  {
+   "名字": "help 搭配已知指令回傳該指令的 help",
+   "reqs": [
+    1
+   ],
+   "參數": [
+    [
+     "help",
+     "setup"
+    ],
+    [
+     "setup",
+     "status"
+    ]
+   ],
+   "預期": {
+    "ok": true,
+    "exit_code": 0,
+    "action": "help",
+    "command": "setup",
+    "positionals": [],
+    "flags": {},
+    "error": ""
+   }
+  },
+  {
+   "名字": "help 搭配未知指令回傳 error",
+   "reqs": [
+    1
+   ],
+   "參數": [
+    [
+     "help",
+     "bogus"
+    ],
+    [
+     "setup"
+    ]
+   ],
+   "預期": {
+    "ok": false,
+    "exit_code": 2,
+    "action": "error",
+    "command": "bogus",
+    "positionals": [],
+    "flags": {},
+    "error": "Unknown command: bogus"
+   }
+  },
+  {
+   "名字": "一般已知指令回傳 None",
+   "reqs": [
+    1
+   ],
+   "參數": [
+    [
+     "run"
+    ],
+    [
+     "run",
+     "setup"
+    ]
+   ],
+   "預期": null
+  },
+  {
+   "名字": "一般已知指令帶旗標回傳 None",
+   "reqs": [
+    1
+   ],
+   "參數": [
+    [
+     "run",
+     "--json"
+    ],
+    [
+     "run"
+    ]
+   ],
+   "預期": null
+  }
+ ]
+}

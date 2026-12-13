@@ -1,0 +1,7 @@
+{
+  "unit": "cli_contract_core",
+  "file": "cli_contract_core.py",
+  "sha256": "4a39ec2beba6409eb7aaf68c337e23e98280e69381bf30581ee4eab651737c75",
+  "audit_verdict": "PASS",
+  "built_at": "2026-12-13 18:15:13"
+}

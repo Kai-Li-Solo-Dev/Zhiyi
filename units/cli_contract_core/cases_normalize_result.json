@@ -1,0 +1,563 @@
+{
+ "函式": "normalize_result",
+ "題": [
+  {
+   "名字": "status且exit_code為1強制歸零",
+   "reqs": [
+    2
+   ],
+   "參數": [
+    {
+     "command": "status",
+     "exit_code": 1
+    }
+   ],
+   "預期": {
+    "command": "status",
+    "target": "",
+    "passed": true,
+    "exit_code": 0,
+    "owner": "",
+    "headline": "",
+    "report_path": "",
+    "next": "",
+    "llm": "zero-LLM",
+    "lines": [],
+    "errors": [],
+    "blind_spots": []
+   }
+  },
+  {
+   "名字": "run失敗且llm空字串補預設",
+   "reqs": [
+    2
+   ],
+   "參數": [
+    {
+     "command": "run",
+     "passed": false,
+     "llm": ""
+    }
+   ],
+   "預期": {
+    "command": "run",
+    "target": "",
+    "passed": false,
+    "exit_code": 1,
+    "owner": "",
+    "headline": "",
+    "report_path": "",
+    "next": "",
+    "llm": "zero-LLM",
+    "lines": [],
+    "errors": [],
+    "blind_spots": []
+   }
+  },
+  {
+   "名字": "None輸入全預設",
+   "reqs": [
+    2
+   ],
+   "參數": [
+    null
+   ],
+   "預期": {
+    "command": "",
+    "target": "",
+    "passed": true,
+    "exit_code": 0,
+    "owner": "",
+    "headline": "",
+    "report_path": "",
+    "next": "",
+    "llm": "zero-LLM",
+    "lines": [],
+    "errors": [],
+    "blind_spots": []
+   }
+  },
+  {
+   "名字": "exit_code為bool應拒絕",
+   "reqs": [
+    2
+   ],
+   "參數": [
+    {
+     "exit_code": true,
+     "passed": true
+    }
+   ],
+   "預期": {
+    "command": "",
+    "target": "",
+    "passed": true,
+    "exit_code": 0,
+    "owner": "",
+    "headline": "",
+    "report_path": "",
+    "next": "",
+    "llm": "zero-LLM",
+    "lines": [],
+    "errors": [],
+    "blind_spots": []
+   }
+  },
+  {
+   "名字": "exit_code超出範圍且失敗回1",
+   "reqs": [
+    2
+   ],
+   "參數": [
+    {
+     "exit_code": 9,
+     "passed": false
+    }
+   ],
+   "預期": {
+    "command": "",
+    "target": "",
+    "passed": false,
+    "exit_code": 1,
+    "owner": "",
+    "headline": "",
+    "report_path": "",
+    "next": "",
+    "llm": "zero-LLM",
+    "lines": [],
+    "errors": [],
+    "blind_spots": []
+   }
+  },
+  {
+   "名字": "exit_code字串型別拒絕",
+   "reqs": [
+    2
+   ],
+   "參數": [
+    {
+     "exit_code": "1",
+     "passed": false
+    }
+   ],
+   "預期": {
+    "command": "",
+    "target": "",
+    "passed": false,
+    "exit_code": 1,
+    "owner": "",
+    "headline": "",
+    "report_path": "",
+    "next": "",
+    "llm": "zero-LLM",
+    "lines": [],
+    "errors": [],
+    "blind_spots": []
+   }
+  },
+  {
+   "名字": "exit_code為2合法保留",
+   "reqs": [
+    2
+   ],
+   "參數": [
+    {
+     "exit_code": 2,
+     "passed": true
+    }
+   ],
+   "預期": {
+    "command": "",
+    "target": "",
+    "passed": true,
+    "exit_code": 2,
+    "owner": "",
+    "headline": "",
+    "report_path": "",
+    "next": "",
+    "llm": "zero-LLM",
+    "lines": [],
+    "errors": [],
+    "blind_spots": []
+   }
+  },
+  {
+   "名字": "exit_code為3合法保留",
+   "reqs": [
+    2
+   ],
+   "參數": [
+    {
+     "exit_code": 3,
+     "passed": false
+    }
+   ],
+   "預期": {
+    "command": "",
+    "target": "",
+    "passed": false,
+    "exit_code": 3,
+    "owner": "",
+    "headline": "",
+    "report_path": "",
+    "next": "",
+    "llm": "zero-LLM",
+    "lines": [],
+    "errors": [],
+    "blind_spots": []
+   }
+  },
+  {
+   "名字": "llm為None補預設",
+   "reqs": [
+    2
+   ],
+   "參數": [
+    {
+     "llm": null
+    }
+   ],
+   "預期": {
+    "command": "",
+    "target": "",
+    "passed": true,
+    "exit_code": 0,
+    "owner": "",
+    "headline": "",
+    "report_path": "",
+    "next": "",
+    "llm": "zero-LLM",
+    "lines": [],
+    "errors": [],
+    "blind_spots": []
+   }
+  },
+  {
+   "名字": "llm自訂值保留",
+   "reqs": [
+    2
+   ],
+   "參數": [
+    {
+     "llm": "gpt"
+    }
+   ],
+   "預期": {
+    "command": "",
+    "target": "",
+    "passed": true,
+    "exit_code": 0,
+    "owner": "",
+    "headline": "",
+    "report_path": "",
+    "next": "",
+    "llm": "gpt",
+    "lines": [],
+    "errors": [],
+    "blind_spots": []
+   }
+  },
+  {
+   "名字": "lines混合型別轉字串",
+   "reqs": [
+    2
+   ],
+   "參數": [
+    {
+     "lines": [
+      "a",
+      1
+     ]
+    }
+   ],
+   "預期": {
+    "command": "",
+    "target": "",
+    "passed": true,
+    "exit_code": 0,
+    "owner": "",
+    "headline": "",
+    "report_path": "",
+    "next": "",
+    "llm": "zero-LLM",
+    "lines": [
+     "a",
+     "1"
+    ],
+    "errors": [],
+    "blind_spots": []
+   }
+  },
+  {
+   "名字": "errors過濾非dict",
+   "reqs": [
+    2
+   ],
+   "參數": [
+    {
+     "errors": [
+      {
+       "code": "E"
+      },
+      "x"
+     ]
+    }
+   ],
+   "預期": {
+    "command": "",
+    "target": "",
+    "passed": true,
+    "exit_code": 0,
+    "owner": "",
+    "headline": "",
+    "report_path": "",
+    "next": "",
+    "llm": "zero-LLM",
+    "lines": [],
+    "errors": [
+     {
+      "code": "E"
+     }
+    ],
+    "blind_spots": []
+   }
+  },
+  {
+   "名字": "blind_spots保留",
+   "reqs": [
+    2
+   ],
+   "參數": [
+    {
+     "blind_spots": [
+      "a",
+      "b"
+     ]
+    }
+   ],
+   "預期": {
+    "command": "",
+    "target": "",
+    "passed": true,
+    "exit_code": 0,
+    "owner": "",
+    "headline": "",
+    "report_path": "",
+    "next": "",
+    "llm": "zero-LLM",
+    "lines": [],
+    "errors": [],
+    "blind_spots": [
+     "a",
+     "b"
+    ]
+   }
+  },
+  {
+   "名字": "command非字串轉字串",
+   "reqs": [
+    2
+   ],
+   "參數": [
+    {
+     "command": 5
+    }
+   ],
+   "預期": {
+    "command": "5",
+    "target": "",
+    "passed": true,
+    "exit_code": 0,
+    "owner": "",
+    "headline": "",
+    "report_path": "",
+    "next": "",
+    "llm": "zero-LLM",
+    "lines": [],
+    "errors": [],
+    "blind_spots": []
+   }
+  },
+  {
+   "名字": "target為None回空字串",
+   "reqs": [
+    2
+   ],
+   "參數": [
+    {
+     "target": null
+    }
+   ],
+   "預期": {
+    "command": "",
+    "target": "",
+    "passed": true,
+    "exit_code": 0,
+    "owner": "",
+    "headline": "",
+    "report_path": "",
+    "next": "",
+    "llm": "zero-LLM",
+    "lines": [],
+    "errors": [],
+    "blind_spots": []
+   }
+  },
+  {
+   "名字": "空dict預設passed為true",
+   "reqs": [
+    2
+   ],
+   "參數": [
+    {}
+   ],
+   "預期": {
+    "command": "",
+    "target": "",
+    "passed": true,
+    "exit_code": 0,
+    "owner": "",
+    "headline": "",
+    "report_path": "",
+    "next": "",
+    "llm": "zero-LLM",
+    "lines": [],
+    "errors": [],
+    "blind_spots": []
+   }
+  },
+  {
+   "名字": "status且exit_code為2不強制",
+   "reqs": [
+    2
+   ],
+   "參數": [
+    {
+     "command": "status",
+     "exit_code": 2,
+     "passed": false
+    }
+   ],
+   "預期": {
+    "command": "status",
+    "target": "",
+    "passed": false,
+    "exit_code": 2,
+    "owner": "",
+    "headline": "",
+    "report_path": "",
+    "next": "",
+    "llm": "zero-LLM",
+    "lines": [],
+    "errors": [],
+    "blind_spots": []
+   }
+  },
+  {
+   "名字": "status失敗且exit_code為1強制通過",
+   "reqs": [
+    2
+   ],
+   "參數": [
+    {
+     "command": "status",
+     "exit_code": 1,
+     "passed": false
+    }
+   ],
+   "預期": {
+    "command": "status",
+    "target": "",
+    "passed": true,
+    "exit_code": 0,
+    "owner": "",
+    "headline": "",
+    "report_path": "",
+    "next": "",
+    "llm": "zero-LLM",
+    "lines": [],
+    "errors": [],
+    "blind_spots": []
+   }
+  },
+  {
+   "名字": "exit_code為0合法保留",
+   "reqs": [
+    2
+   ],
+   "參數": [
+    {
+     "exit_code": 0,
+     "passed": false
+    }
+   ],
+   "預期": {
+    "command": "",
+    "target": "",
+    "passed": false,
+    "exit_code": 0,
+    "owner": "",
+    "headline": "",
+    "report_path": "",
+    "next": "",
+    "llm": "zero-LLM",
+    "lines": [],
+    "errors": [],
+    "blind_spots": []
+   }
+  },
+  {
+   "名字": "字串欄位None回空字串",
+   "reqs": [
+    2
+   ],
+   "參數": [
+    {
+     "owner": null,
+     "headline": null,
+     "report_path": null,
+     "next": null
+    }
+   ],
+   "預期": {
+    "command": "",
+    "target": "",
+    "passed": true,
+    "exit_code": 0,
+    "owner": "",
+    "headline": "",
+    "report_path": "",
+    "next": "",
+    "llm": "zero-LLM",
+    "lines": [],
+    "errors": [],
+    "blind_spots": []
+   }
+  },
+  {
+   "名字": "passed為0視為false",
+   "reqs": [
+    2
+   ],
+   "參數": [
+    {
+     "passed": 0
+    }
+   ],
+   "預期": {
+    "command": "",
+    "target": "",
+    "passed": false,
+    "exit_code": 1,
+    "owner": "",
+    "headline": "",
+    "report_path": "",
+    "next": "",
+    "llm": "zero-LLM",
+    "lines": [],
+    "errors": [],
+    "blind_spots": []
+   }
+  }
+ ]
+}

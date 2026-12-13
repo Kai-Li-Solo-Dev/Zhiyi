@@ -59,7 +59,8 @@ def test_cli_contract_top_level_and_every_subcommand_help(tmp_path):
 
     # --version
     ver = _run_cli(["--version"], env)
-    assert ver.returncode == 0 and "zhiyi 0.1.0" in ver.stdout and ver.stderr == ""
+    from zhiyi.cli import main as cli_main
+    assert ver.returncode == 0 and f"zhiyi {cli_main.VERSION}" in ver.stdout and ver.stderr == ""
 
     # default help hides low-level; --all shows all
     h_default = _run_cli(["--help"], env)

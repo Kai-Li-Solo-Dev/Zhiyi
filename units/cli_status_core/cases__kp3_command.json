@@ -1,0 +1,169 @@
+{
+ "函式": "_kp3_command",
+ "題": [
+  {
+   "名字": "fail 且有 headline 冒號後取識別字",
+   "reqs": [
+    3
+   ],
+   "參數": [
+    "u",
+    {
+     "status": "fail",
+     "error": {
+      "headline": "TypeError: foo_bar failed"
+     }
+    }
+   ],
+   "預期": "zhiyi architect u --only foo_bar"
+  },
+  {
+   "名字": "fail 但 headline 無冒號",
+   "reqs": [
+    3
+   ],
+   "參數": [
+    "u",
+    {
+     "status": "fail",
+     "error": {
+      "headline": "no colon"
+     }
+    }
+   ],
+   "預期": "zhiyi build-unit u"
+  },
+  {
+   "名字": "status 為 pass 不走 architect",
+   "reqs": [
+    3
+   ],
+   "參數": [
+    "u",
+    {
+     "status": "pass"
+    }
+   ],
+   "預期": "zhiyi build-unit u"
+  },
+  {
+   "名字": "fail 但 error 為 None",
+   "reqs": [
+    3
+   ],
+   "參數": [
+    "u",
+    {
+     "status": "fail",
+     "error": null
+    }
+   ],
+   "預期": "zhiyi build-unit u"
+  },
+  {
+   "名字": "fail 但 error 非 dict",
+   "reqs": [
+    3
+   ],
+   "參數": [
+    "u",
+    {
+     "status": "fail",
+     "error": "boom"
+    }
+   ],
+   "預期": "zhiyi build-unit u"
+  },
+  {
+   "名字": "fail 但 headline 非字串",
+   "reqs": [
+    3
+   ],
+   "參數": [
+    "u",
+    {
+     "status": "fail",
+     "error": {
+      "headline": 123
+     }
+    }
+   ],
+   "預期": "zhiyi build-unit u"
+  },
+  {
+   "名字": "冒號後以數字開頭仍取到識別字",
+   "reqs": [
+    3
+   ],
+   "參數": [
+    "u",
+    {
+     "status": "fail",
+     "error": {
+      "headline": "Error: 123abc"
+     }
+    }
+   ],
+   "預期": "zhiyi architect u --only abc"
+  },
+  {
+   "名字": "底線開頭的識別字",
+   "reqs": [
+    3
+   ],
+   "參數": [
+    "u",
+    {
+     "status": "fail",
+     "error": {
+      "headline": "TypeError: _private_fn failed"
+     }
+    }
+   ],
+   "預期": "zhiyi architect u --only _private_fn"
+  },
+  {
+   "名字": "冒號後無識別字",
+   "reqs": [
+    3
+   ],
+   "參數": [
+    "u",
+    {
+     "status": "fail",
+     "error": {
+      "headline": "TypeError:"
+     }
+    }
+   ],
+   "預期": "zhiyi build-unit u"
+  },
+  {
+   "名字": "冒號後緊接識別字無空白",
+   "reqs": [
+    3
+   ],
+   "參數": [
+    "u",
+    {
+     "status": "fail",
+     "error": {
+      "headline": "TypeError:foo"
+     }
+    }
+   ],
+   "預期": "zhiyi architect u --only foo"
+  },
+  {
+   "名字": "stage 缺 status 視為非 fail",
+   "reqs": [
+    3
+   ],
+   "參數": [
+    "u",
+    {}
+   ],
+   "預期": "zhiyi build-unit u"
+  }
+ ]
+}

@@ -1,0 +1,388 @@
+{
+ "函式": "_paused_before",
+ "題": [
+  {
+   "名字": "stop_after 非齒輪指令回空字串",
+   "reqs": [
+    4
+   ],
+   "參數": [
+    [
+     {
+      "key": "kp1",
+      "status": "pass"
+     }
+    ],
+    "not-a-gear"
+   ],
+   "預期": ""
+  },
+  {
+   "名字": "stop_after 空字串回空字串",
+   "reqs": [
+    4
+   ],
+   "參數": [
+    [],
+    ""
+   ],
+   "預期": ""
+  },
+  {
+   "名字": "architect 後 kp2a 失敗回 check-design",
+   "reqs": [
+    4
+   ],
+   "參數": [
+    [
+     {
+      "key": "kp1",
+      "status": "pass"
+     },
+     {
+      "key": "arch",
+      "status": "pass"
+     },
+     {
+      "key": "kp2a",
+      "status": "fail"
+     }
+    ],
+    "architect"
+   ],
+   "預期": "check-design"
+  },
+  {
+   "名字": "build 為最後齒輪且全通過回空字串",
+   "reqs": [
+    4
+   ],
+   "參數": [
+    [
+     {
+      "key": "kp1",
+      "status": "pass"
+     },
+     {
+      "key": "arch",
+      "status": "pass"
+     },
+     {
+      "key": "kp2a",
+      "status": "pass"
+     },
+     {
+      "key": "kp2b",
+      "status": "pass"
+     },
+     {
+      "key": "kp3",
+      "status": "pass"
+     },
+     {
+      "key": "kp4",
+      "status": "pass"
+     }
+    ],
+    "build"
+   ],
+   "預期": ""
+  },
+  {
+   "名字": "check-prep 後 arch 失敗回 architect",
+   "reqs": [
+    4
+   ],
+   "參數": [
+    [
+     {
+      "key": "kp1",
+      "status": "pass"
+     },
+     {
+      "key": "arch",
+      "status": "fail"
+     }
+    ],
+    "check-prep"
+   ],
+   "預期": "architect"
+  },
+  {
+   "名字": "build-unit 後 kp4 失敗回 build",
+   "reqs": [
+    4
+   ],
+   "參數": [
+    [
+     {
+      "key": "kp1",
+      "status": "pass"
+     },
+     {
+      "key": "arch",
+      "status": "pass"
+     },
+     {
+      "key": "kp2a",
+      "status": "pass"
+     },
+     {
+      "key": "kp2b",
+      "status": "pass"
+     },
+     {
+      "key": "kp3",
+      "status": "pass"
+     },
+     {
+      "key": "kp4",
+      "status": "fail"
+     }
+    ],
+    "build-unit"
+   ],
+   "預期": "build"
+  },
+  {
+   "名字": "audit 後 kp3 通過但 kp4 失敗回 build",
+   "reqs": [
+    4
+   ],
+   "參數": [
+    [
+     {
+      "key": "kp1",
+      "status": "pass"
+     },
+     {
+      "key": "arch",
+      "status": "pass"
+     },
+     {
+      "key": "kp2a",
+      "status": "pass"
+     },
+     {
+      "key": "kp2b",
+      "status": "pass"
+     },
+     {
+      "key": "kp3",
+      "status": "pass"
+     },
+     {
+      "key": "kp4",
+      "status": "fail"
+     }
+    ],
+    "audit"
+   ],
+   "預期": "build"
+  },
+  {
+   "名字": "check-design 後 kp2b 失敗回 audit",
+   "reqs": [
+    4
+   ],
+   "參數": [
+    [
+     {
+      "key": "kp1",
+      "status": "pass"
+     },
+     {
+      "key": "arch",
+      "status": "pass"
+     },
+     {
+      "key": "kp2a",
+      "status": "pass"
+     },
+     {
+      "key": "kp2b",
+      "status": "fail"
+     }
+    ],
+    "check-design"
+   ],
+   "預期": "audit"
+  },
+  {
+   "名字": "architect 後全部通過回空字串",
+   "reqs": [
+    4
+   ],
+   "參數": [
+    [
+     {
+      "key": "kp1",
+      "status": "pass"
+     },
+     {
+      "key": "arch",
+      "status": "pass"
+     },
+     {
+      "key": "kp2a",
+      "status": "pass"
+     },
+     {
+      "key": "kp2b",
+      "status": "pass"
+     },
+     {
+      "key": "kp3",
+      "status": "pass"
+     },
+     {
+      "key": "kp4",
+      "status": "pass"
+     }
+    ],
+    "architect"
+   ],
+   "預期": ""
+  },
+  {
+   "名字": "build 後無齒輪回空字串",
+   "reqs": [
+    4
+   ],
+   "參數": [
+    [
+     {
+      "key": "kp4",
+      "status": "fail"
+     }
+    ],
+    "build"
+   ],
+   "預期": ""
+  },
+  {
+   "名字": "check-prep 後全部通過回空字串",
+   "reqs": [
+    4
+   ],
+   "參數": [
+    [
+     {
+      "key": "kp1",
+      "status": "pass"
+     },
+     {
+      "key": "arch",
+      "status": "pass"
+     },
+     {
+      "key": "kp2a",
+      "status": "pass"
+     },
+     {
+      "key": "kp2b",
+      "status": "pass"
+     },
+     {
+      "key": "kp3",
+      "status": "pass"
+     },
+     {
+      "key": "kp4",
+      "status": "pass"
+     }
+    ],
+    "check-prep"
+   ],
+   "預期": ""
+  },
+  {
+   "名字": "build-unit 後 kp4 通過回空字串",
+   "reqs": [
+    4
+   ],
+   "參數": [
+    [
+     {
+      "key": "kp1",
+      "status": "pass"
+     },
+     {
+      "key": "arch",
+      "status": "pass"
+     },
+     {
+      "key": "kp2a",
+      "status": "pass"
+     },
+     {
+      "key": "kp2b",
+      "status": "pass"
+     },
+     {
+      "key": "kp3",
+      "status": "pass"
+     },
+     {
+      "key": "kp4",
+      "status": "pass"
+     }
+    ],
+    "build-unit"
+   ],
+   "預期": ""
+  },
+  {
+   "名字": "audit 後 kp3 失敗回 build-unit",
+   "reqs": [
+    4
+   ],
+   "參數": [
+    [
+     {
+      "key": "kp1",
+      "status": "pass"
+     },
+     {
+      "key": "arch",
+      "status": "pass"
+     },
+     {
+      "key": "kp2a",
+      "status": "pass"
+     },
+     {
+      "key": "kp2b",
+      "status": "pass"
+     },
+     {
+      "key": "kp3",
+      "status": "fail"
+     }
+    ],
+    "audit"
+   ],
+   "預期": "build-unit"
+  },
+  {
+   "名字": "缺失後續 stage 視為未通過",
+   "reqs": [
+    4
+   ],
+   "參數": [
+    [
+     {
+      "key": "kp1",
+      "status": "pass"
+     },
+     {
+      "key": "arch",
+      "status": "pass"
+     }
+    ],
+    "architect"
+   ],
+   "預期": "check-design"
+  }
+ ]
+}

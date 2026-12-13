@@ -1,0 +1,18 @@
+task = {
+    "def": 'def parse_run_log_lines(lines)',
+    "gets": 'lines: list[str]',
+    "returns": 'dict[str, dict]',
+    "example": '`parse_run_log_lines([\'{"函式":"foo","全過":true}\', \'{"fn":"foo","passed":false}\', \'{"函式":"bar","全過":true}\'])` -> `{"foo":{"sent":2,"passed":False,"drift":False},"bar":{"sent":1,"passed":True,"drift":False}}`; `parse_run_log_lines([\'{"函式":"foo","全過":true}\',\'{"函式":"foo","全過":true}\',\'{"函式":"foo","全過":true}\',\'{"函式":"foo","全過":true}\'])` -> `{"foo":{"sent":4,"passed":True,"drift":True}}`; `parse_run_log_lines([\'{"函式":"","fn":"baz","passed":true}\'])` -> `{"baz":{"sent":1,"passed":True,"drift":False}}`; `parse_run_log_lines([])` -> `{}`.',
+    "called_by": '_kp3_command',
+}
+
+must_do = [
+    {"what": 'result = {}; for line in lines: obj = _parse_json_dict(line); if obj is None: continue; row = _extract_row_fields(obj); if row is None: continue; fn = row["fn"]; entry = result.get(fn); if entry is None: entry = {"sent": 0, "passed": False, "drift": False}; entry["sent"] += 1; entry["passed"] = row["passed"]; entry["drift"] = entry["sent"] >= 4; result[fn] = entry; return result.'},
+]
+
+terms = {
+    "scope": 'Imports from import.txt are already in scope | Exact import.txt lines: import json; import re. Write ONLY the function definition; do NOT run code at top level; NO docstrings, NO extra comments, and do NOT invent filters/conditions not in must_do.',
+    "upstream": 'def _parse_json_dict(line); def _extract_row_fields(obj)',
+}
+
+# job: write the Python function in task. Do each item in must_do.

@@ -302,13 +302,21 @@ def test_live_contract_6_process_group_cleanup_on_timeout_and_exit(tmp_path):
 @pytest.mark.skipif(sys.platform != "darwin", reason="macOS Seatbelt IPC and launchd escape contract")
 def test_live_contract_7_macos_ipc_and_launchd_escape_blocked(tmp_path):
     """Copy system binaries into tmp_path so path-based process-exec denies do not mask the real
-    kernel-level mach-lookup, appleevent-send, and job-creation blocks."""
+    kernel-level mach-lookup, appleevent-send, and job-creation blocks.
+
+    A blocked call may exit non-zero or hang until the timeout (osascript waits on LaunchServices
+    after the deny); either way the escape did not happen. Only a clean exit 0 counts as an escape.
+    """
     import shutil
+    import subprocess
+
+    def _blocked(rc, timed_out):
+        return timed_out or rc != 0
 
     open_copy = tmp_path / "open_copy"
     shutil.copy("/usr/bin/open", open_copy)
     out_open, rc_open, to_open = sb.exec_step([str(open_copy), "https://example.com"], tmp_path, timeout=10)
-    assert not to_open and rc_open != 0, f"copied open unexpectedly succeeded: rc={rc_open} out={out_open!r}"
+    assert _blocked(rc_open, to_open), f"copied open unexpectedly succeeded: rc={rc_open} out={out_open!r}"
 
     osa_copy = tmp_path / "osa_copy"
     shutil.copy("/usr/bin/osascript", osa_copy)
@@ -317,7 +325,8 @@ def test_live_contract_7_macos_ipc_and_launchd_escape_blocked(tmp_path):
         tmp_path,
         timeout=10,
     )
-    assert not to_osa and rc_osa != 0, f"copied osascript AppleEvent unexpectedly succeeded: rc={rc_osa} out={out_osa!r}"
+    assert _blocked(rc_osa, to_osa), f"copied osascript AppleEvent unexpectedly succeeded: rc={rc_osa} out={out_osa!r}"
+    assert "Finder\n" not in out_osa, f"Finder answered the AppleEvent: out={out_osa!r}"
 
     lctl_copy = tmp_path / "lctl_copy"
     shutil.copy("/bin/launchctl", lctl_copy)
@@ -328,9 +337,9 @@ def test_live_contract_7_macos_ipc_and_launchd_escape_blocked(tmp_path):
             tmp_path,
             timeout=10,
         )
-        assert not to_lctl and rc_lctl != 0, f"copied launchctl submit unexpectedly succeeded: rc={rc_lctl} out={out_lctl!r}"
+        assert _blocked(rc_lctl, to_lctl), f"copied launchctl submit unexpectedly succeeded: rc={rc_lctl} out={out_lctl!r}"
+        listed = subprocess.run(["/bin/launchctl", "list", label], capture_output=True, check=False)
+        assert listed.returncode != 0, f"launchd job {label} was created from inside the sandbox"
     finally:
         # If the guard failed and the job was submitted, do not leave it loaded in launchd.
-        import subprocess
-
         subprocess.run(["/bin/launchctl", "remove", label], capture_output=True, check=False)

@@ -132,3 +132,12 @@ Next steps (FLAG = stop; max 2 automatic retries before escalating to Human Owne
 1. If `[HUMAN_DECISION]` or spec ambiguity/scope change: ask Human Owner first before editing spec.md.
 2. To partially re-design affected function(s): `zhiyi architect /home/user/Zhiyi/units/sandbox_policy_core --only <fn1,fn2> "fix reason"`
 3. Re-run cold audit until PASS: `zhiyi audit /home/user/Zhiyi/units/sandbox_policy_core --only <fn1,fn2>` (or full `zhiyi audit /home/user/Zhiyi/units/sandbox_policy_core`)
+
+## Resolution (owner decisions, applied after this audit)
+
+This report was generated against the earlier spec. A fresh cold audit (LLM) is still pending; until then, this is how each flag was handled:
+
+- **0-A / REQ-6, REQ-7 [HUMAN_DECISION] `home` is `/` or `""`: reject.** `build_bwrap_args` raises `ValueError` when `_norm_posix(home)` is `""` or `"/"`. `build_seatbelt_profile` raises `ValueError` for `"/"` (`""` is already rejected by `sbpl_quote`).
+- **0-B / REQ-7 [HUMAN_DECISION] hide vs allow order: hide wins.** `(deny file-read-data ...)` lines for `hide_read_paths` are now emitted last, so SBPL last-match-wins keeps them hidden even inside `folder`, `private_tmp` or a `ro_root`.
+- **REQ-7 escape guards widened:** `(deny job-creation)`, extra LaunchServices / Apple Events mach services, and `/bin/launchctl` added to the exec deny. Not yet run on a real Mac (the macOS live contract test skips elsewhere).
+- **REQ-2, REQ-4, REQ-5, REQ-8 [AUTO_FIX]:** design wording and missing boundary cases added (cases 53 → 78); `classify_sandbox_status` normalizes blank `binary` and reports `"not found"` before a probe error.

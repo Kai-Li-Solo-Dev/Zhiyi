@@ -160,6 +160,182 @@
       "預期": {
         "丟出": "ValueError"
       }
+    },
+    {
+      "名字": "home_root_rejected",
+      "reqs": [
+        6
+      ],
+      "參數": [
+        "/tmp/w",
+        [
+          "python3"
+        ],
+        "/",
+        {},
+        [],
+        [],
+        {}
+      ],
+      "預期": {
+        "丟出": "ValueError"
+      }
+    },
+    {
+      "名字": "home_empty_rejected",
+      "reqs": [
+        6
+      ],
+      "參數": [
+        "/tmp/w",
+        [
+          "python3"
+        ],
+        "",
+        {},
+        [],
+        [],
+        {}
+      ],
+      "預期": {
+        "丟出": "ValueError"
+      }
+    },
+    {
+      "名字": "argv0_empty_rejected",
+      "reqs": [
+        6
+      ],
+      "參數": [
+        "/tmp/w",
+        [
+          "",
+          "x"
+        ],
+        "/home/u",
+        {},
+        [],
+        [],
+        {}
+      ],
+      "預期": {
+        "丟出": "ValueError"
+      }
+    },
+    {
+      "名字": "argv_non_str_rejected",
+      "reqs": [
+        6
+      ],
+      "參數": [
+        "/tmp/w",
+        [
+          "python3",
+          1
+        ],
+        "/home/u",
+        {},
+        [],
+        [],
+        {}
+      ],
+      "預期": {
+        "丟出": "ValueError"
+      }
+    },
+    {
+      "名字": "folder_whitespace_rejected",
+      "reqs": [
+        6
+      ],
+      "參數": [
+        "   ",
+        [
+          "python3"
+        ],
+        "/home/u",
+        {},
+        [],
+        [],
+        {}
+      ],
+      "預期": {
+        "丟出": "ValueError"
+      }
+    },
+    {
+      "名字": "multi_env_sorted_and_non_dict_limits",
+      "reqs": [
+        6
+      ],
+      "參數": [
+        "/tmp/w",
+        [
+          "python3"
+        ],
+        "/home/u",
+        {
+          "Z": "2",
+          "A": "1"
+        },
+        [
+          "/var",
+          "/opt"
+        ],
+        [
+          "/opt/a",
+          "/opt/b"
+        ],
+        null
+      ],
+      "預期": [
+        "bwrap",
+        "--unshare-all",
+        "--die-with-parent",
+        "--new-session",
+        "--clearenv",
+        "--setenv",
+        "A",
+        "1",
+        "--setenv",
+        "Z",
+        "2",
+        "--ro-bind",
+        "/",
+        "/",
+        "--dev",
+        "/dev",
+        "--proc",
+        "/proc",
+        "--size",
+        "268435456",
+        "--tmpfs",
+        "/tmp",
+        "--tmpfs",
+        "/run",
+        "--tmpfs",
+        "/home/u",
+        "--tmpfs",
+        "/var",
+        "--tmpfs",
+        "/opt",
+        "--ro-bind",
+        "/opt/a",
+        "/opt/a",
+        "--ro-bind",
+        "/opt/b",
+        "/opt/b",
+        "--bind",
+        "/tmp/w",
+        "/tmp/w",
+        "--chdir",
+        "/tmp/w",
+        "prlimit",
+        "--as=2147483648",
+        "--fsize=52428800",
+        "--",
+        "python3"
+      ]
     }
   ]
 }

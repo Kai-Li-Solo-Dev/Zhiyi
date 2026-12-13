@@ -124,6 +124,68 @@
         "fix_en": "On Windows, run Zhiyi inside WSL2 (Linux with bubblewrap)",
         "fix_zh": "在 Windows 上請改於 WSL2（安裝 bubblewrap 的 Linux 環境）執行 Zhiyi"
       }
+    },
+    {
+      "名字": "whitespace_probe_error_treated_as_none",
+      "reqs": [
+        8
+      ],
+      "參數": [
+        "bwrap",
+        "/usr/bin/bwrap",
+        "   ",
+        "linux"
+      ],
+      "預期": {
+        "backend": "bwrap",
+        "supported_platform": true,
+        "available": true,
+        "doctor_status": "OK",
+        "capabilities": {
+          "network_deny": true,
+          "write_lock": true,
+          "home_hide": true,
+          "pid_isolation": true,
+          "memory_limit": true
+        },
+        "binary": "/usr/bin/bwrap",
+        "reason": null,
+        "detail_en": "bwrap (/usr/bin/bwrap)",
+        "detail_zh": "bwrap (/usr/bin/bwrap)",
+        "fix_en": "",
+        "fix_zh": ""
+      }
+    },
+    {
+      "名字": "missing_binary_wins_over_probe_error",
+      "reqs": [
+        8
+      ],
+      "參數": [
+        "bwrap",
+        null,
+        "Permission denied",
+        "linux"
+      ],
+      "預期": {
+        "backend": "bwrap",
+        "supported_platform": true,
+        "available": false,
+        "doctor_status": "FAIL",
+        "capabilities": {
+          "network_deny": true,
+          "write_lock": true,
+          "home_hide": true,
+          "pid_isolation": true,
+          "memory_limit": true
+        },
+        "binary": null,
+        "reason": "not found",
+        "detail_en": "bwrap (bubblewrap) not found: KP2a precheck and KP3/KP4 run every case inside a bwrap sandbox, and Zhiyi will not run them unsandboxed. Install bubblewrap (`sudo apt install bubblewrap` or `sudo pacman -S bubblewrap`); on macOS or Windows use Linux or WSL2. Check with `zhiyi doctor`.",
+        "detail_zh": "找不到 bwrap（bubblewrap）— Linux 執行 KP2a/KP3/KP4 沙盒測試需要此工具",
+        "fix_en": "Install bubblewrap (e.g. `sudo apt install bubblewrap` or `sudo pacman -S bubblewrap`)",
+        "fix_zh": "請安裝 bubblewrap（如 `sudo apt install bubblewrap` 或 `sudo pacman -S bubblewrap`）"
+      }
     }
   ]
 }

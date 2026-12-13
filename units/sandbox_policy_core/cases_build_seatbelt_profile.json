@@ -1,248 +1,268 @@
 {
- "函式": "build_seatbelt_profile",
- "題": [
-  {
-   "名字": "design example: single ro_root under home, one hide path, single ancestor",
-   "reqs": [
-    7,
-    3,
-    4
-   ],
-   "參數": [
-    "/Users/k/w",
-    "/private/tmp/sb",
-    "/Users/k",
-    [
-     "/Users/k/.rustup"
-    ],
-    [
-     "/private/var/log"
-    ]
-   ],
-   "預期": "(version 1)\n(allow default)\n(deny network*)\n(deny appleevent-send)\n(deny mach-lookup (global-name \"com.apple.coreservices.launchservicesd\"))\n(deny process-exec (literal \"/usr/bin/open\") (literal \"/usr/bin/osascript\"))\n(deny file-write*)\n(allow file-write* (subpath \"/Users/k/w\") (subpath \"/private/tmp/sb\") (literal \"/dev/null\") (literal \"/dev/zero\") (literal \"/dev/tty\"))\n(deny file-read-data (subpath \"/private/var/log\"))\n(deny file-read* (subpath \"/Users/k\"))\n(allow file-read* (subpath \"/Users/k/w\"))\n(allow file-read* (subpath \"/private/tmp/sb\"))\n(allow file-read* (subpath \"/Users/k/.rustup\"))\n(allow file-read-metadata (literal \"/Users/k\"))\n"
-  },
-  {
-   "名字": "design example: empty ro_roots and hide paths, targets outside home produce no metadata lines",
-   "reqs": [
-    7,
-    4
-   ],
-   "參數": [
-    "/tmp/w",
-    "/tmp/t",
-    "/Users/k",
-    [],
-    []
-   ],
-   "預期": "(version 1)\n(allow default)\n(deny network*)\n(deny appleevent-send)\n(deny mach-lookup (global-name \"com.apple.coreservices.launchservicesd\"))\n(deny process-exec (literal \"/usr/bin/open\") (literal \"/usr/bin/osascript\"))\n(deny file-write*)\n(allow file-write* (subpath \"/tmp/w\") (subpath \"/tmp/t\") (literal \"/dev/null\") (literal \"/dev/zero\") (literal \"/dev/tty\"))\n(deny file-read* (subpath \"/Users/k\"))\n(allow file-read* (subpath \"/tmp/w\"))\n(allow file-read* (subpath \"/tmp/t\"))\n"
-  },
-  {
-   "名字": "multiple hide paths keep input order; ancestors deduplicated and sorted across all read targets",
-   "reqs": [
-    7,
-    4
-   ],
-   "參數": [
-    "/Users/k/a/b/w",
-    "/private/tmp/sb",
-    "/Users/k",
-    [
-     "/Users/k/a/c",
-     "/Users/k/.rustup"
-    ],
-    [
-     "/Users/k/z",
-     "/Users/k/.ssh"
-    ]
-   ],
-   "預期": "(version 1)\n(allow default)\n(deny network*)\n(deny appleevent-send)\n(deny mach-lookup (global-name \"com.apple.coreservices.launchservicesd\"))\n(deny process-exec (literal \"/usr/bin/open\") (literal \"/usr/bin/osascript\"))\n(deny file-write*)\n(allow file-write* (subpath \"/Users/k/a/b/w\") (subpath \"/private/tmp/sb\") (literal \"/dev/null\") (literal \"/dev/zero\") (literal \"/dev/tty\"))\n(deny file-read-data (subpath \"/Users/k/z\"))\n(deny file-read-data (subpath \"/Users/k/.ssh\"))\n(deny file-read* (subpath \"/Users/k\"))\n(allow file-read* (subpath \"/Users/k/a/b/w\"))\n(allow file-read* (subpath \"/private/tmp/sb\"))\n(allow file-read* (subpath \"/Users/k/a/c\"))\n(allow file-read* (subpath \"/Users/k/.rustup\"))\n(allow file-read-metadata (literal \"/Users/k\"))\n(allow file-read-metadata (literal \"/Users/k/a\"))\n(allow file-read-metadata (literal \"/Users/k/a/b\"))\n"
-  },
-  {
-   "名字": "home is root: ancestors start at / and are deduplicated",
-   "reqs": [
-    7,
-    4
-   ],
-   "參數": [
-    "/tmp/w",
-    "/tmp/t",
-    "/",
-    [],
-    []
-   ],
-   "預期": "(version 1)\n(allow default)\n(deny network*)\n(deny appleevent-send)\n(deny mach-lookup (global-name \"com.apple.coreservices.launchservicesd\"))\n(deny process-exec (literal \"/usr/bin/open\") (literal \"/usr/bin/osascript\"))\n(deny file-write*)\n(allow file-write* (subpath \"/tmp/w\") (subpath \"/tmp/t\") (literal \"/dev/null\") (literal \"/dev/zero\") (literal \"/dev/tty\"))\n(deny file-read* (subpath \"/\"))\n(allow file-read* (subpath \"/tmp/w\"))\n(allow file-read* (subpath \"/tmp/t\"))\n(allow file-read-metadata (literal \"/\"))\n(allow file-read-metadata (literal \"/tmp\"))\n"
-  },
-  {
-   "名字": "home with trailing slash: quoted raw, ancestors use normalized home",
-   "reqs": [
-    7,
-    4
-   ],
-   "參數": [
-    "/Users/k/w",
-    "/private/tmp/sb",
-    "/Users/k/",
-    [],
-    []
-   ],
-   "預期": "(version 1)\n(allow default)\n(deny network*)\n(deny appleevent-send)\n(deny mach-lookup (global-name \"com.apple.coreservices.launchservicesd\"))\n(deny process-exec (literal \"/usr/bin/open\") (literal \"/usr/bin/osascript\"))\n(deny file-write*)\n(allow file-write* (subpath \"/Users/k/w\") (subpath \"/private/tmp/sb\") (literal \"/dev/null\") (literal \"/dev/zero\") (literal \"/dev/tty\"))\n(deny file-read* (subpath \"/Users/k/\"))\n(allow file-read* (subpath \"/Users/k/w\"))\n(allow file-read* (subpath \"/private/tmp/sb\"))\n(allow file-read-metadata (literal \"/Users/k\"))\n"
-  },
-  {
-   "名字": "prefix collision and target equal to home yield no metadata lines",
-   "reqs": [
-    7,
-    4
-   ],
-   "參數": [
-    "/Users/kai2/w",
-    "/tmp/t",
-    "/Users/kai",
-    [
-     "/Users/kai"
-    ],
-    []
-   ],
-   "預期": "(version 1)\n(allow default)\n(deny network*)\n(deny appleevent-send)\n(deny mach-lookup (global-name \"com.apple.coreservices.launchservicesd\"))\n(deny process-exec (literal \"/usr/bin/open\") (literal \"/usr/bin/osascript\"))\n(deny file-write*)\n(allow file-write* (subpath \"/Users/kai2/w\") (subpath \"/tmp/t\") (literal \"/dev/null\") (literal \"/dev/zero\") (literal \"/dev/tty\"))\n(deny file-read* (subpath \"/Users/kai\"))\n(allow file-read* (subpath \"/Users/kai2/w\"))\n(allow file-read* (subpath \"/tmp/t\"))\n(allow file-read* (subpath \"/Users/kai\"))\n"
-  },
-  {
-   "名字": "folder with quote and backslash is escaped via sbpl_quote",
-   "reqs": [
-    7,
-    3
-   ],
-   "參數": [
-    "/tmp/a \"b\"\\c",
-    "/tmp/t",
-    "/Users/k",
-    [],
-    []
-   ],
-   "預期": "(version 1)\n(allow default)\n(deny network*)\n(deny appleevent-send)\n(deny mach-lookup (global-name \"com.apple.coreservices.launchservicesd\"))\n(deny process-exec (literal \"/usr/bin/open\") (literal \"/usr/bin/osascript\"))\n(deny file-write*)\n(allow file-write* (subpath \"/tmp/a \\\"b\\\"\\\\c\") (subpath \"/tmp/t\") (literal \"/dev/null\") (literal \"/dev/zero\") (literal \"/dev/tty\"))\n(deny file-read* (subpath \"/Users/k\"))\n(allow file-read* (subpath \"/tmp/a \\\"b\\\"\\\\c\"))\n(allow file-read* (subpath \"/tmp/t\"))\n"
-  },
-  {
-   "名字": "folder with newline injection raises ValueError",
-   "reqs": [
-    7,
-    3
-   ],
-   "參數": [
-    "/Users/k/w\n(allow default)",
-    "/private/tmp/sb",
-    "/Users/k",
-    [],
-    []
-   ],
-   "預期": {
-    "丟出": "ValueError"
-   }
-  },
-  {
-   "名字": "ro_root with NUL character raises ValueError",
-   "reqs": [
-    7,
-    3
-   ],
-   "參數": [
-    "/Users/k/w",
-    "/private/tmp/sb",
-    "/Users/k",
-    [
-     "/Users/k/a\u0000"
-    ],
-    []
-   ],
-   "預期": {
-    "丟出": "ValueError"
-   }
-  },
-  {
-   "名字": "empty home raises ValueError",
-   "reqs": [
-    7,
-    3
-   ],
-   "參數": [
-    "/Users/k/w",
-    "/private/tmp/sb",
-    "",
-    [],
-    []
-   ],
-   "預期": {
-    "丟出": "ValueError"
-   }
-  },
-  {
-   "名字": "hide_read_path with carriage return raises ValueError",
-   "reqs": [
-    7,
-    3
-   ],
-   "參數": [
-    "/Users/k/w",
-    "/private/tmp/sb",
-    "/Users/k",
-    [],
-    [
-     "/var/log\r"
-    ]
-   ],
-   "預期": {
-    "丟出": "ValueError"
-   }
-  },
-  {
-   "名字": "non-string private_tmp raises ValueError",
-   "reqs": [
-    7,
-    3
-   ],
-   "參數": [
-    "/Users/k/w",
-    null,
-    "/Users/k",
-    [],
-    []
-   ],
-   "預期": {
-    "丟出": "ValueError"
-   }
-  },
-  {
-   "名字": "non-string folder raises ValueError",
-   "reqs": [
-    7,
-    3
-   ],
-   "參數": [
-    123,
-    "/private/tmp/sb",
-    "/Users/k",
-    [],
-    []
-   ],
-   "預期": {
-    "丟出": "ValueError"
-   }
-  },
-  {
-   "名字": "empty-string ro_root entry raises ValueError",
-   "reqs": [
-    7,
-    3
-   ],
-   "參數": [
-    "/Users/k/w",
-    "/private/tmp/sb",
-    "/Users/k",
-    [
-     ""
-    ],
-    []
-   ],
-   "預期": {
-    "丟出": "ValueError"
-   }
-  }
- ]
+  "函式": "build_seatbelt_profile",
+  "題": [
+    {
+      "名字": "design example: single ro_root under home, one hide path, single ancestor",
+      "reqs": [
+        7,
+        3,
+        4
+      ],
+      "參數": [
+        "/Users/k/w",
+        "/private/tmp/sb",
+        "/Users/k",
+        [
+          "/Users/k/.rustup"
+        ],
+        [
+          "/private/var/log"
+        ]
+      ],
+      "預期": "(version 1)\n(allow default)\n(deny network*)\n(deny appleevent-send)\n(deny job-creation)\n(deny mach-lookup (global-name \"com.apple.coreservices.launchservicesd\") (global-name \"com.apple.lsd.mapdb\") (global-name \"com.apple.lsd.modifydb\") (global-name \"com.apple.coreservices.appleevents\"))\n(deny process-exec (literal \"/usr/bin/open\") (literal \"/usr/bin/osascript\") (literal \"/bin/launchctl\"))\n(deny file-write*)\n(allow file-write* (subpath \"/Users/k/w\") (subpath \"/private/tmp/sb\") (literal \"/dev/null\") (literal \"/dev/zero\") (literal \"/dev/tty\"))\n(deny file-read* (subpath \"/Users/k\"))\n(allow file-read* (subpath \"/Users/k/w\"))\n(allow file-read* (subpath \"/private/tmp/sb\"))\n(allow file-read* (subpath \"/Users/k/.rustup\"))\n(allow file-read-metadata (literal \"/Users/k\"))\n(deny file-read-data (subpath \"/private/var/log\"))\n"
+    },
+    {
+      "名字": "design example: empty ro_roots and hide paths, targets outside home produce no metadata lines",
+      "reqs": [
+        7,
+        4
+      ],
+      "參數": [
+        "/tmp/w",
+        "/tmp/t",
+        "/Users/k",
+        [],
+        []
+      ],
+      "預期": "(version 1)\n(allow default)\n(deny network*)\n(deny appleevent-send)\n(deny job-creation)\n(deny mach-lookup (global-name \"com.apple.coreservices.launchservicesd\") (global-name \"com.apple.lsd.mapdb\") (global-name \"com.apple.lsd.modifydb\") (global-name \"com.apple.coreservices.appleevents\"))\n(deny process-exec (literal \"/usr/bin/open\") (literal \"/usr/bin/osascript\") (literal \"/bin/launchctl\"))\n(deny file-write*)\n(allow file-write* (subpath \"/tmp/w\") (subpath \"/tmp/t\") (literal \"/dev/null\") (literal \"/dev/zero\") (literal \"/dev/tty\"))\n(deny file-read* (subpath \"/Users/k\"))\n(allow file-read* (subpath \"/tmp/w\"))\n(allow file-read* (subpath \"/tmp/t\"))\n"
+    },
+    {
+      "名字": "multiple hide paths keep input order; ancestors deduplicated and sorted across all read targets",
+      "reqs": [
+        7,
+        4
+      ],
+      "參數": [
+        "/Users/k/a/b/w",
+        "/private/tmp/sb",
+        "/Users/k",
+        [
+          "/Users/k/a/c",
+          "/Users/k/.rustup"
+        ],
+        [
+          "/Users/k/z",
+          "/Users/k/.ssh"
+        ]
+      ],
+      "預期": "(version 1)\n(allow default)\n(deny network*)\n(deny appleevent-send)\n(deny job-creation)\n(deny mach-lookup (global-name \"com.apple.coreservices.launchservicesd\") (global-name \"com.apple.lsd.mapdb\") (global-name \"com.apple.lsd.modifydb\") (global-name \"com.apple.coreservices.appleevents\"))\n(deny process-exec (literal \"/usr/bin/open\") (literal \"/usr/bin/osascript\") (literal \"/bin/launchctl\"))\n(deny file-write*)\n(allow file-write* (subpath \"/Users/k/a/b/w\") (subpath \"/private/tmp/sb\") (literal \"/dev/null\") (literal \"/dev/zero\") (literal \"/dev/tty\"))\n(deny file-read* (subpath \"/Users/k\"))\n(allow file-read* (subpath \"/Users/k/a/b/w\"))\n(allow file-read* (subpath \"/private/tmp/sb\"))\n(allow file-read* (subpath \"/Users/k/a/c\"))\n(allow file-read* (subpath \"/Users/k/.rustup\"))\n(allow file-read-metadata (literal \"/Users/k\"))\n(allow file-read-metadata (literal \"/Users/k/a\"))\n(allow file-read-metadata (literal \"/Users/k/a/b\"))\n(deny file-read-data (subpath \"/Users/k/z\"))\n(deny file-read-data (subpath \"/Users/k/.ssh\"))\n"
+    },
+    {
+      "名字": "home is root raises ValueError",
+      "reqs": [
+        7,
+        4
+      ],
+      "參數": [
+        "/tmp/w",
+        "/tmp/t",
+        "/",
+        [],
+        []
+      ],
+      "預期": {
+        "丟出": "ValueError"
+      }
+    },
+    {
+      "名字": "home with trailing slash: quoted raw, ancestors use normalized home",
+      "reqs": [
+        7,
+        4
+      ],
+      "參數": [
+        "/Users/k/w",
+        "/private/tmp/sb",
+        "/Users/k/",
+        [],
+        []
+      ],
+      "預期": "(version 1)\n(allow default)\n(deny network*)\n(deny appleevent-send)\n(deny job-creation)\n(deny mach-lookup (global-name \"com.apple.coreservices.launchservicesd\") (global-name \"com.apple.lsd.mapdb\") (global-name \"com.apple.lsd.modifydb\") (global-name \"com.apple.coreservices.appleevents\"))\n(deny process-exec (literal \"/usr/bin/open\") (literal \"/usr/bin/osascript\") (literal \"/bin/launchctl\"))\n(deny file-write*)\n(allow file-write* (subpath \"/Users/k/w\") (subpath \"/private/tmp/sb\") (literal \"/dev/null\") (literal \"/dev/zero\") (literal \"/dev/tty\"))\n(deny file-read* (subpath \"/Users/k/\"))\n(allow file-read* (subpath \"/Users/k/w\"))\n(allow file-read* (subpath \"/private/tmp/sb\"))\n(allow file-read-metadata (literal \"/Users/k\"))\n"
+    },
+    {
+      "名字": "prefix collision and target equal to home yield no metadata lines",
+      "reqs": [
+        7,
+        4
+      ],
+      "參數": [
+        "/Users/kai2/w",
+        "/tmp/t",
+        "/Users/kai",
+        [
+          "/Users/kai"
+        ],
+        []
+      ],
+      "預期": "(version 1)\n(allow default)\n(deny network*)\n(deny appleevent-send)\n(deny job-creation)\n(deny mach-lookup (global-name \"com.apple.coreservices.launchservicesd\") (global-name \"com.apple.lsd.mapdb\") (global-name \"com.apple.lsd.modifydb\") (global-name \"com.apple.coreservices.appleevents\"))\n(deny process-exec (literal \"/usr/bin/open\") (literal \"/usr/bin/osascript\") (literal \"/bin/launchctl\"))\n(deny file-write*)\n(allow file-write* (subpath \"/Users/kai2/w\") (subpath \"/tmp/t\") (literal \"/dev/null\") (literal \"/dev/zero\") (literal \"/dev/tty\"))\n(deny file-read* (subpath \"/Users/kai\"))\n(allow file-read* (subpath \"/Users/kai2/w\"))\n(allow file-read* (subpath \"/tmp/t\"))\n(allow file-read* (subpath \"/Users/kai\"))\n"
+    },
+    {
+      "名字": "folder with quote and backslash is escaped via sbpl_quote",
+      "reqs": [
+        7,
+        3
+      ],
+      "參數": [
+        "/tmp/a \"b\"\\c",
+        "/tmp/t",
+        "/Users/k",
+        [],
+        []
+      ],
+      "預期": "(version 1)\n(allow default)\n(deny network*)\n(deny appleevent-send)\n(deny job-creation)\n(deny mach-lookup (global-name \"com.apple.coreservices.launchservicesd\") (global-name \"com.apple.lsd.mapdb\") (global-name \"com.apple.lsd.modifydb\") (global-name \"com.apple.coreservices.appleevents\"))\n(deny process-exec (literal \"/usr/bin/open\") (literal \"/usr/bin/osascript\") (literal \"/bin/launchctl\"))\n(deny file-write*)\n(allow file-write* (subpath \"/tmp/a \\\"b\\\"\\\\c\") (subpath \"/tmp/t\") (literal \"/dev/null\") (literal \"/dev/zero\") (literal \"/dev/tty\"))\n(deny file-read* (subpath \"/Users/k\"))\n(allow file-read* (subpath \"/tmp/a \\\"b\\\"\\\\c\"))\n(allow file-read* (subpath \"/tmp/t\"))\n"
+    },
+    {
+      "名字": "folder with newline injection raises ValueError",
+      "reqs": [
+        7,
+        3
+      ],
+      "參數": [
+        "/Users/k/w\n(allow default)",
+        "/private/tmp/sb",
+        "/Users/k",
+        [],
+        []
+      ],
+      "預期": {
+        "丟出": "ValueError"
+      }
+    },
+    {
+      "名字": "ro_root with NUL character raises ValueError",
+      "reqs": [
+        7,
+        3
+      ],
+      "參數": [
+        "/Users/k/w",
+        "/private/tmp/sb",
+        "/Users/k",
+        [
+          "/Users/k/a\u0000"
+        ],
+        []
+      ],
+      "預期": {
+        "丟出": "ValueError"
+      }
+    },
+    {
+      "名字": "empty home raises ValueError",
+      "reqs": [
+        7,
+        3
+      ],
+      "參數": [
+        "/Users/k/w",
+        "/private/tmp/sb",
+        "",
+        [],
+        []
+      ],
+      "預期": {
+        "丟出": "ValueError"
+      }
+    },
+    {
+      "名字": "hide_read_path with carriage return raises ValueError",
+      "reqs": [
+        7,
+        3
+      ],
+      "參數": [
+        "/Users/k/w",
+        "/private/tmp/sb",
+        "/Users/k",
+        [],
+        [
+          "/var/log\r"
+        ]
+      ],
+      "預期": {
+        "丟出": "ValueError"
+      }
+    },
+    {
+      "名字": "non-string private_tmp raises ValueError",
+      "reqs": [
+        7,
+        3
+      ],
+      "參數": [
+        "/Users/k/w",
+        null,
+        "/Users/k",
+        [],
+        []
+      ],
+      "預期": {
+        "丟出": "ValueError"
+      }
+    },
+    {
+      "名字": "non-string folder raises ValueError",
+      "reqs": [
+        7,
+        3
+      ],
+      "參數": [
+        123,
+        "/private/tmp/sb",
+        "/Users/k",
+        [],
+        []
+      ],
+      "預期": {
+        "丟出": "ValueError"
+      }
+    },
+    {
+      "名字": "empty-string ro_root entry raises ValueError",
+      "reqs": [
+        7,
+        3
+      ],
+      "參數": [
+        "/Users/k/w",
+        "/private/tmp/sb",
+        "/Users/k",
+        [
+          ""
+        ],
+        []
+      ],
+      "預期": {
+        "丟出": "ValueError"
+      }
+    },
+    {
+      "名字": "overlapping hide_read_path emitted last after allow file-read*",
+      "reqs": [
+        7
+      ],
+      "參數": [
+        "/Users/k/w",
+        "/private/tmp/sb",
+        "/Users/k",
+        [
+          "/Users/k/.rustup"
+        ],
+        [
+          "/Users/k/.rustup/creds"
+        ]
+      ],
+      "預期": "(version 1)\n(allow default)\n(deny network*)\n(deny appleevent-send)\n(deny job-creation)\n(deny mach-lookup (global-name \"com.apple.coreservices.launchservicesd\") (global-name \"com.apple.lsd.mapdb\") (global-name \"com.apple.lsd.modifydb\") (global-name \"com.apple.coreservices.appleevents\"))\n(deny process-exec (literal \"/usr/bin/open\") (literal \"/usr/bin/osascript\") (literal \"/bin/launchctl\"))\n(deny file-write*)\n(allow file-write* (subpath \"/Users/k/w\") (subpath \"/private/tmp/sb\") (literal \"/dev/null\") (literal \"/dev/zero\") (literal \"/dev/tty\"))\n(deny file-read* (subpath \"/Users/k\"))\n(allow file-read* (subpath \"/Users/k/w\"))\n(allow file-read* (subpath \"/private/tmp/sb\"))\n(allow file-read* (subpath \"/Users/k/.rustup\"))\n(allow file-read-metadata (literal \"/Users/k\"))\n(deny file-read-data (subpath \"/Users/k/.rustup/creds\"))\n"
+    }
+  ]
 }

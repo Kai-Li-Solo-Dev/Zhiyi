@@ -100,6 +100,14 @@ def test_build_bwrap_args_and_seatbelt_profile():
     )
     assert "(deny network*)" in profile
     assert "(deny file-write*)" in profile
+    assert "(deny appleevent-send)" in profile
+    assert "(deny job-creation)" in profile
+    assert "com.apple.coreservices.launchservicesd" in profile
+    assert "com.apple.lsd.mapdb" in profile
+    assert "com.apple.lsd.modifydb" in profile
+    assert "com.apple.coreservices.appleevents" in profile
+    assert '(deny process-exec (literal "/usr/bin/open") (literal "/usr/bin/osascript") (literal "/bin/launchctl"))' in profile
+    assert profile.rfind('(deny file-read-data (subpath "/var/log"))') > profile.rfind('(allow file-read* (subpath "/opt/homebrew"))')
     assert '(deny file-read* (subpath "/Users/alice"))' in profile
     assert '(allow file-read-metadata (literal "/Users/alice"))' in profile
     assert '(allow file-read* (subpath "/opt/homebrew"))' in profile
@@ -288,3 +296,41 @@ def test_live_contract_6_process_group_cleanup_on_timeout_and_exit(tmp_path):
     if pid_file2.exists():
         child_pid2 = int(pid_file2.read_text(encoding="utf-8").strip())
         assert not _pid_alive_non_zombie(child_pid2), f"grandchild {child_pid2} survived normal-exit killpg"
+
+
+@_NEEDS_SANDBOX
+@pytest.mark.skipif(sys.platform != "darwin", reason="macOS Seatbelt IPC and launchd escape contract")
+def test_live_contract_7_macos_ipc_and_launchd_escape_blocked(tmp_path):
+    """Copy system binaries into tmp_path so path-based process-exec denies do not mask the real
+    kernel-level mach-lookup, appleevent-send, and job-creation blocks."""
+    import shutil
+
+    open_copy = tmp_path / "open_copy"
+    shutil.copy2("/usr/bin/open", open_copy)
+    out_open, rc_open, to_open = sb.exec_step([str(open_copy), "https://example.com"], tmp_path, timeout=10)
+    assert not to_open and rc_open != 0, f"copied open unexpectedly succeeded: rc={rc_open} out={out_open!r}"
+
+    osa_copy = tmp_path / "osa_copy"
+    shutil.copy2("/usr/bin/osascript", osa_copy)
+    out_osa, rc_osa, to_osa = sb.exec_step(
+        [str(osa_copy), "-e", 'tell application "Finder" to get name'],
+        tmp_path,
+        timeout=10,
+    )
+    assert not to_osa and rc_osa != 0, f"copied osascript AppleEvent unexpectedly succeeded: rc={rc_osa} out={out_osa!r}"
+
+    lctl_copy = tmp_path / "lctl_copy"
+    shutil.copy2("/bin/launchctl", lctl_copy)
+    label = f"zhiyi.escape.{os.getpid()}"
+    try:
+        out_lctl, rc_lctl, to_lctl = sb.exec_step(
+            [str(lctl_copy), "submit", "-l", label, "--", "/usr/bin/true"],
+            tmp_path,
+            timeout=10,
+        )
+        assert not to_lctl and rc_lctl != 0, f"copied launchctl submit unexpectedly succeeded: rc={rc_lctl} out={out_lctl!r}"
+    finally:
+        # If the guard failed and the job was submitted, do not leave it loaded in launchd.
+        import subprocess
+
+        subprocess.run(["/bin/launchctl", "remove", label], capture_output=True, check=False)

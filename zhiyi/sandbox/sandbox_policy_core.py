@@ -26,6 +26,12 @@ _USERNS_FIX_ZH = (
     "`kernel.apparmor_restrict_unprivileged_userns=0`；Docker/Podman：加 `--cap-add=SYS_ADMIN` 或 `--privileged`），"
     "或改在主機 Linux/WSL2 上跑 Zhiyi"
 )
+_SEATBELT_IPC_DENY = (
+    "(deny appleevent-send)",
+    "(deny job-creation)",
+    '(deny mach-lookup (global-name "com.apple.coreservices.launchservicesd") (global-name "com.apple.lsd.mapdb") (global-name "com.apple.lsd.modifydb") (global-name "com.apple.coreservices.appleevents"))',
+    '(deny process-exec (literal "/usr/bin/open") (literal "/usr/bin/osascript") (literal "/bin/launchctl"))',
+)
 
 
 def select_backend_id(platform: str) -> str:
@@ -131,6 +137,8 @@ def build_bwrap_args(
 ) -> list[str]:
     if not isinstance(folder, str) or not folder.strip():
         raise ValueError("folder must be a non-empty string")
+    if not isinstance(home, str) or _norm_posix(home) in ("", "/"):
+        raise ValueError("home must be a non-empty non-root path")
     if not isinstance(argv, list) or not argv or not isinstance(argv[0], str) or argv[0] == "" or not all(isinstance(x, str) for x in argv):
         raise ValueError("argv must be a non-empty list of strings")
     lim = limits if isinstance(limits, dict) else {}
@@ -154,19 +162,21 @@ def build_seatbelt_profile(
     hide_read_paths: list[str],
 ) -> str:
     q_folder, q_tmp, q_home = sbpl_quote(folder), sbpl_quote(private_tmp), sbpl_quote(home)
+    if _norm_posix(home) == "/":
+        raise ValueError("home must not be root '/'")
     lines = [
-        "(version 1)", "(allow default)", "(deny network*)", "(deny file-write*)",
+        "(version 1)", "(allow default)", "(deny network*)", *_SEATBELT_IPC_DENY, "(deny file-write*)",
         f'(allow file-write* (subpath {q_folder}) (subpath {q_tmp}) (literal "/dev/null") (literal "/dev/zero") (literal "/dev/tty"))',
+        f"(deny file-read* (subpath {q_home}))",
     ]
-    for p in hide_read_paths:
-        lines.append(f"(deny file-read-data (subpath {sbpl_quote(p)}))")
-    lines.append(f"(deny file-read* (subpath {q_home}))")
     ancestors: set[str] = set()
     for target in (folder, private_tmp, *ro_roots):
         lines.append(f"(allow file-read* (subpath {sbpl_quote(target)}))")
         ancestors.update(ancestor_dirs_under(home, target))
     for anc in sorted(ancestors):
         lines.append(f"(allow file-read-metadata (literal {sbpl_quote(anc)}))")
+    for p in hide_read_paths:
+        lines.append(f"(deny file-read-data (subpath {sbpl_quote(p)}))")
     return "\n".join(lines) + "\n"
 
 
@@ -228,19 +238,20 @@ def _status_messages(backend_id: str, binary: str | None, probe_error: str | Non
 
 
 def classify_sandbox_status(backend_id: str, binary: str | None, probe_error: str | None, platform: str) -> dict:
-    err = probe_error if (isinstance(probe_error, str) and probe_error.strip()) else None
+    bin_clean = binary.strip() if (isinstance(binary, str) and binary.strip()) else None
+    err = probe_error.strip() if (isinstance(probe_error, str) and probe_error.strip()) else None
     supported = backend_id in ("bwrap", "seatbelt")
-    available = bool(supported and binary and err is None)
+    available = bool(supported and bin_clean and err is None)
     doctor_status = "INFO" if not supported else ("OK" if available else "FAIL")
-    reason = None if available else (err or ("not found" if supported else f"unsupported platform {platform}"))
-    msgs = _status_messages(backend_id, binary, err, platform)
+    reason = None if available else (f"unsupported platform {platform}" if not supported else ("not found" if not bin_clean else err))
+    msgs = _status_messages(backend_id, bin_clean, err, platform)
     return {
         "backend": backend_id,
         "supported_platform": supported,
         "available": available,
         "doctor_status": doctor_status,
         "capabilities": _backend_capabilities(backend_id),
-        "binary": binary,
+        "binary": bin_clean,
         "reason": reason,
         **msgs,
     }

@@ -54,6 +54,23 @@
       "預期": [
         "/opt/node"
       ]
+    },
+    {
+      "名字": "opt_itself_excluded_and_empty_home",
+      "reqs": [
+        5
+      ],
+      "參數": [
+        "",
+        [
+          "/opt",
+          "/opt/",
+          "/opt/node"
+        ]
+      ],
+      "預期": [
+        "/opt/node"
+      ]
     }
   ]
 }

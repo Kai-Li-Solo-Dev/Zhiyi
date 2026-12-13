@@ -55,6 +55,24 @@
         null
       ],
       "預期": {}
+    },
+    {
+      "名字": "non_str_values_and_non_dict_extra",
+      "reqs": [
+        2
+      ],
+      "參數": [
+        {
+          "PATH": 8080,
+          "SSH_AGENT_PID": 12,
+          "DBUS_SESSION": "x",
+          "XDG_RUNTIME_DIR": "/run/user/1"
+        },
+        null
+      ],
+      "預期": {
+        "PATH": "8080"
+      }
     }
   ]
 }

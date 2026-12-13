@@ -7,12 +7,13 @@ task = {
 }
 
 must_do = [
-    {"what": 'err = probe_error if (isinstance(probe_error, str) and probe_error.strip()) else None'},
+    {"what": 'bin_clean = binary.strip() if (isinstance(binary, str) and binary.strip()) else None'},
+    {"what": 'err = probe_error.strip() if (isinstance(probe_error, str) and probe_error.strip()) else None'},
     {"what": 'supported = backend_id in ("bwrap", "seatbelt")'},
-    {"what": 'available = bool(supported and binary and err is None)'},
+    {"what": 'available = bool(supported and bin_clean and err is None)'},
     {"what": 'doctor_status = "INFO" if not supported else ("OK" if available else "FAIL")'},
-    {"what": 'reason = None if available else (err or ("not found" if supported else f"unsupported platform {platform}"))'},
-    {"what": '呼叫 _status_messages(backend_id, binary, err, platform) 與 _backend_capabilities(backend_id) 組出並回傳完整 dict。'},
+    {"what": 'reason = None if available else (f"unsupported platform {platform}" if not supported else ("not found" if not bin_clean else err))'},
+    {"what": '呼叫 _status_messages(backend_id, bin_clean, err, platform) 與 _backend_capabilities(backend_id) 組出並回傳完整 dict，其中 "binary" 欄位為 bin_clean。'},
 ]
 
 terms = {

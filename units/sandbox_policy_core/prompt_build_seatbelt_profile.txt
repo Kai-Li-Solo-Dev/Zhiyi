@@ -2,25 +2,22 @@ task = {
     "def": 'def build_seatbelt_profile(folder, private_tmp, home, ro_roots, hide_read_paths)',
     "gets": 'folder: str, private_tmp: str, home: str, ro_roots: list[str], hide_read_paths: list[str]',
     "returns": 'str（完整的 macOS Seatbelt SBPL policy 字串，以 `"\\n"` 連接每一行，結尾多一個 `"\\n"`）',
-    "example": r'''folder="/Users/k/w", private_tmp="/private/tmp/sb", home="/Users/k", ro_roots=["/Users/k/.rustup"], hide_read_paths=["/private/var/log"] -> '(version 1)\n(allow default)\n(deny network*)\n(deny appleevent-send)\n(deny mach-lookup (global-name "com.apple.coreservices.launchservicesd"))\n(deny process-exec (literal "/usr/bin/open") (literal "/usr/bin/osascript"))\n(deny file-write*)\n(allow file-write* (subpath "/Users/k/w") (subpath "/private/tmp/sb") (literal "/dev/null") (literal "/dev/zero") (literal "/dev/tty"))\n(deny file-read-data (subpath "/private/var/log"))\n(deny file-read* (subpath "/Users/k"))\n(allow file-read* (subpath "/Users/k/w"))\n(allow file-read* (subpath "/private/tmp/sb"))\n(allow file-read* (subpath "/Users/k/.rustup"))\n(allow file-read-metadata (literal "/Users/k"))\n'；folder="/tmp/w", private_tmp="/tmp/t", home="/Users/k", ro_roots=[], hide_read_paths=[] -> '(version 1)\n(allow default)\n(deny network*)\n(deny appleevent-send)\n(deny mach-lookup (global-name "com.apple.coreservices.launchservicesd"))\n(deny process-exec (literal "/usr/bin/open") (literal "/usr/bin/osascript"))\n(deny file-write*)\n(allow file-write* (subpath "/tmp/w") (subpath "/tmp/t") (literal "/dev/null") (literal "/dev/zero") (literal "/dev/tty"))\n(deny file-read* (subpath "/Users/k"))\n(allow file-read* (subpath "/tmp/w"))\n(allow file-read* (subpath "/tmp/t"))\n'（沒有任何 file-read-metadata 行）；folder="/Users/k/w\n(allow default)" -> 丟出 ValueError；ro_roots=["/Users/k/a\x00"] -> 丟出 ValueError；home="" -> 丟出 ValueError。''',
+    "example": 'folder="/Users/k/w", private_tmp="/private/tmp/sb", home="/Users/k", ro_roots=["/Users/k/.rustup"], hide_read_paths=["/private/var/log"] -> 含 4 條逃逸封鎖且 `(deny file-read-data (subpath "/private/var/log"))` 在最末行；home="/" -> 丟出 ValueError。',
     "called_by": '_backend_capabilities',
 }
 
 must_do = [
-    {"what": '先呼叫 sbpl_quote 處理 folder、private_tmp、home，得到 q_folder、q_tmp、q_home（不安全的路徑直接讓 ValueError 往外丟，不要 try/except）'},
-    {"what": '用一個 list literal 一次寫出 8 個固定開頭行（可以一行放兩個元素，讓函式維持在 25 行內），順序必須完全照這樣：`"(version 1)"`、`"(allow default)"`、`"(deny network*)"`、`"(deny appleevent-send)"`、`\'(deny mach-lookup (global-name "com.apple.coreservices.launchservicesd"))\'`、`\'(deny process-exec (literal "/usr/bin/open") (literal "/usr/bin/osascript"))\'`、`"(deny file-write*)"`、`f\'(allow file-write* (subpath {q_folder}) (subpath {q_tmp}) (literal "/dev/null") (literal "/dev/zero") (literal "/dev/tty"))\'`'},
-    {"what": '三個 escape guard（appleevent-send、launchservicesd mach-lookup、open/osascript process-exec）一定要在 `(deny network*)` 之後、`(deny file-write*)` 之前'},
-    {"what": '接著依輸入順序走訪 hide_read_paths，每個 p 加一行 `f"(deny file-read-data (subpath {sbpl_quote(p)}))"`'},
-    {"what": '然後加一行 `f"(deny file-read* (subpath {q_home}))"`'},
-    {"what": '建立 ancestors = set()'},
-    {"what": '依序走訪 read_allow = [folder, private_tmp, *ro_roots]，每個 target 加一行 `f"(allow file-read* (subpath {sbpl_quote(target)}))"`，再用 ancestors.update(ancestor_dirs_under(home, target)) 收集上層目錄（呼叫 ancestor_dirs_under，不要自己重寫）'},
-    {"what": '最後走訪 sorted(ancestors)，每個 anc 加一行 `f"(allow file-read-metadata (literal {sbpl_quote(anc)}))"`'},
+    {"what": '先呼叫 sbpl_quote 處理 folder、private_tmp、home 得到 q_folder、q_tmp、q_home，並檢查 `_norm_posix(home) == "/"` 時丟出 ValueError'},
+    {"what": '建立開頭行：`"(version 1)"`、`"(allow default)"`、`"(deny network*)"`、展開模組常數 `_SEATBELT_IPC_DENY`（含 `"(deny appleevent-send)"`、`"(deny job-creation)"`、`\'(deny mach-lookup (global-name "com.apple.coreservices.launchservicesd") (global-name "com.apple.lsd.mapdb") (global-name "com.apple.lsd.modifydb") (global-name "com.apple.coreservices.appleevents"))\'`、`\'(deny process-exec (literal "/usr/bin/open") (literal "/usr/bin/osascript") (literal "/bin/launchctl"))\'`）、`"(deny file-write*)"`、`f\'(allow file-write* (subpath {q_folder}) (subpath {q_tmp}) (literal "/dev/null") (literal "/dev/zero") (literal "/dev/tty"))\'`、`f"(deny file-read* (subpath {q_home}))"`'},
+    {"what": '建立 ancestors = set()，依序走訪 `(folder, private_tmp, *ro_roots)` 加上 `f"(allow file-read* (subpath {sbpl_quote(target)}))"` 並用 `ancestor_dirs_under(home, target)` 收集父目錄'},
+    {"what": '對 `sorted(ancestors)` 加上 `f"(allow file-read-metadata (literal {sbpl_quote(anc)}))"`'},
+    {"what": '最後依輸入順序走訪 `hide_read_paths`，每個 p 加上 `f"(deny file-read-data (subpath {sbpl_quote(p)}))"`（確保最後一條規則優先，不被前面的 allow 蓋回可讀）'},
     {"what": r'回傳 `"\n".join(lines) + "\n"`。'},
 ]
 
 terms = {
     "scope": 'Imports from import.txt are already in scope | Exact import.txt lines: import re. Write ONLY the function definition; do NOT run code at top level; NO docstrings, NO extra comments, and do NOT invent filters/conditions not in must_do.',
-    "upstream": 'def sbpl_quote(path); def ancestor_dirs_under(root, target)',
+    "upstream": 'def sbpl_quote(path); def _norm_posix(path); def ancestor_dirs_under(root, target)',
 }
 
 # job: write the Python function in task. Do each item in must_do.

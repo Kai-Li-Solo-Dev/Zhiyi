@@ -8,7 +8,7 @@ task = {
 
 must_do = [
     {"what": '使用不區分大小寫的正則 `r"KEY|TOKEN|SECRET|PASSWORD|PASSWD|AUTH|CREDENTIAL|SSH_|GPG_|DBUS|XDG_RUNTIME|COOKIE|PRIVATE|BEARER|NETRC"`'},
-    {"what": '建立 out dict，若 isinstance(environ, dict) 則走訪 items()，將不匹配正則的 key/value 轉成 str 放入 out'},
+    {"what": '建立 out dict，若 isinstance(environ, dict) 則走訪 items()，將以 re.search(..., re.I) 檢查 str(k) 不匹配正則的項目/value 轉成 str 放入 out'},
     {"what": '若 isinstance(extra, dict) 則將 extra 的 items() 轉成 str 覆寫進 out'},
     {"what": '回傳 out。'},
 ]

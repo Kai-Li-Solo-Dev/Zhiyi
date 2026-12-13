@@ -8,6 +8,7 @@ task = {
 
 must_do = [
     {"what": '若 not isinstance(folder, str) 或 not folder.strip() 拋出 ValueError("folder must be a non-empty string")'},
+    {"what": '若 not isinstance(home, str) 或 _norm_posix(home) in ("", "/") 拋出 ValueError("home must be a non-empty non-root path")'},
     {"what": '若 not isinstance(argv, list) 或 not argv 或 not isinstance(argv[0], str) 或 argv[0] == "" 或 not all(isinstance(x, str) for x in argv) 拋出 ValueError("argv must be a non-empty list of strings")'},
     {"what": 'lim = limits if isinstance(limits, dict) else {}'},
     {"what": '取 tmp_size（預設 268435456）、memory（預設 2147483648）、file_size（預設 52428800）'},

@@ -108,7 +108,8 @@ MCP_EN = {
     "audit": (
         "Read-only auditor (the auditor model slot): changes no file and writes no code; compares the structure "
         "map, the spec and the design file, writes 審查報告.md and reports PASS or FLAG.",
-        {"folder": "Unit folder: the judge1.0 unit to audit"},
+        {"folder": "Unit folder: the judge1.0 unit to audit",
+         "options": "Optional: e.g. --only fn1,fn2 for incremental audit"},
     ),
     "audit-product": (
         "Zero-LLM static audit of a whole product: cross-unit contract drift between cases_*.json and the AST, "

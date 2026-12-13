@@ -48,7 +48,7 @@ EN_HELP = {
     "check-prep": "KP1: Validate product structure map, unit spec, dependencies, and mode",
     "architect": "Run Architect slot to generate design.md and cases (supports `--only fn1,fn2` partial update)",
     "check-design": "KP2: Validate design.md, function cards, and test cases",
-    "audit": "KP2b: Run cold cross-doc audit (local 12B CPT or cloud Auditor slot)",
+    "audit": "KP2b: Run cold cross-doc audit (supports --only fn1,fn2 incremental mode)",
     "audit-product": "Product-level zero-LLM audit: cross-unit contracts, classification flow, and E2E coverage",
     "build-unit": "KP3: Build all unit functions via Code Builder and verify all cases",
     "build": "KP4: Assemble and verify a unit into its final product module",
@@ -117,6 +117,8 @@ def _tool_map() -> dict[str, dict]:
 def _arg_usage(tool: dict, lang: str) -> str:
     if tool["name"] == "architect":
         return "<folder> [--only fn1,fn2] [notes...]" if lang == "en" else "<單元資料夾> [--only fn1,fn2] [說明...]"
+    if tool["name"] == "audit":
+        return "<folder> [--only fn1,fn2]" if lang == "en" else "<單元資料夾> [--only fn1,fn2]"
     if tool["name"] == "build":
         return "<folder> [start_line]" if lang == "en" else "<單元資料夾> [啟動行]"
     if tool["name"] == "scope":
@@ -237,7 +239,7 @@ def _arg_count_error(tool: dict, got: int, lang: str) -> str:
 def _pack_legacy_args(wanted: str, clean: list[str]) -> list[str]:
     if wanted == "scout" and len(clean) >= 2:
         return [clean[0], " ".join(clean[1:])]
-    if wanted == "architect":
+    if wanted in ("architect", "audit"):
         return [clean[0], shlex.join(clean[1:])] if len(clean) >= 1 else []
     if wanted == "build" and len(clean) == 1:
         return [clean[0], ""]

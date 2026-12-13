@@ -597,10 +597,17 @@ def run_architect(arguments):
 
 def run_audit(arguments):
     folder = arguments.get("folder") or ""
+    extra = (arguments.get("options") or "").strip()
     if not folder:
         raise ValueError(msg("audit needs a unit folder", "audit 需要單元資料夾"))
+    import shlex
     import subprocess
-    done = subprocess.run([sys.executable, "-m", "zhiyi.pipeline.audit_kp", folder], capture_output=True, text=True)
+    try:
+        extra_args = shlex.split(extra)
+    except ValueError:
+        extra_args = extra.split()
+    cmd = [sys.executable, "-m", "zhiyi.pipeline.audit_kp", folder] + extra_args
+    done = subprocess.run(cmd, capture_output=True, text=True)
     out = (done.stdout + done.stderr).rstrip("\n")
     if done.returncode != 0:
         raise ValueError(out or msg("audit did not pass (FLAG)", "audit 未通過（FLAG）"))
@@ -1065,13 +1072,14 @@ TOOLS = [   # 一個工具一列：名字、參數的順序（shell 的門用）
     },
     {
         "name": "audit",
-        "參數": ["folder"],
-        "一句": "KP2→KP3 跨文件審查（本機 Gemma 4 12B CPT，隨叫隨開 3060）：只讀對照 結構圖.md／原話.md／設計.md，抓漂移、冗餘與邏輯漏洞（PASS/FLAG）",
+        "參數": ["folder", "options"],
+        "一句": "KP2→KP3 跨文件審查（本機 Gemma 4 12B CPT，隨叫隨開 3060）：只讀對照 結構圖.md／原話.md／設計.md，抓漂移、邏輯漏洞與測資缺口（PASS/FLAG）",
         "description": "本機 Gemma 4 12B CPT 冷血只讀審查員：不改檔、不寫碼，比對 結構圖.md、原話.md 與 設計.md，寫入 審查報告.md 並回報 PASS 或 FLAG。",
         "inputSchema": {
             "type": "object",
             "properties": {
                 "folder": {"type": "string", "description": "單元資料夾：要審查的 judge1.0 單元資料夾路徑"},
+                "options": {"type": "string", "description": "選填參數：如 --only fn1,fn2 做增量審查"},
             },
             "required": ["folder"],
         },

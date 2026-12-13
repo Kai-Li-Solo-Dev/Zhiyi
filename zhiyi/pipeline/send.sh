@@ -202,6 +202,17 @@ fallback_cloud() {
 
 started=0
 server_pid=0
+# 本機路徑沒設定：不論 8019 上有沒有伺服器都不能用（沒有模型檔名可比對，埠上可能是別的模型）。
+# gemma4 退回雲端 builder；gemma4-base（對照用、不退回）以 exit 2 提示設定。
+if [ -n "$LOCAL_CONFIG_MISSING" ]; then
+    if can_fallback; then
+        fallback_cloud "$(t "local $MODEL not configured ($LOCAL_CONFIG_MISSING)" "未設定本機 $MODEL 路徑（$LOCAL_CONFIG_MISSING）")"
+    else
+        say "Local $MODEL builder requires $LOCAL_CONFIG_MISSING (or use writer: config with [models.builder] in zhiyi.toml)" \
+            "本機 $MODEL 寫手缺少設定（$LOCAL_CONFIG_MISSING）；請補齊環境變數，或改用 writer: config 並在 zhiyi.toml 設定 [models.builder]" >&2
+        exit 2
+    fi
+fi
 if [ "$RUNNER" != deepseek ]; then   # 下面到 fi 是本機模型才有的：對埠上的模型、登記使用表、開模型
 # 埠上已經有伺服器：開的模型檔要跟這次要的一樣（gemma4 和 gemma4-base 都用 8019），不一樣就退回雲端（gemma4）或不送（gemma4-base）
 if model_up; then
@@ -221,19 +232,7 @@ if model_up; then
     fi
 fi
 if [ "$RUNNER" != deepseek ] && ! model_up; then
-    # 若本機推論環境變數未設定、執行檔或模型檔不存在，允許退回時立即改用雲端 builder，否則以 exit 2 提示設定
-    if [ -n "$LOCAL_CONFIG_MISSING" ]; then
-        if can_fallback; then
-            fallback_cloud "$(t "local $MODEL not configured ($LOCAL_CONFIG_MISSING)" "未設定本機 $MODEL 路徑（$LOCAL_CONFIG_MISSING）")"
-        else
-            say "Local $MODEL builder requires $LOCAL_CONFIG_MISSING (or use writer: config with [models.builder] in zhiyi.toml)" \
-                "本機 $MODEL 寫手缺少設定（$LOCAL_CONFIG_MISSING）；請補齊環境變數，或改用 writer: config 並在 zhiyi.toml 設定 [models.builder]" >&2
-            exit 2
-        fi
-    fi
-fi
-if [ "$RUNNER" != deepseek ] && ! model_up; then
-    if [ -n "$LLAMA_INKLING_BIN" ] && [ ! -x "$LLAMA_INKLING_BIN" ]; then
+    if [ -n "$LLAMA_INKLING_BIN" ] && ! command -v "$LLAMA_INKLING_BIN" >/dev/null 2>&1; then
         if can_fallback; then
             fallback_cloud "$(t "local llama binary not found or not executable ($LLAMA_INKLING_BIN)" "找不到可執行的本機 llama 執行檔（$LLAMA_INKLING_BIN）")"
         else

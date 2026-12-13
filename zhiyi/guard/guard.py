@@ -533,6 +533,18 @@ def verify_thin_shells(repo, declared_units, paths):
                     ))
 
 
+def _run_ready_check(ready_check, stem, unit_dir):
+    """Fail closed: a declared unit is never reviewed without its build-readiness check (injected by the CLI layer)."""
+    if ready_check is None:
+        raise ValueError(_msg(
+            f"[BLOCK] Cannot review declared unit \"{stem}\" without ready_check; "
+            "run via `zhiyi product-review` or `python -P zhiyi/cli/review_entry.py`",
+            f"[BLOCK] 審查結構圖單元「{stem}」必須執行可組裝檢查（ready_check）；"
+            "請透過 `zhiyi product-review` 或 `python -P zhiyi/cli/review_entry.py` 執行",
+        ))
+    ready_check(unit_dir)
+
+
 def verify_harness_provenance(kp, repo, folder, map_path, diff_rows, paths, ready_check=None):
     """防夾帶手寫碼：確保暫存區內所有結構圖單元皆由 harness build 產出，且不夾帶未登記的新增正式模組。"""
     smap = kp.parse_structure_map(map_path.read_text(encoding="utf-8"))
@@ -579,14 +591,7 @@ def verify_harness_provenance(kp, repo, folder, map_path, diff_rows, paths, read
                         f"in {manifest_path}; run the harness build again",
                         f"[BLOCK] 防夾帶手寫碼：{rel} 與 {manifest_path} 紀錄的 harness build 雜湊不符，請重新跑 harness build",
                     ))
-            if ready_check is None:
-                raise ValueError(_msg(
-                    f"[BLOCK] Cannot review declared unit \"{stem}\" without ready_check; "
-                    "run via `zhiyi product-review` or `python -P zhiyi/cli/review_entry.py`",
-                    f"[BLOCK] 審查結構圖單元「{stem}」必須執行可組裝檢查（ready_check）；"
-                    "請透過 `zhiyi product-review` 或 `python -P zhiyi/cli/review_entry.py` 執行",
-                ))
-            ready_check(unit_dir)
+            _run_ready_check(ready_check, stem, unit_dir)
         elif rel in added_paths and not is_ignored(rel, shell_patterns):
             raise ValueError(_msg(
                 f"[BLOCK] Hand-written code smuggled in: new module {rel} is not in the unit list of {map_path.name} "

@@ -94,18 +94,24 @@ def test_layer_check_core_unit_cases_all_pass() -> None:
     assert total > 0
 
 
-def test_send_sh_gemma4_falls_back_to_cloud_and_base_exits_2(tmp_path):
-    """send.sh: missing local env vars fall back to cloud for gemma4, but exit 2 for gemma4-base."""
-    import json
-    import os
-    import socket
-    import stat
-    import subprocess
+SEND_SH = REPO_ROOT / "zhiyi" / "pipeline" / "send.sh"
+_LOCAL_ENV_KEYS = {
+    "ZHIYI_LLAMA_BIN", "ZHIYI_GEMMA4_MODEL", "ZHIYI_GEMMA4_LORA",
+    "JUDGE1_MODEL", "JUDGE1_NO_FALLBACK", "ZHIYI_SCHEDULE_FILE",
+}
 
-    # Skip only if something is already listening on 127.0.0.1:8019 in this environment
+
+def _port_in_use(port: int) -> bool:
+    import socket
+
     with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as sock:
-        if sock.connect_ex(("127.0.0.1", 8019)) == 0:
-            return
+        return sock.connect_ex(("127.0.0.1", port)) == 0
+
+
+def _send_sh_harness(tmp_path, served_model: str = ""):
+    """Unit files, a fake ZHIYI_PYTHON (no real LLM) and a marker that records when builder_direct is reached."""
+    import os
+    import stat
 
     unit = tmp_path / "u"
     unit.mkdir()
@@ -115,7 +121,6 @@ def test_send_sh_gemma4_falls_back_to_cloud_and_base_exits_2(tmp_path):
     prompt.write_text("add1", encoding="utf-8")
     cases.write_text(json.dumps({"函式": "add1"}), encoding="utf-8")
 
-    # Minimal ZHIYI_PYTHON stub so bash runs send.sh end-to-end without calling a real LLM
     marker = tmp_path / "builder_env.json"
     fake_py = tmp_path / "fake_py.sh"
     fake_py.write_text(
@@ -128,66 +133,126 @@ if len(args) >= 2 and args[0] == "-c":
         print("en")
     elif "get_runtime_mode" in code:
         print("hybrid")
+    elif "model_path" in code:
+        print({served_model!r})
     elif "json.load" in code:
         print("add1")
-    elif "passed_functions" in code:
-        sys.exit(0)
     sys.exit(0)
-if len(args) >= 2 and args[0] == "-m":
-    mod = args[1]
-    if mod == "zhiyi.pipeline.builder_direct":
-        with open({str(marker)!r}, "w", encoding="utf-8") as f:
-            json.dump({{
-                "backend": os.environ.get("JUDGE1_DIRECT_BACKEND"),
-                "writer": os.environ.get("JUDGE1_WRITER"),
-            }}, f)
-    sys.exit(0)
+if len(args) >= 2 and args[0] == "-m" and args[1] == "zhiyi.pipeline.builder_direct":
+    with open({str(marker)!r}, "w", encoding="utf-8") as f:
+        json.dump({{"backend": os.environ.get("JUDGE1_DIRECT_BACKEND"),
+                    "writer": os.environ.get("JUDGE1_WRITER")}}, f)
 sys.exit(0)
 """,
         encoding="utf-8",
     )
     fake_py.chmod(fake_py.stat().st_mode | stat.S_IXUSR)
+    env = {k: v for k, v in os.environ.items() if k not in _LOCAL_ENV_KEYS}
+    env["ZHIYI_PYTHON"] = str(fake_py)
+    return prompt, cases, env, marker
 
-    send_sh = REPO_ROOT / "zhiyi" / "pipeline" / "send.sh"
-    base_env = {
-        k: v for k, v in os.environ.items()
-        if k not in {
-            "ZHIYI_LLAMA_BIN",
-            "ZHIYI_GEMMA4_MODEL",
-            "ZHIYI_GEMMA4_LORA",
-            "JUDGE1_MODEL",
-            "JUDGE1_NO_FALLBACK",
-            "ZHIYI_SCHEDULE_FILE",
-        }
-    }
-    base_env["ZHIYI_PYTHON"] = str(fake_py)
+
+def _run_send_sh(prompt, cases, env):
+    import subprocess
+
+    res = subprocess.run(
+        ["bash", str(SEND_SH), str(prompt), str(cases)],
+        env=env, capture_output=True, text=True, check=False, timeout=120,
+    )
+    return res.returncode, res.stdout + res.stderr
+
+
+def test_send_sh_gemma4_falls_back_to_cloud_and_base_exits_2(tmp_path):
+    """send.sh: missing local env vars fall back to cloud for gemma4, but exit 2 for gemma4-base."""
+    import pytest
+
+    if _port_in_use(8019):
+        pytest.skip("something is already listening on 127.0.0.1:8019")
+    prompt, cases, env, marker = _send_sh_harness(tmp_path)
 
     # 1) Default hybrid gemma4 without local env vars -> falls back to cloud ([models.builder])
-    res_gemma4 = subprocess.run(
-        ["bash", str(send_sh), str(prompt), str(cases)],
-        env=base_env,
-        capture_output=True,
-        text=True,
-        check=False,
-    )
-    out_gemma4 = res_gemma4.stdout + res_gemma4.stderr
-    assert res_gemma4.returncode == 0, out_gemma4
-    assert "falling back to the cloud Builder" in out_gemma4, out_gemma4
+    rc, out = _run_send_sh(prompt, cases, env)
+    assert rc == 0, out
+    assert "falling back to the cloud Builder" in out, out
     assert marker.is_file(), "builder_direct was not reached after fallback"
-    recorded = json.loads(marker.read_text(encoding="utf-8"))
-    assert recorded["backend"] == "", recorded
+    assert json.loads(marker.read_text(encoding="utf-8"))["backend"] == "", out
 
     # 2) gemma4-base (ALLOW_FALLBACK=0) without local env vars -> exits 2 with clear message
     marker.unlink()
-    base_only_env = {**base_env, "JUDGE1_MODEL": "gemma4-base"}
-    res_base = subprocess.run(
-        ["bash", str(send_sh), str(prompt), str(cases)],
-        env=base_only_env,
-        capture_output=True,
-        text=True,
-        check=False,
-    )
-    out_base = res_base.stdout + res_base.stderr
-    assert res_base.returncode == 2, out_base
-    assert "ZHIYI_LLAMA_BIN" in out_base and "ZHIYI_GEMMA4_MODEL" in out_base, out_base
+    rc, out = _run_send_sh(prompt, cases, {**env, "JUDGE1_MODEL": "gemma4-base"})
+    assert rc == 2, out
+    assert "ZHIYI_LLAMA_BIN" in out and "ZHIYI_GEMMA4_MODEL" in out, out
     assert not marker.exists(), "gemma4-base must not fall back to builder_direct"
+
+
+def test_send_sh_accepts_llama_bin_as_command_name_on_path(tmp_path):
+    """ZHIYI_LLAMA_BIN may be a bare command name found on PATH, not only an absolute path."""
+    import os
+
+    import pytest
+
+    if _port_in_use(8019):
+        pytest.skip("something is already listening on 127.0.0.1:8019")
+    prompt, cases, env, marker = _send_sh_harness(tmp_path)
+    bindir = tmp_path / "bin"
+    bindir.mkdir()
+    fake_llama = bindir / "llama-server"
+    fake_llama.write_text("#!/bin/sh\nexit 0\n", encoding="utf-8")
+    fake_llama.chmod(0o755)
+    # Point at a model file that does not exist: the run then stops at the model-file check, which comes
+    # right after the binary check, so reaching it proves the binary was found (no server is started).
+    missing_gguf = tmp_path / "missing.gguf"
+    env = {
+        **env,
+        "PATH": f"{bindir}{os.pathsep}{env.get('PATH', '')}",
+        "ZHIYI_GEMMA4_MODEL": str(missing_gguf),
+        "JUDGE1_MODEL": "gemma4-base",
+    }
+    rc, out = _run_send_sh(prompt, cases, {**env, "ZHIYI_LLAMA_BIN": "llama-server"})
+    assert "llama binary not found" not in out, out
+    assert "model file not found" in out and str(missing_gguf) in out, out
+    assert rc == 1 and not marker.exists(), out
+
+    # A bare name that is not on PATH is still refused up front.
+    rc, out = _run_send_sh(prompt, cases, {**env, "ZHIYI_LLAMA_BIN": "no-such-llama-server"})
+    assert rc == 2 and "llama binary not found" in out, out
+
+
+def test_send_sh_never_uses_unverifiable_server_on_8019_without_local_config(tmp_path):
+    """No local env vars + some model already on :8019 -> never use it unchecked (cloud for gemma4, exit 2 for base)."""
+    import http.server
+    import threading
+
+    import pytest
+
+    if _port_in_use(8019):
+        pytest.skip("something is already listening on 127.0.0.1:8019")
+
+    class _Fake(http.server.BaseHTTPRequestHandler):
+        def do_GET(self):
+            self.send_response(200)
+            self.end_headers()
+            self.wfile.write(json.dumps({"model_path": "/x/OTHER-model.gguf"}).encode())
+
+        def log_message(self, *args):
+            pass
+
+    try:
+        srv = http.server.HTTPServer(("127.0.0.1", 8019), _Fake)
+    except OSError:
+        pytest.skip("cannot bind 127.0.0.1:8019")
+    threading.Thread(target=srv.serve_forever, daemon=True).start()
+    try:
+        prompt, cases, env, marker = _send_sh_harness(tmp_path, served_model="OTHER-model.gguf")
+
+        rc, out = _run_send_sh(prompt, cases, {**env, "JUDGE1_MODEL": "gemma4-base"})
+        assert rc == 2, out
+        assert not marker.exists(), "gemma4-base must not run against an unverified model on :8019"
+
+        rc, out = _run_send_sh(prompt, cases, env)
+        assert rc == 0, out
+        assert "falling back to the cloud Builder" in out, out
+        assert json.loads(marker.read_text(encoding="utf-8"))["backend"] == "", out
+    finally:
+        srv.shutdown()
+        srv.server_close()

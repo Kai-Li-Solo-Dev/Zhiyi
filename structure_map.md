@@ -10,6 +10,23 @@ Every item below is a concrete user/AI need distilled from the CLI v2 prototype.
 - **Need 5 (Single Command Registry replacing 1,336-line `cli/server.py`, #124)**: Follow-up PR after Needs 1–3 land — split `cli/server.py` into `cli/commands/*.py` + one registry feeding both CLI and MCP.
 - **Need 6 (Actionable `product-review` diagnostics, `review_diag_core`)**: Replace the single generic error in `zhiyi/guard/guard.py::review()` with a concise Where / Why / How / Next diagnostic showing: (1) exact acceptance file path read (`acceptance.json` vs fallback `產品驗收.json`), (2) per-field mismatch (`method` mixed EN/ZH, `unit`, `reason`, `changed_files` missing/extra/unsorted), and (3) a minimal JSON patch for only the failing fields, using unescaped git paths (`-c core.quotepath=false`).
 
+## 0b. Platform Stability Baseline (Cross-Platform Sandbox Contract)
+Every supported platform and sandbox backend must align to this 3-layer baseline before being marked ready:
+
+- **Layer A — Day-1 Usability Floor (Mandatory on ALL platforms: Linux, macOS, Windows, containers)**:
+  - `setup` -> `doctor` -> `init-product` -> `init-unit` -> `check-prep` -> `status` -> `verify` must run with zero crashes or raw tracebacks.
+  - `doctor`, runtime execution, and `pytest` must share a single sandbox probe source (`zhiyi/sandbox/backend.py`). Hosts without a working sandbox must fail closed with clear remediation and zero false test failures (#128).
+- **Layer B — Sandbox Isolation Contract (Mandatory 6-Point Live Escape Suite for every Tier-1 backend)**:
+  1. **Network deny**: outbound socket connections fail inside the sandbox.
+  2. **Write lock**: writes succeed only inside the work folder and isolated temp dir; writes outside (including repo and `$HOME`) fail.
+  3. **Home & secret isolation**: host `$HOME` secrets and `KEY|TOKEN|SECRET|PASSWORD|AUTH|CREDENTIAL|SSH_|GPG_|COOKIE|PRIVATE|BEARER|NETRC` env vars are hidden.
+  4. **Shell-free structured execution primitive**: `exec_step(argv, folder, env_extra, timeout)` executes structured `argv` directly without mandatory POSIX `bash -c` wrapping (preserving `execute_bash` as a thin compatibility wrapper).
+  5. **Process & resource hygiene**: full process group reaped in `finally` on both normal exit and timeout; file-size and output caps enforced; non-UTF-8 output handled with `errors="replace"`.
+  6. **Fail-closed & capability transparency**: probe failure raises `SandboxUnavailableError` (never falls back to unsandboxed execution); OS-level capability differences (e.g. `pid_isolation`, `memory_limit`) are explicitly surfaced in `SandboxStatus.capabilities`.
+- **Layer C — Platform Tier Matrix & CI Gates**:
+  - **Tier 1 (Full support — Layer A + Layer B)**: Linux (`bwrap`), macOS native (`seatbelt` via `/usr/bin/sandbox-exec`, verified on `macos-latest` CI), Windows via WSL2.
+  - **Tier 2 (Explicit degraded / transitional — Layer A + Fail-Closed)**: native Windows (`windows-latest` CI, until AppContainer / WSL2 bridge passes Layer B) and no-`bwrap` / userns-restricted Linux containers.
+
 ## 1. Reference Structure
 - **Scope Guard reference**: GitHub `CODEOWNERS` + Git `pathspec` boundary enforcement (rule source outside editable working tree, POSIX globs where `*` stays within one segment and `**` crosses `/`, rename/copy expansion via `git diff --name-status -z -M -C`).
 - **CLI v2 reference**: `zhiyienv/cli.py` + `core_reconcile.py` (`~/products/zunenv/cli.py`) — 3-layer separation:
@@ -62,3 +79,4 @@ Every item below is a concrete user/AI need distilled from the CLI v2 prototype.
 8. cli_verify_core (lang: python | deps: none): Pure KP2b audit PASS verdict detection and subcommand JSON/text single-line summary extraction for `zhiyi/status_io.py` and `zhiyi/cli/commands_v2.py`
 9. cli_v2_format_core (lang: python | deps: none): Pure CommandResult builders, gear stream signal extraction (`Next:` / `[HUMAN_DECISION]`), and dry-run `[PLAN]` formatting for `zhiyi/cli/commands_v2.py`
 10. review_diag_core (lang: python | deps: none): Pure actionable acceptance-report validation and Where/Why/How/Patch formatter for `zhiyi/guard/guard.py::review()`
+11. sandbox_policy_core (lang: python | deps: none): Pure cross-platform sandbox backend selection, secret env filtering, SBPL quoting and Seatbelt profile generation, Linux bwrap argv assembly, toolchain root filtering, and capability-aware doctor status classification for `zhiyi/sandbox/backend.py` and `zhiyi/doctor.py`

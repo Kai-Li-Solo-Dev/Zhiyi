@@ -1,0 +1,20 @@
+task = {
+    "def": 'def _bwrap_status_messages(binary, probe_error)',
+    "gets": 'binary: str | None, probe_error: str | None',
+    "returns": 'dict（含 detail_en, detail_zh, fix_en, fix_zh 四個 str 欄位）',
+    "example": '(None, None) -> missing 提示；("/usr/bin/bwrap", "Permission denied") -> userns 提示；("/usr/bin/bwrap", None) -> "bwrap (/usr/bin/bwrap)"。',
+    "called_by": '_seatbelt_status_messages',
+}
+
+must_do = [
+    {"what": '若 not binary 回傳 detail_en="bwrap (bubblewrap) not found: KP2a precheck and KP3/KP4 run every case inside a bwrap sandbox, and Zhiyi will not run them unsandboxed. Install bubblewrap (`sudo apt install bubblewrap` or `sudo pacman -S bubblewrap`); on macOS or Windows use Linux or WSL2. Check with `zhiyi doctor`."、detail_zh="找不到 bwrap（bubblewrap）— Linux 執行 KP2a/KP3/KP4 沙盒測試需要此工具"、fix_en="Install bubblewrap (e.g. `sudo apt install bubblewrap` or `sudo pacman -S bubblewrap`)"、fix_zh="請安裝 bubblewrap（如 `sudo apt install bubblewrap` 或 `sudo pacman -S bubblewrap`）"'},
+    {"what": '若 probe_error 非空回傳 detail_en=f"{binary} found, but it cannot start a sandbox ({probe_error}); KP2a/KP3/KP4 will stop"、detail_zh=f"找到 {binary}，但開不了沙盒（{probe_error}）'},
+    {"what": 'KP2a/KP3/KP4 會停下"、fix_en="Allow unprivileged user namespaces (Ubuntu 24.04+: add a bwrap AppArmor profile or set `kernel.apparmor_restrict_unprivileged_userns=0`; Docker/Podman: `--cap-add=SYS_ADMIN` or `--privileged`), or run Zhiyi on host Linux/WSL2"、fix_zh="允許一般使用者建立 user namespace（Ubuntu 24.04+：加 bwrap 的 AppArmor profile，或設 `kernel.apparmor_restrict_unprivileged_userns=0`；Docker/Podman：加 `--cap-add=SYS_ADMIN` 或 `--privileged`），或改在主機 Linux/WSL2 上跑 Zhiyi"'},
+    {"what": '否則回傳 detail_en=detail_zh=f"bwrap ({binary})"、fix_en=fix_zh=""。'},
+]
+
+terms = {
+    "scope": 'Imports from import.txt are already in scope | Exact import.txt lines: import re. Write ONLY the function definition; do NOT run code at top level; NO docstrings, NO extra comments, and do NOT invent filters/conditions not in must_do.',
+}
+
+# job: write the Python function in task. Do each item in must_do.

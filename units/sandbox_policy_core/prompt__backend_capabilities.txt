@@ -1,0 +1,19 @@
+task = {
+    "def": 'def _backend_capabilities(backend_id)',
+    "gets": 'backend_id: str',
+    "returns": 'dict（含 network_deny, write_lock, home_hide, pid_isolation, memory_limit 五個 bool 欄位）',
+    "example": '"bwrap" -> 全 True；"seatbelt" -> pid_isolation/memory_limit 為 False；"none" -> 全 False。',
+    "called_by": '_bwrap_status_messages',
+}
+
+must_do = [
+    {"what": '若 backend_id == "bwrap" 回傳五個皆 True'},
+    {"what": '若 backend_id == "seatbelt" 回傳 network_deny/write_lock/home_hide 為 True，pid_isolation/memory_limit 為 False'},
+    {"what": '否則回傳五個皆 False。'},
+]
+
+terms = {
+    "scope": 'Imports from import.txt are already in scope | Exact import.txt lines: import re. Write ONLY the function definition; do NOT run code at top level; NO docstrings, NO extra comments, and do NOT invent filters/conditions not in must_do.',
+}
+
+# job: write the Python function in task. Do each item in must_do.

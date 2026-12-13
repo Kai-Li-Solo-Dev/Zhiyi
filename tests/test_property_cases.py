@@ -147,8 +147,9 @@ def test_property_cases_pass_precheck_and_run_in_typescript(tmp_path, monkeypatc
          "預期": {"性質": [["*.r", "!=", 0]]}},
     ]
     unit, path = _ts_unit(tmp_path, monkeypatch, cases)
-    if not (shutil.which("node") and shutil.which("bwrap")):
-        pytest.skip("node or bwrap missing")
+    from zhiyi.sandbox import backend as sandbox_backend
+    if not (shutil.which("node") and sandbox_backend.is_available()):
+        pytest.skip("node or sandbox backend missing")
     try:
         assert "PASS check-design" in KP.check_design(unit)
     except ValueError as exc:
@@ -173,6 +174,9 @@ def test_property_cases_pass_precheck_and_run_in_typescript(tmp_path, monkeypatc
 
 
 def test_bad_property_case_and_typo_field_fail_check_design(tmp_path, monkeypatch):
+    from zhiyi.sandbox import backend as sandbox_backend
+    if not sandbox_backend.is_available():
+        pytest.skip(f"check-design needs a sandbox: {sandbox_backend.probe().detail_en}")
     good = {"名字": "none", "reqs": [1], "參數": [{"x": 1, "r": 4}, 0], "預期": []}
     unit, _ = _ts_unit(tmp_path, monkeypatch, [good, _case([["*.r", "~", 1]])])
     with pytest.raises(ValueError, match="unknown op"):
@@ -235,8 +239,9 @@ def test_property_cases_support_discriminated_union_events(tmp_path, monkeypatch
         {"名字": "empty", "reqs": [1], "參數": [-1], "預期": {"events": []}},
     ]
     unit, path = _union_ts_unit(tmp_path / "ok", monkeypatch, valid_cases)
-    if not (shutil.which("node") and shutil.which("bwrap")):
-        pytest.skip("node or bwrap missing")
+    from zhiyi.sandbox import backend as sandbox_backend
+    if not (shutil.which("node") and sandbox_backend.is_available()):
+        pytest.skip("node or sandbox backend missing")
     try:
         assert "PASS check-design" in KP.check_design(unit)
     except ValueError as exc:

@@ -74,7 +74,10 @@ def test_status_next_actions_are_zhiyi_commands():
     assert all(a.startswith("zhiyi ") for a in actions), actions
 
 
-@pytest.mark.skipif(not shutil.which("bwrap"), reason="check-design runs the precheck in a bwrap sandbox")
+from zhiyi.sandbox import backend as _sandbox_backend
+
+
+@pytest.mark.skipif(not _sandbox_backend.is_available(), reason="check-design runs the precheck in a sandbox")
 def test_build_unit_without_builder_is_a_setup_problem(tmp_path):
     """No [models.builder]: build-unit says it is setup (zhiyi doctor), and does not send the
     function back to the Architect as if its design had failed."""

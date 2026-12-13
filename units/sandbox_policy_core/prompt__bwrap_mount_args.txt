@@ -1,0 +1,20 @@
+task = {
+    "def": 'def _bwrap_mount_args(home, hide_paths, ro_roots, tmp_size)',
+    "gets": 'home: str, hide_paths: list[str], ro_roots: list[str], tmp_size: int',
+    "returns": 'list[str]（bwrap 的根目錄唯讀、/dev、/proc、/tmp、/run、home 隱藏與工具鏈 ro-bind 參數清單）',
+    "example": '("/home/u", ["/var"], ["/home/u/.rustup"], 100) -> 包含 `--size 100 --tmpfs /tmp --tmpfs /run --tmpfs /home/u --tmpfs /var --ro-bind /home/u/.rustup /home/u/.rustup`。',
+    "called_by": 'build_bwrap_args',
+}
+
+must_do = [
+    {"what": '建立基礎清單 `["--ro-bind", "/", "/", "--dev", "/dev", "--proc", "/proc", "--size", str(tmp_size), "--tmpfs", "/tmp", "--tmpfs", "/run", "--tmpfs", home]`'},
+    {"what": '對每個 hide_paths 加入 `["--tmpfs", p]`'},
+    {"what": '對每個 ro_roots 加入 `["--ro-bind", r, r]`'},
+    {"what": '回傳清單。'},
+]
+
+terms = {
+    "scope": 'Imports from import.txt are already in scope | Exact import.txt lines: import re. Write ONLY the function definition; do NOT run code at top level; NO docstrings, NO extra comments, and do NOT invent filters/conditions not in must_do.',
+}
+
+# job: write the Python function in task. Do each item in must_do.

@@ -136,8 +136,12 @@ def test_command_mode_wired_into_builder_auditor_architect_and_doctor(tmp_path, 
     monkeypatch.setenv("ZHIYI_LLAMA_BIN", "/bin/false")
     monkeypatch.setenv("ZHIYI_SCHEDULE_FILE", str(tmp_path / "no_schedule.md"))
 
-    # 1. Doctor passes with zero API keys
-    doc = zhiyi_doctor.run_doctor([str(tmp_path)])
+    # 1. Doctor passes with zero API keys (stub sandbox probe so host bwrap absence does not mask slot checks)
+    from zhiyi.sandbox import backend as sandbox_backend
+    fake_ok = sandbox_backend.SandboxStatus(backend="bwrap", supported_platform=True, available=True, doctor_status="OK", capabilities={"network_deny": True, "write_lock": True, "home_hide": True, "pid_isolation": True, "memory_limit": True}, binary="/usr/bin/bwrap", reason=None, detail_en="bwrap (/usr/bin/bwrap)", detail_zh="bwrap (/usr/bin/bwrap)", fix_en="", fix_zh="")
+    with monkeypatch.context() as m:   # only doctor sees the stub; steps 3-4 below really run in the sandbox
+        m.setattr(sandbox_backend, "probe", lambda **_kw: fake_ok)
+        doc = zhiyi_doctor.run_doctor([str(tmp_path)])
     assert doc["ok"] is True, doc
     slot_statuses = {c["name"]: c["status"] for c in doc["checks"] if c["name"].startswith("slot:")}
     assert slot_statuses == {"slot:architect": "OK", "slot:auditor": "OK", "slot:builder": "OK", "slot:gate": "OK"}
@@ -146,7 +150,9 @@ def test_command_mode_wired_into_builder_auditor_architect_and_doctor(tmp_path, 
     raw, _, cost = builder_direct._call_direct("deepseek", "sys", "write add_one")
     assert "def add_one(x):" in raw and cost == 0.0
 
-    # 3. Architect + Auditor command slots work end-to-end on a fresh unit
+    # 3. Architect + Auditor command slots work end-to-end on a fresh unit (check-design runs cases in the sandbox)
+    if not sandbox_backend.is_available():
+        pytest.skip(f"steps 3-4 need a sandbox: {sandbox_backend.probe().detail_en}")
     prod = tmp_path / "prod"
     unit = prod / "units" / "u1"
     unit.mkdir(parents=True)

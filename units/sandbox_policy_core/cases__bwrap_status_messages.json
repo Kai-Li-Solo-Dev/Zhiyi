@@ -1,0 +1,53 @@
+{
+  "函式": "_bwrap_status_messages",
+  "題": [
+    {
+      "名字": "missing",
+      "reqs": [
+        8
+      ],
+      "參數": [
+        null,
+        null
+      ],
+      "預期": {
+        "detail_en": "bwrap (bubblewrap) not found: KP2a precheck and KP3/KP4 run every case inside a bwrap sandbox, and Zhiyi will not run them unsandboxed. Install bubblewrap (`sudo apt install bubblewrap` or `sudo pacman -S bubblewrap`); on macOS or Windows use Linux or WSL2. Check with `zhiyi doctor`.",
+        "detail_zh": "找不到 bwrap（bubblewrap）— Linux 執行 KP2a/KP3/KP4 沙盒測試需要此工具",
+        "fix_en": "Install bubblewrap (e.g. `sudo apt install bubblewrap` or `sudo pacman -S bubblewrap`)",
+        "fix_zh": "請安裝 bubblewrap（如 `sudo apt install bubblewrap` 或 `sudo pacman -S bubblewrap`）"
+      }
+    },
+    {
+      "名字": "probe_err",
+      "reqs": [
+        8
+      ],
+      "參數": [
+        "/usr/bin/bwrap",
+        "Permission denied"
+      ],
+      "預期": {
+        "detail_en": "/usr/bin/bwrap found, but it cannot start a sandbox (Permission denied); KP2a/KP3/KP4 will stop",
+        "detail_zh": "找到 /usr/bin/bwrap，但開不了沙盒（Permission denied）；KP2a/KP3/KP4 會停下",
+        "fix_en": "Allow unprivileged user namespaces (Ubuntu 24.04+: add a bwrap AppArmor profile or set `kernel.apparmor_restrict_unprivileged_userns=0`; Docker/Podman: `--cap-add=SYS_ADMIN` or `--privileged`), or run Zhiyi on host Linux/WSL2",
+        "fix_zh": "允許一般使用者建立 user namespace（Ubuntu 24.04+：加 bwrap 的 AppArmor profile，或設 `kernel.apparmor_restrict_unprivileged_userns=0`；Docker/Podman：加 `--cap-add=SYS_ADMIN` 或 `--privileged`），或改在主機 Linux/WSL2 上跑 Zhiyi"
+      }
+    },
+    {
+      "名字": "ok",
+      "reqs": [
+        8
+      ],
+      "參數": [
+        "/usr/bin/bwrap",
+        null
+      ],
+      "預期": {
+        "detail_en": "bwrap (/usr/bin/bwrap)",
+        "detail_zh": "bwrap (/usr/bin/bwrap)",
+        "fix_en": "",
+        "fix_zh": ""
+      }
+    }
+  ]
+}

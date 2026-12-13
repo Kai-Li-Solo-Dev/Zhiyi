@@ -21,18 +21,22 @@ import re
 import shutil
 import subprocess
 import sys
+import tempfile
 import time
 from pathlib import Path
 
+from zhiyi.sandbox import backend as sandbox_backend
+from zhiyi.sandbox import sandbox_policy_core as _policy_core
+
 HERE = Path(__file__).resolve().parent
 SAMPLES = HERE / "入口樣板"
-ROOT = Path("/tmp/入口")
+ROOT = Path(tempfile.gettempdir()) / "zhiyi_work"
 HOME = Path.home()
-from zhiyi.sandbox.box import SECRET, hide_args   # 跟 箱子.py 同一份（11/19：原本抄一份 SECRET；HIDE 也照那份；11/20 搬家前路徑的捷徑也是）
-MEMORY = 2 * 1024 ** 3      # 一次指令最多用 2GB 記憶體（li-dev 的 32GB 跟 Bolt 共用）
-TMP_SIZE = 256 * 1024 ** 2  # /tmp 放在記憶體裡，最多 256MB
-FILE_SIZE = 50 * 1024 ** 2  # 單一檔案最多 50MB
-SECONDS = 30                # 一次指令最多 30 秒
+SECRET = sandbox_backend.SECRET
+MEMORY = sandbox_backend.MEMORY      # 一次指令最多用 2GB 記憶體
+TMP_SIZE = sandbox_backend.TMP_SIZE  # /tmp 放在記憶體裡，最多 256MB
+FILE_SIZE = sandbox_backend.FILE_SIZE  # 單一檔案最多 50MB
+SECONDS = sandbox_backend.SECONDS      # 一次指令最多 30 秒
 PRINT_LIMIT = 8000          # 印出來的字最多給 8000 字
 
 TOOL = {"type": "function", "function": {
@@ -101,70 +105,34 @@ def is_value(value):
 
 
 def rustup_home_args():
-    """rustup 裝的 Rust：~/.cargo/bin/rustc 只是轉接程式，真正的編譯器在 RUSTUP_HOME（預設 ~/.rustup）。
-    家目錄在沙盒裡被蓋掉，所以要把它也唯讀接回去，不然 rustc 在沙盒裡只會說「run 'rustup default stable'」
-    （12/10 #30：GitHub CI 和大多數用 rustup 的機器都是這樣；系統套件裝的 /usr/bin/rustc 沒有這個問題）。"""
-    import shutil
-    if shutil.which("rustc") is None:
-        return []
-    home = Path(os.environ.get("RUSTUP_HOME") or (HOME / ".rustup"))
-    return ["--ro-bind", str(home), str(home)] if home.is_dir() else []
+    """Compatibility helper: return `--ro-bind` args for RUSTUP_HOME when rustc is present."""
+    rustup = sandbox_backend._rustup_home_dir(HOME)
+    return ["--ro-bind", rustup, rustup] if rustup else []
 
 
 def box_args(folder, command):
-    """bwrap 的設定：跟 箱子.py 一樣整台唯讀、蓋掉家目錄、/run 和 箱子.HIDE、沒網路、清掉像金鑰的環境變數；
-    不一樣的：工作資料夾真的掛進去（可寫、會留著）、/tmp 有大小上限、用 prlimit 限記憶體和單一檔案大小、跑的是 bash。"""
-    env = []
-    for k, v in os.environ.items():
-        if not SECRET.search(k):
-            env += ["--setenv", k, v]
-    args = ["bwrap", "--unshare-all", "--die-with-parent", "--new-session", "--clearenv"] + env
-    args += ["--ro-bind", "/", "/", "--dev", "/dev", "--proc", "/proc",
-             "--size", str(TMP_SIZE), "--tmpfs", "/tmp", "--tmpfs", "/run", "--tmpfs", str(HOME)] + hide_args()
-    local = HOME / ".local" / "lib"
-    if local.exists():
-        args += ["--ro-bind", str(local), str(local)]
-    import shutil
-    seen_roots = set()
-    for tool_name in ("node", "go", "rustc"):
-        tbin = shutil.which(tool_name)
-        if tbin:
-            for cand in (Path(tbin).parent.parent, Path(tbin).resolve().parent.parent):
-                s = str(cand)
-                if s not in seen_roots and cand.is_dir() and (s.startswith("/opt/") or s.startswith(str(HOME) + "/")):
-                    seen_roots.add(s)
-                    args += ["--ro-bind", s, s]
-    args += rustup_home_args()
-    args += ["--bind", str(folder), str(folder), "--chdir", str(folder)]
-    args += ["prlimit", f"--as={MEMORY}", f"--fsize={FILE_SIZE}", "--", "bash", "-c", command]
-    return args
+    """Compatibility helper: build Linux bwrap argv via sandbox_policy_core."""
+    clean_env = _policy_core.filter_clean_env(dict(os.environ))
+    return _policy_core.build_bwrap_args(
+        str(folder),
+        ["bash", "-c", command],
+        str(HOME),
+        clean_env,
+        sandbox_backend.hide_linux_paths(),
+        sandbox_backend.tool_ro_roots(HOME),
+        {"tmp_size": TMP_SIZE, "memory": MEMORY, "file_size": FILE_SIZE},
+    )
 
 
-BWRAP_MISSING = (
-    "bwrap (bubblewrap) not found: KP2a precheck and KP3/KP4 run every case inside a bwrap sandbox, "
-    "and Zhiyi will not run them unsandboxed. Install bubblewrap (`sudo apt install bubblewrap` or "
-    "`sudo pacman -S bubblewrap`); on macOS or Windows use Linux or WSL2. Check with `zhiyi doctor`."
-)
+BWRAP_MISSING = sandbox_backend.BWRAP_MISSING
 
 
 def execute_bash(command, folder):
-    """跑一行指令，回 (給 Bolt 的字, 給紀錄的事實)。沒有 bwrap 就停（ValueError），不在沙盒外跑。"""
+    """跑一行指令，回 (給 Bolt 的字, 給紀錄的事實)。沙盒不可用就停（SandboxUnavailableError），不在沙盒外跑。"""
     if not command.strip():
         return "the command is empty", {"結束碼": None, "印出字數": 0, "切掉": False, "秒": 0}
-    if shutil.which("bwrap") is None:
-        raise ValueError(BWRAP_MISSING)
     start = time.time()
-    try:
-        p = subprocess.run(box_args(folder, command), capture_output=True, text=True, timeout=SECONDS)
-        printed = p.stdout + p.stderr
-        code = p.returncode
-        timed_out = False
-    except subprocess.TimeoutExpired as e:
-        printed = (e.stdout or "") + (e.stderr or "")
-        if isinstance(printed, bytes):
-            printed = printed.decode("utf-8", errors="replace")
-        code = None
-        timed_out = True
+    printed, code, timed_out = sandbox_backend.exec_sandboxed(folder, command, timeout=SECONDS)
     secs = round(time.time() - start, 1)
     total = len(printed)
     cut = total > PRINT_LIMIT

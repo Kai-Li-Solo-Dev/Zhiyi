@@ -1,0 +1,20 @@
+task = {
+    "def": 'def sbpl_quote(path)',
+    "gets": 'path: str（單一非空路徑字串）',
+    "returns": 'str（以雙引號包住且跳脫 `\\` 與 `"` 的 SBPL 字串字面值）',
+    "example": r'''"/tmp/work" -> '"/tmp/work"'；'/tmp/a "b"\\c' -> '"/tmp/a \\"b\\"\\\\c"'；"/tmp/x\n(allow)" -> 丟出 ValueError；"" -> 丟出 ValueError；None -> 丟出 ValueError。''',
+    "called_by": '_norm_posix',
+}
+
+must_do = [
+    {"what": '若 not isinstance(path, str) 或 path == "" 拋出 ValueError("Sandbox path must be a non-empty string")'},
+    {"what": r'若任何字元在 ("\x00", "\r", "\n") 中，拋出 ValueError(f"Unsafe control character in sandbox path: {path!r}")'},
+    {"what": r'''escaped = path.replace("\\", "\\\\").replace('"', '\\"')'''},
+    {"what": '回傳 f\'"{escaped}"\'。'},
+]
+
+terms = {
+    "scope": 'Imports from import.txt are already in scope | Exact import.txt lines: import re. Write ONLY the function definition; do NOT run code at top level; NO docstrings, NO extra comments, and do NOT invent filters/conditions not in must_do.',
+}
+
+# job: write the Python function in task. Do each item in must_do.

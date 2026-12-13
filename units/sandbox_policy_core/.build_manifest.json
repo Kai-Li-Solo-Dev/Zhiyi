@@ -1,0 +1,7 @@
+{
+  "unit": "sandbox_policy_core",
+  "file": "zhiyi/sandbox/sandbox_policy_core.py",
+  "sha256": "c2023a4eebc5a1fb217fe9b2b539d5900307365f324110182e0b4a22cd3e3a1c",
+  "functions": 15,
+  "cases": 78
+}

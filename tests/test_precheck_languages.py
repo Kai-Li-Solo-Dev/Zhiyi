@@ -58,15 +58,18 @@ def _unit(tmp_path, lang, cases):
 
 
 from zhiyi.sandbox.agent_entry import BWRAP_MISSING   # noqa: E402
+from zhiyi.sandbox import backend as sandbox_backend   # noqa: E402
 
 
 def _outcome(unit):
     try:
         kp_precheck.precheck_all(str(unit))
         return "pass"
+    except sandbox_backend.SandboxUnavailableError:
+        pytest.skip("needs sandbox backend: without it every sandboxed case stops with SandboxUnavailableError")
     except ValueError as e:
-        if BWRAP_MISSING in str(e):
-            pytest.skip("needs bwrap: without it every sandboxed case stops with the same ValueError")
+        if BWRAP_MISSING in str(e) or (not sandbox_backend.is_available() and sandbox_backend.probe().detail_en in str(e)):
+            pytest.skip("needs sandbox backend: without it every sandboxed case stops with SandboxUnavailableError")
         return "error"
 
 

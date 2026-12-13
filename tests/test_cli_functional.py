@@ -151,13 +151,22 @@ def test_functional_init_prep_doctor_status_and_spaces_in_path(tmp_path):
     assert r_prep.returncode == 0 and "PASS check-prep" in r_prep.stdout
 
     # 4. doctor（人類模式帶 Next: 引導；--json 模式為純合法 JSON）
+    from zhiyi.sandbox import backend as sandbox_backend
+    sb_status = sandbox_backend.probe()
     r_doc_txt = _run_cli(["doctor", str(prod)], env)
-    assert r_doc_txt.returncode == 0 and "Next:" in r_doc_txt.stdout
     r_doc = _run_cli(["doctor", "--json", str(prod)], env)
-    assert r_doc.returncode == 0, r_doc.stderr
-    doc_data = json.loads(r_doc.stdout)
-    assert doc_data["ok"] is True and doc_data["lang"] == "en"
-    assert "sk-functional-test" not in r_doc.stdout  # 絕不外洩 API Key 明文
+    raw_json = r_doc.stdout if r_doc.stdout.strip() else r_doc.stderr
+    doc_data = json.loads(raw_json)
+    assert doc_data["lang"] == "en"
+    assert "sk-functional-test" not in raw_json  # 絕不外洩 API Key 明文
+    if sb_status.available or not sb_status.supported_platform:
+        assert r_doc_txt.returncode == 0 and "Next:" in r_doc_txt.stdout
+        assert r_doc.returncode == 0, r_doc.stderr
+        assert doc_data["ok"] is True
+    else:
+        assert r_doc.returncode != 0 and doc_data["ok"] is False
+        non_sb_fails = [c for c in doc_data["checks"] if c["name"] != "sandbox" and c["status"] == "FAIL"]
+        assert non_sb_fails == [], non_sb_fails
 
     # 5. 拿掉 API Key → doctor 必紅燈（exit != 0）
     env_no_key = _clean_env(tmp_path, lang="en")

@@ -1,1 +1,11 @@
-"""Sandbox used to run generated code (bwrap): no network, no home directory, throwaway writes."""
+"""Cross-platform sandbox used to run generated code (Linux bwrap, macOS Seatbelt): fail-closed, no network, no home directory."""
+from zhiyi.sandbox.backend import SandboxStatus, SandboxUnavailableError, exec_sandboxed, exec_step, is_available, probe
+
+__all__ = [
+    "SandboxStatus",
+    "SandboxUnavailableError",
+    "exec_sandboxed",
+    "exec_step",
+    "is_available",
+    "probe",
+]

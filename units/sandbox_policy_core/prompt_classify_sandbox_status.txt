@@ -1,0 +1,24 @@
+task = {
+    "def": 'def classify_sandbox_status(backend_id, binary, probe_error, platform)',
+    "gets": 'backend_id: str, binary: str | None, probe_error: str | None, platform: str',
+    "returns": 'dict（含 backend, supported_platform, available, doctor_status, capabilities, binary, reason, detail_en, detail_zh, fix_en, fix_zh）',
+    "example": '("bwrap", "/usr/bin/bwrap", None, "linux") -> doctor_status="OK"；("seatbelt", None, None, "darwin") -> doctor_status="FAIL", reason="not found"；("none", None, None, "win32") -> doctor_status="INFO"。',
+    "called_by": 'caller',
+}
+
+must_do = [
+    {"what": 'bin_clean = binary.strip() if (isinstance(binary, str) and binary.strip()) else None'},
+    {"what": 'err = probe_error.strip() if (isinstance(probe_error, str) and probe_error.strip()) else None'},
+    {"what": 'supported = backend_id in ("bwrap", "seatbelt")'},
+    {"what": 'available = bool(supported and bin_clean and err is None)'},
+    {"what": 'doctor_status = "INFO" if not supported else ("OK" if available else "FAIL")'},
+    {"what": 'reason = None if available else (f"unsupported platform {platform}" if not supported else ("not found" if not bin_clean else err))'},
+    {"what": '呼叫 _status_messages(backend_id, bin_clean, err, platform) 與 _backend_capabilities(backend_id) 組出並回傳完整 dict，其中 "binary" 欄位為 bin_clean。'},
+]
+
+terms = {
+    "scope": 'Imports from import.txt are already in scope | Exact import.txt lines: import re. Write ONLY the function definition; do NOT run code at top level; NO docstrings, NO extra comments, and do NOT invent filters/conditions not in must_do.',
+    "upstream": 'def _backend_capabilities(backend_id); def _status_messages(backend_id, binary, probe_error, platform)',
+}
+
+# job: write the Python function in task. Do each item in must_do.

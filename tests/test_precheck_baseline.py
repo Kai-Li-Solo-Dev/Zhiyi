@@ -457,6 +457,7 @@ def run_case(spec, root, monkeypatch):
 
 
 from zhiyi.sandbox.agent_entry import BWRAP_MISSING   # noqa: E402
+from zhiyi.sandbox import backend as sandbox_backend   # noqa: E402
 
 # The new precheck runs every case through the language's own compiler / runtime, so it needs that tool.
 LANGUAGE_TOOLS = {"rust": ["rustc"], "c": ["gcc", "x86_64"], "typescript": ["node", "tsc"], "go": ["go"]}
@@ -512,8 +513,8 @@ def test_new_precheck_outcome(name, tmp_path, monkeypatch):
     if missing:
         pytest.skip(f"needs {missing}")
     result = run_case(spec, tmp_path, monkeypatch)
-    if result["kind"] == "error" and BWRAP_MISSING in result["message"]:
-        pytest.skip("needs bwrap: without it every sandboxed case stops with the same ValueError")
+    if result["kind"] == "error" and (BWRAP_MISSING in result["message"] or (not sandbox_backend.is_available() and sandbox_backend.probe().detail_en in result["message"])):
+        pytest.skip("needs sandbox backend: without it every sandboxed case stops with SandboxUnavailableError")
     assert result["kind"] == expected_outcome(name), result
     if result["kind"] == "error":
         assert result["type"] == "ValueError", result   # no more crashes (the old one raised AttributeError)

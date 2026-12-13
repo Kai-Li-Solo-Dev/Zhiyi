@@ -162,6 +162,9 @@ def test_cli_exit_codes_and_e2e_seams(tmp_path):
     assert r_bad.returncode != 0
 
     u = _make_valid_unit(tmp_path)
+    from zhiyi.sandbox import backend as sandbox_backend
+    if not sandbox_backend.is_available():
+        pytest.skip(f"precheck / check-design need a sandbox: {sandbox_backend.probe().detail_en}")
     for sub in ("check-prep", "scaffold-prompts", "precheck", "check-design"):
         res = subprocess.run([*CLI, sub, str(u)], capture_output=True, text=True)
         assert res.returncode == 0, f"harness {sub} failed: {res.stdout} {res.stderr}"
@@ -334,7 +337,9 @@ def test_init_product_and_unit_idempotent_and_pass_kp1(tmp_path, monkeypatch):
     assert u2["created"] == [] and "原話.md" in u2["skipped"]
     assert "<!-- keep -->" in (unit / "原話.md").read_text(encoding="utf-8")
 
-    # Doctor 對新建產品必 PASS
+    # Doctor 對新建產品必 PASS（stub sandbox probe 以免無 bwrap 主機干擾）
+    from zhiyi.sandbox import backend as sandbox_backend
+    monkeypatch.setattr(sandbox_backend, "probe", lambda **_kw: sandbox_backend.SandboxStatus(backend="bwrap", supported_platform=True, available=True, doctor_status="OK", capabilities={"network_deny": True, "write_lock": True, "home_hide": True, "pid_isolation": True, "memory_limit": True}, binary="/usr/bin/bwrap", reason=None, detail_en="bwrap (/usr/bin/bwrap)", detail_zh="bwrap (/usr/bin/bwrap)", fix_en="", fix_zh=""))
     doc = zhiyi_doctor.run_doctor([str(prod)])
     assert doc["ok"] is True
 
@@ -380,6 +385,8 @@ def test_zhiyi_lang_switch_and_bilingual_cli(tmp_path, monkeypatch):
     monkeypatch.setenv("ZHIYI_ARCHITECT_MODEL", "m")
     monkeypatch.setenv("ZHIYI_BUILDER_URL", "https://api.example.com/v1/chat/completions")
     monkeypatch.setenv("ZHIYI_BUILDER_MODEL", "m")
+    from zhiyi.sandbox import backend as sandbox_backend
+    monkeypatch.setattr(sandbox_backend, "probe", lambda **_kw: sandbox_backend.SandboxStatus(backend="bwrap", supported_platform=True, available=True, doctor_status="OK", capabilities={"network_deny": True, "write_lock": True, "home_hide": True, "pid_isolation": True, "memory_limit": True}, binary="/usr/bin/bwrap", reason=None, detail_en="bwrap (/usr/bin/bwrap)", detail_zh="bwrap (/usr/bin/bwrap)", fix_en="", fix_zh=""))
     rep = zhiyi_doctor.run_doctor([str(tmp_path)])
     assert rep["lang"] == "en" and rep["ok"] is True
     assert "all guarded" in zhiyi_doctor.format_doctor(rep)

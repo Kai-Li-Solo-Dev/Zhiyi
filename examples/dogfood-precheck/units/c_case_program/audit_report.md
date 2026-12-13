@@ -36,5 +36,5 @@ REQ-4: PASS - `case_block` handles `準備`, `value` shape, `watch` shape, `erro
 VERDICT: PASS
 
 ---
-Next: `zunft build-unit ~/products/zunft-precheck/units/c_case_program`
+Next: `zhiyi build-unit ~/products/zhiyi-precheck/units/c_case_program`
 [MAINTAINER CHECK]: NEVER hand-write unit core code — run `build-unit` so the blind Code Builder + AST simplicity gate prove every function.

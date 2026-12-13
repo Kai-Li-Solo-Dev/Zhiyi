@@ -1,7 +1,7 @@
 # product_audit_core Specification
 
 ## Goal
-Pure, zero-I/O product-level audit helpers for `zunft/pipeline/product_audit.py` to detect cross-unit contract drift, dead/one-sided classifications in core engines, and E2E isolation/lifecycle gaps across any Zunft-managed repository.
+Pure, zero-I/O product-level audit helpers for `zhiyi/pipeline/product_audit.py` to detect cross-unit contract drift, dead/one-sided classifications in core engines, and E2E isolation/lifecycle gaps across any Zhiyi-managed repository.
 
 ## Requirements
 1. **Parse unit dependency DAG (`parse_unit_deps`)**:
@@ -73,4 +73,4 @@ Pure, zero-I/O product-level audit helpers for `zunft/pipeline/product_audit.py`
 ## Scope & Boundaries
 - Pure Python stdlib only (`re` if needed): zero disk I/O, zero network, zero subprocesses, zero external dependencies.
 - Every function accepts and returns only JSON-serializable values.
-- Keep each function simple and below Zunft's complexity comfort thresholds (decompose into small private helpers if needed).
+- Keep each function simple and below Zhiyi's complexity comfort thresholds (decompose into small private helpers if needed).

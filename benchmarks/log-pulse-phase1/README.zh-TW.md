@@ -1,22 +1,22 @@
-# 基準測試：`log-pulse` 第一階段 — Zunft 對比一般代理、對比代理加結構圖
+# 基準測試：`log-pulse` 第一階段 — Zhiyi 對比一般代理、對比代理加結構圖
 
 > [English](README.md) | **繁體中文**
 
-**要回答的問題**：從同一份詳細的產品 brief 出發，完整的 Zunft 流程做出來的程式，會不會比 AI 代理單獨寫的更好？如果有差別，有多少來自 `structure-map` 這一步，又有多少來自 KP 關卡？
+**要回答的問題**：從同一份詳細的產品 brief 出發，完整的 Zhiyi 流程做出來的程式，會不會比 AI 代理單獨寫的更好？如果有差別，有多少來自 `structure-map` 這一步，又有多少來自 KP 關卡？
 
 `log-pulse` 是一個橫跨三種語言的 log 診斷工具：Rust `parse_core` → Python `metrics_core` → TypeScript `view_core`。這份 brief（[`brief.md`](brief.md)）已經是規格等級的文件，每個公開函式的簽名、公式和邊界值都定好了。所以這一場測的是**拿到精確規格之後的執行力**，不是把模糊需求整理成規格的能力。
 
 ## 三組
 
-| | A：Zunft | B：一般代理 | C：代理加結構圖 |
+| | A：Zhiyi | B：一般代理 | C：代理加結構圖 |
 |---|---|---|---|
 | 程式碼 | [`examples/log-pulse/`](../../examples/log-pulse/) | [`baseline-b/`](baseline-b/) | [`baseline-c/`](baseline-c/) |
 | 起點 | `brief.md` | `brief.md` | `brief.md` 加上 A 組的 [`structure_map.md`](../../examples/log-pulse/structure_map.md) |
-| 流程 | 完整 Zunft：structure-map → KP1 → Architect → KP2a → KP2b → 看不到測試的 Builder → KP3 → KP4 | 一個全新的 Claude | 一個全新的 Claude，不走 KP 流程 |
+| 流程 | 完整 Zhiyi：structure-map → KP1 → Architect → KP2a → KP2b → 看不到測試的 Builder → KP3 → KP4 | 一個全新的 Claude | 一個全新的 Claude，不走 KP 流程 |
 
-給 B、C 兩組的指示在 [`prompts.md`](prompts.md)。兩組都看不到 Zunft 的檔案、評分測試，也看不到彼此的成果。
+給 B、C 兩組的指示在 [`prompts.md`](prompts.md)。兩組都看不到 Zhiyi 的檔案、評分測試，也看不到彼此的成果。
 
-- **A 對 B**：整套 Zunft 系統有沒有幫助？
+- **A 對 B**：整套 Zhiyi 系統有沒有幫助？
 - **A 對 C**：在結構圖之外，KP 流程多貢獻了什麼？
 - **C 對 B**：結構圖本身貢獻了什麼？
 
@@ -35,7 +35,7 @@
 
 ## 結果
 
-| | A：Zunft | B：一般代理 | C：代理加結構圖 |
+| | A：Zhiyi | B：一般代理 | C：代理加結構圖 |
 |---|---|---|---|
 | 硬性測試（135 題） | **135** | **135** | **135** |
 | policy 測試（6 題） | 4 | 6 | 6 |
@@ -49,11 +49,11 @@
 
 ## 發現
 
-**1. 正確性三組打平。** 規格這麼精確，三組都通過了全部 135 題硬性測試。Zunft 的主要價值大概不會在這裡顯現，應該要在第二階段（加需求）或從模糊需求出發時才看得出來。
+**1. 正確性三組打平。** 規格這麼精確，三組都通過了全部 135 題硬性測試。Zhiyi 的主要價值大概不會在這裡顯現，應該要在第二階段（加需求）或從模糊需求出發時才看得出來。
 
 **2. A 組照抄了 brief 裡自相矛盾的地方，而且沒有任何警示。** brief 要求「exact nearest-rank」百分位數，同時又給了 `math.ceil(pct / 100 * n)` 這個公式。浮點運算下 `7 / 100 * 100` 等於 `7.000000000000001`，所以 `pct = 7, n = 100` 時會選錯位置。A 組照字面實作了這個公式，Architect 和 Auditor 都沒有提出來。B、C 兩組在沒人提醒的情況下都發現了，改用精確的整數算法，還寫了測試。兩組也列出了其他所有模糊的地方（2 月 30 日、`round()` 遇到 .5、`+200`、兩處不同的 `service` 規則），並說明各自的決定。
 
-**3. A 組的 `metrics_core` 超過了 Zunft 自己的複雜度上限。** `docs/pipeline-spec.md` 規定 Python 函式最多 6 條路徑。radon 量出 `compute_service_metrics` 是 18、`percentile_ms` 是 11，兩者卻都通過了 KP3 和 KP4。`compare紀錄.json` 記錄的是「路數 4」。可能是 Zunft 計算路徑的方式和 radon 不同，也可能是這個上限沒有套用在最後組裝出來的模組上。這很重要，因為「函式保持簡單」是 Zunft 主打可維護性的核心。
+**3. A 組的 `metrics_core` 超過了 Zhiyi 自己的複雜度上限。** `docs/pipeline-spec.md` 規定 Python 函式最多 6 條路徑。radon 量出 `compute_service_metrics` 是 18、`percentile_ms` 是 11，兩者卻都通過了 KP3 和 KP4。`compare紀錄.json` 記錄的是「路數 4」。可能是 Zhiyi 計算路徑的方式和 radon 不同，也可能是這個上限沒有套用在最後組裝出來的模組上。這很重要，因為「函式保持簡單」是 Zhiyi 主打可維護性的核心。
 
 **4. A 組自己的測試最弱。** `metrics_core` 只有 12 題 cases，抓到 74% 的突變。B、C 兩組各寫了約 55 個 Python 測試，抓到 91–92%。
 

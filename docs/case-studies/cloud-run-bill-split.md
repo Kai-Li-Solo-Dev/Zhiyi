@@ -2,9 +2,9 @@
 
 > **English** | [繁體中文](cloud-run-bill-split.zh-TW.md)
 
-**What we tried:** use Zunft end to end in a fully cloud setup: a Claude Code cloud container, no GPU, no local model, no API key, and a network allowlist. Every role (Architect, Spec Auditor, Builder, Overall Auditor) ran on the `claude` CLI. The job was to rebuild [`examples/bill-split`](../../examples/bill-split/) from its map.
+**What we tried:** use Zhiyi end to end in a fully cloud setup: a Claude Code cloud container, no GPU, no local model, no API key, and a network allowlist. Every role (Architect, Spec Auditor, Builder, Overall Auditor) ran on the `claude` CLI. The job was to rebuild [`examples/bill-split`](../../examples/bill-split/) from its map.
 
-**Where it got to:** KP1–KP4 passed, and a real-run acceptance checks the exact report that `node cli.ts trip.json` prints. The result sits next to the original as [`examples/bill-split-cloud`](../../examples/bill-split-cloud/); every file named below is there. The bigger outcome was two gaps in the *structure map*: it had no Usage section, and no way to say "accepted on purpose". Both are now tracked in [#104](https://github.com/Kai-Li-Solo-Dev/Zunft/issues/104).
+**Where it got to:** KP1–KP4 passed, and a real-run acceptance checks the exact report that `node cli.ts trip.json` prints. The result sits next to the original as [`examples/bill-split-cloud`](../../examples/bill-split-cloud/); every file named below is there. The bigger outcome was two gaps in the *structure map*: it had no Usage section, and no way to say "accepted on purpose". Both are now tracked in [#104](https://github.com/Kai-Li-Solo-Dev/Zhiyi/issues/104).
 
 ## 1. Setting up the environment
 
@@ -14,8 +14,8 @@ Setup was where most of the friction was, and none of it came from the pipeline 
 |---|---|
 | No `bwrap`, so the KP2a/KP3/KP4 sandbox could not run | `apt-get install bubblewrap`; it works in this container |
 | DeepSeek host blocked by the network policy | Used the `claude` CLI that the container already has |
-| Choosing a model meant hand-editing `[models.*]`; the default was the author's local proxy | `zunft models use claude-cli` (added in #103) |
-| Node 22 cannot run TypeScript under the sandbox's 2 GB memory limit | Installed Node 24 (CI already uses 24). `zunft doctor` now warns about it |
+| Choosing a model meant hand-editing `[models.*]`; the default was the author's local proxy | `zhiyi models use claude-cli` (added in #103) |
+| Node 22 cannot run TypeScript under the sandbox's 2 GB memory limit | Installed Node 24 (CI already uses 24). `zhiyi doctor` now warns about it |
 
 ## 2. First attempt on the original map
 
@@ -24,7 +24,7 @@ The Architect designed 4 functions and 83 cases. The cold audit (KP2b) then FLAG
 1. **Overflow was undefined.** Nothing said what happens once balances pass `Number.MAX_SAFE_INTEGER`. The human chose "throw".
 2. **The overflow rule I wrote into the spec depended on summation order**, so `settleDebts` rejected valid `computeBalances` output. Whitespace-only names and the meaning of "sorted" were also open.
 
-**Human stop:** turn on the Overall Auditor, go back to the map, and ask what the tool is for and whether the problem is under-definition or a real gap. `zunft gate map` FLAGged the original map:
+**Human stop:** turn on the Overall Auditor, go back to the map, and ask what the tool is for and whether the problem is under-definition or a real gap. `zhiyi gate map` FLAGged the original map:
 
 - **Real gap:** the map's own reference says "largest debtor pays largest creditor, to minimize transfers", but its dry-run and the spec pair people **alphabetically**. On the trip in `trip.json` that takes 3 transfers instead of 2. The unit audit cannot see this, because it only checks design against spec.
 - **Real gap:** the Target says `node cli.ts`, but no unit owns the CLI. `acceptance.json` was `{"ok": true}` and checked nothing.
@@ -87,16 +87,16 @@ The settlement rule, the bounds (one owner in `types.ts`), the CLI and a real ac
 
 | Problem | Status |
 |---|---|
-| Default Architect/Builder endpoint was the author's local proxy (`127.0.0.1:8789`) | Fixed in #103 (stops and points at `zunft models`) |
+| Default Architect/Builder endpoint was the author's local proxy (`127.0.0.1:8789`) | Fixed in #103 (stops and points at `zhiyi models`) |
 | A slot that named its own key could be sent another provider's key | Fixed in #103 |
 | zh-TW `init-unit` wrote `writer: gemma4` (the author's GPU preset) | Fixed in #103 |
-| `zunft architect` notes containing an apostrophe failed ("No closing quotation") | Fixed in the same change as this case study |
+| `zhiyi architect` notes containing an apostrophe failed ("No closing quotation") | Fixed in the same change as this case study |
 | Node 22 cannot run TypeScript under the sandbox memory limit; `doctor` does not say so | Fixed: `doctor` warns when Node is older than 24 |
-| `doctor` suggests `--slot scout`, which `zunft models` does not accept | Fixed: `doctor` checks the optional `gate` slot instead; Scout runs its own local helper |
-| Maps have no Usage section and no "accepted on purpose" list; auditors push toward perfect | [#104](https://github.com/Kai-Li-Solo-Dev/Zunft/issues/104) |
+| `doctor` suggests `--slot scout`, which `zhiyi models` does not accept | Fixed: `doctor` checks the optional `gate` slot instead; Scout runs its own local helper |
+| Maps have no Usage section and no "accepted on purpose" list; auditors push toward perfect | [#104](https://github.com/Kai-Li-Solo-Dev/Zhiyi/issues/104) |
 
 ## What this run showed
 
 - **Usage is the scale.** Without it, every boundary is a guess, and the auditors dig deeper one level at a time.
 - **Balance between roles.** The Overall Auditor caught the drift that no unit-level check could see. Left alone, its standard of *perfect* would also have kept growing the map. The human decides what is necessary and what is accepted, and §3a writes that decision down.
-- **Re-fitting matters as much as the gates.** Every problem in setup was about the environment. Making each environment-dependent part a swappable part with presets, as `zunft models` does for models, is the direction tracked in #104.
+- **Re-fitting matters as much as the gates.** Every problem in setup was about the environment. Making each environment-dependent part a swappable part with presets, as `zhiyi models` does for models, is the direction tracked in #104.

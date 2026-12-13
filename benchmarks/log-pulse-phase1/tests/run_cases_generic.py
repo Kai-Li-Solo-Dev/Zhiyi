@@ -1,4 +1,4 @@
-"""Run Zunft cases_*.json for one Python unit against a given module file. Exit 1 on any failure.
+"""Run Zhiyi cases_*.json for one Python unit against a given module file. Exit 1 on any failure.
 Usage: run_cases_generic.py <module.py> <units/<unit> dir>"""
 import glob, importlib.util, json, sys
 spec = importlib.util.spec_from_file_location("m", sys.argv[1]); M = importlib.util.module_from_spec(spec); spec.loader.exec_module(M)

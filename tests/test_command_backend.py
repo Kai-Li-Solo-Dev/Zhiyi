@@ -6,11 +6,11 @@ import sys
 
 import pytest
 
-from zunft.pipeline import audit_kp  # noqa: E402
-from zunft import command_backend  # noqa: E402
-from zunft import doctor as zunft_doctor  # noqa: E402
-from zunft.pipeline import architect_direct  # noqa: E402
-from zunft.pipeline import builder_direct  # noqa: E402
+from zhiyi.pipeline import audit_kp  # noqa: E402
+from zhiyi import command_backend  # noqa: E402
+from zhiyi import doctor as zhiyi_doctor  # noqa: E402
+from zhiyi.pipeline import architect_direct  # noqa: E402
+from zhiyi.pipeline import builder_direct  # noqa: E402
 
 
 def test_validate_command_slot_fail_closed():
@@ -70,7 +70,7 @@ def test_run_command_slot_isolated_empty_cwd_and_fail_closed(tmp_path):
     # Missing executable -> fail-closed ValueError
     with pytest.raises(ValueError, match="not found"):
         command_backend.run_command_slot(
-            {"mode": "command", "command": ["nonexistent_zunft_cli_xyz_12345"]},
+            {"mode": "command", "command": ["nonexistent_zhiyi_cli_xyz_12345"]},
             "s",
             "u",
             label="builder",
@@ -115,17 +115,17 @@ def test_command_mode_wired_into_builder_auditor_architect_and_doctor(tmp_path, 
     data_dir.mkdir()
     py_exe = json.dumps(sys.executable)
     cli_str = json.dumps(str(mock_cli))
-    cfg = tmp_path / "zunft.toml"
+    cfg = tmp_path / "zhiyi.toml"
     cfg.write_text(
         # hybrid on purpose: if mode.txt's writer were ignored, send.sh would pick the local Gemma preset
-        f'[zunft]\nmode = "hybrid"\nlang = "en"\ndata_dir = {json.dumps(str(data_dir))}\n\n'
+        f'[zhiyi]\nmode = "hybrid"\nlang = "en"\ndata_dir = {json.dumps(str(data_dir))}\n\n'
         f'[models.architect]\nmode = "command"\ncommand = [{py_exe}, {cli_str}]\ntimeout = 30\n\n'
         f'[models.auditor]\nmode = "command"\ncommand = [{py_exe}, {cli_str}]\ntimeout = 30\n\n'
         f'[models.builder]\nmode = "command"\ncommand = [{py_exe}, {cli_str}]\ntimeout = 30\n\n'
         f'[models.gate]\nmode = "command"\ncommand = [{py_exe}, {cli_str}]\ntimeout = 30\n',
         encoding="utf-8",
     )
-    monkeypatch.setenv("ZUNFT_CONFIG", str(cfg))
+    monkeypatch.setenv("ZHIYI_CONFIG", str(cfg))
     monkeypatch.delenv("DEEPSEEK_API_KEY", raising=False)
     monkeypatch.delenv("OPENROUTER_API_KEY", raising=False)
     monkeypatch.delenv("OPENAI_API_KEY", raising=False)
@@ -133,11 +133,11 @@ def test_command_mode_wired_into_builder_auditor_architect_and_doctor(tmp_path, 
     monkeypatch.delenv("JUDGE1_ARCH_BACKEND", raising=False)
     monkeypatch.delenv("JUDGE1_MODEL", raising=False)
     # Never start a local model or write the author's GPU booking table from a test.
-    monkeypatch.setenv("ZUNFT_LLAMA_BIN", "/bin/false")
-    monkeypatch.setenv("ZUNFT_SCHEDULE_FILE", str(tmp_path / "no_schedule.md"))
+    monkeypatch.setenv("ZHIYI_LLAMA_BIN", "/bin/false")
+    monkeypatch.setenv("ZHIYI_SCHEDULE_FILE", str(tmp_path / "no_schedule.md"))
 
     # 1. Doctor passes with zero API keys
-    doc = zunft_doctor.run_doctor([str(tmp_path)])
+    doc = zhiyi_doctor.run_doctor([str(tmp_path)])
     assert doc["ok"] is True, doc
     slot_statuses = {c["name"]: c["status"] for c in doc["checks"] if c["name"].startswith("slot:")}
     assert slot_statuses == {"slot:architect": "OK", "slot:auditor": "OK", "slot:builder": "OK", "slot:gate": "OK"}
@@ -180,7 +180,7 @@ def test_command_mode_wired_into_builder_auditor_architect_and_doctor(tmp_path, 
 
     # 4. Builder command slot works through the real path: build-unit -> send.sh -> builder_direct,
     #    chosen by `writer: config` in mode.txt (send.sh used to ignore the `writer:` key).
-    from zunft.cli import server
+    from zhiyi.cli import server
     built = server.run_build_unit({"folder": str(unit)})
     assert "OK add_one" in built, built
     runs = [json.loads(line) for line in (unit / "場.jsonl").read_text(encoding="utf-8").splitlines() if line.strip()]
@@ -190,18 +190,18 @@ def test_command_mode_wired_into_builder_auditor_architect_and_doctor(tmp_path, 
 def test_writer_config_without_builder_slot_stops(tmp_path, monkeypatch):
     """`writer: config` with no [models.builder] must stop, not silently use another model."""
     import subprocess
-    from zunft.cli import server
+    from zhiyi.cli import server
 
-    cfg = tmp_path / "zunft.toml"
-    cfg.write_text(f'[zunft]\nmode = "hybrid"\ndata_dir = {json.dumps(str(tmp_path / "data"))}\n', encoding="utf-8")
+    cfg = tmp_path / "zhiyi.toml"
+    cfg.write_text(f'[zhiyi]\nmode = "hybrid"\ndata_dir = {json.dumps(str(tmp_path / "data"))}\n', encoding="utf-8")
     unit = tmp_path / "u1"
     unit.mkdir()
     (unit / "mode.txt").write_text("language: python\nwriter: config\n", encoding="utf-8")
     (unit / "import.txt").write_text("", encoding="utf-8")
     (unit / "prompt_f.txt").write_text("task = {}\n", encoding="utf-8")
     (unit / "cases_f.json").write_text(json.dumps({"函式": "f", "題": []}), encoding="utf-8")
-    env = {**__import__("os").environ, "ZUNFT_CONFIG": str(cfg), "ZUNFT_PYTHON": sys.executable,
-           "ZUNFT_LLAMA_BIN": "/bin/false", "ZUNFT_SCHEDULE_FILE": str(tmp_path / "no_schedule.md")}
+    env = {**__import__("os").environ, "ZHIYI_CONFIG": str(cfg), "ZHIYI_PYTHON": sys.executable,
+           "ZHIYI_LLAMA_BIN": "/bin/false", "ZHIYI_SCHEDULE_FILE": str(tmp_path / "no_schedule.md")}
     env.pop("JUDGE1_MODEL", None)
     done = subprocess.run(["bash", str(server.SEND), str(unit / "prompt_f.txt"), str(unit / "cases_f.json")],
                           capture_output=True, text=True, env=env, timeout=60)

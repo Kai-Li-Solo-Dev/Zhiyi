@@ -3,7 +3,7 @@ requires = ["setuptools>=68"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "zunft"
+name = "zhiyi"
 version = "0.1.0"
 description = "A disciplined, fail-closed AI engineering harness for maintainable software."
 readme = "README.md"
@@ -12,7 +12,7 @@ license = { file = "LICENSE" }
 authors = [{ name = "Kai" }]
 keywords = ["ai", "coding-agent", "harness", "engineering-discipline", "maintainability", "lora"]
 dependencies = [
-    # Runtime dependency: zunft/metrics/complexity.py uses `ruff check --select C901`
+    # Runtime dependency: zhiyi/metrics/complexity.py uses `ruff check --select C901`
     # to enforce cyclomatic complexity limits deterministically at KP2a/KP3/KP4.
     "ruff>=0.8.0",
 ]
@@ -25,26 +25,26 @@ dev = [
 ]
 
 [project.urls]
-Homepage = "https://github.com/Kai-Li-Solo-Dev/Zunft"
-Repository = "https://github.com/Kai-Li-Solo-Dev/Zunft"
+Homepage = "https://github.com/Kai-Li-Solo-Dev/Zhiyi"
+Repository = "https://github.com/Kai-Li-Solo-Dev/Zhiyi"
 
 [project.scripts]
-zunft = "zunft.cli.main:main"
+zhiyi = "zhiyi.cli.main:main"
 
 [tool.setuptools]
 packages = [
-    "zunft",
-    "zunft.sandbox",
-    "zunft.metrics",
-    "zunft.pipeline",
-    "zunft.guard",
-    "zunft.board",
-    "zunft.scout",
-    "zunft.cli",
+    "zhiyi",
+    "zhiyi.sandbox",
+    "zhiyi.metrics",
+    "zhiyi.pipeline",
+    "zhiyi.guard",
+    "zhiyi.board",
+    "zhiyi.scout",
+    "zhiyi.cli",
 ]
 
 [tool.setuptools.package-data]
-"zunft.metrics" = ["method_library/*.json"]
-"zunft.pipeline" = ["send.sh"]
-"zunft.guard" = ["gitconfig"]
-"zunft.board" = ["board.html"]
+"zhiyi.metrics" = ["method_library/*.json"]
+"zhiyi.pipeline" = ["send.sh"]
+"zhiyi.guard" = ["gitconfig"]
+"zhiyi.board" = ["board.html"]

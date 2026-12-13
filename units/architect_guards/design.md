@@ -1,13 +1,13 @@
 # architect_guards Design
 
-Pure, zero-I/O helpers used by `zunft/pipeline/architect_direct.py`. No imports beyond
+Pure, zero-I/O helpers used by `zhiyi/pipeline/architect_direct.py`. No imports beyond
 `from __future__ import annotations`; every function accepts/returns JSON-serializable values only.
 
 ### validate_only_preflight
 - 拿到：`only_list: list[str]`, `design_exists: bool`, `design_fname: str`
 - 交出：`None`
-- 要做的事：用单个 `if` 判断 `only_list` 为真（非空列表）且 `design_exists` 为假；条件成立时 `raise ValueError(f"Cannot use --only before {design_fname} exists; run `zunft architect <folder>` first.")`；否则 `return None`。
-- 例子：`validate_only_preflight([], False, "design.md")` → `None`；`validate_only_preflight(["a"], True, "design.md")` → `None`；`validate_only_preflight(["a"], False, "design.md")` → raises `ValueError("Cannot use --only before design.md exists; run `zunft architect <folder>` first.")`。
+- 要做的事：用单个 `if` 判断 `only_list` 为真（非空列表）且 `design_exists` 为假；条件成立时 `raise ValueError(f"Cannot use --only before {design_fname} exists; run `zhiyi architect <folder>` first.")`；否则 `return None`。
+- 例子：`validate_only_preflight([], False, "design.md")` → `None`；`validate_only_preflight(["a"], True, "design.md")` → `None`；`validate_only_preflight(["a"], False, "design.md")` → raises `ValueError("Cannot use --only before design.md exists; run `zhiyi architect <folder>` first.")`。
 
 ### build_usage_detail
 - 拿到：`stage: str`, `finish: str | None`, `only_list: list[str]`, `has_orig: bool`

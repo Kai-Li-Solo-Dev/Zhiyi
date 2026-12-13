@@ -40,5 +40,5 @@ REQ-8: PASS - `parse_structure_map` orchestrates all steps, handles the "no plac
 VERDICT: PASS
 
 ---
-Next: `zunft build-unit /home/kai/products/zunft-parse-map/units/structure_map_parser`
+Next: `zhiyi build-unit /home/kai/products/zhiyi-parse-map/units/structure_map_parser`
 [MAINTAINER CHECK]: NEVER hand-write unit core code — run `build-unit` so the blind Code Builder + AST simplicity gate prove every function.

@@ -1,22 +1,22 @@
-# Benchmark: `mini-tokei` Phase 1 — Zunft vs. Plain Agent vs. Agent + Structure Map
+# Benchmark: `mini-tokei` Phase 1 — Zhiyi vs. Plain Agent vs. Agent + Structure Map
 
 > **English** | [繁體中文](README.zh-TW.md)
 
-**Question**: Starting from the same mid-level request ("make a tool like tokei" plus the rules it must follow), does the full Zunft pipeline produce better code than an AI coding agent working alone?
+**Question**: Starting from the same mid-level request ("make a tool like tokei" plus the rules it must follow), does the full Zhiyi pipeline produce better code than an AI coding agent working alone?
 
 Unlike [`log-pulse`](../log-pulse-phase1/), the request ([`prompt.md`](prompt.md)) does **not** fix function names, data shapes or every edge case. Each group had to design its own API.
 
 ## Groups
 
-| | A — Zunft | B — Plain agent | C — Agent + structure map |
+| | A — Zhiyi | B — Plain agent | C — Agent + structure map |
 |---|---|---|---|
 | Code | [`examples/mini-tokei/`](../../examples/mini-tokei/) | [`baseline-b/`](baseline-b/) | [`baseline-c/`](baseline-c/) |
 | Input | `prompt.md` | `prompt.md` | `prompt.md` + A's [`structure_map.md`](../../examples/mini-tokei/structure_map.md) |
-| Process | Full Zunft (structure-map → KP1 → KP4) | One fresh Claude agent | One fresh Claude agent, no KP pipeline |
+| Process | Full Zhiyi (structure-map → KP1 → KP4) | One fresh Claude agent | One fresh Claude agent, no KP pipeline |
 
-B and C could not read Zunft files, the tests, or each other's work.
+B and C could not read Zhiyi files, the tests, or each other's work.
 
-**Zunft version**: A was committed at 05:13 (UTC+8), **before** commit `fffdaec` added true AST complexity enforcement, the KP2b spec-contradiction check, and cost logging. This run measures Zunft **before** those fixes.
+**Zhiyi version**: A was committed at 05:13 (UTC+8), **before** commit `fffdaec` added true AST complexity enforcement, the KP2b spec-contradiction check, and cost logging. This run measures Zhiyi **before** those fixes.
 
 ## How Scoring Works
 
@@ -34,7 +34,7 @@ Because each group chose its own API, the tests are **language-neutral JSON fixt
 
 ## Results
 
-| | A — Zunft | B — Plain agent | C — Agent + map |
+| | A — Zhiyi | B — Plain agent | C — Agent + map |
 |---|---|---|---|
 | `.gitignore` (1,167 checks vs. real git) | **1,167** | **1,167** | **1,167** |
 | Line counter (30) | **30** | **30** | **30** |
@@ -51,7 +51,7 @@ Because each group chose its own API, the tests are **language-neutral JSON fixt
 
 **2. A's own structure map contains a wrong dry-run that nothing caught.** It predicts `lines: 2, blanks: 0` for `"…; // ok\n/* /* nested */ */\n\n"`, next to an unfinished note: *"(wait: `str::lines()` drops trailing empty after final `\n`…)"*. All three implementations, A's included, return `lines: 3, blanks: 1`, which is correct. So A's code is right but its design document is wrong, and neither KP1 nor KP2b flagged it. Group C, which received that map, caught the error and corrected it in its tests.
 
-**3. A's Rust counter exceeds Zunft's own limit again.** `classify_line` measures 24 (Rust cap: 10). This build predates the AST complexity enforcement in `fffdaec`, so it is a known, already-addressed gap. B and C are not bound by Zunft limits; both also have functions over 10.
+**3. A's Rust counter exceeds Zhiyi's own limit again.** `classify_line` measures 24 (Rust cap: 10). This build predates the AST complexity enforcement in `fffdaec`, so it is a known, already-addressed gap. B and C are not bound by Zhiyi limits; both also have functions over 10.
 
 **4. Differences are in scope, not correctness.** B and C both added `.gitignore` syntax the request did not ask for (`?`, `[...]`, `**`), which makes their Go code larger. A stayed closer to the requested scope.
 

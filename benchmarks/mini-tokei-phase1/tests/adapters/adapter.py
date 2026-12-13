@@ -4,10 +4,10 @@ import json, os, subprocess, sys, tempfile, shutil, pathlib
 GROUP, SUITE = sys.argv[1], sys.argv[2]
 cases = json.load(sys.stdin)
 _BENCH = pathlib.Path(__file__).resolve().parents[2]
-ZUNFT = os.environ.get("ZUNFT_REPO", str(_BENCH.parents[1]))
+ZHIYI = os.environ.get("ZHIYI_REPO", str(_BENCH.parents[1]))
 G = {
- "A": {"go_files": [f"{ZUNFT}/examples/mini-tokei/core/ignore_core.go"], "go_pkg": "main",
-       "rs": f"{ZUNFT}/examples/mini-tokei/core/count_core.rs", "ts": f"{ZUNFT}/examples/mini-tokei/core/report_core.ts"},
+ "A": {"go_files": [f"{ZHIYI}/examples/mini-tokei/core/ignore_core.go"], "go_pkg": "main",
+       "rs": f"{ZHIYI}/examples/mini-tokei/core/count_core.rs", "ts": f"{ZHIYI}/examples/mini-tokei/core/report_core.ts"},
  "B": {"go_dir": os.environ.get("B_DIR", str(_BENCH / "baseline-b")) + "/go/ignore", "go_pkg": "ignore",
        "rs": os.environ.get("B_DIR", str(_BENCH / "baseline-b")) + "/rust/src/lib.rs",
        "ts": os.environ.get("B_DIR", str(_BENCH / "baseline-b")) + "/ts/aggregate.ts"},

@@ -8,7 +8,7 @@
   3. **CLI Reporter**: reads files from disk and prints findings.
 
 ## 2. Current Structure
-- Fresh Go project initialized via `zunft init-product` (`units/env_core/`).
+- Fresh Go project initialized via `zhiyi init-product` (`units/env_core/`).
 
 ## 3. Target Structure
 - **Keep**: pure line parser, duplicate-key detector, and `.env.example` missing-key diff in zero-I/O Go (`env_core`).

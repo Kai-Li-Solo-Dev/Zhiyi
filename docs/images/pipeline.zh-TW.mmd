@@ -1,10 +1,10 @@
 flowchart TB
-  M["你 + 你的代理<br/>structure_map.md · spec.md"] --> G1{{"Overall Auditor（選用）<br/>zunft gate map"}}
+  M["你 + 你的代理<br/>structure_map.md · spec.md"] --> G1{{"Overall Auditor（選用）<br/>zhiyi gate map"}}
   G1 --> KP1{{"KP1<br/>準備檢查"}}
   KP1 --> A["Architect<br/>設計 + 測試案例"] --> KP2{{"KP2<br/>設計檢查 +<br/>冷審核"}}
   KP2 --> B["Builder<br/>一次寫一個函式，<br/>看不到測試"] --> KP3{{"KP3<br/>在沙箱中<br/>跑測試"}}
   KP3 --> KP4{{"KP4<br/>組裝 +<br/>Git 防護"}} --> P["✅ 驗證完成的單元"]
-  P --> G2{{"Overall Auditor（選用）<br/>zunft gate diff，開 PR 前"}} --> PR["Pull request"]
+  P --> G2{{"Overall Auditor（選用）<br/>zhiyi gate diff，開 PR 前"}} --> PR["Pull request"]
   G1 -.->|FLAG / BLOCK| M
   KP1 -.->|失敗| M
   KP2 -.->|失敗| M

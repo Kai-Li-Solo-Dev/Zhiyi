@@ -2,13 +2,13 @@
 
 > **English** | [繁體中文](README.zh-TW.md)
 
-This is a small-sample, controlled A/B note measuring whether a personal critical-thinking CPT-LoRA (`gemma12b_layer12_lr15e6_ep2.gguf`) actually helps or hurts a local **Gemma 4 12B** model when used as Zunft's KP2b cold auditor on an RTX 3060 (12 GB).
+This is a small-sample, controlled A/B note measuring whether a personal critical-thinking CPT-LoRA (`gemma12b_layer12_lr15e6_ep2.gguf`) actually helps or hurts a local **Gemma 4 12B** model when used as Zhiyi's KP2b cold auditor on an RTX 3060 (12 GB).
 
 All raw model outputs are committed in [`12b_ab_results.json`](12b_ab_results.json).
 
 ## 1. Knowledge Retention Before vs. After CPT (161-Question Benchmark)
 
-Before testing on Zunft, we measured general knowledge retention across 161 questions (Chinese/world history, physics/chemistry, math, CS, classical Chinese reading) to check for catastrophic forgetting:
+Before testing on Zhiyi, we measured general knowledge retention across 161 questions (Chinese/world history, physics/chemistry, math, CS, classical Chinese reading) to check for catastrophic forgetting:
 
 | Model | Variant | Program-graded | With manual review | Change vs. Base |
 |---|---|---:|---:|---|
@@ -20,7 +20,7 @@ Before testing on Zunft, we measured general knowledge retention across 161 ques
 
 **Takeaway 1 (capacity threshold):** On E4B, the same CPT curriculum caused measurable forgetting (-5.6% to -10.6%). On 12B, there was zero forgetting — the retention score rose +3.1%.
 
-## 2. Controlled KP2b Cold Audit A/B (6 Real Zunft Units)
+## 2. Controlled KP2b Cold Audit A/B (6 Real Zhiyi Units)
 
 Setup: identical GGUF (`gemma-4-12B-it-qat-UD-Q4_K_XL.gguf`), identical `llama-server` flags (`-c 32768 --reasoning-budget 2048`), identical `kp_audit_pack` prompts, `temperature = 0.0`, `max_tokens = 4096`. The **only** variable changed was `--lora gemma12b_layer12_lr15e6_ep2.gguf` (on vs. off).
 

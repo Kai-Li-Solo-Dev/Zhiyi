@@ -1,6 +1,6 @@
 # local-vault
 
-A local-first Markdown knowledge vault engine (Phase 1) built with **Zunft** across **Rust** and **TypeScript** — zero external runtime dependencies.
+A local-first Markdown knowledge vault engine (Phase 1) built with **Zhiyi** across **Rust** and **TypeScript** — zero external runtime dependencies.
 
 ## Architecture
 
@@ -22,7 +22,7 @@ rustc --edition 2021 --test examples/local-vault/rust_cli.rs -o /tmp/local_vault
 node examples/local-vault/test_local_vault.ts
 ```
 
-## Verifiable Pipeline Cost (`zunft cost examples/local-vault`)
+## Verifiable Pipeline Cost (`zhiyi cost examples/local-vault`)
 
 Every Architect, Cold Auditor, and blind Code Builder API call is logged in `units/*/usage.jsonl`, and every unit carries its SHA-256 KP2b `.audit_pass.json` receipt:
 
@@ -35,7 +35,7 @@ Every Architect, Cold Auditor, and blind Code Builder API call is logged in `uni
 
 Reproduce anytime with:
 ```bash
-zunft cost examples/local-vault
+zhiyi cost examples/local-vault
 ```
 
 ## Maintainer Token Usage (Recorded from Session Transcript)
@@ -48,4 +48,4 @@ Recorded directly from the Maintainer session log (`step 1776`–`step 2042`, `2
 
 Notes on Maintainer overhead in this run:
 - Includes writing the neutral Phase 1 prompt, `structure-map`, all 4 units, thin integration (`rust_cli.rs` + `test_local_vault.ts`), and git commit/push.
-- Also includes mid-run debugging & fixing 2 Zunft framework bugs (`strip_code_fence()` truncating literal triple-backticks in code, and raising `max_tokens` to `8192`) plus multiple `compare-save` iterations to fit Rust `rustfmt` line-count limits.
+- Also includes mid-run debugging & fixing 2 Zhiyi framework bugs (`strip_code_fence()` truncating literal triple-backticks in code, and raising `max_tokens` to `8192`) plus multiple `compare-save` iterations to fit Rust `rustfmt` line-count limits.

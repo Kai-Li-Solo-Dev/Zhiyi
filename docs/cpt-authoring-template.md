@@ -8,7 +8,7 @@
 > loop cleanly and complies with all model terms.
 
 This template shows how to structure your own **Level 1 (3 Foundation + 7
-Applied)** and **Level 2** datasets for Zunft's CPT-style LoRA training.
+Applied)** and **Level 2** datasets for Zhiyi's CPT-style LoRA training.
 
 ---
 
@@ -95,7 +95,7 @@ compatible with Axolotl, Unsloth, LLaMA-Factory, or `trl`):
 ## 4. Four-Step End-to-End Checklist
 
 1. **Screen the base model zero-shot first**
-   - Run the untouched base model on 5–10 real Zunft cards (`zunft build-unit` / `zunft audit`).
+   - Run the untouched base model on 5–10 real Zhiyi cards (`zhiyi build-unit` / `zhiyi audit`).
    - Confirm it respects negative constraints (`must_not`) and converges cleanly. If it fights every constraint (like `Inkling` did), pick a different base model before training.
 2. **Author your Level 1 set (10 original examples)**
    - Write in your own natural critical-thinking voice; prioritize honesty of the reasoning steps over length or textbook jargon.
@@ -106,4 +106,4 @@ compatible with Axolotl, Unsloth, LLaMA-Factory, or `trl`):
    - Convert adapter to `.gguf`, download it locally, and terminate the pod immediately (~10–30 min, pocket-money cost).
 4. **Verify via strict out-of-domain blind tests**
    - Do **not** evaluate on your training stories.
-   - Run `zunft audit` on unseen specs with planted contradictions (must emit `VERDICT: FLAG`), and `zunft build-unit` on unseen single-function cards (must pass blind within complexity limits: `<= 25 lines`, `C901 <= 6`, `nesting <= 3`).
+   - Run `zhiyi audit` on unseen specs with planted contradictions (must emit `VERDICT: FLAG`), and `zhiyi build-unit` on unseen single-function cards (must pass blind within complexity limits: `<= 25 lines`, `C901 <= 6`, `nesting <= 3`).

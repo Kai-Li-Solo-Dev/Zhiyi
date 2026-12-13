@@ -66,5 +66,5 @@ REQ-4: PASS - The `Balances:` header, object key order without re-sorting (case 
 VERDICT: PASS
 
 ---
-Next: `zunft build-unit examples/bill-split-cloud/units/split_core`
+Next: `zhiyi build-unit examples/bill-split-cloud/units/split_core`
 [MAINTAINER CHECK]: NEVER hand-write unit core code — run `build-unit` so the blind Code Builder + AST simplicity gate prove every function.

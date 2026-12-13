@@ -9,7 +9,7 @@ import time
 
 import pytest
 
-from zunft.sandbox import agent_entry
+from zhiyi.sandbox import agent_entry
 
 
 def test_rustup_home_is_bound_read_only(tmp_path, monkeypatch):

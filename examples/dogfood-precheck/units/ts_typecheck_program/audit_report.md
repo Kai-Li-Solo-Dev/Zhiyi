@@ -9,7 +9,7 @@
 3. Business Logic / Mutual-Exclusion Bugs:
 - `has_typed_return` correctly handles the `void` vs `Promise<void>` distinction by using exact string matching after stripping.
 - `is_throw_case` correctly identifies the `丟出` key even if other keys exist in the dictionary.
-- `all_case_lines` correctly preserves the `k` index for all cases (including throws) to ensure that a `__zunft_got_3` error maps to the 3rd item in the JSON array, even if the 2nd item was a throw case.
+- `all_case_lines` correctly preserves the `k` index for all cases (including throws) to ensure that a `__zhiyi_got_3` error maps to the 3rd item in the JSON array, even if the 2nd item was a throw case.
 
 4. Missing Critical Edge-Case Tests:
 - `arg_text` with `None` input: Handled (returns `""`).
@@ -26,5 +26,5 @@ REQ-4: PASS - `ts_typecheck_program` joins `types_txt`, `front`, `code`, and `bl
 VERDICT: PASS
 
 ---
-Next: `zunft build-unit ~/products/zunft-precheck/units/ts_typecheck_program`
+Next: `zhiyi build-unit ~/products/zhiyi-precheck/units/ts_typecheck_program`
 [MAINTAINER CHECK]: NEVER hand-write unit core code — run `build-unit` so the blind Code Builder + AST simplicity gate prove every function.

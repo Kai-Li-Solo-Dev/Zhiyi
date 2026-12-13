@@ -4,13 +4,13 @@ import re
 
 import pytest
 
-from zunft.pipeline import design_mirror as D   # noqa: E402
+from zhiyi.pipeline import design_mirror as D   # noqa: E402
 
 
 @pytest.fixture(autouse=True)
 def _zh_tw(monkeypatch):
     """These checks read the zh-TW text word for word; the English output has its own tests below."""
-    monkeypatch.setenv("ZUNFT_LANG", "zh-TW")
+    monkeypatch.setenv("ZHIYI_LANG", "zh-TW")
 
 
 WORDS = "# 第 1 步\n\n## 這支 py 做的範圍\n把 x 變成 z。\n\n## 要求\n1. 先變成 y\n2. 再變成 z\n"
@@ -69,7 +69,7 @@ def test_it_writes_nothing(tmp_path):
 
 
 def test_mirror_in_english_has_no_chinese(tmp_path, monkeypatch):
-    monkeypatch.setenv("ZUNFT_LANG", "en")
+    monkeypatch.setenv("ZHIYI_LANG", "en")
     words = "# Step 1\n\n## Scope\nturn x into z.\n\n## Requirements\n1. first y\n2. then z\n"
     design = "make_a\n- 拿到：x\n- 交出：y\n"
     text = D.look(folder_with(tmp_path, design, words))
@@ -91,7 +91,7 @@ def english_unit(tmp_path, design):
 
 def test_english_headings_are_read(tmp_path, monkeypatch):
     """A spec with English headings shows its scope, non-goals and requirements; ## Requirement Coverage is read."""
-    monkeypatch.setenv("ZUNFT_LANG", "en")
+    monkeypatch.setenv("ZHIYI_LANG", "en")
     design = DESIGN + "\n## Requirement Coverage\n- REQ-1: make_a\n- REQ-2: make_b\n"
     text = D.look(english_unit(tmp_path, design))
     assert '"Scope & Boundaries" section' in text and "Only x to z." in text
@@ -101,7 +101,7 @@ def test_english_headings_are_read(tmp_path, monkeypatch):
 
 
 def test_english_missing_coverage_names_the_english_heading(tmp_path, monkeypatch):
-    monkeypatch.setenv("ZUNFT_LANG", "en")
+    monkeypatch.setenv("ZHIYI_LANG", "en")
     text = D.look(english_unit(tmp_path, DESIGN))
     assert 'no "## Requirement Coverage" section yet' in text
     text = D.look(english_unit(tmp_path, DESIGN + "\n## Requirement Coverage\n- REQ-1: make_a\n"))

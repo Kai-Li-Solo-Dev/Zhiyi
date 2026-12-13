@@ -10,7 +10,7 @@ must_do = [
     {"what": 'If `not isinstance(rel_path, str)` -> return `False`.'},
     {"what": 'If `not rel_path.strip()` -> return `False`.'},
     {"what": r'Normalize: `p = rel_path.strip().replace("\\", "/")`.'},
-    {"what": 'Build `EXEMPT_FILES = {"acceptance.json", "zunenv.toml", "zunft.toml", "pyproject.toml"}`.'},
+    {"what": 'Build `EXEMPT_FILES = {"acceptance.json", "zhiyienv.toml", "zhiyi.toml", "pyproject.toml"}`.'},
     {"what": 'Return `True` if any holds (use a single `or`-joined condition): `p.startswith("tests/")` or `p.startswith("units/")` or `p.endswith(".md")` or `p in EXEMPT_FILES`.'},
     {"what": 'Otherwise return `False`.'},
 ]

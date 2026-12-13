@@ -5,7 +5,7 @@ def stub_text() -> str:
     lines = [
         'static int judge1_case = 0;',
         'static void judge1_stub_reached(void) __attribute__((noreturn));',
-        'static void judge1_stub_reached(void) { printf("JUDGE1\\t%d\\tfalse\\tstopped: ZUNFT_STUB\\n", judge1_case); fflush(stdout); exit(0); }',
+        'static void judge1_stub_reached(void) { printf("JUDGE1\\t%d\\tfalse\\tstopped: ZHIYI_STUB\\n", judge1_case); fflush(stdout); exit(0); }',
     ]
     return "\n".join(lines)
 

@@ -17,67 +17,67 @@
     1
    ],
    "參數": [
-    "const __zunft_got_1 = f();"
+    "const __zhiyi_got_1 = f();"
    ],
    "預期": false
   },
   {
-   "名字": "含 __zunft_prop( 呼叫需要 helper",
+   "名字": "含 __zhiyi_prop( 呼叫需要 helper",
    "reqs": [
     1
    ],
    "參數": [
-    "const __zunft_prop_1_1 = __zunft_prop(__zunft_got_1, \"a\");"
+    "const __zhiyi_prop_1_1 = __zhiyi_prop(__zhiyi_got_1, \"a\");"
    ],
    "預期": true
   },
   {
-   "名字": "含 __zunft_idx( 呼叫需要 helper",
+   "名字": "含 __zhiyi_idx( 呼叫需要 helper",
    "reqs": [
     1
    ],
    "參數": [
-    "__zunft_idx(x, 0)"
+    "__zhiyi_idx(x, 0)"
    ],
    "預期": true
   },
   {
-   "名字": "前綴 __zunft_prop_1_1 但無括號不需要 helper",
+   "名字": "前綴 __zhiyi_prop_1_1 但無括號不需要 helper",
    "reqs": [
     1
    ],
    "參數": [
-    "const __zunft_prop_1_1 = __zunft_got_1;"
+    "const __zhiyi_prop_1_1 = __zhiyi_got_1;"
    ],
    "預期": false
   },
   {
-   "名字": "前綴 __zunft_idx_2_1 但無括號不需要 helper",
+   "名字": "前綴 __zhiyi_idx_2_1 但無括號不需要 helper",
    "reqs": [
     1
    ],
    "參數": [
-    "const __zunft_idx_2_1 = 5;"
+    "const __zhiyi_idx_2_1 = 5;"
    ],
    "預期": false
   },
   {
-   "名字": "僅有 __zunft_prop 字樣無括號不需要 helper",
+   "名字": "僅有 __zhiyi_prop 字樣無括號不需要 helper",
    "reqs": [
     1
    ],
    "參數": [
-    "__zunft_prop"
+    "__zhiyi_prop"
    ],
    "預期": false
   },
   {
-   "名字": "僅有 __zunft_idx 字樣無括號不需要 helper",
+   "名字": "僅有 __zhiyi_idx 字樣無括號不需要 helper",
    "reqs": [
     1
    ],
    "參數": [
-    "__zunft_idx"
+    "__zhiyi_idx"
    ],
    "預期": false
   },
@@ -87,17 +87,17 @@
     1
    ],
    "參數": [
-    "__zunft_prop(x, \"a\")\n__zunft_idx(x, 0)"
+    "__zhiyi_prop(x, \"a\")\n__zhiyi_idx(x, 0)"
    ],
    "預期": true
   },
   {
-   "名字": "前後換行與空白中含 __zunft_idx( 需要 helper",
+   "名字": "前後換行與空白中含 __zhiyi_idx( 需要 helper",
    "reqs": [
     1
    ],
    "參數": [
-    "\n  __zunft_idx( a , 1 )\n"
+    "\n  __zhiyi_idx( a , 1 )\n"
    ],
    "預期": true
   }

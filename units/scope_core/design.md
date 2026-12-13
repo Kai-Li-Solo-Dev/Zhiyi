@@ -1,6 +1,6 @@
 # scope_core Design
 
-Pure, stateless Python 3.12+ core for Zunft's change-boundary guard. No filesystem/subprocess I/O. Only `json` and `re` from stdlib.
+Pure, stateless Python 3.12+ core for Zhiyi's change-boundary guard. No filesystem/subprocess I/O. Only `json` and `re` from stdlib.
 
 ### _normalize_scope_path
 

@@ -4,7 +4,7 @@ from __future__ import annotations
 import json
 from pathlib import Path
 
-from zunft.pipeline import kp_build
+from zhiyi.pipeline import kp_build
 
 
 def _setup_unit_with_run(tmp_path: Path, monkeypatch, *, passed: bool, code_text: str) -> Path:
@@ -16,7 +16,7 @@ def _setup_unit_with_run(tmp_path: Path, monkeypatch, *, passed: bool, code_text
     stage_dir.mkdir(parents=True)
     chain_dir = stages / chain_name
     chain_dir.mkdir(parents=True)
-    monkeypatch.setenv("ZUNFT_DATA_DIR", str(data_dir))
+    monkeypatch.setenv("ZHIYI_DATA_DIR", str(data_dir))
 
     (chain_dir / "寫_chain.json").write_text(
         json.dumps({"def": [{"標籤": run_tag, "狀態": "全過" if passed else "沒過"}]}, ensure_ascii=False),
@@ -55,10 +55,10 @@ def test_unparseable_passed_run_records_fact_instead_of_crashing(tmp_path: Path,
     broken_code = "def file_problems(text):\n    return [\n"
     unit = _setup_unit_with_run(tmp_path, monkeypatch, passed=True, code_text=broken_code)
 
-    monkeypatch.setenv("ZUNFT_LANG", "zh-TW")
+    monkeypatch.setenv("ZHIYI_LANG", "zh-TW")
     drift = kp_build.check_post_drift(unit)
     assert any("無法量測 file_problems" in line for line in drift["lines"])
-    monkeypatch.setenv("ZUNFT_LANG", "en")
+    monkeypatch.setenv("ZHIYI_LANG", "en")
     drift = kp_build.check_post_drift(unit)
     assert any(line.startswith("⚠ Cannot measure file_problems") and "Syntax error in the draft" in line
                for line in drift["lines"]), drift["lines"]

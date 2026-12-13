@@ -2,17 +2,17 @@ task = {
     "def": 'def case_lines(name, k, case, typed)',
     "gets": 'name: str, k: int, case: dict, typed: bool',
     "returns": 'list[str]',
-    "example": '`("add", 1, {"參數":[1,2],"預期":3}, True)` → `["const __zunft_got_1 = add(1, 2);", "const __zunft_want_1: Awaited<ReturnType<typeof add>> = 3;"]`；`("f", 2, {"參數":[None],"預期":{"丟出":"x"}}, True)` → `[]`；`("f", 3, {"參數":["é"],"預期":None}, True)` → `[\'const __zunft_got_3 = f("é");\']`；`("log", 4, {"參數":[],"預期":5}, False)` → `["const __zunft_got_4 = log();"]`；`("g", 5, {"參數":[1],"預期":{"a":[1,"b"]}}, True)` → `["const __zunft_got_5 = g(1);", \'const __zunft_want_5: Awaited<ReturnType<typeof g>> = {"a": [1, "b"]};\']`',
+    "example": '`("add", 1, {"參數":[1,2],"預期":3}, True)` → `["const __zhiyi_got_1 = add(1, 2);", "const __zhiyi_want_1: Awaited<ReturnType<typeof add>> = 3;"]`；`("f", 2, {"參數":[None],"預期":{"丟出":"x"}}, True)` → `[]`；`("f", 3, {"參數":["é"],"預期":None}, True)` → `[\'const __zhiyi_got_3 = f("é");\']`；`("log", 4, {"參數":[],"預期":5}, False)` → `["const __zhiyi_got_4 = log();"]`；`("g", 5, {"參數":[1],"預期":{"a":[1,"b"]}}, True)` → `["const __zhiyi_got_5 = g(1);", \'const __zhiyi_want_5: Awaited<ReturnType<typeof g>> = {"a": [1, "b"]};\']`',
     "called_by": 'all_case_lines',
 }
 
 must_do = [
     {"what": 'Steps:'},
     {"what": 'If `is_throw_case(case)` is True, return `[]`.'},
-    {"what": 'Build `got = "const __zunft_got_" + str(k) + " = " + name + "(" + arg_text(case.get("參數")) + ");"`, calling `arg_text` instead of re-implementing it.'},
+    {"what": 'Build `got = "const __zhiyi_got_" + str(k) + " = " + name + "(" + arg_text(case.get("參數")) + ");"`, calling `arg_text` instead of re-implementing it.'},
     {"what": 'Set `lines = [got]`.'},
     {"what": 'Read `want = case.get("預期")`.'},
-    {"what": 'If `typed` is True and `want is not None`, append `"const __zunft_want_" + str(k) + ": Awaited<ReturnType<typeof " + name + ">> = " + json.dumps(want, ensure_ascii=False) + ";"`.'},
+    {"what": 'If `typed` is True and `want is not None`, append `"const __zhiyi_want_" + str(k) + ": Awaited<ReturnType<typeof " + name + ">> = " + json.dumps(want, ensure_ascii=False) + ";"`.'},
     {"what": 'Return `lines`.'},
 ]
 

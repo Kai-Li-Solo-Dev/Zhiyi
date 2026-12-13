@@ -1,6 +1,6 @@
-# Two Maintainers, one human: Zunft dogfood runs on 2026-12-10
+# Two Maintainers, one human: Zhiyi dogfood runs on 2026-12-10
 
-On the same afternoon, two AI Maintainers drove Zunft on two different jobs, with the same human (Kai) stopping
+On the same afternoon, two AI Maintainers drove Zhiyi on two different jobs, with the same human (Kai) stopping
 them. This page puts the two runs side by side. Each run has its own detailed, timestamped case study:
 
 - **Claude Code** — rebuild `precheck_all`, the harness's most complex function (#30):
@@ -16,7 +16,7 @@ The two columns below use only verified logs and timelines from each run's own c
 |---|---|---|
 | Job | rebuild an existing harness function; behavior may change on purpose | new feature for existing codebases |
 | Time (UTC+8) | 15:49–20:10 | 15:59–17:18 |
-| Units built by Zunft | 5 units, 40 functions | 1 unit, 8 functions, 132 cases (83 lines, all CCN ≤ 6) |
+| Units built by Zhiyi | 5 units, 40 functions | 1 unit, 8 functions, 132 cases (83 lines, all CCN ≤ 6) |
 | Architect | Claude, subscription CLI (`mode = "command"`) | DeepSeek V4.1 Flash, API |
 | Auditor (cold, KP2b) | local Gemma 4 12B + CPT LoRA | local Gemma 4 12B + CPT LoRA |
 | Builder (blind, KP3) | Claude, subscription CLI (one call went to local Gemma E4B by a harness bug) | local Gemma 4 E4B + LoRA, DeepSeek fallback |
@@ -31,17 +31,17 @@ The two columns below use only verified logs and timelines from each run's own c
 
 ## What both runs show
 
-1. **Both Maintainers cut a corner first, and the human stop is what made it a real Zunft run.** Neither shortcut
+1. **Both Maintainers cut a corner first, and the human stop is what made it a real Zhiyi run.** Neither shortcut
    was caught by a keypoint; both were caught by Kai asking whether this was the proper way.
 2. **Each layer catches a different kind of problem.** In both runs: structure-map before any code, KP1 on the
    Maintainer's own documents, the cold 12B audit on spec/design contradictions, the KP3 gate on complexity
    *after all tests passed*.
 3. **Complexity is caught late.** In both runs the gate fired only at KP3 and the Architect had to redo the design
-   (Zunft issue #51 → PR #52 now passes the measured numbers back to the Architect).
+   (Zhiyi issue #51 → PR #52 now passes the measured numbers back to the Architect).
 4. **Re-running the Architect can leave stale cases.** Antigravity reconciled them by hand; the Claude run deleted
    the generated design / cases / prompts before each full rebuild, as the README says ("delete the generated code,
    and rebuild").
-5. **Zunft builds the pure core; the shell is still the Maintainer's.** Both runs hand-wrote the thin I/O shell and
+5. **Zhiyi builds the pure core; the shell is still the Maintainer's.** Both runs hand-wrote the thin I/O shell and
    the integration tests, and copied the generated core in unchanged.
 
 ## Where they differ
@@ -65,20 +65,20 @@ The two columns below use only verified logs and timelines from each run's own c
   PR #57 (the "no input" design format).
 - Together, the two runs also surfaced two harness improvements shipped the same evening: PR #54 (louder
   `[MAINTAINER CHECK]` handoffs at KP1, KP2b, and `AGENTS.md` to catch shortcuts earlier) and PR #55
-  (`[models.gate]` so `zunft gate diff` can use a dedicated system-level auditor like Claude in read-only command
+  (`[models.gate]` so `zhiyi gate diff` can use a dedicated system-level auditor like Claude in read-only command
   mode).
-- The Claude run stopped at each harness bug (its rule: no `zunft/` change inside the run) and waited for the fix
+- The Claude run stopped at each harness bug (its rule: no `zhiyi/` change inside the run) and waited for the fix
   PR to merge before going on; every fix was its own small PR.
-- **Measured effect on `zunft/` itself (after PR #48 + PR #58 merged).** Two counters, because they differ a lot:
-  - **ruff C901** (the counter Zunft's gates use): `precheck_all` **59 → 4**; highest function in `zunft/`
+- **Measured effect on `zhiyi/` itself (after PR #48 + PR #58 merged).** Two counters, because they differ a lot:
+  - **ruff C901** (the counter Zhiyi's gates use): `precheck_all` **59 → 4**; highest function in `zhiyi/`
     **59 → 41** (now `parse_design_md`); functions over 10: **42 → 40**; over 20: **9 → 8**.
   - **lizard CCN**: highest **114 → 67**; average **8.50 → 7.58**.
   - All new core units (`scope_core` + the 5 `precheck` units) are at **≤ 6**.
 
-## What Zunft did, and did not do
+## What Zhiyi did, and did not do
 
 **The hard part was a design decision, and a person made it.** Splitting `precheck_all` into small functions is
-an ordinary refactor; an engineer who reads the code could do it in an afternoon without Zunft. The real work in
+an ordinary refactor; an engineer who reads the code could do it in an afternoon without Zhiyi. The real work in
 the Claude run was deciding that *the harness should not hold language knowledge at all* (one narrow runner per
 language instead). That came out of about ten stops by Kai before any model was called. No keypoint asked that
 question. Kai supplied design judgment (what this function is for, where knowledge should live), not code.
@@ -94,11 +94,11 @@ aliased Go imports, and no old case used one.
 - the simplicity gate (KP3) refused versions with 8 and 7 paths *after their tests passed*;
 - neither the Builder nor the Maintainer could talk past those gates.
 
-A CI complexity lint alone would also have blocked the 8-path version; what Zunft adds is the blind Builder, the
+A CI complexity lint alone would also have blocked the 8-path version; what Zhiyi adds is the blind Builder, the
 cold audit and the gates outside the Maintainer's control, together.
 
 **The gates only check what they measure.** A green run means it passed these gates, not that nothing is wrong.
-The eight harness bugs and the complexity left elsewhere in `zunft/` were invisible to them; they were found by
+The eight harness bugs and the complexity left elsewhere in `zhiyi/` were invisible to them; they were found by
 people and models reviewing each other's work.
 
 **What it cost.** 15:49–20:10. Part of that went into eight harness bugs on paths no earlier run had used; each
@@ -108,10 +108,10 @@ was fixed in its own PR with a test, so the next run should not pay them again, 
 Maintainer, this pipeline produced a low-complexity core, and that the gates do not catch a Maintainer skipping
 the process. It does not show that other people get the same result, or that it is faster than doing it by hand.
 
-**What is still open.** The rebuilt core stays small only where the gates apply. The rest of `zunft/` still has
+**What is still open.** The rebuilt core stays small only where the gates apply. The rest of `zhiyi/` still has
 40 functions over 10, and nothing yet stops a new one from being added (#30: complexity ratchet in CI).
 
-## How to Use Zunft Well (Playbook from These Two Runs)
+## How to Use Zhiyi Well (Playbook from These Two Runs)
 
 Two rules came out of both runs:
 
@@ -128,13 +128,13 @@ Two rules came out of both runs:
 
 Practical details from these runs, not rules tested beyond them.
 
-- **Shell outside, core inside.** Both runs kept the thin I/O shell outside KP1–KP4 (guarded by `zunft scope`
+- **Shell outside, core inside.** Both runs kept the thin I/O shell outside KP1–KP4 (guarded by `zhiyi scope`
   and `product_guard`) and ran KP1–KP4 on the pure core with cheap APIs or local GPUs (DeepSeek / local 12B /
   E4B). Later that night, the stateless read-only `[models.gate]` check was tested on `parse_structure_map`
   (CC 30 → 1, PR #84): all 235 tests and the cold 12B audit were green, yet the diff gate caught a real
   behavioral drift by comparing old vs. new regexes — `UNIT_ROW_RE` had made the leading list marker optional,
   letting prose lines parse as units. It was fixed upstream (`architect --only parse_unit_line`), re-audited,
-  and shipped (formalized as `zunft gate map` + `zunft gate diff` in PR #85).
+  and shipped (formalized as `zhiyi gate map` + `zhiyi gate diff` in PR #85).
 - **Clear stale generated files before re-running the Architect.** Delete old `design.md` / `cases_*.json` /
   `prompt_*.txt` so stale cases cannot drift from the new design. The general rule is in the README: fix
   upstream, never patch generated code.

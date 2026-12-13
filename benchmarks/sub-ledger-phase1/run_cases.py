@@ -1,4 +1,4 @@
-"""Run Zunft cases_*.json (group A's own verification) against core/ledger_core.py in the cwd.
+"""Run Zhiyi cases_*.json (group A's own verification) against core/ledger_core.py in the cwd.
 Plain Python, no sandbox. Exit code 1 if any case fails. Used as the A-side test command for mutate.py."""
 import glob
 import json

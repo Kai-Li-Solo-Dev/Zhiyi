@@ -81,7 +81,7 @@
      }
     ]
    ],
-   "預期": "const __zunft_got_1 = f(1, \"a\");\nconst __zunft_want_1: Awaited<ReturnType<typeof f>> = 5;\n"
+   "預期": "const __zhiyi_got_1 = f(1, \"a\");\nconst __zhiyi_want_1: Awaited<ReturnType<typeof f>> = 5;\n"
   },
   {
    "名字": "prop_case_triggers_helper",
@@ -111,7 +111,7 @@
      }
     ]
    ],
-   "預期": "type __ZunftKeys<T> = T extends unknown ? (T extends readonly unknown[] ? never : T extends object ? keyof T : never) : never;\ntype __ZunftAt<T, K extends PropertyKey> = T extends unknown ? (K extends keyof T ? T[K] : never) : never;\ndeclare function __zunft_prop<T, K extends __ZunftKeys<NonNullable<T>>>(v: T, k: K): __ZunftAt<NonNullable<T>, K>;\ntype __ZunftArr<T> = Extract<NonNullable<T>, readonly unknown[]>;\ntype __ZunftElem<T, N extends number> = T extends readonly unknown[] ? T[N] : never;\ndeclare function __zunft_idx<T, N extends number>(v: [__ZunftArr<T>] extends [never] ? never : T, n: N): __ZunftElem<__ZunftArr<T>, N>;\n\nT\n\nF\n\nC\n\nconst __zunft_got_1 = f();\nconst __zunft_prop_1_1 = __zunft_prop(__zunft_prop(__zunft_got_1, \"a\"), \"b\");\n"
+   "預期": "type __ZhiyiKeys<T> = T extends unknown ? (T extends readonly unknown[] ? never : T extends object ? keyof T : never) : never;\ntype __ZhiyiAt<T, K extends PropertyKey> = T extends unknown ? (K extends keyof T ? T[K] : never) : never;\ndeclare function __zhiyi_prop<T, K extends __ZhiyiKeys<NonNullable<T>>>(v: T, k: K): __ZhiyiAt<NonNullable<T>, K>;\ntype __ZhiyiArr<T> = Extract<NonNullable<T>, readonly unknown[]>;\ntype __ZhiyiElem<T, N extends number> = T extends readonly unknown[] ? T[N] : never;\ndeclare function __zhiyi_idx<T, N extends number>(v: [__ZhiyiArr<T>] extends [never] ? never : T, n: N): __ZhiyiElem<__ZhiyiArr<T>, N>;\n\nT\n\nF\n\nC\n\nconst __zhiyi_got_1 = f();\nconst __zhiyi_prop_1_1 = __zhiyi_prop(__zhiyi_prop(__zhiyi_got_1, \"a\"), \"b\");\n"
   },
   {
    "名字": "ret_void_not_typed",
@@ -132,7 +132,7 @@
      }
     ]
    ],
-   "預期": "const __zunft_got_1 = f();\n"
+   "預期": "const __zhiyi_got_1 = f();\n"
   },
   {
    "名字": "ret_none_not_typed",
@@ -153,7 +153,7 @@
      }
     ]
    ],
-   "預期": "const __zunft_got_1 = f();\n"
+   "預期": "const __zhiyi_got_1 = f();\n"
   },
   {
    "名字": "prop_checks_not_list",
@@ -176,7 +176,7 @@
      }
     ]
    ],
-   "預期": "const __zunft_got_1 = f();\n"
+   "預期": "const __zhiyi_got_1 = f();\n"
   },
   {
    "名字": "prop_star_path_uses_idx",
@@ -205,7 +205,7 @@
      }
     ]
    ],
-   "預期": "type __ZunftKeys<T> = T extends unknown ? (T extends readonly unknown[] ? never : T extends object ? keyof T : never) : never;\ntype __ZunftAt<T, K extends PropertyKey> = T extends unknown ? (K extends keyof T ? T[K] : never) : never;\ndeclare function __zunft_prop<T, K extends __ZunftKeys<NonNullable<T>>>(v: T, k: K): __ZunftAt<NonNullable<T>, K>;\ntype __ZunftArr<T> = Extract<NonNullable<T>, readonly unknown[]>;\ntype __ZunftElem<T, N extends number> = T extends readonly unknown[] ? T[N] : never;\ndeclare function __zunft_idx<T, N extends number>(v: [__ZunftArr<T>] extends [never] ? never : T, n: N): __ZunftElem<__ZunftArr<T>, N>;\n\nconst __zunft_got_1 = f();\nconst __zunft_prop_1_1 = __zunft_idx(__zunft_prop(__zunft_got_1, \"a\"), 0 as number);\n"
+   "預期": "type __ZhiyiKeys<T> = T extends unknown ? (T extends readonly unknown[] ? never : T extends object ? keyof T : never) : never;\ntype __ZhiyiAt<T, K extends PropertyKey> = T extends unknown ? (K extends keyof T ? T[K] : never) : never;\ndeclare function __zhiyi_prop<T, K extends __ZhiyiKeys<NonNullable<T>>>(v: T, k: K): __ZhiyiAt<NonNullable<T>, K>;\ntype __ZhiyiArr<T> = Extract<NonNullable<T>, readonly unknown[]>;\ntype __ZhiyiElem<T, N extends number> = T extends readonly unknown[] ? T[N] : never;\ndeclare function __zhiyi_idx<T, N extends number>(v: [__ZhiyiArr<T>] extends [never] ? never : T, n: N): __ZhiyiElem<__ZhiyiArr<T>, N>;\n\nconst __zhiyi_got_1 = f();\nconst __zhiyi_prop_1_1 = __zhiyi_idx(__zhiyi_prop(__zhiyi_got_1, \"a\"), 0 as number);\n"
   },
   {
    "名字": "throw_skipped_k_not_reused",
@@ -234,7 +234,7 @@
      }
     ]
    ],
-   "預期": "const __zunft_got_2 = f(1);\nconst __zunft_want_2: Awaited<ReturnType<typeof f>> = 2;\n"
+   "預期": "const __zhiyi_got_2 = f(1);\nconst __zhiyi_want_2: Awaited<ReturnType<typeof f>> = 2;\n"
   },
   {
    "名字": "whitespace_parts_stripped",
@@ -295,7 +295,7 @@
      }
     ]
    ],
-   "預期": "const __zunft_got_1 = f();\nconst __zunft_prop_1_1 = __zunft_got_1;\n"
+   "預期": "const __zhiyi_got_1 = f();\nconst __zhiyi_prop_1_1 = __zhiyi_got_1;\n"
   },
   {
    "名字": "prop_numeric_path_uses_idx",
@@ -324,7 +324,7 @@
      }
     ]
    ],
-   "預期": "type __ZunftKeys<T> = T extends unknown ? (T extends readonly unknown[] ? never : T extends object ? keyof T : never) : never;\ntype __ZunftAt<T, K extends PropertyKey> = T extends unknown ? (K extends keyof T ? T[K] : never) : never;\ndeclare function __zunft_prop<T, K extends __ZunftKeys<NonNullable<T>>>(v: T, k: K): __ZunftAt<NonNullable<T>, K>;\ntype __ZunftArr<T> = Extract<NonNullable<T>, readonly unknown[]>;\ntype __ZunftElem<T, N extends number> = T extends readonly unknown[] ? T[N] : never;\ndeclare function __zunft_idx<T, N extends number>(v: [__ZunftArr<T>] extends [never] ? never : T, n: N): __ZunftElem<__ZunftArr<T>, N>;\n\nconst __zunft_got_1 = f();\nconst __zunft_prop_1_1 = __zunft_idx(__zunft_got_1, 0);\n"
+   "預期": "type __ZhiyiKeys<T> = T extends unknown ? (T extends readonly unknown[] ? never : T extends object ? keyof T : never) : never;\ntype __ZhiyiAt<T, K extends PropertyKey> = T extends unknown ? (K extends keyof T ? T[K] : never) : never;\ndeclare function __zhiyi_prop<T, K extends __ZhiyiKeys<NonNullable<T>>>(v: T, k: K): __ZhiyiAt<NonNullable<T>, K>;\ntype __ZhiyiArr<T> = Extract<NonNullable<T>, readonly unknown[]>;\ntype __ZhiyiElem<T, N extends number> = T extends readonly unknown[] ? T[N] : never;\ndeclare function __zhiyi_idx<T, N extends number>(v: [__ZhiyiArr<T>] extends [never] ? never : T, n: N): __ZhiyiElem<__ZhiyiArr<T>, N>;\n\nconst __zhiyi_got_1 = f();\nconst __zhiyi_prop_1_1 = __zhiyi_idx(__zhiyi_got_1, 0);\n"
   },
   {
    "名字": "ret_void_prop_case_not_typed",
@@ -353,7 +353,7 @@
      }
     ]
    ],
-   "預期": "const __zunft_got_1 = f();\n"
+   "預期": "const __zhiyi_got_1 = f();\n"
   },
   {
    "名字": "want_none_no_want_line",
@@ -374,7 +374,7 @@
      }
     ]
    ],
-   "預期": "const __zunft_got_1 = f();\n"
+   "預期": "const __zhiyi_got_1 = f();\n"
   },
   {
    "名字": "all_parts_nonempty",
@@ -396,7 +396,7 @@
      }
     ]
    ],
-   "預期": "T\n\nF\n\nC\n\nconst __zunft_got_1 = f();\nconst __zunft_want_1: Awaited<ReturnType<typeof f>> = 5;\n"
+   "預期": "T\n\nF\n\nC\n\nconst __zhiyi_got_1 = f();\nconst __zhiyi_want_1: Awaited<ReturnType<typeof f>> = 5;\n"
   },
   {
    "名字": "none_cases_with_parts",
@@ -452,7 +452,7 @@
      }
     ]
    ],
-   "預期": "type __ZunftKeys<T> = T extends unknown ? (T extends readonly unknown[] ? never : T extends object ? keyof T : never) : never;\ntype __ZunftAt<T, K extends PropertyKey> = T extends unknown ? (K extends keyof T ? T[K] : never) : never;\ndeclare function __zunft_prop<T, K extends __ZunftKeys<NonNullable<T>>>(v: T, k: K): __ZunftAt<NonNullable<T>, K>;\ntype __ZunftArr<T> = Extract<NonNullable<T>, readonly unknown[]>;\ntype __ZunftElem<T, N extends number> = T extends readonly unknown[] ? T[N] : never;\ndeclare function __zunft_idx<T, N extends number>(v: [__ZunftArr<T>] extends [never] ? never : T, n: N): __ZunftElem<__ZunftArr<T>, N>;\n\nconst __zunft_got_1 = f();\nconst __zunft_prop_1_1 = __zunft_prop(__zunft_got_1, \"a\");\nconst __zunft_prop_1_3 = __zunft_prop(__zunft_prop(__zunft_got_1, \"b\"), \"c\");\n"
+   "預期": "type __ZhiyiKeys<T> = T extends unknown ? (T extends readonly unknown[] ? never : T extends object ? keyof T : never) : never;\ntype __ZhiyiAt<T, K extends PropertyKey> = T extends unknown ? (K extends keyof T ? T[K] : never) : never;\ndeclare function __zhiyi_prop<T, K extends __ZhiyiKeys<NonNullable<T>>>(v: T, k: K): __ZhiyiAt<NonNullable<T>, K>;\ntype __ZhiyiArr<T> = Extract<NonNullable<T>, readonly unknown[]>;\ntype __ZhiyiElem<T, N extends number> = T extends readonly unknown[] ? T[N] : never;\ndeclare function __zhiyi_idx<T, N extends number>(v: [__ZhiyiArr<T>] extends [never] ? never : T, n: N): __ZhiyiElem<__ZhiyiArr<T>, N>;\n\nconst __zhiyi_got_1 = f();\nconst __zhiyi_prop_1_1 = __zhiyi_prop(__zhiyi_got_1, \"a\");\nconst __zhiyi_prop_1_3 = __zhiyi_prop(__zhiyi_prop(__zhiyi_got_1, \"b\"), \"c\");\n"
   },
   {
    "名字": "prop_check_wrong_length_skipped",
@@ -491,7 +491,7 @@
      }
     ]
    ],
-   "預期": "type __ZunftKeys<T> = T extends unknown ? (T extends readonly unknown[] ? never : T extends object ? keyof T : never) : never;\ntype __ZunftAt<T, K extends PropertyKey> = T extends unknown ? (K extends keyof T ? T[K] : never) : never;\ndeclare function __zunft_prop<T, K extends __ZunftKeys<NonNullable<T>>>(v: T, k: K): __ZunftAt<NonNullable<T>, K>;\ntype __ZunftArr<T> = Extract<NonNullable<T>, readonly unknown[]>;\ntype __ZunftElem<T, N extends number> = T extends readonly unknown[] ? T[N] : never;\ndeclare function __zunft_idx<T, N extends number>(v: [__ZunftArr<T>] extends [never] ? never : T, n: N): __ZunftElem<__ZunftArr<T>, N>;\n\nconst __zunft_got_1 = f();\nconst __zunft_prop_1_3 = __zunft_prop(__zunft_got_1, \"c\");\n"
+   "預期": "type __ZhiyiKeys<T> = T extends unknown ? (T extends readonly unknown[] ? never : T extends object ? keyof T : never) : never;\ntype __ZhiyiAt<T, K extends PropertyKey> = T extends unknown ? (K extends keyof T ? T[K] : never) : never;\ndeclare function __zhiyi_prop<T, K extends __ZhiyiKeys<NonNullable<T>>>(v: T, k: K): __ZhiyiAt<NonNullable<T>, K>;\ntype __ZhiyiArr<T> = Extract<NonNullable<T>, readonly unknown[]>;\ntype __ZhiyiElem<T, N extends number> = T extends readonly unknown[] ? T[N] : never;\ndeclare function __zhiyi_idx<T, N extends number>(v: [__ZhiyiArr<T>] extends [never] ? never : T, n: N): __ZhiyiElem<__ZhiyiArr<T>, N>;\n\nconst __zhiyi_got_1 = f();\nconst __zhiyi_prop_1_3 = __zhiyi_prop(__zhiyi_got_1, \"c\");\n"
   }
  ]
 }

@@ -1,6 +1,6 @@
 # `mini-tokei` — 3-Language `XAMPPRocky/tokei`-Inspired Example (Go + Rust + TypeScript)
 
-A zero-external-dependency, 3-language code line counter with `.gitignore` filtering built end-to-end through Zunft (`KP1 -> KP4`, zero hand-written core code):
+A zero-external-dependency, 3-language code line counter with `.gitignore` filtering built end-to-end through Zhiyi (`KP1 -> KP4`, zero hand-written core code):
 
 - **`core/ignore_core.go` (Go)**: `.gitignore` rule parser and matcher (`ParseIgnoreRule`, `MatchRule`, `IsIgnored`) including `!` negation, trailing `/` dir-only, root anchoring, and Git's parent-directory invariant.
 - **`core/count_core.rs` (Rust)**: declarative language syntax lookup and string/comment-aware line-counting state machine (`detect_syntax`, `classify_line`, `count_source`) supporting C-style (`//`, `/* */`, Rust nested comments) and Hash-style (`#`) languages with `\"` string escape handling.

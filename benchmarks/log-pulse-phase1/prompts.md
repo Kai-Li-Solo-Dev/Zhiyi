@@ -1,6 +1,6 @@
 # Prompts Given to Groups B and C (verbatim)
 
-Both were fresh Claude agents in empty folders. Both were told not to read any Zunft files, the evaluation tests, or each other's work, and not to search the web for "Zunft" or "log-pulse".
+Both were fresh Claude agents in empty folders. Both were told not to read any Zhiyi files, the evaluation tests, or each other's work, and not to search the web for "Zhiyi" or "log-pulse".
 
 ## Group B — brief only
 

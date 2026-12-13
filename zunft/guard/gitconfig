@@ -1,6 +1,0 @@
-# Example Git 2.54+ config-based hook snippet.
-# For universal Git compatibility (2.28+), prefer `zunft init-product <repo>`,
-# which installs an executable `.git/hooks/reference-transaction` script.
-[hook "harness-product-structure"]
-    event = reference-transaction
-    command = python3 /path/to/zunft/zunft/guard/guard.py hook

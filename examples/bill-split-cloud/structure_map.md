@@ -23,7 +23,7 @@
   4. **UI and persistence**: web forms and a database. Not kept (U5).
 
 ## 2. Current Structure
-- A fresh TypeScript product from `zunft init-product`. There is no implementation yet.
+- A fresh TypeScript product from `zhiyi init-product`. There is no implementation yet.
 
 ## 3. Target Structure
 - **Core unit `split_core`** (pure, zero I/O): layers 1–3 of the reference, plus the text report.

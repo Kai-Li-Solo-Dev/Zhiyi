@@ -1,6 +1,6 @@
 # Group B Prompt (verbatim)
 
-Given to one fresh Claude agent. It worked in an empty folder and was told not to read any Zunft files or search for Zunft. The scope matches `examples/sub-ledger`; no design decisions from `spec.md` (integer cents, month-end clamping rules, strictness rules) were included.
+Given to one fresh Claude agent. It worked in an empty folder and was told not to read any Zhiyi files or search for Zhiyi. The scope matches `examples/sub-ledger`; no design decisions from `spec.md` (integer cents, month-end clamping rules, strictness rules) were included.
 
 ---
 

@@ -12,16 +12,16 @@
    required entry point. `ret` is the return type written in the design (`""` when none). Each case has `參數`
    (list of JSON values) and `預期` (JSON value; an object with key `丟出` means "throws").
 2. One call line per case, where `k` is the case's own position in `cases` counting from 1 (so a tsc error on
-   `__zunft_got_<k>` points straight at case `k`), with `args` = each `參數` item written with
+   `__zhiyi_got_<k>` points straight at case `k`), with `args` = each `參數` item written with
    `json.dumps(item, ensure_ascii=False)` and joined by `", "`:
-   `const __zunft_got_<k> = <name>(<args>);`
+   `const __zhiyi_got_<k> = <name>(<args>);`
    A case whose `預期` is a dict containing `丟出` (it expects a throw) gets **no lines at all**, and its position is
-   not reused: with cases 1, 2 (throw), 3 the lines are `__zunft_got_1` and `__zunft_got_3`. Such cases pass deliberately invalid input (for example `null` for an array) to test the
+   not reused: with cases 1, 2 (throw), 3 the lines are `__zhiyi_got_1` and `__zhiyi_got_3`. Such cases pass deliberately invalid input (for example `null` for an array) to test the
    function's own run-time checks, so type-checking them would only produce false alarms. Real use: 52 of the 161
    cases in the 8 TypeScript example units are throw cases; with real tsc (`--strict`) 38 errors came from their
    calls and none from the other 109 cases; the only other errors were 2 real bugs in unit code (Python's `None`
    used in a TypeScript type, `examples/bill-split`).
-3. After it, one expected line `const __zunft_want_<k>: Awaited<ReturnType<typeof <name>>> = <json.dumps(預期, ensure_ascii=False)>;`
+3. After it, one expected line `const __zhiyi_want_<k>: Awaited<ReturnType<typeof <name>>> = <json.dumps(預期, ensure_ascii=False)>;`
    (`Awaited` so an `async` function is compared with what it resolves to). No expected line when there is nothing
    typed to compare: `預期` is `None` (the runner turns
    `undefined` into `null`, so a typed `null` would be a false alarm), or `ret` stripped is `""` or `void`.

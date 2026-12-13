@@ -21,11 +21,11 @@ def has_typed_return(ret):
 def case_lines(name, k, case, typed):
     if is_throw_case(case):
         return []
-    got = "const __zunft_got_" + str(k) + " = " + name + "(" + arg_text(case.get("參數")) + ");"
+    got = "const __zhiyi_got_" + str(k) + " = " + name + "(" + arg_text(case.get("參數")) + ");"
     lines = [got]
     want = case.get("預期")
     if typed and want is not None:
-        lines.append("const __zunft_want_" + str(k) + ": Awaited<ReturnType<typeof " + name + ">> = " + json.dumps(want, ensure_ascii=False) + ";")
+        lines.append("const __zhiyi_want_" + str(k) + ": Awaited<ReturnType<typeof " + name + ">> = " + json.dumps(want, ensure_ascii=False) + ";")
     return lines
 
 

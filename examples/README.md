@@ -15,17 +15,17 @@ Every function in each `core/` was written by the blind Builder with zero hand e
 | [`bill-split-cloud`](../examples/bill-split-cloud/) — the same, rebuilt all-cloud with a Usage map ([case study](../docs/case-studies/cloud-run-bill-split.md)) | TS | Splitwise / Spliit |
 | [`env-lint`](../examples/env-lint/) — `.env` linter | Go | dotenv-linter |
 | [`semver-check`](../examples/semver-check/) — caret range matcher | Rust | dtolnay/semver |
-| [`dogfood-precheck`](../examples/dogfood-precheck/) — Zunft rebuilding `precheck_all` (CC 59 → 4, 5 units) | Python | Exercism / pre-commit / lizard |
-| [`dogfood-parse-map`](../examples/dogfood-parse-map/) — Zunft rebuilding `parse_structure_map` (CC 30 → 1) with two-checkpoint Overall Auditor | Python | Python stdlib (`configparser`, `graphlib`) |
+| [`dogfood-precheck`](../examples/dogfood-precheck/) — Zhiyi rebuilding `precheck_all` (CC 59 → 4, 5 units) | Python | Exercism / pre-commit / lizard |
+| [`dogfood-parse-map`](../examples/dogfood-parse-map/) — Zhiyi rebuilding `parse_structure_map` (CC 30 → 1) with two-checkpoint Overall Auditor | Python | Python stdlib (`configparser`, `graphlib`) |
 
 `sub-ledger`, `log-pulse` and `mini-tokei` are benchmark subjects; see [`benchmarks/`](../benchmarks/). Supported unit languages: Python, TypeScript, Go, Rust and C.
 
-## Real Examples Built End-to-End with Zunft
+## Real Examples Built End-to-End with Zhiyi
 
-All examples below are everyday tools built from a clean clone of this repository following the **full Zunft workflow**:
+All examples below are everyday tools built from a clean clone of this repository following the **full Zhiyi workflow**:
 1. **Maintainer (`skills/structure-map/SKILL.md`)**: studied a mature open-source peer product first (**Wallos** / **Timewarrior** / **Splitwise** / **dotenv-linter** / **dtolnay/semver**), aligned target layering side-by-side, and dry-ran one real input down to entry-function granularity.
 2. **Architect (`skills/architect/SKILL.md`)**: received both `structure_map.md` and `spec.md`, produced `design.md` and `cases_*.json`, and passed KP2a `check-design`.
-3. **Cold Auditor (KP2b)** & **Blind Code Builder (KP3)** & **KP4 `zunft build`**: every function in `core/*` was written by the blind builder (zero hand-edited lines) and verified against real toolchains (`python3`, `node`, `go`, `rustc`).
+3. **Cold Auditor (KP2b)** & **Blind Code Builder (KP3)** & **KP4 `zhiyi build`**: every function in `core/*` was written by the blind builder (zero hand-edited lines) and verified against real toolchains (`python3`, `node`, `go`, `rustc`).
 
 ## Side-by-Side Comparison: All-Cloud vs. Hybrid Local
 
@@ -37,9 +37,9 @@ All examples below are everyday tools built from a clean clone of this repositor
 | **[`env-lint/`](env-lint/)** (`.env` Duplicate & `.env.example` Diff Linter) | **[dotenv-linter](https://github.com/dotenv-linter/dotenv-linter)** | **Go · All-Cloud** | DeepSeek (cloud) | DeepSeek (blind, `go run` `bwrap`) | **3/3 functions** (`core/env_core.go`) | **~\$0.006** |
 | **[`semver-check/`](semver-check/)** (SemVer Caret Range Matcher) | **[dtolnay/semver](https://github.com/dtolnay/semver)** | **Rust · All-Cloud** | DeepSeek (cloud) | DeepSeek (blind, `rustc` `bwrap`) | **3/3 functions** (`core/semver_core.rs`) | **~\$0.006** |
 
-*\*Pipeline API cost covers Zunft's bottom-layer `KP1 -> KP4` slots (Architect / Auditor / Builder). It excludes your Lead/Maintainer agent session (e.g., Gemini, Claude Code, or Codex), which typically uses an estimated **~20k–50k total tokens (~15–25 tool turns)** for a clean 3–5 function unit — with zero tokens spent hand-writing core unit code.*
+*\*Pipeline API cost covers Zhiyi's bottom-layer `KP1 -> KP4` slots (Architect / Auditor / Builder). It excludes your Lead/Maintainer agent session (e.g., Gemini, Claude Code, or Codex), which typically uses an estimated **~20k–50k total tokens (~15–25 tool turns)** for a clean 3–5 function unit — with zero tokens spent hand-writing core unit code.*
 
-**Benchmark subjects**: `sub-ledger`, `log-pulse` and `mini-tokei` also live under `examples/`, but they are used as subjects of head-to-head comparisons against plain AI agents rather than as showcase examples. Results, including where Zunft lost, are in **[`benchmarks/`](../benchmarks/)** (`mini-tokei` in progress).
+**Benchmark subjects**: `sub-ledger`, `log-pulse` and `mini-tokei` also live under `examples/`, but they are used as subjects of head-to-head comparisons against plain AI agents rather than as showcase examples. Results, including where Zhiyi lost, are in **[`benchmarks/`](../benchmarks/)** (`mini-tokei` in progress).
 
 ## Try Them Locally (Zero External Dependencies)
 

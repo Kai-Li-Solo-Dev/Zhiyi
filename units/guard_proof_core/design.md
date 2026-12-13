@@ -1,6 +1,6 @@
 # guard_proof_core — Design
 
-Pure single-source-of-proof helpers for `zunft/guard/guard.py`. Zero disk I/O,
+Pure single-source-of-proof helpers for `zhiyi/guard/guard.py`. Zero disk I/O,
 zero subprocesses, zero network, zero external deps. Every function accepts and
 returns only JSON-serializable values (`str`, `bool`, `list`, `dict`).
 
@@ -36,7 +36,7 @@ re-implement its rules inline). No other cross-calls are needed.
   - If `not isinstance(rel_path, str)` -> return `False`.
   - If `not rel_path.strip()` -> return `False`.
   - Normalize: `p = rel_path.strip().replace("\\", "/")`.
-  - Build `EXEMPT_FILES = {"acceptance.json", "zunenv.toml", "zunft.toml", "pyproject.toml"}`.
+  - Build `EXEMPT_FILES = {"acceptance.json", "zhiyienv.toml", "zhiyi.toml", "pyproject.toml"}`.
   - Return `True` if any holds (use a single `or`-joined condition): `p.startswith("tests/")` or `p.startswith("units/")` or `p.endswith(".md")` or `p in EXEMPT_FILES`.
   - Otherwise return `False`.
 - 例子：

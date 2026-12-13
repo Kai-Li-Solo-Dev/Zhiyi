@@ -4,33 +4,33 @@
 
 ## 模型與成本
 
-每個產線角色都是 `zunft.toml` 裡的一個 slot，每個 slot 都可以使用：
+每個產線角色都是 `zhiyi.toml` 裡的一個 slot，每個 slot 都可以使用：
 
 - **OpenAI 相容 API**（DeepSeek、OpenRouter、OpenAI 等），
 - **訂閱制 CLI**（`mode = "command"`，例如 `claude -p`），在空的暫存目錄中執行，或
-- **本機 `llama-server`**，例如配套的 [Gemma 4 CPT-LoRA adapters](https://huggingface.co/Kai-li-dev/Zunft-Gemma4-CPT-LoRA)（Apache 2.0）。
+- **本機 `llama-server`**，例如配套的 [Gemma 4 CPT-LoRA adapters](https://huggingface.co/Kai-li-dev/Zhiyi-Gemma4-CPT-LoRA)（Apache 2.0）。
 
-> **本機模型的結果取決於 CPT-LoRA 訓練。** 這個 repo 裡所有本機模型的執行（例如 [`local-vault-hybrid`](../examples/local-vault-hybrid/) 和 [`focus-log`](../examples/focus-log/)）用的都是這組持續預訓練 adapters，不是原版 Gemma 4。在作者的實測中，未訓練的原版模型在 Zunft 各角色裡表現不同：會陷入思考迴圈，也無法穩定遵守角色的輸出格式。如果你接上未訓練的本機模型，結果會不一樣。
+> **本機模型的結果取決於 CPT-LoRA 訓練。** 這個 repo 裡所有本機模型的執行（例如 [`local-vault-hybrid`](../examples/local-vault-hybrid/) 和 [`focus-log`](../examples/focus-log/)）用的都是這組持續預訓練 adapters，不是原版 Gemma 4。在作者的實測中，未訓練的原版模型在 Zhiyi 各角色裡表現不同：會陷入思考迴圈，也無法穩定遵守角色的輸出格式。如果你接上未訓練的本機模型，結果會不一樣。
 
-產線成本（Architect + Auditor + Builder）通常是**每個單元幾美分**；`zunft cost` 會從已提交的 `usage.jsonl` 算出精確數字。**真正的大部分成本是你的 Maintainer 代理對話**，這部分不是由 Zunft 執行或計費（在 `local-vault` benchmark 中，它用掉的 token 約是產線的 3 倍）。本機 adapters 的訓練筆記見 [`lora-data-concept.zh-TW.md`](lora-data-concept.zh-TW.md)。
+產線成本（Architect + Auditor + Builder）通常是**每個單元幾美分**；`zhiyi cost` 會從已提交的 `usage.jsonl` 算出精確數字。**真正的大部分成本是你的 Maintainer 代理對話**，這部分不是由 Zhiyi 執行或計費（在 `local-vault` benchmark 中，它用掉的 token 約是產線的 3 倍）。本機 adapters 的訓練筆記見 [`lora-data-concept.zh-TW.md`](lora-data-concept.zh-TW.md)。
 
-## 切換模型（`zunft models`）
+## 切換模型（`zhiyi models`）
 
 不用手動編輯 `[models.*]` 表格：
 
 ```bash
-zunft models                                        # 每個角色用什麼、能不能用
-zunft models use claude-cli                         # architect、auditor、builder -> `claude -p`
-zunft models use openai --model <模型名>             # 三個都換成 OpenAI（再 export OPENAI_API_KEY）
-zunft models use ollama --model <模型名> --slot builder   # 只把 Builder 換成本機 Ollama
-zunft models use custom --url <https://.../v1/chat/completions> --model <模型名> --key-env MY_KEY
-zunft models use claude-cli --slot gate             # 選用的 Overall Auditor（整體審查）
+zhiyi models                                        # 每個角色用什麼、能不能用
+zhiyi models use claude-cli                         # architect、auditor、builder -> `claude -p`
+zhiyi models use openai --model <模型名>             # 三個都換成 OpenAI（再 export OPENAI_API_KEY）
+zhiyi models use ollama --model <模型名> --slot builder   # 只把 Builder 換成本機 Ollama
+zhiyi models use custom --url <https://.../v1/chat/completions> --model <模型名> --key-env MY_KEY
+zhiyi models use claude-cli --slot gate             # 選用的 Overall Auditor（整體審查）
 ```
 
 每個角色都可以用不同家。用 `--slot` 一個一個設，或用 `角色=預設[:模型]` 一行設完：
 
 ```bash
-zunft models use architect=deepseek builder=ollama:qwen3 auditor=gemini-cli gate=claude-cli
+zhiyi models use architect=deepseek builder=ollama:qwen3 auditor=gemini-cli gate=claude-cli
 ```
 
 角色：`architect`（Architect）、`builder`（Code Builder）、`auditor`（KP2b 規格稽核）、`gate`（Overall Auditor 整體審查）。
@@ -39,27 +39,27 @@ slot 有指定 key（`api_key_env`）時，只會用那個 key，不會拿別家
 
 預設：`claude-cli`、`codex-cli`、`gemini-cli`（不需 API Key）、`deepseek`、`openai`、`openrouter`、`ollama`、
 `custom`。`--slot` 可填以逗號分隔的 `architect,auditor,builder,gate`（預設為前三個）。只會改寫要切換的表格，
-其他設定和註解都保留，舊檔留成 `zunft.toml.bak`。這樣設定的 Builder，會被 `mode.txt` 寫
+其他設定和註解都保留，舊檔留成 `zhiyi.toml.bak`。這樣設定的 Builder，會被 `mode.txt` 寫
 `writer: deepseek` 或 `writer: config` 的單元使用。本頁其餘部分說明這些預設實際寫入什麼。
 
 ## Slot 模式
 
-`zunft.toml` 裡的每個模型 slot 都支援以下三種模式之一：
+`zhiyi.toml` 裡的每個模型 slot 都支援以下三種模式之一：
 
 - **標準模式（雲端，不需 GPU）**：把 slot 指向任何 OpenAI 相容 API（DeepSeek、OpenRouter、OpenAI、Anthropic 代理等）。
-- **訂閱制 CLI（`mode = "command"`）**：例如 `command = ["claude", "-p", "--tools", ""]`，或 Codex / Gemini CLI 的非互動參數（見 `zunft.toml.example`）。Zunft 透過 `stdin` 傳入 prompt，每次呼叫都在全新的空暫存目錄中以 `shell=False` 執行，確保 Builder 看不到 `cases_*.json`，再從 `stdout` 讀取結果。*自動化使用前，請先確認你的訂閱服務條款與速率限制。*
+- **訂閱制 CLI（`mode = "command"`）**：例如 `command = ["claude", "-p", "--tools", ""]`，或 Codex / Gemini CLI 的非互動參數（見 `zhiyi.toml.example`）。Zhiyi 透過 `stdin` 傳入 prompt，每次呼叫都在全新的空暫存目錄中以 `shell=False` 執行，確保 Builder 看不到 `cases_*.json`，再從 `stdout` 讀取結果。*自動化使用前，請先確認你的訂閱服務條款與速率限制。*
 - **混合本機模式**：把 `auditor` 和 `builder` 放到本機 `llama-server` 端點（例如 Gemma 4 12B / E4B CPT-LoRA），邊際成本 $0，也能離線使用。
 
-`zunft build-unit` 送出函式時，由單元 `mode.txt` 裡的 `writer` 決定用哪個 Builder：
+`zhiyi build-unit` 送出函式時，由單元 `mode.txt` 裡的 `writer` 決定用哪個 Builder：
 - `writer: config`：只用 `[models.builder]` slot（上面任一種模式都可以：訂閱制 CLI、OpenAI 相容 url、本機 server）。slot 沒設定時，送出會直接報錯停下，不會改用別的模型。不是下面這些預設的 Builder，都用這個。
 - `gemma4` / `gemma4-e4b` / `gemma4-base`：作者的本機預設。
-- `deepseek`：雲端路徑（名字是歷史留下的，任何模型都可以）：用 `[models.builder]` slot。slot 沒設定時，送出會停下並提示 `zunft models`，不再退回內建端點。本機預設拿不到 GPU 時，會退回這條路徑。`init-unit` 預設寫的就是這個值。
+- `deepseek`：雲端路徑（名字是歷史留下的，任何模型都可以）：用 `[models.builder]` slot。slot 沒設定時，送出會停下並提示 `zhiyi models`，不再退回內建端點。本機預設拿不到 GPU 時，會退回這條路徑。`init-unit` 預設寫的就是這個值。
 
 執行紀錄（`場.jsonl`）會記下實際用的是哪個模型。
 
 ## 如何快速接上自己的訂閱制 AI CLI（`mode = "command"`）
 
-只要指令符合以下 **3 個條件**，任何 AI CLI（Claude Code、Codex、Gemini CLI 或自訂腳本）都能直接接進 `zunft.toml`：
+只要指令符合以下 **3 個條件**，任何 AI CLI（Claude Code、Codex、Gemini CLI 或自訂腳本）都能直接接進 `zhiyi.toml`：
 1. **非互動 stdin → stdout**：從標準輸入讀 prompt，直接把純文字回覆印到標準輸出。
 2. **關閉所有讀寫／終端機工具**：確保 Builder 看不到 `cases_*.json`、Auditor 保持唯讀。
 3. **隔離個人全域規則／hook**：不載入個人全域記憶檔，讓每個槽位保持中立。
@@ -71,11 +71,11 @@ mode = "command"
 command = ["claude", "-p", "--tools", "", "--setting-sources", "project"]
 ```
 
-**寫進 `zunft.toml` 前的 1 秒自測指令**：
+**寫進 `zhiyi.toml` 前的 1 秒自測指令**：
 ```bash
 printf "Reply with exactly: OK\n" | <你的 CLI 指令>
 ```
-只要能乾淨印出 `OK`、結束碼 0、且不會去讀寫檔案，把該指令照抄進 `command = [...]` 再跑一次 `zunft doctor` 就能用。
+只要能乾淨印出 `OK`、結束碼 0、且不會去讀寫檔案，把該指令照抄進 `command = [...]` 再跑一次 `zhiyi doctor` 就能用。
 
 ## 各角色推薦配置
 
@@ -85,8 +85,8 @@ printf "Reply with exactly: OK\n" | <你的 CLI 指令>
 | **Architect** | 高性價比推理 API（例如 DeepSeek） | 需要乾淨的拆解能力與 JSON 測試案例設計，不需要長對話紀錄。 |
 | **Auditor（KP2b）** | 本機 Gemma 4 12B CPT-LoRA，或另一個雲端模型 | 必須冷啟動且獨立（沒有對話紀錄），不需要旗艦模型。見 [12B 原版 vs CPT 實測筆記](../benchmarks/cpt-auditor-ab/README.zh-TW.md)。 |
 | **Builder（KP3）** | 本機 Gemma 4 E4B CPT-LoRA，或 DeepSeek 備援 | 範圍很窄的單一函式盲建，不需要旗艦模型。 |
-| **Overall Auditor（整體審查，`[models.gate]`）** | 唯讀無狀態前沿 CLI（例如 `claude -p --tools ""`） | 在進 KP1 前跑 `zunft gate map`（`PASS / BLOCK`，次要提醒不擋）、開 PR 前跑 `zunft gate diff`（`PASS / FAIL / UNSURE`）；無對話紀錄、不給改寫方案，只看整體合不合與重大問題。 |
-| **Scout / Log 濾網** | 本機 12B 或便宜快速的雲端模型 | 機械式 AST 壓縮與失敗日誌過濾（`zunft gate log`），讓 Maintainer 的上下文保持精簡。 |
+| **Overall Auditor（整體審查，`[models.gate]`）** | 唯讀無狀態前沿 CLI（例如 `claude -p --tools ""`） | 在進 KP1 前跑 `zhiyi gate map`（`PASS / BLOCK`，次要提醒不擋）、開 PR 前跑 `zhiyi gate diff`（`PASS / FAIL / UNSURE`）；無對話紀錄、不給改寫方案，只看整體合不合與重大問題。 |
+| **Scout / Log 濾網** | 本機 12B 或便宜快速的雲端模型 | 機械式 AST 壓縮與失敗日誌過濾（`zhiyi gate log`），讓 Maintainer 的上下文保持精簡。 |
 
 ## 作者日常配置
 
@@ -115,7 +115,7 @@ printf "Reply with exactly: OK\n" | <你的 CLI 指令>
 實際用起來：
 - **能跑**：5 個單元、40 個函式，`precheck_all` CC 59 → 4。Architect 每次 69–264 秒。
 - **讓 CLI 保持中立。** 裸的 `claude -p` 仍會載入你個人的 `CLAUDE.md` 和 hooks。加 `--setting-sources project` 就會拿掉；`--bare` 則會把計費改成 API key。設定方式見上面的〈如何快速接上自己的訂閱制 AI CLI〉。
-- **看不到花費。** 產線 64 次呼叫裡有 51 次走訂閱，所以 `zunft cost` 顯示 `sub (n/a)`，不是價格。API slot 可以算到美分。
+- **看不到花費。** 產線 64 次呼叫裡有 51 次走訂閱，所以 `zhiyi cost` 顯示 `sub (n/a)`，不是價格。API slot 可以算到美分。
 - **Maintainer 仍然需要人喊停。** Claude Code 一開始沒討論就一口氣寫完結構圖、spec 和 golden 案例，接著想把舊行為鎖起來當證明。在呼叫任何模型之前，人喊停了大約十次。同一個下午，Antigravity（Gemini）走的是另一種捷徑：自己手寫功能、跳過 KP1–KP4。並排比較：[兩個 Maintainer](case-studies/two-maintainers.md)。
 - **新路徑會找到 harness 的 bug。** 用訂閱制 CLI 當 Builder，碰到以前沒人碰過的 bug：`writer:` 被忽略（現在有 `writer: config`，PR #50），`build-unit` 忽略 `[models.builder]`（PR #49）。
 
@@ -152,8 +152,8 @@ Claude：Maintainer（Claude Code）、Architect、冷審核、Builder、Overall
 
 ## 作者試過的其他本機 Builder
 
-**Flint 40B（terse，推理較少的版本）**和 **Inkling 2 Mini** 都能當 Code Builder，但**每個函式要跑好幾分鐘**；Gemma 4 E4B 和 DeepSeek 只要 **20–70 秒**。它們的內建預設已在重構中移除（#15）；想用它們或任何其他本機模型，在 `zunft.toml` 把 `builder` slot 指向該模型的 OpenAI 相容端點即可（例如 `http://127.0.0.1:8081/v1` 上的 `llama-server`）。
+**Flint 40B（terse，推理較少的版本）**和 **Inkling 2 Mini** 都能當 Code Builder，但**每個函式要跑好幾分鐘**；Gemma 4 E4B 和 DeepSeek 只要 **20–70 秒**。它們的內建預設已在重構中移除（#15）；想用它們或任何其他本機模型，在 `zhiyi.toml` 把 `builder` slot 指向該模型的 OpenAI 相容端點即可（例如 `http://127.0.0.1:8081/v1` 上的 `llama-server`）。
 
 ## 配套 LoRA Adapters
 
-GGUF LoRA adapters：[`Kai-li-dev/Zunft-Gemma4-CPT-LoRA`](https://huggingface.co/Kai-li-dev/Zunft-Gemma4-CPT-LoRA)，包括 `gemma4-e4b-cpt-lora-level1.gguf`（Builder）和 `gemma4-12b-cpt-lora-level12.gguf`（Auditor），採用 Apache 2.0。訓練或 fork 自己的 adapter 之前，請先閱讀 [`lora-data-concept.zh-TW.md`](lora-data-concept.zh-TW.md)。
+GGUF LoRA adapters：[`Kai-li-dev/Zhiyi-Gemma4-CPT-LoRA`](https://huggingface.co/Kai-li-dev/Zhiyi-Gemma4-CPT-LoRA)，包括 `gemma4-e4b-cpt-lora-level1.gguf`（Builder）和 `gemma4-12b-cpt-lora-level12.gguf`（Auditor），採用 Apache 2.0。訓練或 fork 自己的 adapter 之前，請先閱讀 [`lora-data-concept.zh-TW.md`](lora-data-concept.zh-TW.md)。

@@ -50,25 +50,25 @@ Pure TypeScript typecheck program generator for `exam.py`. No filesystem/subproc
 - 拿到：case_block: str
 - 交出：bool
 - 要做的事：
-  1. 回傳 "__zunft_prop(" in case_block or "__zunft_idx(" in case_block。
+  1. 回傳 "__zhiyi_prop(" in case_block or "__zhiyi_idx(" in case_block。
 - 例子：
   - needs_helper("") == False
-  - needs_helper('__zunft_prop(x, "a")') == True
-  - needs_helper("__zunft_idx(x, 0)") == True
+  - needs_helper('__zhiyi_prop(x, "a")') == True
+  - needs_helper("__zhiyi_idx(x, 0)") == True
 
 ### helper_block
 - 拿到：無
 - 交出：str
 - 要做的事：
   1. 回傳以下 6 行以 "\n" 連接（順序固定）：
-     - type __ZunftKeys<T> = T extends unknown ? (T extends readonly unknown[] ? never : T extends object ? keyof T : never) : never;
-     - type __ZunftAt<T, K extends PropertyKey> = T extends unknown ? (K extends keyof T ? T[K] : never) : never;
-     - declare function __zunft_prop<T, K extends __ZunftKeys<NonNullable<T>>>(v: T, k: K): __ZunftAt<NonNullable<T>, K>;
-     - type __ZunftArr<T> = Extract<NonNullable<T>, readonly unknown[]>;
-     - type __ZunftElem<T, N extends number> = T extends readonly unknown[] ? T[N] : never;
-     - declare function __zunft_idx<T, N extends number>(v: [__ZunftArr<T>] extends [never] ? never : T, n: N): __ZunftElem<__ZunftArr<T>, N>;
+     - type __ZhiyiKeys<T> = T extends unknown ? (T extends readonly unknown[] ? never : T extends object ? keyof T : never) : never;
+     - type __ZhiyiAt<T, K extends PropertyKey> = T extends unknown ? (K extends keyof T ? T[K] : never) : never;
+     - declare function __zhiyi_prop<T, K extends __ZhiyiKeys<NonNullable<T>>>(v: T, k: K): __ZhiyiAt<NonNullable<T>, K>;
+     - type __ZhiyiArr<T> = Extract<NonNullable<T>, readonly unknown[]>;
+     - type __ZhiyiElem<T, N extends number> = T extends readonly unknown[] ? T[N] : never;
+     - declare function __zhiyi_idx<T, N extends number>(v: [__ZhiyiArr<T>] extends [never] ? never : T, n: N): __ZhiyiElem<__ZhiyiArr<T>, N>;
 - 例子：
-  - helper_block().split("\n")[0] == "type __ZunftKeys<T> = T extends unknown ? (T extends readonly unknown[] ? never : T extends object ? keyof T : never) : never;"
+  - helper_block().split("\n")[0] == "type __ZhiyiKeys<T> = T extends unknown ? (T extends readonly unknown[] ? never : T extends object ? keyof T : never) : never;"
   - len(helper_block().split("\n")) == 6
 
 ### valid_path
@@ -92,18 +92,18 @@ Pure TypeScript typecheck program generator for `exam.py`. No filesystem/subproc
 - 拿到：k: int, path: str
 - 交出：str
 - 要做的事：
-  1. 令 expr = f"__zunft_got_{k}"。
+  1. 令 expr = f"__zhiyi_got_{k}"。
   2. 令 segs = [] if path == "" else path.split(".")。
   3. 對 segs 的每個 seg：
-     a. 若 seg == "*"：expr = f"__zunft_idx({expr}, 0 as number)"。
-     b. 否則若 seg.isdigit()：expr = f"__zunft_idx({expr}, {seg})"。
-     c. 否則：expr = f'__zunft_prop({expr}, "{seg}")'。
+     a. 若 seg == "*"：expr = f"__zhiyi_idx({expr}, 0 as number)"。
+     b. 否則若 seg.isdigit()：expr = f"__zhiyi_idx({expr}, {seg})"。
+     c. 否則：expr = f'__zhiyi_prop({expr}, "{seg}")'。
   4. 回傳 expr。
 - 例子：
-  - prop_expr(1, "") == "__zunft_got_1"
-  - prop_expr(1, "a") == '__zunft_prop(__zunft_got_1, "a")'
-  - prop_expr(1, "a.0") == '__zunft_idx(__zunft_prop(__zunft_got_1, "a"), 0)'
-  - prop_expr(1, "a.*") == '__zunft_idx(__zunft_prop(__zunft_got_1, "a"), 0 as number)'
+  - prop_expr(1, "") == "__zhiyi_got_1"
+  - prop_expr(1, "a") == '__zhiyi_prop(__zhiyi_got_1, "a")'
+  - prop_expr(1, "a.0") == '__zhiyi_idx(__zhiyi_prop(__zhiyi_got_1, "a"), 0)'
+  - prop_expr(1, "a.*") == '__zhiyi_idx(__zhiyi_prop(__zhiyi_got_1, "a"), 0 as number)'
 
 ### prop_lines
 - 拿到：name: str, k: int, checks: any
@@ -115,12 +115,12 @@ Pure TypeScript typecheck program generator for `exam.py`. No filesystem/subproc
      a. 若 not (isinstance(check, list) and len(check) == 3)：continue。
      b. 令 path = check[0]；若 not valid_path(path)：continue。
      c. 令 expr = prop_expr(k, path)。
-     d. result.append(f"const __zunft_prop_{k}_{i} = {expr};")。
+     d. result.append(f"const __zhiyi_prop_{k}_{i} = {expr};")。
   4. 回傳 result。
 - 例子：
-  - prop_lines("f", 1, [["a.b", "eq", 1]]) == ['const __zunft_prop_1_1 = __zunft_prop(__zunft_prop(__zunft_got_1, "a"), "b");']
+  - prop_lines("f", 1, [["a.b", "eq", 1]]) == ['const __zhiyi_prop_1_1 = __zhiyi_prop(__zhiyi_prop(__zhiyi_got_1, "a"), "b");']
   - prop_lines("f", 1, "not a list") == []
-  - prop_lines("f", 1, [["", "eq", 1]]) == ['const __zunft_prop_1_1 = __zunft_got_1;']
+  - prop_lines("f", 1, [["", "eq", 1]]) == ['const __zhiyi_prop_1_1 = __zhiyi_got_1;']
 
 ### case_lines
 - 拿到：name: str, k: int, case: dict, typed: bool
@@ -128,15 +128,15 @@ Pure TypeScript typecheck program generator for `exam.py`. No filesystem/subproc
 - 要做的事：
   1. 若 is_throw_case(case) 為 True，回傳 []。
   2. 令 args = build_args(case)。
-  3. 令 lines = [f"const __zunft_got_{k} = {name}({args});"]。
+  3. 令 lines = [f"const __zhiyi_got_{k} = {name}({args});"]。
   4. 令 want = case.get("預期")。
   5. 若 typed 為 True 且 want is not None：
-     a. 若 is_prop_case(case) 為 True：lines.extend(prop_lines(name, k, want.get("性質")))，否則 lines.append(f"const __zunft_want_{k}: Awaited<ReturnType<typeof {name}>> = {json.dumps(want, ensure_ascii=False)};")。
+     a. 若 is_prop_case(case) 為 True：lines.extend(prop_lines(name, k, want.get("性質")))，否則 lines.append(f"const __zhiyi_want_{k}: Awaited<ReturnType<typeof {name}>> = {json.dumps(want, ensure_ascii=False)};")。
   6. 回傳 lines。
 - 例子：
-  - case_lines("f", 1, {"參數": [1, "a"], "預期": 5}, True) == ['const __zunft_got_1 = f(1, "a");', 'const __zunft_want_1: Awaited<ReturnType<typeof f>> = 5;']
+  - case_lines("f", 1, {"參數": [1, "a"], "預期": 5}, True) == ['const __zhiyi_got_1 = f(1, "a");', 'const __zhiyi_want_1: Awaited<ReturnType<typeof f>> = 5;']
   - case_lines("f", 1, {"參數": [], "預期": {"丟出": "e"}}, True) == []
-  - case_lines("f", 2, {"參數": [], "預期": None}, True) == ['const __zunft_got_2 = f();']
+  - case_lines("f", 2, {"參數": [], "預期": None}, True) == ['const __zhiyi_got_2 = f();']
 
 ### ts_typecheck_program
 - 拿到：name: str, ret: str | None, types_txt: str, front: str, code: str, cases: list[dict] | None
@@ -146,7 +146,7 @@ Pure TypeScript typecheck program generator for `exam.py`. No filesystem/subproc
   2. 令 typed = typed_flag(ret)。
   3. 令 all_lines = []；對 enumerate(cs, 1) 的每個 (k, case)：all_lines.extend(case_lines(name, k, case, typed))。
   4. 令 case_block = "\n".join(all_lines)（REQ-5：所有 case lines 以 "\n" 連接）。
-  5. 令 parts = [helper_block()] * int(needs_helper(case_block))（helper 只在 case_block 含 "__zunft_prop(" 或 "__zunft_idx(" 時加入；用乘法避免三元分支）。
+  5. 令 parts = [helper_block()] * int(needs_helper(case_block))（helper 只在 case_block 含 "__zhiyi_prop(" 或 "__zhiyi_idx(" 時加入；用乘法避免三元分支）。
   6. 用 parts.extend(filter(None, [(s or "").strip() for s in (types_txt, front, code, case_block)])) 依序把「strip 後非空」的字串 strip 後加入 parts（REQ-4：把 `code` 併入輸出；空字串/None 自動略過）。
   7. 回傳 "\n\n".join(parts) + "\n"。
 - 例子：

@@ -2,7 +2,7 @@ task = {
     "def": 'def ts_typecheck_program(name, ret, types_txt, front, code, cases)',
     "gets": 'name: str, ret: str | None, types_txt: str | None, front: str | None, code: str | None, cases: list[dict] | None',
     "returns": 'str',
-    "example": r'`("add", "number", "", "", "export function add(a: number, b: number): number { return a + b; }", [{"參數":[1,2],"預期":3}])` → `"export function add(a: number, b: number): number { return a + b; }\n\nconst __zunft_got_1 = add(1, 2);\nconst __zunft_want_1: Awaited<ReturnType<typeof add>> = 3;\n"`；`("f", "", "  type T = number;\n", None, "function f(x: T) {}", [{"參數":[1],"預期":None}])` → `"type T = number;\n\nfunction f(x: T) {}\n\nconst __zunft_got_1 = f(1);\n"`；`("f", "number", "", "", "", [{"參數":[None],"預期":{"丟出":"e"}}])` → `"\n"`；`("f", None, None, None, None, None)` → `"\n"`',
+    "example": r'`("add", "number", "", "", "export function add(a: number, b: number): number { return a + b; }", [{"參數":[1,2],"預期":3}])` → `"export function add(a: number, b: number): number { return a + b; }\n\nconst __zhiyi_got_1 = add(1, 2);\nconst __zhiyi_want_1: Awaited<ReturnType<typeof add>> = 3;\n"`；`("f", "", "  type T = number;\n", None, "function f(x: T) {}", [{"參數":[1],"預期":None}])` → `"type T = number;\n\nfunction f(x: T) {}\n\nconst __zhiyi_got_1 = f(1);\n"`；`("f", "number", "", "", "", [{"參數":[None],"預期":{"丟出":"e"}}])` → `"\n"`；`("f", None, None, None, None, None)` → `"\n"`',
     "called_by": 'caller',
 }
 

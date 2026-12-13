@@ -2,12 +2,12 @@ task = {
     "def": 'def stub_text(（無）)',
     "gets": '（無）',
     "returns": 'str, the 3 stub support lines joined by "\\n", with no leading or trailing newline',
-    "example": r'`stub_text().splitlines()[0] == "static int judge1_case = 0;"`; `len(stub_text().split("\n")) == 3`; `"\\tstopped: ZUNFT_STUB\\n" in stub_text()` is True, meaning the backslashes appear literally in the text.',
+    "example": r'`stub_text().splitlines()[0] == "static int judge1_case = 0;"`; `len(stub_text().split("\n")) == 3`; `"\\tstopped: ZHIYI_STUB\\n" in stub_text()` is True, meaning the backslashes appear literally in the text.',
     "called_by": 'join_parts',
 }
 
 must_do = [
-    {"what": r'''takes no parameters; the signature is `stub_text() -> str`. Return a list of three fixed Python string literals joined by `"\n"`. Use a fixed list of lines, not concatenation logic. Line 1 is exactly `static int judge1_case = 0;`. Line 2 is exactly `static void judge1_stub_reached(void) __attribute__((noreturn));`. Line 3 is exactly the Python literal `'static void judge1_stub_reached(void) { printf("JUDGE1\\t%d\\tfalse\\tstopped: ZUNFT_STUB\\n", judge1_case); fflush(stdout); exit(0); }'`. Inside that literal, `\\t` and `\\n` stay as the two-character C escapes (backslash + letter) in the output text. There are no branches.'''},
+    {"what": r'''takes no parameters; the signature is `stub_text() -> str`. Return a list of three fixed Python string literals joined by `"\n"`. Use a fixed list of lines, not concatenation logic. Line 1 is exactly `static int judge1_case = 0;`. Line 2 is exactly `static void judge1_stub_reached(void) __attribute__((noreturn));`. Line 3 is exactly the Python literal `'static void judge1_stub_reached(void) { printf("JUDGE1\\t%d\\tfalse\\tstopped: ZHIYI_STUB\\n", judge1_case); fflush(stdout); exit(0); }'`. Inside that literal, `\\t` and `\\n` stay as the two-character C escapes (backslash + letter) in the output text. There are no branches.'''},
 ]
 
 terms = {

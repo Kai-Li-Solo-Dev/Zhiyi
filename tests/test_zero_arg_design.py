@@ -3,8 +3,8 @@ from __future__ import annotations
 
 import pytest
 
-from zunft.pipeline import architect_direct as arch_direct
-from zunft.pipeline import kp_design
+from zhiyi.pipeline import architect_direct as arch_direct
+from zhiyi.pipeline import kp_design
 
 
 @pytest.mark.parametrize(
@@ -17,8 +17,8 @@ def test_parse_design_md_normalizes_zero_arg_markers(marker: str):
         "### stub_text\n"
         f"- 拿到：{marker}\n"
         "- 交出：str\n"
-        "- 要做的事：return 'ZUNFT_STUB'\n"
-        "- 例子：stub_text() -> 'ZUNFT_STUB'\n"
+        "- 要做的事：return 'ZHIYI_STUB'\n"
+        "- 例子：stub_text() -> 'ZHIYI_STUB'\n"
     )
     parsed = kp_design.parse_design_md(md, strict=True)
     assert parsed["errors"] == []

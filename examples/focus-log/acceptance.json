@@ -15,7 +15,7 @@
   },
   "結構驗證": {
     "單元": "timeline_core",
-    "歸屬理由": "core/timeline_core.py assembled verbatim by Zunft KP4 from units/timeline_core (5/5 verified on local Gemma 4 E4B LoRA at $0, modeled after Timewarrior); app.py + static/index.html is thin web shell.",
+    "歸屬理由": "core/timeline_core.py assembled verbatim by Zhiyi KP4 from units/timeline_core (5/5 verified on local Gemma 4 E4B LoRA at $0, modeled after Timewarrior); app.py + static/index.html is thin web shell.",
     "變更檔案": [
       ".gitignore",
       "AGENTS.md",
@@ -47,7 +47,7 @@
       "units/timeline_core/timeline_core.py",
       "units/timeline_core/場.jsonl",
       "units/timeline_core/設計_送出時.json",
-      "zunft.toml"
+      "zhiyi.toml"
     ]
   }
 }

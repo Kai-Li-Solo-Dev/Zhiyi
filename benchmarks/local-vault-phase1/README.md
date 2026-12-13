@@ -1,18 +1,18 @@
-# Benchmark: `local-vault` Phase 1 — Zunft vs. Plain Agents (Rust + TypeScript)
+# Benchmark: `local-vault` Phase 1 — Zhiyi vs. Plain Agents (Rust + TypeScript)
 
-> **Status: complete for phase 1.** All four groups are scored (A once, C once, and B/D twice: an original run and a rerun with usage logged). A later Zunft rebuild on local models, **A1**, is reported in its own section below.
+> **Status: complete for phase 1.** All four groups are scored (A once, C once, and B/D twice: an original run and a rerun with usage logged). A later Zhiyi rebuild on local models, **A1**, is reported in its own section below.
 
-**Question**: Starting from the same app-sized request — a local-first Markdown notes engine, Rust core + TypeScript graph/search ([`prompt.md`](prompt.md)) — how does the full Zunft pipeline compare with AI coding agents working alone?
+**Question**: Starting from the same app-sized request — a local-first Markdown notes engine, Rust core + TypeScript graph/search ([`prompt.md`](prompt.md)) — how does the full Zhiyi pipeline compare with AI coding agents working alone?
 
 ## Groups
 
-| | A — Zunft | B — Plain agent (Opus) | C — Agent + structure map | D — Plain agent (Haiku) |
+| | A — Zhiyi | B — Plain agent (Opus) | C — Agent + structure map | D — Plain agent (Haiku) |
 |---|---|---|---|---|
 | Code | [`examples/local-vault/`](../../examples/local-vault/) | run 1 [`baseline-b/`](baseline-b/), run 2 [`baseline-b2/`](baseline-b2/) | [`baseline-c/`](baseline-c/) | run 1 [`baseline-d/`](baseline-d/), run 2 [`baseline-d2/`](baseline-d2/) |
 | Input | `prompt.md` | `prompt.md` | `prompt.md` + A's `structure_map.md` | `prompt.md` |
 | Models | Maintainer: Gemini 4 Neon; Architect/Auditor: `deepseek-chat`; Builder: `deepseek-v4.1-flash-1017` | Claude Opus 5.5, one fresh agent | Claude Opus 5.5, one fresh agent | Claude Haiku 5.5, one fresh agent |
 
-B and D could not read Zunft files, the tests, or each other's work. Run 2 used a fresh agent per group with the same `prompt.md`, each confined to an empty directory. C got the same `prompt.md` plus a copy of A's `structure_map.md` (the only file in its directory) and was told to follow it; it never saw A's code, units or cases.
+B and D could not read Zhiyi files, the tests, or each other's work. Run 2 used a fresh agent per group with the same `prompt.md`, each confined to an empty directory. C got the same `prompt.md` plus a copy of A's `structure_map.md` (the only file in its directory) and was told to follow it; it never saw A's code, units or cases.
 
 ## How Scoring Works
 
@@ -35,7 +35,7 @@ Run: `cd tests && python3 check.py python3 adapters/adapter_a.py` (or `_a1`, `_b
 
 ## Results
 
-| | A — Zunft | B run 1 (Opus) | B run 2 (Opus) | C — Opus + map | D run 1 (Haiku) | D run 2 (Haiku) |
+| | A — Zhiyi | B run 1 (Opus) | B run 2 (Opus) | C — Opus + map | D run 1 (Haiku) | D run 2 (Haiku) |
 |---|---|---|---|---|---|---|
 | `render` (hard) | 77/78 | 77/78 | 77/78 | **78/78** | **78/78** | **78/78** |
 | `wikirender` | 5/5 | 5/5 | 5/5 | 5/5 | 5/5 | 5/5 |
@@ -53,7 +53,7 @@ Run: `cd tests && python3 check.py python3 adapters/adapter_a.py` (or `_a1`, `_b
 
 ## Size and Complexity (lizard, non-test files)
 
-| | A — Zunft | B run 1 | B run 2 | C — Opus + map | D run 1 | D run 2 |
+| | A — Zhiyi | B run 1 | B run 2 | C — Opus + map | D run 1 | D run 2 |
 |---|---|---|---|---|---|---|
 | Lines of code (nloc) | **396** | 2,416 | 1,581 | 1,290 | 1,510 | 1,509 |
 | Functions | 29 | 204 | 136 | 115 | 111 | 127 |
@@ -69,7 +69,7 @@ How this was measured: A = `core/` + the non-test part of `rust_cli.rs`; others 
 
 | Group | Usage |
 |---|---|
-| A — Zunft pipeline (Architect + Auditor + Builder), from `units/*/usage.jsonl` | 31 calls, 109,634 tokens, **$0.08** |
+| A — Zhiyi pipeline (Architect + Auditor + Builder), from `units/*/usage.jsonl` | 31 calls, 109,634 tokens, **$0.08** |
 | A — Maintainer (Gemini 4 Neon), from session log | ~360k new tokens, 29 min |
 | B run 2 — Claude Opus 5.5 | 108,183 tokens, 24 tool calls, 8.0 min |
 | C — Claude Opus 5.5 + A's map | 88,415 tokens, 19 tool calls, 5.2 min |
@@ -80,12 +80,12 @@ B, C and D figures are the agent tool's own total token count; it is not split i
 
 ## Caveats
 
-- **Zunft changed during A's run**: the Maintainer fixed two Zunft bugs mid-run (`strip_code_fence()` truncating literal triple backticks; `max_tokens` raised to 8192). A therefore used a slightly newer Zunft than it started with.
+- **Zhiyi changed during A's run**: the Maintainer fixed two Zhiyi bugs mid-run (`strip_code_fence()` truncating literal triple backticks; `max_tokens` raised to 8192). A therefore used a slightly newer Zhiyi than it started with.
 - A has one run; B and D have two. Between runs, Opus's code shrank from 2,416 to 1,581 lines while its scores stayed identical; Haiku's size stayed the same while its complexity rose.
 
-## Group A1 — Zunft Rebuild on Local Models (added later)
+## Group A1 — Zhiyi Rebuild on Local Models (added later)
 
-[`examples/local-vault-hybrid/`](../../examples/local-vault-hybrid/) is a second Zunft build of the same `prompt.md`, run after the results above were known. It uses the same layout and API as A, so it is scored with A's adapter ([`tests/adapters/adapter_a1.py`](tests/adapters/adapter_a1.py)).
+[`examples/local-vault-hybrid/`](../../examples/local-vault-hybrid/) is a second Zhiyi build of the same `prompt.md`, run after the results above were known. It uses the same layout and API as A, so it is scored with A's adapter ([`tests/adapters/adapter_a1.py`](tests/adapters/adapter_a1.py)).
 
 | Role | Model | Calls | Cost |
 |---|---|---|---|
@@ -108,14 +108,14 @@ B, C and D figures are the agent tool's own total token count; it is not split i
 
 A1 fixes both of A's hard misses. Its three policy misses are the same as A's: intraword `2 * 3 * 4` becomes emphasis, `<ol start="3">` is dropped, and numeric-only tags (`#2026`) are kept.
 
-**Not a same-start comparison.** A1's structure map adds "ATX headings `h1`–`h6` only", which A's map did not have, and A1 was built after A's `<h7>` miss was published here. So A1 shows a second rebuild with a corrected map, which is how Zunft is meant to be used (the map is the source; code is rebuilt). It does not show that local models beat the cloud setup from the same starting point.
+**Not a same-start comparison.** A1's structure map adds "ATX headings `h1`–`h6` only", which A's map did not have, and A1 was built after A's `<h7>` miss was published here. So A1 shows a second rebuild with a corrected map, which is how Zhiyi is meant to be used (the map is the source; code is rebuilt). It does not show that local models beat the cloud setup from the same starting point.
 
-**The local models are fine-tuned, not stock.** Both local slots use the author's [Gemma 4 CPT-LoRA adapters](https://huggingface.co/Kai-li-dev/Zunft-Gemma4-CPT-LoRA) (continued pretraining for Zunft's roles). In the author's runs, untrained Gemma 4 got caught in thinking loops and did not follow the role formats reliably, so these results should not be read as what stock local models achieve.
+**The local models are fine-tuned, not stock.** Both local slots use the author's [Gemma 4 CPT-LoRA adapters](https://huggingface.co/Kai-li-dev/Zhiyi-Gemma4-CPT-LoRA) (continued pretraining for Zhiyi's roles). In the author's runs, untrained Gemma 4 got caught in thinking loops and did not follow the role formats reliably, so these results should not be read as what stock local models achieve.
 
 ## Takeaways
 
 - **Correctness is essentially tied.** Every group passes nearly every hard check; C (Opus + A's structure map) is the only group with a perfect score on everything, including policy items.
 - **The structure map transfers.** Given only A's map, a plain Opus agent used fewer tokens than the other plain-agent runs (88k vs. 108k–140k), wrote less code than any of them, and avoided A's two misses. Most of the design value here sits in the map, which the Maintainer writes with the human.
 - **The pipeline adds the size and complexity discipline.** A is still about a third of C's size and the only group with no function over CCN 10. C followed the map's layout, but nothing enforced the per-function limits, and its `render_markdown` reached CCN 24.
-- **Zunft's misses come from its spec boundary.** Its cases only cover what the unit spec spells out. `<h7>` slipped through because "at most six `#`" never made it into the unit spec, while C, reading the whole request directly, handled it.
+- **Zhiyi's misses come from its spec boundary.** Its cases only cover what the unit spec spells out. `<h7>` slipped through because "at most six `#`" never made it into the unit spec, while C, reading the whole request directly, handled it.
 - **A rebuild from a corrected map closes the gap.** A1, built mostly on local GPUs for $0.20 of cloud calls, passes every hard check while staying as small and flat as A.

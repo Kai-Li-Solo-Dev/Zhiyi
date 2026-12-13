@@ -13,14 +13,14 @@
      - *Benefit*: rich self-hosted UX. *Cost*: requires PHP runtime + cron daemon.
 
 ## 2. Current Structure
-- Fresh project initialized via `zunft init-product` (`units/ledger_core/` scaffolded; zero implementation code yet).
+- Fresh project initialized via `zhiyi init-product` (`units/ledger_core/` scaffolded; zero implementation code yet).
 
 ## 3. Target Structure
 - **Side-by-Side Alignment (what we keep vs. omit from Wallos)**:
   - **Keep**: strict billing-cycle validation (fail-closed, zero infinite loops), deterministic `next_due` rollover, exact integer-cent monthly normalization, upcoming renewal projection, and category breakdown.
   - **Omit**: PHP runtime, SQLite migrations, multi-currency FX APIs, and cron notification daemons — users who fork `sub-ledger` want a tiny, readable Python tool they can customize in minutes.
 - **Layering**:
-  1. `core/ledger_core.py` (`strict` layer, compiled from `units/ledger_core/` via Zunft KP1-KP4): zero-I/O pure functions using integer cents (`int`) and ISO dates (`YYYY-MM-DD`).
+  1. `core/ledger_core.py` (`strict` layer, compiled from `units/ledger_core/` via Zhiyi KP1-KP4): zero-I/O pure functions using integer cents (`int`) and ISO dates (`YYYY-MM-DD`).
   2. `app.py` + `static/index.html` (`shell` layer): zero-dependency `http.server` + JSON persistence (`~/.sub-ledger.json`).
 - **Concrete Dry-Run Trace (to entry-function granularity)**:
   - Input: `{"id": "vps", "name": "VPS Box", "amount_cents": 1200, "cycle": "yearly", "next_due": "2026-01-31", "category": "infra", "active": True}` with `as_of = "2026-02-15"`, `within_days = 30`.

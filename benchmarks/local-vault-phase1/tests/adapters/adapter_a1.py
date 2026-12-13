@@ -1,4 +1,4 @@
-"""Adapter for group A1 (Zunft, hybrid local models). A1 exposes the same API and layout as A, so this runs
+"""Adapter for group A1 (Zhiyi, hybrid local models). A1 exposes the same API and layout as A, so this runs
 A's adapter unchanged against examples/local-vault-hybrid."""
 import os, runpy, sys
 here = os.path.dirname(os.path.abspath(__file__))

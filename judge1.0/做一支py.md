@@ -1,6 +1,6 @@
 # judge1.0：做一支 py（只守關鍵點、中間完全自由）
 
-> **歷史原稿。** 現行規格是 [`docs/pipeline-spec.zh-TW.md`](../docs/pipeline-spec.zh-TW.md)（[English](../docs/pipeline-spec.md)）。這是 2026 年 11～12 月的原始工作版本，裡面的指令名（`harness`）、路徑（`tools/judge1/…`）和模型預設已經過時，留著記錄 Zunft 最初的想法。「法：」那一行仍是 `zunft/pipeline/function_list.py` 裡 `LAW` 的對照，改的話兩邊要一起改。
+> **歷史原稿。** 現行規格是 [`docs/pipeline-spec.zh-TW.md`](../docs/pipeline-spec.zh-TW.md)（[English](../docs/pipeline-spec.md)）。這是 2026 年 11～12 月的原始工作版本，裡面的指令名（`harness`）、路徑（`tools/judge1/…`）和模型預設已經過時，留著記錄 Zhiyi 最初的想法。「法：」那一行仍是 `zhiyi/pipeline/function_list.py` 裡 `LAW` 的對照，改的話兩邊要一起改。
 
 誰讀：做單元的 agent 開工時讀；維護 harness 的人要加任何東西以前讀。（kai 11/23 定基底；12/03–12/04 定 4 道角色關鍵點、砍除關鍵點外控制）
 

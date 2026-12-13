@@ -1,6 +1,6 @@
 """Complexity ratchet for the harness itself (#30).
 
-Every function in `zunft/` that ruff C901 counts over 10 is listed in `scripts/complexity_baseline.json`
+Every function in `zhiyi/` that ruff C901 counts over 10 is listed in `scripts/complexity_baseline.json`
 with its current complexity. CI runs this script and fails when:
 - a function not in the baseline goes over 10 (new or moved code must stay at 10 or below);
 - a listed function gets more complex than its baseline;
@@ -24,7 +24,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 BASELINE = ROOT / "scripts" / "complexity_baseline.json"
-TARGET = "zunft"
+TARGET = "zhiyi"
 MESSAGE_RE = re.compile(r"^`(?P<name>[^`]+)` is too complex \((?P<cc>\d+) > \d+\)$")
 
 

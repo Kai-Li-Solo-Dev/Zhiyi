@@ -6,7 +6,7 @@ import sys
 
 import pytest
 
-from zunft.pipeline import exam as K   # noqa: E402
+from zhiyi.pipeline import exam as K   # noqa: E402
 
 
 def _bwrap_available() -> bool:
@@ -83,18 +83,18 @@ def test_each_row_carries_its_arguments_and_expected(tmp_path):
 def test_check_text_follows_lang(monkeypatch):
     """寫_check.txt：zh-TW keeps the wording word for word; en says the same facts in English.
     The result itself (what 場.jsonl / 寫_check.json record) is not changed by the language."""
-    from zunft.pipeline import exam as E
+    from zhiyi.pipeline import exam as E
     result = {"過了": 1, "題數": 3, "載入": "rustc 編不過：\nerror[E0308]: mismatched types",
               "題": [{"名字": "ok", "對": True, "給了": "1"},
                      {"名字": "neg", "對": False, "給了": "（程式編不過）"},
                      {"名字": "big", "對": False, "給了": "（跑到這一題以前程式就停了，結束碼 101）"}]}
-    monkeypatch.setenv("ZUNFT_LANG", "zh-TW")
+    monkeypatch.setenv("ZHIYI_LANG", "zh-TW")
     assert E.check_text("cases_f.json", result) == (
         "假例子檔 cases_f.json｜假例子 1 對 2 不對\n"
         "  - 程式載不進來｜rustc 編不過：\nerror[E0308]: mismatched types｜不對\n"
         "  - neg｜實際：（程式編不過）｜不對\n"
         "  - big｜實際：（跑到這一題以前程式就停了，結束碼 101）｜不對\n")
-    monkeypatch.setenv("ZUNFT_LANG", "en")
+    monkeypatch.setenv("ZHIYI_LANG", "en")
     assert E.check_text("cases_f.json", result) == (
         "Cases file cases_f.json | cases: 1 passed, 2 failed\n"
         "  - the program could not be loaded | rustc could not compile it:\nerror[E0308]: mismatched types | FAIL\n"

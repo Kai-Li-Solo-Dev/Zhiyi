@@ -8,9 +8,9 @@ Dry run. Inputs:
 
 Steps:
 - `is_throw_case` gives False, True, False.
-- `case_lines("add", 1, cases[0], True)` gives `["const __zunft_got_1 = add(1, 2);", "const __zunft_want_1: Awaited<ReturnType<typeof add>> = 3;"]`.
+- `case_lines("add", 1, cases[0], True)` gives `["const __zhiyi_got_1 = add(1, 2);", "const __zhiyi_want_1: Awaited<ReturnType<typeof add>> = 3;"]`.
 - Case 2 is a throw case and is skipped. Number 2 is not reused.
-- `case_lines("add", 3, cases[2], True)` gives `['const __zunft_got_3 = add("é");']`. There is no want line because `預期` is None.
+- `case_lines("add", 3, cases[2], True)` gives `['const __zhiyi_got_3 = add("é");']`. There is no want line because `預期` is None.
 - `ts_typecheck_program` joins the code and the case block with `"\n\n"` and adds a final `"\n"`.
 
 JSON text is always produced inside `arg_text` / `case_lines` via `json.dumps(x, ensure_ascii=False)`. Python `None` becomes `null` there. No other function converts values.
@@ -38,17 +38,17 @@ JSON text is always produced inside `arg_text` / `case_lines` via `json.dumps(x,
 - 交出：list[str]
 - 要做的事：Steps:
   - If `is_throw_case(case)` is True, return `[]`.
-  - Build `got = "const __zunft_got_" + str(k) + " = " + name + "(" + arg_text(case.get("參數")) + ");"`, calling `arg_text` instead of re-implementing it.
+  - Build `got = "const __zhiyi_got_" + str(k) + " = " + name + "(" + arg_text(case.get("參數")) + ");"`, calling `arg_text` instead of re-implementing it.
   - Set `lines = [got]`.
   - Read `want = case.get("預期")`.
-  - If `typed` is True and `want is not None`, append `"const __zunft_want_" + str(k) + ": Awaited<ReturnType<typeof " + name + ">> = " + json.dumps(want, ensure_ascii=False) + ";"`.
+  - If `typed` is True and `want is not None`, append `"const __zhiyi_want_" + str(k) + ": Awaited<ReturnType<typeof " + name + ">> = " + json.dumps(want, ensure_ascii=False) + ";"`.
   - Return `lines`.
 - 例子：
-  - `("add", 1, {"參數":[1,2],"預期":3}, True)` → `["const __zunft_got_1 = add(1, 2);", "const __zunft_want_1: Awaited<ReturnType<typeof add>> = 3;"]`
+  - `("add", 1, {"參數":[1,2],"預期":3}, True)` → `["const __zhiyi_got_1 = add(1, 2);", "const __zhiyi_want_1: Awaited<ReturnType<typeof add>> = 3;"]`
   - `("f", 2, {"參數":[None],"預期":{"丟出":"x"}}, True)` → `[]`
-  - `("f", 3, {"參數":["é"],"預期":None}, True)` → `['const __zunft_got_3 = f("é");']`
-  - `("log", 4, {"參數":[],"預期":5}, False)` → `["const __zunft_got_4 = log();"]`
-  - `("g", 5, {"參數":[1],"預期":{"a":[1,"b"]}}, True)` → `["const __zunft_got_5 = g(1);", 'const __zunft_want_5: Awaited<ReturnType<typeof g>> = {"a": [1, "b"]};']`
+  - `("f", 3, {"參數":["é"],"預期":None}, True)` → `['const __zhiyi_got_3 = f("é");']`
+  - `("log", 4, {"參數":[],"預期":5}, False)` → `["const __zhiyi_got_4 = log();"]`
+  - `("g", 5, {"參數":[1],"預期":{"a":[1,"b"]}}, True)` → `["const __zhiyi_got_5 = g(1);", 'const __zhiyi_want_5: Awaited<ReturnType<typeof g>> = {"a": [1, "b"]};']`
 
 ### all_case_lines
 - 拿到：name: str, ret: str | None, cases: list[dict] | None
@@ -60,8 +60,8 @@ JSON text is always produced inside `arg_text` / `case_lines` via `json.dumps(x,
   - Extend a result list with `case_lines(name, k, case, typed)`.
   - Return the flat list in case order.
 - 例子：
-  - `("add", "number", [{"參數":[1,2],"預期":3},{"參數":[None],"預期":{"丟出":"e"}},{"參數":[0,0],"預期":0}])` → `["const __zunft_got_1 = add(1, 2);", "const __zunft_want_1: Awaited<ReturnType<typeof add>> = 3;", "const __zunft_got_3 = add(0, 0);", "const __zunft_want_3: Awaited<ReturnType<typeof add>> = 0;"]`
-  - `("f", "void", [{"參數":[1],"預期":None}])` → `["const __zunft_got_1 = f(1);"]`
+  - `("add", "number", [{"參數":[1,2],"預期":3},{"參數":[None],"預期":{"丟出":"e"}},{"參數":[0,0],"預期":0}])` → `["const __zhiyi_got_1 = add(1, 2);", "const __zhiyi_want_1: Awaited<ReturnType<typeof add>> = 3;", "const __zhiyi_got_3 = add(0, 0);", "const __zhiyi_want_3: Awaited<ReturnType<typeof add>> = 0;"]`
+  - `("f", "void", [{"參數":[1],"預期":None}])` → `["const __zhiyi_got_1 = f(1);"]`
   - `("f", "", None)` → `[]`
   - `("f", "number", [])` → `[]`
 
@@ -76,8 +76,8 @@ JSON text is always produced inside `arg_text` / `case_lines` via `json.dumps(x,
   - Return `"\n\n".join(kept) + "\n"`. When everything is empty, the result is exactly `"\n"`.
   - Leave `code` as written apart from the strip; `export` is kept.
 - 例子：
-  - `("add", "number", "", "", "export function add(a: number, b: number): number { return a + b; }", [{"參數":[1,2],"預期":3}])` → `"export function add(a: number, b: number): number { return a + b; }\n\nconst __zunft_got_1 = add(1, 2);\nconst __zunft_want_1: Awaited<ReturnType<typeof add>> = 3;\n"`
-  - `("f", "", "  type T = number;\n", None, "function f(x: T) {}", [{"參數":[1],"預期":None}])` → `"type T = number;\n\nfunction f(x: T) {}\n\nconst __zunft_got_1 = f(1);\n"`
+  - `("add", "number", "", "", "export function add(a: number, b: number): number { return a + b; }", [{"參數":[1,2],"預期":3}])` → `"export function add(a: number, b: number): number { return a + b; }\n\nconst __zhiyi_got_1 = add(1, 2);\nconst __zhiyi_want_1: Awaited<ReturnType<typeof add>> = 3;\n"`
+  - `("f", "", "  type T = number;\n", None, "function f(x: T) {}", [{"參數":[1],"預期":None}])` → `"type T = number;\n\nfunction f(x: T) {}\n\nconst __zhiyi_got_1 = f(1);\n"`
   - `("f", "number", "", "", "", [{"參數":[None],"預期":{"丟出":"e"}}])` → `"\n"`
   - `("f", None, None, None, None, None)` → `"\n"`
 

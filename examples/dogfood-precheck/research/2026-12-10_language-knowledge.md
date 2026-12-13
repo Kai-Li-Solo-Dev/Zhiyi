@@ -1,6 +1,6 @@
 # Research notes 2026-12-10 (draft, for discussion with Kai — not decisions)
 
-## Current: where language facts live in Zunft (main 9533e63)
+## Current: where language facts live in Zhiyi (main 9533e63)
 | Fact | Where | Drift seen |
 |---|---|---|
 | language name aliases | kp_prep.VALID_LANGS, kp_design.VALID_LANGS, exam.language_of alias, kp_precheck.VALID_LANGS (py/rust/c only, shadowed by `import *`), init_unit ("ts") | 4-5 copies |
@@ -28,10 +28,10 @@ Observation: half the knowledge is already data tables, but every file has its o
 Reference 3: lizard 1.x (sdist, lizard_languages/): one tool, ~30 languages; per-language reader 100-250 lines
 (rust.py 194, go.py 119, python.py 206, typescript.py 243) = keyword sets (data) + tokenizer quirks (code);
 counting rule shared in code_reader.py (_build_conditions); nesting via lizard_ext/lizardnd.py.
-Rust reader counts `?` as a condition (Zunft measure_rust does not) -> numbers would differ.
-Zunft already uses lizard in benchmarks (benchmarks/mini-tokei-phase1/run.sh, local-vault-phase1/README.md).
+Rust reader counts `?` as a condition (Zhiyi measure_rust does not) -> numbers would differ.
+Zhiyi already uses lizard in benchmarks (benchmarks/mini-tokei-phase1/run.sh, local-vault-phase1/README.md).
 Idea under discussion: ask the authority for each fact — compiler (via exam runner) for case validity,
-Architect (writes signature verbatim) for signatures, lizard for scores, zunft.toml for limits.
+Architect (writes signature verbatim) for signatures, lizard for scores, zhiyi.toml for limits.
 Only irreducible per-language part: the runner that turns cases into a program in that language.
 
 ## Full-harness pass, step 1: reference = Exercism whole chain (files read 12/10)

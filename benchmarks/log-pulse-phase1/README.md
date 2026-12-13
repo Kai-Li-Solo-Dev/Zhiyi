@@ -1,22 +1,22 @@
-# Benchmark: `log-pulse` Phase 1 — Zunft vs. Plain Agent vs. Agent + Structure Map
+# Benchmark: `log-pulse` Phase 1 — Zhiyi vs. Plain Agent vs. Agent + Structure Map
 
 > **English** | [繁體中文](README.zh-TW.md)
 
-**Question**: Starting from the same detailed product brief, does the full Zunft pipeline produce better code than an AI coding agent working alone — and how much of any difference comes from the `structure-map` step versus the KP pipeline?
+**Question**: Starting from the same detailed product brief, does the full Zhiyi pipeline produce better code than an AI coding agent working alone — and how much of any difference comes from the `structure-map` step versus the KP pipeline?
 
 `log-pulse` is a three-language log diagnostic tool: Rust `parse_core` → Python `metrics_core` → TypeScript `view_core`. The brief ([`brief.md`](brief.md)) is already spec-level: it fixes every public signature, formula and boundary. So this run measures **execution against a precise spec**, not the ability to turn a vague request into one.
 
 ## Groups
 
-| | A — Zunft | B — Plain agent | C — Agent + structure map |
+| | A — Zhiyi | B — Plain agent | C — Agent + structure map |
 |---|---|---|---|
 | Code | [`examples/log-pulse/`](../../examples/log-pulse/) | [`baseline-b/`](baseline-b/) | [`baseline-c/`](baseline-c/) |
 | Input | `brief.md` | `brief.md` | `brief.md` + A's [`structure_map.md`](../../examples/log-pulse/structure_map.md) |
-| Process | Full Zunft: structure-map → KP1 → Architect → KP2a → KP2b → blind Builder → KP3 → KP4 | One fresh Claude agent | One fresh Claude agent, no KP pipeline |
+| Process | Full Zhiyi: structure-map → KP1 → Architect → KP2a → KP2b → blind Builder → KP3 → KP4 | One fresh Claude agent | One fresh Claude agent, no KP pipeline |
 
-Prompts for B and C are in [`prompts.md`](prompts.md). Neither could read Zunft files, the tests, or each other's work.
+Prompts for B and C are in [`prompts.md`](prompts.md). Neither could read Zhiyi files, the tests, or each other's work.
 
-- **A vs. B**: does the whole Zunft system help?
+- **A vs. B**: does the whole Zhiyi system help?
 - **A vs. C**: what does the KP pipeline add on top of the structure map?
 - **C vs. B**: what does the structure map add?
 
@@ -35,7 +35,7 @@ Prompts for B and C are in [`prompts.md`](prompts.md). Neither could read Zunft 
 
 ## Results
 
-| | A — Zunft | B — Plain agent | C — Agent + map |
+| | A — Zhiyi | B — Plain agent | C — Agent + map |
 |---|---|---|---|
 | Hard tests (135) | **135** | **135** | **135** |
 | Policy tests (6) | 4 | 6 | 6 |
@@ -49,11 +49,11 @@ Prompts for B and C are in [`prompts.md`](prompts.md). Neither could read Zunft 
 
 ## Findings
 
-**1. Correctness is a three-way tie.** With a spec this precise, every group passed all 135 hard tests. Zunft's main value is unlikely to show up here; it should show up in phase 2 (changes) or with a vague starting request.
+**1. Correctness is a three-way tie.** With a spec this precise, every group passed all 135 hard tests. Zhiyi's main value is unlikely to show up here; it should show up in phase 2 (changes) or with a vague starting request.
 
 **2. A silently copied a self-contradiction in the brief.** The brief asks for an "exact nearest-rank" percentile and also gives `math.ceil(pct / 100 * n)`. In floating point, `7 / 100 * 100` is `7.000000000000001`, so `pct = 7, n = 100` picks the wrong rank. A implemented the formula literally. Neither the Architect nor the Auditor flagged it. B and C both found it unprompted, chose the exact integer form, and wrote a test for it. Both also listed every other ambiguity (Feb 30, `round()` on .5, `+200`, two different `service` rules) with the decision taken.
 
-**3. A's `metrics_core` breaks Zunft's own complexity limit.** `docs/pipeline-spec.md` caps Python functions at 6 paths. radon measures `compute_service_metrics` at 18 and `percentile_ms` at 11, yet both passed KP3 and KP4. `compare紀錄.json` records "路數 4" for the unit. Either Zunft counts paths differently from radon, or the limit is not applied to the final assembled module. This matters because simple functions are Zunft's main maintainability claim.
+**3. A's `metrics_core` breaks Zhiyi's own complexity limit.** `docs/pipeline-spec.md` caps Python functions at 6 paths. radon measures `compute_service_metrics` at 18 and `percentile_ms` at 11, yet both passed KP3 and KP4. `compare紀錄.json` records "路數 4" for the unit. Either Zhiyi counts paths differently from radon, or the limit is not applied to the final assembled module. This matters because simple functions are Zhiyi's main maintainability claim.
 
 **4. A's own tests are the weakest.** 12 cases for `metrics_core` kill 74% of mutants. B and C each wrote about 55 Python tests and kill 91–92%.
 

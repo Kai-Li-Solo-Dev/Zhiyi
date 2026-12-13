@@ -1,15 +1,15 @@
 # scope_core Specification
 
 ## Background & Goal
-Pure Python 3.12+ core module (`zunft/guard/scope_core.py`) for Zunft's single-task change-boundary guard (Brownfield / Scope-Locked Mode).
+Pure Python 3.12+ core module (`zhiyi/guard/scope_core.py`) for Zhiyi's single-task change-boundary guard (Brownfield / Scope-Locked Mode).
 Its goal is to deterministically evaluate touched Git paths against `allow` and `forbid` glob patterns, parse NUL-delimited `git diff --name-status -z -M -C` output (including renames/copies), extract recent `FLAG`/`BLOCK` alerts from JSONL event lines, and format human-readable violation messages.
 
 ## Scope & Boundaries
 - **In scope**: Pure, stateless Python functions using only standard library (`json`, `re`).
-- **Out of scope**: Git subprocess execution, reading/writing `.git/zunft-scope.json`, desktop notifications (`notify-send`/`osascript`), and CLI argument parsing (all handled by the thin I/O shell `zunft/guard/scope.py`).
+- **Out of scope**: Git subprocess execution, reading/writing `.git/zhiyi-scope.json`, desktop notifications (`notify-send`/`osascript`), and CLI argument parsing (all handled by the thin I/O shell `zhiyi/guard/scope.py`).
 - **Constraints**:
   - Python 3.12+ compatible (MUST NOT use `PurePosixPath.full_match` or `fnmatch`).
-  - Keep every function within Zunft Python complexity limits (CCN <= 6, max nesting <= 3, <= 25 lines; small private helpers allowed if needed).
+  - Keep every function within Zhiyi Python complexity limits (CCN <= 6, max nesting <= 3, <= 25 lines; small private helpers allowed if needed).
 
 ## Requirements
 

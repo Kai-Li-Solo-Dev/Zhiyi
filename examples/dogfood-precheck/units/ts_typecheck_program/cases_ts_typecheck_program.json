@@ -23,7 +23,7 @@
      }
     ]
    ],
-   "預期": "export function add(a: number, b: number): number { return a + b; }\n\nconst __zunft_got_1 = add(1, 2);\nconst __zunft_want_1: Awaited<ReturnType<typeof add>> = 3;\n"
+   "預期": "export function add(a: number, b: number): number { return a + b; }\n\nconst __zhiyi_got_1 = add(1, 2);\nconst __zhiyi_want_1: Awaited<ReturnType<typeof add>> = 3;\n"
   },
   {
    "名字": "types stripped, front None skipped, untyped return",
@@ -46,7 +46,7 @@
      }
     ]
    ],
-   "預期": "type T = number;\n\nfunction f(x: T) {}\n\nconst __zunft_got_1 = f(1);\n"
+   "預期": "type T = number;\n\nfunction f(x: T) {}\n\nconst __zhiyi_got_1 = f(1);\n"
   },
   {
    "名字": "only throw cases and empty parts gives newline",
@@ -109,7 +109,7 @@
      }
     ]
    ],
-   "預期": "type A = number;\n\nconst x = 1;\n\nfunction f(a: A): A { return a; }\n\nconst __zunft_got_1 = f(2);\nconst __zunft_want_1: Awaited<ReturnType<typeof f>> = 2;\n"
+   "預期": "type A = number;\n\nconst x = 1;\n\nfunction f(a: A): A { return a; }\n\nconst __zhiyi_got_1 = f(2);\nconst __zhiyi_want_1: Awaited<ReturnType<typeof f>> = 2;\n"
   },
   {
    "名字": "whitespace-only parts skipped, no cases",
@@ -148,7 +148,7 @@
      }
     ]
    ],
-   "預期": "const __zunft_got_1 = h(\"é\");\nconst __zunft_want_1: Awaited<ReturnType<typeof h>> = \"ok\";\n"
+   "預期": "const __zhiyi_got_1 = h(\"é\");\nconst __zhiyi_want_1: Awaited<ReturnType<typeof h>> = \"ok\";\n"
   },
   {
    "名字": "void return no want line",
@@ -171,7 +171,7 @@
      }
     ]
    ],
-   "預期": "function f(n: number): void {}\n\nconst __zunft_got_1 = f(1);\n"
+   "預期": "function f(n: number): void {}\n\nconst __zhiyi_got_1 = f(1);\n"
   },
   {
    "名字": "throw case numbering skipped in program",
@@ -205,7 +205,7 @@
      }
     ]
    ],
-   "預期": "export function add(a: number, b: number): number { return a + b; }\n\nconst __zunft_got_2 = add(3, 4);\nconst __zunft_want_2: Awaited<ReturnType<typeof add>> = 7;\n"
+   "預期": "export function add(a: number, b: number): number { return a + b; }\n\nconst __zhiyi_got_2 = add(3, 4);\nconst __zhiyi_want_2: Awaited<ReturnType<typeof add>> = 7;\n"
   }
  ]
 }

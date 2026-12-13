@@ -1,5 +1,5 @@
 {
-  "case": "zunft-parse-map: rebuild parse_structure_map as a pure unit (CC <= 6) and unify template-placeholder checking",
+  "case": "zhiyi-parse-map: rebuild parse_structure_map as a pure unit (CC <= 6) and unify template-placeholder checking",
   "method": "real_run",
   "expected": {
     "units_built": 1,
@@ -14,7 +14,7 @@
     "ok": true
   },
   "evidence": {
-    "zunft_pr": "#84",
+    "zhiyi_pr": "#84",
     "parse_structure_map_cc": "30 -> 1 (13 pure functions all <= 6 paths, verified by ruff C901)",
     "tests": "341 passed, 1 skipped on main (6/6 CI jobs green)",
     "overall_auditor_gate1": "14.6s FLAG (0 BLOCKs): caught 3 contract gaps before KP1",

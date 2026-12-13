@@ -2,6 +2,10 @@
 
 > **English** | [繁體中文](using-zhiyi.zh-TW.md)
 
+<p align="center"><img src="images/workflow.en.gif" width="880" alt="Zhiyi development loop: 1. Prototype (try ideas fast) → 2. Structure Map (stop, cut units) → 3. Zhiyi (KP1–KP4 rebuild) → 4. First Version (use, find gaps). Small fixes or features loop back from First Version to Structure Map to rebuild one unit; big changes or prototype fixes loop back to Prototype, then Structure Map, then Zhiyi again."></p>
+
+<!-- Source: docs/images/render_workflow.py. Regenerate: OUT_DIR=docs/images python3 docs/images/render_workflow.py -->
+
 ## Before the prototype: work out the problem you are solving
 
 Zhiyi aims to bring software development back to the traditional engineering process, while still using AI as a tool. Put AI in the right place, inside the right structure, and it is fast. Before any of that, though, comes a step that has nothing to do with Zhiyi itself and matters most: working out what problem you are solving.

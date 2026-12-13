@@ -2,6 +2,10 @@
 
 > [English](using-zhiyi.md) | **繁體中文**
 
+<p align="center"><img src="images/workflow.zh-TW.gif" width="880" alt="Zhiyi 開發循環：1. 原型（快速試清楚需求）→ 2. 結構圖（停下來切邊界）→ 3. Zhiyi 產線（KP1–KP4 逐單元重建）→ 4. 第一版（上線實測找問題）。小修或加功能從第一版回到結構圖重建單一單元；大改或原型試修則先回原型試改，再回到結構圖與 Zhiyi 重走一次。"></p>
+
+<!-- Source: docs/images/render_workflow.py. Regenerate: OUT_DIR=docs/images python3 docs/images/render_workflow.py -->
+
 ## 在原型之前：先想清楚你要解決的難題
 
 Zhiyi 想把軟體開發帶回傳統的工程流程，同時繼續把 AI 當成工具來用。AI 用在對的地方、放在對的結構上，速度就會快。但在那之前，有一步和 Zhiyi 本身無關，卻最重要：想清楚你要解決什麼難題。

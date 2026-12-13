@@ -306,12 +306,12 @@ def test_live_contract_7_macos_ipc_and_launchd_escape_blocked(tmp_path):
     import shutil
 
     open_copy = tmp_path / "open_copy"
-    shutil.copy2("/usr/bin/open", open_copy)
+    shutil.copy("/usr/bin/open", open_copy)
     out_open, rc_open, to_open = sb.exec_step([str(open_copy), "https://example.com"], tmp_path, timeout=10)
     assert not to_open and rc_open != 0, f"copied open unexpectedly succeeded: rc={rc_open} out={out_open!r}"
 
     osa_copy = tmp_path / "osa_copy"
-    shutil.copy2("/usr/bin/osascript", osa_copy)
+    shutil.copy("/usr/bin/osascript", osa_copy)
     out_osa, rc_osa, to_osa = sb.exec_step(
         [str(osa_copy), "-e", 'tell application "Finder" to get name'],
         tmp_path,
@@ -320,7 +320,7 @@ def test_live_contract_7_macos_ipc_and_launchd_escape_blocked(tmp_path):
     assert not to_osa and rc_osa != 0, f"copied osascript AppleEvent unexpectedly succeeded: rc={rc_osa} out={out_osa!r}"
 
     lctl_copy = tmp_path / "lctl_copy"
-    shutil.copy2("/bin/launchctl", lctl_copy)
+    shutil.copy("/bin/launchctl", lctl_copy)
     label = f"zhiyi.escape.{os.getpid()}"
     try:
         out_lctl, rc_lctl, to_lctl = sb.exec_step(

@@ -1,0 +1,21 @@
+task = {
+    "def": 'def check_method(report)',
+    "gets": 'report: dict',
+    "returns": 'dict（鍵為 ok: bool、issue: str、patch: dict）',
+    "example": 'check_method({"方式": "實跑"}) -> {"ok": True, "issue": "", "patch": {}}；check_method({"method": "real_run"}) -> {"ok": True, "issue": "", "patch": {}}；check_method({"method": "實跑"}) -> {"ok": False, "issue": \'method="實跑" (mixed EN key + ZH value; expected "real_run")\', "patch": {"method": "real_run"}}；check_method({"方式": "real_run"}) -> {"ok": False, "issue": \'方式="real_run" (mixed ZH key + EN value; expected "實跑")\', "patch": {"方式": "實跑"}}；check_method({"method": "dry_run"}) -> {"ok": False, "issue": "method=\'dry_run\' (expected \'real_run\')", "patch": {"method": "real_run"}}；check_method({}) -> {"ok": False, "issue": "method=None (expected \'real_run\')", "patch": {"method": "real_run"}}；check_method({"方式": "whatever"}) -> {"ok": False, "issue": "方式=\'whatever\' (expected \'實跑\')", "patch": {"方式": "實跑"}}。',
+    "called_by": '_format_side',
+}
+
+must_do = [
+    {"what": '依序做以下四個互斥檢查，命中即 return（不得用 `or`/`and`/`in` 串連）：(1) 若 `report.get("方式") == "實跑"` 則回傳 `{"ok": True, "issue": "", "patch": {}}`'},
+    {"what": '(2) 若 `report.get("method") == "real_run"` 則回傳 `{"ok": True, "issue": "", "patch": {}}`'},
+    {"what": '(3) 若 `report.get("method") == "實跑"` 則回傳 `{"ok": False, "issue": \'method="實跑" (mixed EN key + ZH value; expected "real_run")\', "patch": {"method": "real_run"}}`'},
+    {"what": '(4) 若 `report.get("方式") == "real_run"` 則回傳 `{"ok": False, "issue": \'方式="real_run" (mixed ZH key + EN value; expected "實跑")\', "patch": {"方式": "實跑"}}`。以上皆未命中時，用 dict-lookup 取代 if 三元：`key = {True: "方式", False: "method"}["方式" in report]`、`expected = {True: "實跑", False: "real_run"}[key == "方式"]`'},
+    {"what": '最後回傳 `{"ok": False, "issue": f"{key}={report.get(key)!r} (expected {expected!r})", "patch": {key: expected}}`。'},
+]
+
+terms = {
+    "scope": 'Imports from import.txt are already in scope | Exact import.txt lines: ===END===. Write ONLY the function definition; do NOT run code at top level; NO docstrings, NO extra comments, and do NOT invent filters/conditions not in must_do.',
+}
+
+# job: write the Python function in task. Do each item in must_do.

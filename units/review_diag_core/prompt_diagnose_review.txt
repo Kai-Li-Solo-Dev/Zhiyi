@@ -1,0 +1,31 @@
+task = {
+    "def": 'def diagnose_review(report_path, path_note, report, staged_files, expected_unit)',
+    "gets": 'report_path: str, path_note: str, report: dict, staged_files: list[str], expected_unit: str',
+    "returns": 'dict（鍵為 ok: bool、issues: list[str]、missing: list[str]、extra: list[str]、patch: dict、message: str）',
+    "example": r'''diagnose_review("acceptance.json", "", {"method": "real_run", "structure_review": {"unit": "u1", "reason": "why", "changed_files": ["a"]}}, ["a"], "u1") -> {"ok": True, "issues": [], "missing": [], "extra": [], "patch": {}, "message": ""}；diagnose_review("acceptance.json", "fallback", {"method": "dry_run", "structure_review": {"unit": "u2", "reason": "", "changed_files": ["b"]}}, ["a"], "u1") -> {"ok": False, "issues": ["method='dry_run' (expected 'real_run')", "unit='u2' (expected 'u1')", "reason is missing or empty", "changed_files does not match staged changes"], "missing": ["a"], "extra": ["b"], "patch": {"method": "real_run", "structure_review": {"unit": "u1", "reason": "", "changed_files": ["a"]}}, "message": "Where : acceptance.json (fallback)\nWhy   : method='dry_run' (expected 'real_run'); unit='u2' (expected 'u1'); reason is missing or empty; changed_files does not match staged changes\nHow   : missing: a | extra: b\nPatch :\n{\n  \"method\": \"real_run\",\n  \"structure_review\": {\n    \"unit\": \"u1\",\n    \"reason\": \"\",\n    \"changed_files\": [\n      \"a\"\n    ]\n  }\n}"}；diagnose_review("acceptance.json", "", {"method": "real_run", "structure_review": {"unit": "u1", "reason": "why", "changed_files": []}}, ["a01", "a02", "a03", "a04", "a05", "a06", "a07", "a08", "a09", "a10", "a11"], "u1") -> {"ok": False, "issues": ["changed_files does not match staged changes"], "missing": ["a01", "a02", "a03", "a04", "a05", "a06", "a07", "a08", "a09", "a10", "a11"], "extra": [], "patch": {"structure_review": {"changed_files": ["a01", "a02", "a03", "a04", "a05", "a06", "a07", "a08", "a09", "a10", "a11"]}}, "message": "Where : acceptance.json\nWhy   : changed_files does not match staged changes\nHow   : missing: a01, a02, a03, a04, a05, a06, a07, a08 (+3 more)\nPatch :\n{\n  \"structure_review\": {\n    \"changed_files\": [\n      \"a01\",\n      \"a02\",\n      \"a03\",\n      \"a04\",\n      \"a05\",\n      \"a06\",\n      \"a07\",\n      \"a08\",\n      \"a09\",\n      \"a10\",\n      \"...\"\n    ]\n  }\n}"}。''',
+    "called_by": 'caller',
+}
+
+must_do = [
+    {"what": '呼叫 `r = _resolve_sr(report)` 取 `sr_key = r["sr_key"]`、`sr = r["sr"]`'},
+    {"what": '呼叫 `method_res = check_method(report)`'},
+    {"what": '呼叫 `unit_res = _check_unit(sr, expected_unit)`'},
+    {"what": '呼叫 `reason_res = _check_reason(sr)`'},
+    {"what": '用 dict-lookup 取代 if 決定 changed_files 鍵名：`cf_key = {True: "變更檔案", False: "changed_files"}["變更檔案" in sr]`'},
+    {"what": '呼叫 `files_res = check_files(sr.get(cf_key), staged_files, cf_key)`'},
+    {"what": '彙整 issues 用 `list(filter(None, [...]))`（不可用 list comprehension）：`issues = list(filter(None, [method_res["issue"], unit_res["issue"], reason_res["issue"], files_res["issue"]]))`'},
+    {"what": '若 `not issues` 則立即回傳 `{"ok": True, "issues": [], "missing": [], "extra": [], "patch": {}, "message": ""}`'},
+    {"what": '令 `nested = {}`、以 `for x in (unit_res, reason_res):` 疊代，迴圈內若 `not x["ok"]` 則 `nested[x["key"]] = x["value"]`'},
+    {"what": '若 `not files_res["ok"]` 則 `nested[cf_key] = sorted(staged_files)`'},
+    {"what": '令 `patch = dict(method_res["patch"])`，若 `nested` 非空則 `patch[sr_key] = nested`'},
+    {"what": '令 `display = _truncate_display(patch, sr_key)`'},
+    {"what": '呼叫 `_build_message(report_path, path_note, issues, files_res["detail"], display)` 取得 message'},
+    {"what": '回傳 `{"ok": False, "issues": issues, "missing": files_res["missing"], "extra": files_res["extra"], "patch": patch, "message": message}`。測試資料一律使用零填充檔名（`a01`、`a02`、…、`a11`）確保 `sorted()` 順序與預期一致。'},
+]
+
+terms = {
+    "scope": 'Imports from import.txt are already in scope | Exact import.txt lines: ===END===. Write ONLY the function definition; do NOT run code at top level; NO docstrings, NO extra comments, and do NOT invent filters/conditions not in must_do.',
+    "upstream": 'def check_method(report); def check_files(cur_files, staged_files, label); def _check_unit(sr, expected_unit); def _check_reason(sr); def _resolve_sr(report); def _truncate_display(patch, sr_key); def _build_message(report_path, path_note, issues, detail, display_patch)',
+}
+
+# job: write the Python function in task. Do each item in must_do.

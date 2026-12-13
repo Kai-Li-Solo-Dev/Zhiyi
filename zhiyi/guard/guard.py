@@ -591,15 +591,31 @@ def verify_harness_provenance(kp, repo, folder, map_path, diff_rows, paths):
     verify_thin_shells(repo, declared_units, paths)
 
 
+def _load_acceptance_report(map_path):
+    en_report = map_path.with_name("acceptance.json")
+    zh_report = map_path.with_name("產品驗收.json")
+    if en_report.is_file():
+        report_path = en_report
+        path_note = "both exist; reading acceptance.json" if zh_report.is_file() else ""
+    elif zh_report.is_file():
+        report_path = zh_report
+        path_note = "fallback; acceptance.json not found"
+    else:
+        raise ValueError(f"Where : {en_report} (or {zh_report})\nWhy   : acceptance report not found")
+    try:
+        report = json.loads(report_path.read_text(encoding="utf-8"))
+    except json.JSONDecodeError as exc:
+        raise ValueError(f"Where : {report_path}\nWhy   : invalid JSON ({exc})") from exc
+    return report_path, path_note, report
+
+
 def review(unit):
     from zhiyi.pipeline import keypoints as kp
+    from zhiyi.guard import review_diag_core
     folder = Path(unit).resolve()
     print(kp.check_prep(folder))
     map_path = kp.find_structure_map(folder)
-    report_path = map_path.with_name("acceptance.json")
-    if not report_path.is_file():
-        report_path = map_path.with_name("產品驗收.json")
-    report = json.loads(report_path.read_text(encoding="utf-8"))
+    report_path, path_note, report = _load_acceptance_report(map_path)
     expected_review = _field(report, "結構驗證", "structure_review") or {}
     tree = git("write-tree").decode().strip()
     parent = head() or empty_tree()
@@ -615,16 +631,9 @@ def review(unit):
         raise ValueError(_msg("The working copy of the files under review differs from the staged version; review the same content",
                               "待驗檔案的工作副本與暫存版本不同，請驗同一份內容"))
     reason = _field(expected_review, "歸屬理由", "reason")
-    is_real_run = (report.get("方式") == "實跑" or report.get("method") == "real_run")
-    if (not is_real_run or not paths or not isinstance(reason, str) or not reason.strip()
-            or _field(expected_review, "單元", "unit") != folder.name
-            or _field(expected_review, "變更檔案", "changed_files") != paths):
-        raise ValueError(_msg(
-            "A structure review needs this run's real-run report (\"method\": \"real_run\") with "
-            "\"structure_review\": {\"unit\", \"reason\", \"changed_files\"} matching the staged changes "
-            "(the acceptance report itself is not listed). "
-            "Chinese keys also work: 結構驗證 / 單元 / 歸屬理由 / 變更檔案",
-            "需要本次實跑報告的結構驗證：單元、歸屬理由、變更檔案須符合暫存變更（驗收報告本身免列）"))
+    diag = review_diag_core.diagnose_review(str(report_path), path_note, report, paths, folder.name)
+    if not diag["ok"]:
+        raise ValueError(diag["message"])
     verify_harness_provenance(kp, repo, folder, map_path, diff_rows, paths)
     verify_core_purity(repo, paths)
     verify_acceptance_gates(repo, map_path, report)

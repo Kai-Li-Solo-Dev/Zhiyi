@@ -1,0 +1,22 @@
+task = {
+    "def": 'def _build_message(report_path, path_note, issues, detail, display_patch)',
+    "gets": 'report_path: str, path_note: str, issues: list[str], detail: str, display_patch: dict',
+    "returns": 'str',
+    "example": r'_build_message("a.json", "fallback", ["bad"], "", {}) -> "Where : a.json (fallback)\nWhy   : bad"；_build_message("a.json", "", ["bad"], "missing: x", {"k": "v"}) -> "Where : a.json\nWhy   : bad\nHow   : missing: x\nPatch :\n{\n  \"k\": \"v\"\n}"。',
+    "called_by": 'diagnose_review',
+}
+
+must_do = [
+    {"what": '令 lines = []'},
+    {"what": '若 path_note 非空則 lines.append(f"Where : {report_path} ({path_note})") 否則 lines.append(f"Where : {report_path}")'},
+    {"what": 'lines.append(f"Why   : {\'; \'.join(issues)}")'},
+    {"what": '若 detail 非空則 lines.append(f"How   : {detail}")'},
+    {"what": r'若 display_patch 非空則 lines.append(f"Patch :\n{json.dumps(display_patch, ensure_ascii=False, indent=2)}")'},
+    {"what": r'回傳 "\n".join(lines)。'},
+]
+
+terms = {
+    "scope": 'Imports from import.txt are already in scope | Exact import.txt lines: import json. Write ONLY the function definition; do NOT run code at top level; NO docstrings, NO extra comments, and do NOT invent filters/conditions not in must_do.',
+}
+
+# job: write the Python function in task. Do each item in must_do.

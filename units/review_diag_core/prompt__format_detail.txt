@@ -1,0 +1,21 @@
+task = {
+    "def": 'def _format_detail(missing, extra)',
+    "gets": 'missing: list[str], extra: list[str]',
+    "returns": 'str',
+    "example": '_format_detail(["a"], []) -> "missing: a"；_format_detail([], ["b"]) -> "extra: b"；_format_detail(["a"], ["b"]) -> "missing: a | extra: b"；_format_detail([], []) -> ""。',
+    "called_by": 'check_files',
+}
+
+must_do = [
+    {"what": '令 parts = []'},
+    {"what": '若 missing 非空則 parts.append("missing: " + _format_side(missing))'},
+    {"what": '若 extra 非空則 parts.append("extra: " + _format_side(extra))'},
+    {"what": '回傳 " | ".join(parts)。'},
+]
+
+terms = {
+    "scope": 'Imports from import.txt are already in scope | Exact import.txt lines: import json. Write ONLY the function definition; do NOT run code at top level; NO docstrings, NO extra comments, and do NOT invent filters/conditions not in must_do.',
+    "upstream": 'def _format_side(items)',
+}
+
+# job: write the Python function in task. Do each item in must_do.

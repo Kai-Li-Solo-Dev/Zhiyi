@@ -690,13 +690,15 @@ def test_review_accepts_english_keys(tmp_path, monkeypatch):
     assert "Structure review recorded for the staged content: keeps the outer summary" in out, out
     assert "Structure review passed" in commit("reviewed")
 
-    # a wrong unit name is still blocked, and the message names the English keys
+    # a wrong unit name is still blocked, and the message pinpoints the exact path, field, and minimal patch
     report["structure_review"]["unit"] = "other"
     (tmp_path / "acceptance.json").write_text(json.dumps(report))
     (repo / "helper").write_text("v5")
     run("git", "add", "-A")
     out = run(sys.executable, str(GUARD), "review", str(unit), ok=False)
-    assert '"structure_review": {"unit", "reason", "changed_files"}' in out, out
+    assert "Where :" in out and "acceptance.json" in out, out
+    assert "unit='other' (expected 'unit')" in out, out
+    assert '"structure_review"' in out and '"unit": "unit"' in out, out
 
     # the acceptance gates read the English keys too
     smap = tmp_path / "structure_map.md"

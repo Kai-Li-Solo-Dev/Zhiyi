@@ -1,0 +1,163 @@
+{
+ "函式": "_build_message",
+ "題": [
+  {
+   "名字": "有path_note與無detail與空patch",
+   "reqs": [
+    3
+   ],
+   "參數": [
+    "a.json",
+    "fallback",
+    [
+     "bad"
+    ],
+    "",
+    {}
+   ],
+   "預期": "Where : a.json (fallback)\nWhy   : bad"
+  },
+  {
+   "名字": "無path_note有detail與patch",
+   "reqs": [
+    3
+   ],
+   "參數": [
+    "a.json",
+    "",
+    [
+     "bad"
+    ],
+    "missing: x",
+    {
+     "k": "v"
+    }
+   ],
+   "預期": "Where : a.json\nWhy   : bad\nHow   : missing: x\nPatch :\n{\n  \"k\": \"v\"\n}"
+  },
+  {
+   "名字": "多個issues以分號連接",
+   "reqs": [
+    3
+   ],
+   "參數": [
+    "a.json",
+    "",
+    [
+     "bad1",
+     "bad2"
+    ],
+    "",
+    {}
+   ],
+   "預期": "Where : a.json\nWhy   : bad1; bad2"
+  },
+  {
+   "名字": "非ASCII patch使用ensure_ascii=False",
+   "reqs": [
+    3
+   ],
+   "參數": [
+    "a.json",
+    "",
+    [
+     "bad"
+    ],
+    "",
+    {
+     "方式": "實跑"
+    }
+   ],
+   "預期": "Where : a.json\nWhy   : bad\nPatch :\n{\n  \"方式\": \"實跑\"\n}"
+  },
+  {
+   "名字": "嵌套patch格式化",
+   "reqs": [
+    3
+   ],
+   "參數": [
+    "a.json",
+    "",
+    [
+     "bad"
+    ],
+    "",
+    {
+     "structure_review": {
+      "unit": "u1"
+     }
+    }
+   ],
+   "預期": "Where : a.json\nWhy   : bad\nPatch :\n{\n  \"structure_review\": {\n    \"unit\": \"u1\"\n  }\n}"
+  },
+  {
+   "名字": "僅有detail無patch",
+   "reqs": [
+    3
+   ],
+   "參數": [
+    "a.json",
+    "",
+    [
+     "bad"
+    ],
+    "missing: x",
+    {}
+   ],
+   "預期": "Where : a.json\nWhy   : bad\nHow   : missing: x"
+  },
+  {
+   "名字": "有path_note與detail與patch",
+   "reqs": [
+    3
+   ],
+   "參數": [
+    "a.json",
+    "fallback",
+    [
+     "bad"
+    ],
+    "missing: x",
+    {
+     "k": "v"
+    }
+   ],
+   "預期": "Where : a.json (fallback)\nWhy   : bad\nHow   : missing: x\nPatch :\n{\n  \"k\": \"v\"\n}"
+  },
+  {
+   "名字": "空issues仍產生Why行",
+   "reqs": [
+    3
+   ],
+   "參數": [
+    "a.json",
+    "",
+    [],
+    "",
+    {}
+   ],
+   "預期": "Where : a.json\nWhy   : "
+  },
+  {
+   "名字": "patch含多鍵格式化",
+   "reqs": [
+    3
+   ],
+   "參數": [
+    "a.json",
+    "",
+    [
+     "bad"
+    ],
+    "",
+    {
+     "method": "real_run",
+     "structure_review": {
+      "unit": "u1"
+     }
+    }
+   ],
+   "預期": "Where : a.json\nWhy   : bad\nPatch :\n{\n  \"method\": \"real_run\",\n  \"structure_review\": {\n    \"unit\": \"u1\"\n  }\n}"
+  }
+ ]
+}

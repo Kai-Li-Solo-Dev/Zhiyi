@@ -25,13 +25,15 @@ Works with Claude Code, Cursor, Codex, Antigravity, OpenCode or any agent that c
 | Product | What it is | Size & pipeline API | Links |
 |---|---|---|---|
 | **Zhiyilink** (`v0.2.3`) | Zero-LLM Spec ↔ Code drift checker (Rust, Apache-2.0) | 7 units · 105 functions · ~3.4k LOC · 4 Cargo deps · ~$2.51 | [GitHub](https://github.com/Kai-Li-Solo-Dev/Zhiyilink) · [PyPI](https://pypi.org/project/zhiyilink/) |
-| **Zhiyienv** (`v0.3.0`) | Zero-LLM, fail-closed env & deployment config auditor (Python, Apache-2.0) | 9 units · 327 functions · ~4.2k LOC · 0 runtime deps · 1,584 cases · ~$3.83 | [GitHub](https://github.com/Kai-Li-Solo-Dev/Zhiyienv) · [PyPI](https://pypi.org/project/zhiyienv/) |
+| **Zhiyienv** (`v0.3.1`) | Zero-LLM, fail-closed env & deployment config auditor (Python, Apache-2.0) | 9 units · 327 functions · ~4.2k LOC · 0 runtime deps · 1,584 cases · ~$3.83 | [GitHub](https://github.com/Kai-Li-Solo-Dev/Zhiyienv) · [PyPI](https://pypi.org/project/zhiyienv/) |
+| **Zhiyimail** (`v0.1.0`) | Fail-closed local Gmail/IMAP guardrail for humans & AI agents (Rust core + Python CLI, Apache-2.0) | 7 units (2 Rust + 5 Python) · 122 functions · ~2.2k LOC · 0 core deps · 26/26 E2E · ~$2–3 | [GitHub](https://github.com/Kai-Li-Solo-Dev/Zhiyimail) |
 
-- **Two tools, 1–2 days each, ~$25 total AI spend** (~$6.35 pipeline API + ~$19 Maintainer quota; human time excluded). Fixing 4 false-clean gaps in Zhiyienv added ~39 lines and 0 dependencies.
+- **Three tools in ~1 week, ~$35–36 total AI spend** (~$9 pipeline API + ~$27 Maintainer subscription quota share; human time excluded). Fixing 4 false-clean gaps in Zhiyienv added ~39 lines and 0 dependencies.
+- **Prototype to find boundaries—and stop early when needed.** On Zhiyimail, running a real-data prototype on 180k emails exposed a stock-vs-flow limit and too much leftover human review, so the product was re-scoped to an AI-agent email guardrail and stopped there. [Prototype Boundary Guide](docs/prototype-boundary.md)
 - **The person cuts, the gates hold.** Rebuilding its hardest function (CC 59), the human stopped the AI from locking in old behaviour; the gates held the cut, ending at CC 4. [Record](docs/case-studies/two-maintainers.md)
 - **Smaller code, slower runs.** Unattended benchmark: 152–154 of 154 checks (plain agents: 153–154) with ¼–⅓ of the code, at ~3× tokens and ~4× time. [Tables](benchmarks/)
 - **Role fit beats model strength.** All-Claude run: checkers caught real gaps; producers over-specified. [Details](docs/models.md#also-tested-claude-on-every-role-a-typescript-game-2026-12-12)
-- **Not shown yet:** 100k+ LOC, results for other people, beating hand work, long-term maintainability.
+- **Not shown yet:** 100k+ LOC, human active time measurements, results for other people, beating hand work, long-term maintainability.
 
 ---
 
@@ -113,8 +115,8 @@ Zhiyi is at **v0.1**: one-shot unattended benchmarks only (1–2 runs each; chan
 |---|---|---|
 | [Quickstart](docs/quickstart.md) | [Pipeline spec & complexity caps](docs/pipeline-spec.md) | [Benchmarks](benchmarks/) |
 | [Using Zhiyi day to day](docs/using-zhiyi.md) | [Model slots & cost](docs/models.md) | [Two maintainers (precheck_all)](docs/case-studies/two-maintainers.md) |
-| [Examples](examples/) | [Source map of `zhiyi/`](docs/harness-map.md) | [All-cloud `bill-split` rebuild](docs/case-studies/cloud-run-bill-split.md) |
-| [Comparison with Spec Kit, Kiro, Tessl](docs/comparison.md) | [Why Zhiyi exists](docs/origin-story.md) | [`dogfood-precheck`](examples/dogfood-precheck/CASE_STUDY.md) · [`scope_core`](units/scope_core/CASE_STUDY.md) |
+| [Prototype before the map](docs/prototype-boundary.md) | [Source map of `zhiyi/`](docs/harness-map.md) | [All-cloud `bill-split` rebuild](docs/case-studies/cloud-run-bill-split.md) |
+| [Examples](examples/) · [Comparison](docs/comparison.md) | [Why Zhiyi exists](docs/origin-story.md) | [`dogfood-precheck`](examples/dogfood-precheck/CASE_STUDY.md) · [`scope_core`](units/scope_core/CASE_STUDY.md) |
 
 ---
 

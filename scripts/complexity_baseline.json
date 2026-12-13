@@ -14,7 +14,6 @@
   "zhiyi/metrics/strip_comments.py::strip_comments": [11],
   "zhiyi/pipeline/architect_direct.py::_pack_context": [11],
   "zhiyi/pipeline/architect_direct.py::run_direct": [19],
-  "zhiyi/pipeline/audit_kp.py::run_audit": [12],
   "zhiyi/pipeline/design_mirror.py::look": [15],
   "zhiyi/pipeline/keypoints.py::main": [17],
   "zhiyi/pipeline/kp_audit_pack.py::parse_audit_verdict": [12],

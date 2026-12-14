@@ -150,11 +150,17 @@ jobs:
                   ["zhiyi", "doctor", "--json"],
                   ["zhiyi", "config", "show"],
                   ["zhiyi", "status"],
-                  ["zhiyi", "verify", "--preset", "guided"],
               ):
                   res = subprocess.run(cmd, cwd=td)
                   if res.returncode != 0:
                       raise SystemExit(res.returncode)
+              # Tier-1 (macOS seatbelt) passes guided verify (exit 0); native Windows (Tier-2) enforces fail-closed (exit 3)
+              ver = subprocess.run(["zhiyi", "verify", "--preset", "guided"], cwd=td)
+              expected_ver_rc = 3 if sys.platform == "win32" else 0
+              if ver.returncode != expected_ver_rc:
+                  raise SystemExit(f"expected verify rc={expected_ver_rc}, got {ver.returncode}")
           subprocess.run([sys.executable, "-m", "pytest", "-q", "tests/test_vnext_cores.py"], check=True)
+          if sys.platform == "darwin":
+              subprocess.run([sys.executable, "-m", "pytest", "-q", "tests/test_vnext_glue.py", "-k", "not live_bwrap and not bwrap_local_zone"], check=True)
           subprocess.run([sys.executable, "-m", "pytest", "-q", "examples/sub-ledger"], check=True)
           subprocess.run([sys.executable, "-m", "pytest", "-q", "examples/focus-log"], check=True)

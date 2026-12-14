@@ -81,7 +81,7 @@ Zhiyi 預設人要帶來**結構性的批判思考**（追問問題本質，而�
 | 入門 | 深入指南 | 實證與歷史 |
 |---|---|---|
 | [快速開始與 CLI 契約](docs/quickstart.md) | [三種模式、零歷史規則與本機 GPU](docs/models.md) | [基準測試 Benchmarks](benchmarks/) |
-| [日常工作流與三工具生態系](docs/using-zhiyi.zh-TW.md) | [架構藍圖與 5 條安全底線](structure_map.md) | [實戰案例 Case Studies](docs/case-studies/two-maintainers.md) |
+| [日常工作流與三工具生態系](docs/using-zhiyi.zh-TW.md) | [架構藍圖與 5 條安全底線](structure_map.md) | [v0.2.0 重造實錄（程式碼砍半）](docs/case-studies/v020-rebuild.zh-TW.md) · [雙維護者實戰](docs/case-studies/two-maintainers.md) |
 | [可跑範例](examples/) · [工具比較](docs/comparison.md) | [為什麼做 Zhiyi](docs/origin-story.md) | [LoRA 資料設計](docs/lora-data-concept.zh-TW.md) · [CPT 撰寫範本](docs/cpt-authoring-template.zh-TW.md) |
 
 ---

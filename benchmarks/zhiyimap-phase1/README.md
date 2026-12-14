@@ -35,9 +35,9 @@ Three of these five repos are the ones used for scoring below.
 
 | | A — Zhiyi | B — Plain v1.0 | C — Plain v2.0 | D — Fair Plain v2.0 |
 |---|---|---|---|---|
-| Code | [Zhiyimap](https://github.com/Kai-Li-Solo-Dev/Zhiyimap) `v2.0.0` | Not published | Not published | Not published |
+| Code | [Zhiyimap](https://github.com/Kai-Li-Solo-Dev/Zhiyimap) `v2.0.0` | Not kept | Not kept | Not kept |
 | Input | `structure_map.md`, then calibration on real repos | `structure_map.md` only | `structure_map.md` + a checklist of every v2.0 feature | `structure_map.md` + explicit v2.0 schema rules (one import fact per module, a strict rule for `status="conflict"`, cross-source port mismatch detection) + the three-stage principle |
-| Process | Lightweight Zhiyi pipeline, Gemini on every role | One fresh agent | One fresh agent | One fresh agent |
+| Process | Lightweight Zhiyi pipeline, Gemini on every role | One fresh Gemini sub-agent | One fresh Gemini sub-agent | One fresh Gemini sub-agent |
 
 B, C and D each worked in their own directory. None could read Zhiyimap's code or tests, and none had a complexity cap.
 
@@ -107,8 +107,8 @@ No tests failed, so nothing flagged this. A per-unit cap is what would have stop
 
 - One run per group (n = 1).
 - **A was calibrated on three of the scoring repos.** `WEB_BROWSER_PORT` was found and the env rules tuned during A's calibration on SWE-agent; B, C and D never saw those repos before scoring. The real-repo table is a check on known cases, not a blind test.
-- The model used for B, C and D was not recorded here; A used Gemini only. Model and pipeline are not separated.
-- The prompts for B, C and D, and their code, are not in this folder.
+- All four groups used Gemini, so the model is the same; what differs is the pipeline and the input.
+- B, C and D ran as sub-agents. Their prompts and code were not kept, so they cannot be re-run from this folder; their inputs are described under Groups.
 - No shared test suite: test counts are each group's own and measure how much each group tested, not how correct it is. A's 908 tests include many repetitive defensive checks; where the returns stop is not measured.
 - Conflict counts have one known answer per repo. Precision was not measured.
 - A's run in finding 3 is not recorded here.

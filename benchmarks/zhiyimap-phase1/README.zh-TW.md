@@ -35,9 +35,9 @@ v1.0 之後，Zhiyimap 在五個真實 repo（Zhiyi、Aider、SWE-agent、browse
 
 | | A：Zhiyi | B：單代理 v1.0 | C：單代理 v2.0 | D：公平單代理 v2.0 |
 |---|---|---|---|---|
-| 程式碼 | [Zhiyimap](https://github.com/Kai-Li-Solo-Dev/Zhiyimap) `v2.0.0` | 未公開 | 未公開 | 未公開 |
+| 程式碼 | [Zhiyimap](https://github.com/Kai-Li-Solo-Dev/Zhiyimap) `v2.0.0` | 未保留 | 未保留 | 未保留 |
 | 輸入 | `structure_map.md`，之後在真實 repo 上校準 | 只有 `structure_map.md` | `structure_map.md` + 所有 v2.0 功能的清單 | `structure_map.md` + 明確的 v2.0 schema 規則（每個模組一筆匯入事實、`status="conflict"` 的嚴格規則、跨來源 port 不一致偵測）+ 三段準則 |
-| 流程 | 輕量 Zhiyi 流程，每個角色都用 Gemini | 一個全新代理 | 一個全新代理 | 一個全新代理 |
+| 流程 | 輕量 Zhiyi 流程，每個角色都用 Gemini | 一個全新的 Gemini 子代理 | 一個全新的 Gemini 子代理 | 一個全新的 Gemini 子代理 |
 
 B、C、D 各自在獨立目錄裡工作，都看不到 Zhiyimap 的程式碼和測試，也都沒有複雜度上限。
 
@@ -107,8 +107,8 @@ B、C、D 各自在獨立目錄裡工作，都看不到 Zhiyimap 的程式碼和
 
 - 每組只跑一次（n = 1）。
 - **A 在三個評分 repo 上做過校準。** `WEB_BROWSER_PORT` 是 A 在 SWE-agent 上校準時找到的，env 規則也是那時調的；B、C、D 在評分前從沒見過這些 repo。真實 repo 那張表是在已知案例上做檢查，不是盲測。
-- B、C、D 用的模型這裡沒有記錄；A 只用 Gemini。模型和流程的影響沒有分開。
-- B、C、D 的提示詞和程式碼都不在這個資料夾。
+- 四組都用 Gemini，模型相同；不同的是流程和輸入。
+- B、C、D 是以子代理執行的，提示詞和程式碼沒有保留，所以無法從這個資料夾重跑；它們的輸入寫在「四組」那一節。
 - 沒有共用測試套件：測試數量是各組自己的，量的是各組測了多少，不是寫得多正確。A 的 908 個測試裡有很多重複的防禦性檢查；邊際效益在哪裡遞減，沒有量過。
 - 每個 repo 的衝突只有一個已知答案，沒有量精確度。
 - 發現 3 裡 A 的那次執行，這裡沒有記錄。

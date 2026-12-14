@@ -23,25 +23,23 @@
 
 ## 已產出的真實工具
 
-| 產品 | 定位 | 規模與實測備註 | 連結 |
-|---|---|---|---|
-| **Zhiyi `v0.2.0`** | 三段式自舉重造核心（Python，零執行期依賴） | 14 Core 單元 · `CC <= 6` · 853 盲測案例 · 20 組 E2E 測試 | [架構藍圖](structure_map.md) |
-| **Zhiyimap**（`v2.1.0`） | 零 LLM 專案結構掃描與引文驗證器（Python，Apache-2.0） | 10 單元 · 257 函式 · ~4.1k LOC · 0 依賴 · 949 測試 · ~$0.25 輕量跑完 | [GitHub](https://github.com/Kai-Li-Solo-Dev/Zhiyimap) · [PyPI](https://pypi.org/project/zhiyimap/) |
-| **Zhiyilink**（`v0.2.3`） | 零 LLM Spec ↔ Code 漂移檢查器（Rust，Apache-2.0） | 7 單元 · 105 函式 · ~3.4k LOC · 4 Cargo 依賴 · ~$2.51 | [GitHub](https://github.com/Kai-Li-Solo-Dev/Zhiyilink) · [PyPI](https://pypi.org/project/zhiyilink/) |
-| **Zhiyienv**（`v0.3.1`） | 零 LLM 環境變數與設定邊界稽核器（Python，Apache-2.0） | 9 單元 · 327 函式 · ~4.2k LOC · 0 依賴 · 1,584 案例 · ~$3.83 | [GitHub](https://github.com/Kai-Li-Solo-Dev/Zhiyienv) · [PyPI](https://pypi.org/project/zhiyienv/) |
-| **Zhiyimail**（`v0.1.0`） | 本機 Fail-Closed Gmail/IMAP 護欄（Rust 核心＋Python CLI，Apache-2.0） | 7 單元 · 122 函式 · ~2.2k LOC · 0 核心依賴 · 26/26 E2E · ~$2–3 | [GitHub](https://github.com/Kai-Li-Solo-Dev/Zhiyimail) |
+- **[Zhiyi `v0.2.0`](structure_map.md)** — 自舉重造自身（程式碼 `-50%`、零執行期依賴、Core 全面 `CC <= 6`）。· [重造實錄](docs/case-studies/v020-rebuild.zh-TW.md)
+- **[Zhiyimap](https://github.com/Kai-Li-Solo-Dev/Zhiyimap)** — 零 LLM 專案結構掃描與引文驗證器。· [PyPI](https://pypi.org/project/zhiyimap/)
+- **[Zhiyilink](https://github.com/Kai-Li-Solo-Dev/Zhiyilink)** — 零 LLM Spec ↔ Code 漂移檢查器（Rust）。· [PyPI](https://pypi.org/project/zhiyilink/)
+- **[Zhiyienv](https://github.com/Kai-Li-Solo-Dev/Zhiyienv)** — Fail-Closed 環境變數與設定邊界稽核器。· [PyPI](https://pypi.org/project/zhiyienv/)
+- **[Zhiyimail](https://github.com/Kai-Li-Solo-Dev/Zhiyimail)** — 本機 Fail-Closed Gmail/IMAP 護欄（Rust + Python）。
+
+詳細規模、花費與實測紀錄 → [實戰案例](docs/case-studies/v020-rebuild.zh-TW.md) · [基準測試](benchmarks/)。
 
 ---
 
 ## 3 種使用模式
 
-| 模式 | 怎麼跑 | 最適合誰 |
-|---|---|---|
-| **1. Host Agent 輕量閘門** *(Zero-API / MCP)* | 直接在 **Antigravity / Gemini**、**Claude Code**、**Cursor** 裡掛 `zhiyi` CLI 或 `zhiyi mcp`（`guided` preset）。下游角色務必派**無歷史 Subagent**（共用長歷史是負擔）。 | 用強模型日常開發，零額外 API 費用。 |
-| **2. All Cloud API** *(DeepSeek / OpenRouter)* | 透過原生 `model_client`（`backend_type="api"`）派發角色。 | 低成本批次建置與自動化 CI。 |
-| **3. Hybrid 混合模式** *(雲端＋本機 GPU `local_zone`)* | 雲端跑 Architect / Auditor；本機 `llama-server` 跑單函式 Code Builder（內建 3 條計算不變量＋`/apply-template`）。 | 有本機顯卡、想兼顧成本與隱私的開發者。 |
+- **Host Agent 輕量閘門（免 API）** — 直接在 Antigravity、Claude Code 或 Cursor 內掛 CLI / MCP 護欄，搭配無歷史 Subagent。
+- **All Cloud API** — 透過雲端 API（DeepSeek、OpenRouter 等）跑低成本批次或 CI 流程。
+- **Hybrid 混合模式（雲端＋本機 GPU）** — 重思考留給雲端，單函式盲寫交給本機 `llama-server`。
 
-完整設定、零歷史派發規則與 `llama-server` 啟動參數請見 [`docs/models.md`](docs/models.md)。
+詳細設定、零歷史規則與本機 GPU 參數 → [`docs/models.md`](docs/models.md)。
 
 ---
 

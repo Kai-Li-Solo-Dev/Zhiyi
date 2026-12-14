@@ -27,6 +27,7 @@ Claude Code、Cursor、Codex、Antigravity、OpenCode，或任何能執行 CLI �
 | **Zhiyilink**（`v0.2.3`） | 零 LLM 的規格 ↔ 程式碼漂移檢查工具（Rust，Apache-2.0） | 7 單元 · 105 函式 · 約 3.4k 行 · 4 Cargo 依賴 · 約 $2.51 | [GitHub](https://github.com/Kai-Li-Solo-Dev/Zhiyilink) · [PyPI](https://pypi.org/project/zhiyilink/) |
 | **Zhiyienv**（`v0.3.1`） | 零 LLM、失敗即停的環境變數與部署設定檢查工具（Python，Apache-2.0） | 9 單元 · 327 函式 · 約 4.2k 行 · 0 執行期依賴 · 1,584 案例 · 約 $3.83 | [GitHub](https://github.com/Kai-Li-Solo-Dev/Zhiyienv) · [PyPI](https://pypi.org/project/zhiyienv/) |
 | **Zhiyimail**（`v0.1.0`） | 失敗即停的本地 Gmail/IMAP 安全層，供人類與 AI 代理使用（Rust 核心 + Python CLI，Apache-2.0） | 7 單元（2 Rust + 5 Python）· 122 函式 · 約 2.2k 行 · 0 核心依賴 · 26/26 E2E · 約 $2–3 | [GitHub](https://github.com/Kai-Li-Solo-Dev/Zhiyimail) |
+| **Zhiyimap**（`v2.0.0`） | 零 LLM、確定性的動工前 repo 地圖，供人類與 AI 代理使用（Python，Apache-2.0） | 10 單元 · 257 函式 · 約 4.1k 行 · 0 執行期依賴 · 908 測試 | [GitHub](https://github.com/Kai-Li-Solo-Dev/Zhiyimap) · [PyPI](https://pypi.org/project/zhiyimap/) |
 
 - **3 天內做出三個工具（2026-12-11 至 12-13），AI 總支出約 $35–36**（產線 API 約 $9 + Maintainer 訂閱額度分攤約 $27，不含人類時間；Zhiyimail 在重新定位後亦主動提早停手）。修掉 Zhiyienv 4 個漏報只淨增約 39 行、0 新依賴。
 - **先用 Prototype 找邊界，不對勁就提早停損。**在 Zhiyimail 上拿 18 萬封真信跑完 prototype 後，發現「歷史存量 vs. 未來流量」的限制與殘餘人工過大，因而改定位為 AI 代理的本地郵件安全層並在此停手。[Prototype 邊界指南](docs/prototype-boundary.zh-TW.md)

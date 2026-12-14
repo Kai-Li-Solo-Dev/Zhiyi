@@ -1,0 +1,13 @@
+{
+  "unit": "lexer_scan_core",
+  "shipped_path": "zhiyi/core/lexer_scan_core.py",
+  "shipped_sha256": "8e3ccf4362e9b51b573749d4ef7822fbfafc9731f734b940acb0cb2a398b72b8",
+  "spec_sha256": "4b7088e0b190cba3b4a72539532954db43385b3057798c40017201b673dc2754",
+  "design_sha256": "27ba6ae2b91f514b53756ff5d666d7e7ae4708d387f9797b45533f576aecc0e5",
+  "cases_sha256": "5088da0034e556320f5d02c14b19045d25081c8f8f17ec7f7d99fd27083e6e66",
+  "tests_passed": 41,
+  "tests_total": 41,
+  "max_cc": 5,
+  "max_nesting": 3,
+  "max_non_empty_lines": 16
+}

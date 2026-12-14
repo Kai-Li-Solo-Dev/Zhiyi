@@ -1,0 +1,13 @@
+{
+  "unit": "fact_envelope_core",
+  "shipped_path": "zhiyi/core/fact_envelope_core.py",
+  "shipped_sha256": "cc9bf0afa18600beb81ab27b7f7f6473f60a035a167e0b7e9497ed6b41cbb013",
+  "spec_sha256": "6a52d6ed91cd14a70af97b74e0c23a3301c45135dc45320fcec8f022fc9750c8",
+  "design_sha256": "5fa60a6c56e2533550dc872e2e7a03458320b395e5b21d41bae979cc8d6024ee",
+  "cases_sha256": "2958a071047b66ab6181aa88198f8fa0a9521eb6f56bc65303ce0aa7614b4b09",
+  "tests_passed": 100,
+  "tests_total": 100,
+  "max_cc": 5,
+  "max_nesting": 2,
+  "max_non_empty_lines": 23
+}

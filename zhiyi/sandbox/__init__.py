@@ -1,11 +1,6 @@
-"""Cross-platform sandbox used to run generated code (Linux bwrap, macOS Seatbelt): fail-closed, no network, no home directory."""
-from zhiyi.sandbox.backend import SandboxStatus, SandboxUnavailableError, exec_sandboxed, exec_step, is_available, probe
+"""Thin sandbox probing and isolated subprocess execution glue."""
 
-__all__ = [
-    "SandboxStatus",
-    "SandboxUnavailableError",
-    "exec_sandboxed",
-    "exec_step",
-    "is_available",
-    "probe",
-]
+from zhiyi.sandbox.backend import probe_sandbox_backend
+from zhiyi.sandbox.runner import SandboxError, exec_step
+
+__all__ = ["SandboxError", "exec_step", "probe_sandbox_backend"]

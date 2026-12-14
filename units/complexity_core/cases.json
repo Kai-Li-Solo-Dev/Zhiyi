@@ -1,0 +1,1009 @@
+{
+  "unit": "complexity_core",
+  "runner_notes": {
+    "tuple_functions": [],
+    "notes": "Pure Python 3.11+ stdlib unit depending only on zhiyi.core.lexer_scan_core. Public API: default_limits, extract_functions, measure_function, check_limits, analyze_code. All 56 cases use exact equality on returned dicts/lists or verify exact exception types (ValueError / TypeError)."
+  },
+  "cases": [
+    {
+      "id": "COMP-001",
+      "function": "default_limits",
+      "args": [
+        "python"
+      ],
+      "kwargs": {},
+      "expected": {
+        "max_cc": 6,
+        "max_nesting": 3,
+        "max_lines": 25
+      },
+      "raises": null
+    },
+    {
+      "id": "COMP-002",
+      "function": "default_limits",
+      "args": [
+        "  RuSt \n"
+      ],
+      "kwargs": {},
+      "expected": {
+        "max_cc": 10,
+        "max_nesting": 4,
+        "max_lines": 40
+      },
+      "raises": null
+    },
+    {
+      "id": "COMP-003",
+      "function": "default_limits",
+      "args": [
+        "TYPESCRIPT"
+      ],
+      "kwargs": {},
+      "expected": {
+        "max_cc": 10,
+        "max_nesting": 4,
+        "max_lines": 40
+      },
+      "raises": null
+    },
+    {
+      "id": "COMP-004",
+      "function": "default_limits",
+      "args": [
+        "go"
+      ],
+      "kwargs": {},
+      "expected": {
+        "max_cc": 10,
+        "max_nesting": 4,
+        "max_lines": 40
+      },
+      "raises": null
+    },
+    {
+      "id": "COMP-005",
+      "function": "default_limits",
+      "args": [
+        "C"
+      ],
+      "kwargs": {},
+      "expected": {
+        "max_cc": 10,
+        "max_nesting": 4,
+        "max_lines": 45
+      },
+      "raises": null
+    },
+    {
+      "id": "COMP-006",
+      "function": "default_limits",
+      "args": [
+        "ruby"
+      ],
+      "kwargs": {},
+      "expected": null,
+      "raises": "ValueError"
+    },
+    {
+      "id": "COMP-007",
+      "function": "default_limits",
+      "args": [
+        123
+      ],
+      "kwargs": {},
+      "expected": null,
+      "raises": "ValueError"
+    },
+    {
+      "id": "COMP-008",
+      "function": "extract_functions",
+      "args": [
+        "python",
+        ""
+      ],
+      "kwargs": {},
+      "expected": [],
+      "raises": null
+    },
+    {
+      "id": "COMP-009",
+      "function": "extract_functions",
+      "args": [
+        "python",
+        "# just a comment\nx = 1\n"
+      ],
+      "kwargs": {},
+      "expected": [],
+      "raises": null
+    },
+    {
+      "id": "COMP-010",
+      "function": "extract_functions",
+      "args": [
+        "python",
+        "def add(a, b):\n    return a + b\n\nasync def fetch(x):\n    return x\n"
+      ],
+      "kwargs": {},
+      "expected": [
+        {
+          "name": "add",
+          "start_line": 1,
+          "end_line": 2,
+          "body": "def add(a, b):\n    return a + b"
+        },
+        {
+          "name": "fetch",
+          "start_line": 4,
+          "end_line": 5,
+          "body": "async def fetch(x):\n    return x"
+        }
+      ],
+      "raises": null
+    },
+    {
+      "id": "COMP-011",
+      "function": "extract_functions",
+      "args": [
+        "python",
+        "class Calc:\n    def mul(self, a, b):\n        return a * b\n"
+      ],
+      "kwargs": {},
+      "expected": [
+        {
+          "name": "mul",
+          "start_line": 2,
+          "end_line": 3,
+          "body": "    def mul(self, a, b):\n        return a * b"
+        }
+      ],
+      "raises": null
+    },
+    {
+      "id": "COMP-012",
+      "function": "extract_functions",
+      "args": [
+        "python",
+        "def outer(x):\n    def inner(y):\n        return y + 1\n    return inner(x)\n"
+      ],
+      "kwargs": {},
+      "expected": [
+        {
+          "name": "outer",
+          "start_line": 1,
+          "end_line": 4,
+          "body": "def outer(x):\n    def inner(y):\n        return y + 1\n    return inner(x)"
+        },
+        {
+          "name": "inner",
+          "start_line": 2,
+          "end_line": 3,
+          "body": "    def inner(y):\n        return y + 1"
+        }
+      ],
+      "raises": null
+    },
+    {
+      "id": "COMP-013",
+      "function": "extract_functions",
+      "args": [
+        "python",
+        "def broken(:\n    pass\n"
+      ],
+      "kwargs": {},
+      "expected": null,
+      "raises": "ValueError"
+    },
+    {
+      "id": "COMP-014",
+      "function": "extract_functions",
+      "args": [
+        "rust",
+        "fn u() -> &'static str {\n    let s = \"http://example.com\";\n    s\n}\n"
+      ],
+      "kwargs": {},
+      "expected": [
+        {
+          "name": "u",
+          "start_line": 1,
+          "end_line": 4,
+          "body": "fn u() -> &'static str {\n    let s = \"http://example.com\";\n    s\n}"
+        }
+      ],
+      "raises": null
+    },
+    {
+      "id": "COMP-015",
+      "function": "extract_functions",
+      "args": [
+        "rust",
+        "trait T {\n    fn proto(&self) -> i32;\n}\nimpl S {\n    pub fn first<'a>(x: &'a str) -> &'a str {\n        x\n    }\n    fn second() -> i32 {\n        1\n    }\n}\n"
+      ],
+      "kwargs": {},
+      "expected": [
+        {
+          "name": "first",
+          "start_line": 5,
+          "end_line": 7,
+          "body": "    pub fn first<'a>(x: &'a str) -> &'a str {\n        x\n    }"
+        },
+        {
+          "name": "second",
+          "start_line": 8,
+          "end_line": 10,
+          "body": "    fn second() -> i32 {\n        1\n    }"
+        }
+      ],
+      "raises": null
+    },
+    {
+      "id": "COMP-016",
+      "function": "extract_functions",
+      "args": [
+        "typescript",
+        "export function add(a: number, b: number): number {\n  return a + b;\n}\nconst dbl = (x: number): number => {\n  return x * 2;\n};\n"
+      ],
+      "kwargs": {},
+      "expected": [
+        {
+          "name": "add",
+          "start_line": 1,
+          "end_line": 3,
+          "body": "export function add(a: number, b: number): number {\n  return a + b;\n}"
+        },
+        {
+          "name": "dbl",
+          "start_line": 4,
+          "end_line": 6,
+          "body": "const dbl = (x: number): number => {\n  return x * 2;\n};"
+        }
+      ],
+      "raises": null
+    },
+    {
+      "id": "COMP-017",
+      "function": "extract_functions",
+      "args": [
+        "go",
+        "func add(a int, b int) int {\n\treturn a + b\n}\nfunc (s *Svc) Run(x int) int {\n\treturn x\n}\n"
+      ],
+      "kwargs": {},
+      "expected": [
+        {
+          "name": "add",
+          "start_line": 1,
+          "end_line": 3,
+          "body": "func add(a int, b int) int {\n\treturn a + b\n}"
+        },
+        {
+          "name": "Run",
+          "start_line": 4,
+          "end_line": 6,
+          "body": "func (s *Svc) Run(x int) int {\n\treturn x\n}"
+        }
+      ],
+      "raises": null
+    },
+    {
+      "id": "COMP-018",
+      "function": "extract_functions",
+      "args": [
+        "c",
+        "int proto(int a);\nstatic int add(int a, int b)\n{\n    return a + b;\n}\n"
+      ],
+      "kwargs": {},
+      "expected": [
+        {
+          "name": "add",
+          "start_line": 2,
+          "end_line": 5,
+          "body": "static int add(int a, int b)\n{\n    return a + b;\n}"
+        }
+      ],
+      "raises": null
+    },
+    {
+      "id": "COMP-019",
+      "function": "extract_functions",
+      "args": [
+        "python",
+        null
+      ],
+      "kwargs": {},
+      "expected": null,
+      "raises": "TypeError"
+    },
+    {
+      "id": "COMP-020",
+      "function": "extract_functions",
+      "args": [
+        "java",
+        "void f() {}"
+      ],
+      "kwargs": {},
+      "expected": null,
+      "raises": "ValueError"
+    },
+    {
+      "id": "COMP-021",
+      "function": "measure_function",
+      "args": [
+        "python",
+        ""
+      ],
+      "kwargs": {},
+      "expected": {
+        "cc": 1,
+        "nesting": 0,
+        "lines": 0
+      },
+      "raises": null
+    },
+    {
+      "id": "COMP-022",
+      "function": "measure_function",
+      "args": [
+        "python",
+        "def noop():\n    # comment only\n    \n    pass\n"
+      ],
+      "kwargs": {},
+      "expected": {
+        "cc": 1,
+        "nesting": 0,
+        "lines": 2
+      },
+      "raises": null
+    },
+    {
+      "id": "COMP-023",
+      "function": "measure_function",
+      "args": [
+        "python",
+        "def sign(x):\n    if x > 0:\n        return 1\n    elif x < 0:\n        return -1\n    else:\n        return 0\n"
+      ],
+      "kwargs": {},
+      "expected": {
+        "cc": 3,
+        "nesting": 1,
+        "lines": 7
+      },
+      "raises": null
+    },
+    {
+      "id": "COMP-024",
+      "function": "measure_function",
+      "args": [
+        "python",
+        "def deep(xs):\n    for x in xs:\n        if x > 0:\n            while x > 1:\n                x -= 1\n    return 0\n"
+      ],
+      "kwargs": {},
+      "expected": {
+        "cc": 4,
+        "nesting": 3,
+        "lines": 6
+      },
+      "raises": null
+    },
+    {
+      "id": "COMP-025",
+      "function": "measure_function",
+      "args": [
+        "python",
+        "def exprs(xs, a, b):\n    if a and b:\n        ys = [x for x in xs if x > 0]\n        return ys[0] if ys else 0\n    return 0\n"
+      ],
+      "kwargs": {},
+      "expected": {
+        "cc": 6,
+        "nesting": 1,
+        "lines": 5
+      },
+      "raises": null
+    },
+    {
+      "id": "COMP-026",
+      "function": "measure_function",
+      "args": [
+        "python",
+        "def safe_div(a, b):\n    try:\n        return a / b\n    except ZeroDivisionError:\n        return 0\n    except TypeError:\n        return -1\n"
+      ],
+      "kwargs": {},
+      "expected": {
+        "cc": 3,
+        "nesting": 1,
+        "lines": 7
+      },
+      "raises": null
+    },
+    {
+      "id": "COMP-027",
+      "function": "measure_function",
+      "args": [
+        "python",
+        "def classify(x):\n    match x:\n        case 1:\n            return 'one'\n        case 2:\n            return 'two'\n        case _:\n            return 'other'\n"
+      ],
+      "kwargs": {},
+      "expected": {
+        "cc": 3,
+        "nesting": 1,
+        "lines": 8
+      },
+      "raises": null
+    },
+    {
+      "id": "COMP-028",
+      "function": "measure_function",
+      "args": [
+        "python",
+        "def outer(x):\n    def inner(y):\n        if y > 0:\n            for i in range(y):\n                pass\n    return inner(x)\n"
+      ],
+      "kwargs": {},
+      "expected": {
+        "cc": 1,
+        "nesting": 0,
+        "lines": 6
+      },
+      "raises": null
+    },
+    {
+      "id": "COMP-029",
+      "function": "measure_function",
+      "args": [
+        "python",
+        "    def indented_method(self, x):\n        if x:\n            return 1\n        return 0"
+      ],
+      "kwargs": {},
+      "expected": {
+        "cc": 2,
+        "nesting": 1,
+        "lines": 4
+      },
+      "raises": null
+    },
+    {
+      "id": "COMP-030",
+      "function": "measure_function",
+      "args": [
+        "rust",
+        "fn u() -> &'static str {\n    let s = \"http://example.com\";\n    if s.len() > 0 {\n        return s;\n    }\n    \"\"\n}"
+      ],
+      "kwargs": {},
+      "expected": {
+        "cc": 2,
+        "nesting": 1,
+        "lines": 7
+      },
+      "raises": null
+    },
+    {
+      "id": "COMP-031",
+      "function": "measure_function",
+      "args": [
+        "rust",
+        "fn traps() -> &'static str {\n    /* outer /* if (a && b) { } */ still comment */\n    r#\"if x || y { loop {} }\"#\n}"
+      ],
+      "kwargs": {},
+      "expected": {
+        "cc": 1,
+        "nesting": 0,
+        "lines": 3
+      },
+      "raises": null
+    },
+    {
+      "id": "COMP-032",
+      "function": "measure_function",
+      "args": [
+        "rust",
+        "fn kind(n: i32) -> i32 {\n    match n {\n        0 => 0,\n        1 => 1,\n        _ => 2,\n    }\n}"
+      ],
+      "kwargs": {},
+      "expected": {
+        "cc": 4,
+        "nesting": 1,
+        "lines": 7
+      },
+      "raises": null
+    },
+    {
+      "id": "COMP-033",
+      "function": "measure_function",
+      "args": [
+        "typescript",
+        "function pick(obj?: { a?: number }, flag?: boolean): number {\n  const v = obj?.a ?? 0;\n  return flag ? v : 1;\n}"
+      ],
+      "kwargs": {},
+      "expected": {
+        "cc": 3,
+        "nesting": 0,
+        "lines": 4
+      },
+      "raises": null
+    },
+    {
+      "id": "COMP-034",
+      "function": "measure_function",
+      "args": [
+        "typescript",
+        "const tpl = (): string => {\n  // if (a && b) {}\n  return `if (x || y) { while (true) {} }`;\n};"
+      ],
+      "kwargs": {},
+      "expected": {
+        "cc": 1,
+        "nesting": 0,
+        "lines": 3
+      },
+      "raises": null
+    },
+    {
+      "id": "COMP-035",
+      "function": "measure_function",
+      "args": [
+        "go",
+        "func route(x int) string {\n\ts := `if a && b { for {} }`\n\tswitch x {\n\tcase 1:\n\t\treturn s\n\tcase 2:\n\t\treturn \"two\"\n\tdefault:\n\t\treturn \"\"\n\t}\n}"
+      ],
+      "kwargs": {},
+      "expected": {
+        "cc": 3,
+        "nesting": 1,
+        "lines": 11
+      },
+      "raises": null
+    },
+    {
+      "id": "COMP-036",
+      "function": "measure_function",
+      "args": [
+        "c",
+        "void noop(void) {\n    // comment line\n    /* block comment */\n}"
+      ],
+      "kwargs": {},
+      "expected": {
+        "cc": 1,
+        "nesting": 0,
+        "lines": 2
+      },
+      "raises": null
+    },
+    {
+      "id": "COMP-037",
+      "function": "measure_function",
+      "args": [
+        "c",
+        "int scan(int n, int *a) {\n    for (int i = 0; i < n; i++) {\n        if (a[i] > 0 && a[i] < 10) {\n            return i ? i : 1;\n        }\n    }\n    return 0;\n}"
+      ],
+      "kwargs": {},
+      "expected": {
+        "cc": 5,
+        "nesting": 2,
+        "lines": 8
+      },
+      "raises": null
+    },
+    {
+      "id": "COMP-038",
+      "function": "measure_function",
+      "args": [
+        "c",
+        42
+      ],
+      "kwargs": {},
+      "expected": null,
+      "raises": "TypeError"
+    },
+    {
+      "id": "COMP-039",
+      "function": "measure_function",
+      "args": [
+        "python",
+        "def bad(:\n    pass"
+      ],
+      "kwargs": {},
+      "expected": null,
+      "raises": "ValueError"
+    },
+    {
+      "id": "COMP-040",
+      "function": "check_limits",
+      "args": [
+        "python",
+        {
+          "cc": 6,
+          "nesting": 3,
+          "lines": 25
+        }
+      ],
+      "kwargs": {},
+      "expected": {
+        "passed": true,
+        "limits": {
+          "max_cc": 6,
+          "max_nesting": 3,
+          "max_lines": 25
+        },
+        "violations": []
+      },
+      "raises": null
+    },
+    {
+      "id": "COMP-041",
+      "function": "check_limits",
+      "args": [
+        "python",
+        {
+          "cc": 7,
+          "nesting": 4,
+          "lines": 26
+        }
+      ],
+      "kwargs": {},
+      "expected": {
+        "passed": false,
+        "limits": {
+          "max_cc": 6,
+          "max_nesting": 3,
+          "max_lines": 25
+        },
+        "violations": [
+          {
+            "metric": "cc",
+            "actual": 7,
+            "limit": 6
+          },
+          {
+            "metric": "nesting",
+            "actual": 4,
+            "limit": 3
+          },
+          {
+            "metric": "lines",
+            "actual": 26,
+            "limit": 25
+          }
+        ]
+      },
+      "raises": null
+    },
+    {
+      "id": "COMP-042",
+      "function": "check_limits",
+      "args": [
+        "python",
+        {
+          "cc": 8,
+          "nesting": 2,
+          "lines": 20
+        }
+      ],
+      "kwargs": {
+        "limits": {
+          "max_cc": 8
+        }
+      },
+      "expected": {
+        "passed": true,
+        "limits": {
+          "max_cc": 8,
+          "max_nesting": 3,
+          "max_lines": 25
+        },
+        "violations": []
+      },
+      "raises": null
+    },
+    {
+      "id": "COMP-043",
+      "function": "check_limits",
+      "args": [
+        "rust",
+        {
+          "cc": 11,
+          "nesting": 2,
+          "lines": 10
+        }
+      ],
+      "kwargs": {},
+      "expected": {
+        "passed": false,
+        "limits": {
+          "max_cc": 10,
+          "max_nesting": 4,
+          "max_lines": 40
+        },
+        "violations": [
+          {
+            "metric": "cc",
+            "actual": 11,
+            "limit": 10
+          }
+        ]
+      },
+      "raises": null
+    },
+    {
+      "id": "COMP-044",
+      "function": "check_limits",
+      "args": [
+        "python",
+        {
+          "cc": 1,
+          "nesting": 0
+        }
+      ],
+      "kwargs": {},
+      "expected": null,
+      "raises": "ValueError"
+    },
+    {
+      "id": "COMP-045",
+      "function": "check_limits",
+      "args": [
+        "python",
+        {
+          "cc": 1,
+          "nesting": -1,
+          "lines": 5
+        }
+      ],
+      "kwargs": {},
+      "expected": null,
+      "raises": "ValueError"
+    },
+    {
+      "id": "COMP-046",
+      "function": "check_limits",
+      "args": [
+        "python",
+        {
+          "cc": true,
+          "nesting": 0,
+          "lines": 5
+        }
+      ],
+      "kwargs": {},
+      "expected": null,
+      "raises": "TypeError"
+    },
+    {
+      "id": "COMP-047",
+      "function": "check_limits",
+      "args": [
+        "python",
+        {
+          "cc": 1,
+          "nesting": 0,
+          "lines": 5
+        }
+      ],
+      "kwargs": {
+        "limits": {
+          "max_unknown": 10
+        }
+      },
+      "expected": null,
+      "raises": "ValueError"
+    },
+    {
+      "id": "COMP-048",
+      "function": "check_limits",
+      "args": [
+        "python",
+        {
+          "cc": 1,
+          "nesting": 0,
+          "lines": 5
+        }
+      ],
+      "kwargs": {
+        "limits": {
+          "max_cc": 0
+        }
+      },
+      "expected": null,
+      "raises": "ValueError"
+    },
+    {
+      "id": "COMP-049",
+      "function": "check_limits",
+      "args": [
+        "python",
+        {
+          "cc": 1,
+          "nesting": 0,
+          "lines": 5
+        }
+      ],
+      "kwargs": {
+        "limits": {
+          "max_cc": false
+        }
+      },
+      "expected": null,
+      "raises": "TypeError"
+    },
+    {
+      "id": "COMP-050",
+      "function": "check_limits",
+      "args": [
+        "python",
+        "not-a-dict"
+      ],
+      "kwargs": {},
+      "expected": null,
+      "raises": "TypeError"
+    },
+    {
+      "id": "COMP-051",
+      "function": "analyze_code",
+      "args": [
+        "rust",
+        "fn check_url(u: &str) -> bool {\n    if u.starts_with(\"http://\") {\n        return true;\n    }\n    false\n}\n"
+      ],
+      "kwargs": {},
+      "expected": {
+        "lang": "rust",
+        "passed": true,
+        "limits": {
+          "max_cc": 10,
+          "max_nesting": 4,
+          "max_lines": 40
+        },
+        "functions": [
+          {
+            "name": "check_url",
+            "start_line": 1,
+            "end_line": 6,
+            "cc": 2,
+            "nesting": 1,
+            "lines": 6,
+            "passed": true,
+            "violations": []
+          }
+        ]
+      },
+      "raises": null
+    },
+    {
+      "id": "COMP-052",
+      "function": "analyze_code",
+      "args": [
+        "python",
+        "def ok(x):\n    return x + 1\n\ndef too_deep(xs):\n    for a in xs:\n        if a:\n            for b in a:\n                if b:\n                    return b\n    return None\n"
+      ],
+      "kwargs": {},
+      "expected": {
+        "lang": "python",
+        "passed": false,
+        "limits": {
+          "max_cc": 6,
+          "max_nesting": 3,
+          "max_lines": 25
+        },
+        "functions": [
+          {
+            "name": "ok",
+            "start_line": 1,
+            "end_line": 2,
+            "cc": 1,
+            "nesting": 0,
+            "lines": 2,
+            "passed": true,
+            "violations": []
+          },
+          {
+            "name": "too_deep",
+            "start_line": 4,
+            "end_line": 10,
+            "cc": 5,
+            "nesting": 4,
+            "lines": 7,
+            "passed": false,
+            "violations": [
+              {
+                "metric": "nesting",
+                "actual": 4,
+                "limit": 3
+              }
+            ]
+          }
+        ]
+      },
+      "raises": null
+    },
+    {
+      "id": "COMP-053",
+      "function": "analyze_code",
+      "args": [
+        "typescript",
+        "function gate(a: boolean, b: boolean): number {\n  if (a && b) {\n    return 1;\n  }\n  return 0;\n}\n"
+      ],
+      "kwargs": {
+        "limits": {
+          "max_cc": 2
+        }
+      },
+      "expected": {
+        "lang": "typescript",
+        "passed": false,
+        "limits": {
+          "max_cc": 2,
+          "max_nesting": 4,
+          "max_lines": 40
+        },
+        "functions": [
+          {
+            "name": "gate",
+            "start_line": 1,
+            "end_line": 6,
+            "cc": 3,
+            "nesting": 1,
+            "lines": 6,
+            "passed": false,
+            "violations": [
+              {
+                "metric": "cc",
+                "actual": 3,
+                "limit": 2
+              }
+            ]
+          }
+        ]
+      },
+      "raises": null
+    },
+    {
+      "id": "COMP-054",
+      "function": "analyze_code",
+      "args": [
+        "go",
+        "// empty file\n"
+      ],
+      "kwargs": {},
+      "expected": {
+        "lang": "go",
+        "passed": true,
+        "limits": {
+          "max_cc": 10,
+          "max_nesting": 4,
+          "max_lines": 40
+        },
+        "functions": []
+      },
+      "raises": null
+    },
+    {
+      "id": "COMP-055",
+      "function": "analyze_code",
+      "args": [
+        "c",
+        ""
+      ],
+      "kwargs": {
+        "limits": [
+          1,
+          2,
+          3
+        ]
+      },
+      "expected": null,
+      "raises": "TypeError"
+    },
+    {
+      "id": "COMP-056",
+      "function": "extract_functions",
+      "args": [
+        "typescript",
+        "function pick(obj?: { a?: number }, flag?: boolean): number {\n  const v = obj?.a ?? 0;\n  return flag ? v : 1;\n}\n"
+      ],
+      "kwargs": {},
+      "expected": [
+        {
+          "name": "pick",
+          "start_line": 1,
+          "end_line": 4,
+          "body": "function pick(obj?: { a?: number }, flag?: boolean): number {\n  const v = obj?.a ?? 0;\n  return flag ? v : 1;\n}"
+        }
+      ],
+      "raises": null
+    }
+  ]
+}

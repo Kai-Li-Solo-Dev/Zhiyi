@@ -1,9 +1,0 @@
-# Shared type aliases for guard_proof_core (pure, zero-I/O).
-from typing import Any
-
-# Manifest entry dicts read from `.build_manifest.json` (list of dicts).
-ManifestList = list            # list[dict]
-# Map of relative path -> sha256 digest (64 hex chars).
-HashMap = dict                 # dict[str, str]
-# Result shape of classify_touched_files.
-ClassifyResult = dict          # {"verified": list[str], "exempt": list[str], "unverified": list[str]}

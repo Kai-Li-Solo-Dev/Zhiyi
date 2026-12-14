@@ -1,0 +1,972 @@
+{
+  "unit": "config_sandbox_core",
+  "runner_notes": {
+    "tuple_functions": [],
+    "notes": "Pure Python 3.11+ stdlib-only unit with zero I/O. All error cases expect ValueError (never TypeError, including for unhashable inputs or bool/int confusion). Empty and whitespace-only strings are treated as unset. Deprecated env aliases emit deduplicated sorted warnings and are never silently adopted. Windows personal path matching checks normalized lowercase 'c:/users/' before case-sensitive '/Users/'."
+  },
+  "functions": {
+    "resolve_setting": [
+      {
+        "id": "spec1_env_overrides_toml",
+        "spec": "SPEC-1",
+        "description": "Canonical env var ZHIYI_<UPPER_KEY> takes precedence over toml_map",
+        "args": {
+          "key": "llama_server",
+          "env_map": {
+            "ZHIYI_LLAMA_SERVER": "/opt/bin/llama-server"
+          },
+          "toml_map": {
+            "llama_server": "/usr/local/bin/llama-server"
+          }
+        },
+        "expect": {
+          "ok": true,
+          "value": "/opt/bin/llama-server",
+          "source": "env",
+          "warnings": [],
+          "error": ""
+        }
+      },
+      {
+        "id": "spec1_toml_fallback_when_env_missing",
+        "spec": "SPEC-1",
+        "description": "Falls back to toml_map when canonical env var is absent",
+        "args": {
+          "key": "llama_server",
+          "env_map": {},
+          "toml_map": {
+            "llama_server": "/usr/local/bin/llama-server"
+          }
+        },
+        "expect": {
+          "ok": true,
+          "value": "/usr/local/bin/llama-server",
+          "source": "toml",
+          "warnings": [],
+          "error": ""
+        }
+      },
+      {
+        "id": "spec1_issue155_empty_sample_dir_env_falls_back_to_toml",
+        "spec": "SPEC-1",
+        "description": "#155: Empty string ZHIYI_SAMPLE_DIR='' in env_map is treated as unset and falls back to toml_map",
+        "args": {
+          "key": "sample_dir",
+          "env_map": {
+            "ZHIYI_SAMPLE_DIR": ""
+          },
+          "toml_map": {
+            "sample_dir": "./samples"
+          }
+        },
+        "expect": {
+          "ok": true,
+          "value": "./samples",
+          "source": "toml",
+          "warnings": [],
+          "error": ""
+        }
+      },
+      {
+        "id": "spec1_issue155_whitespace_env_and_toml_required_missing",
+        "spec": "SPEC-1",
+        "description": "#155: Whitespace-only values in both env_map and toml_map are treated as unset and fail when required=True",
+        "args": {
+          "key": "sample_dir",
+          "env_map": {
+            "ZHIYI_SAMPLE_DIR": "   "
+          },
+          "toml_map": {
+            "sample_dir": "\t\n"
+          },
+          "required": true
+        },
+        "expect_partial": {
+          "ok": false,
+          "value": null,
+          "source": "missing",
+          "warnings": []
+        },
+        "expect_non_empty_fields": [
+          "error"
+        ]
+      },
+      {
+        "id": "spec1_optional_unset_returns_ok_unset",
+        "spec": "SPEC-1",
+        "description": "Unset setting with required=False returns ok=True and source='unset'",
+        "args": {
+          "key": "sample_dir",
+          "env_map": {
+            "ZHIYI_SAMPLE_DIR": ""
+          },
+          "toml_map": {},
+          "required": false
+        },
+        "expect": {
+          "ok": true,
+          "value": null,
+          "source": "unset",
+          "warnings": [],
+          "error": ""
+        }
+      },
+      {
+        "id": "spec1_issue155_deprecated_llama_bin_ignored_and_warns_missing",
+        "spec": "SPEC-1",
+        "description": "#155: Deprecated ZHIYI_LLAMA_BIN is NEVER silently adopted; emits warning and returns missing when canonical is absent",
+        "args": {
+          "key": "llama_server",
+          "env_map": {
+            "ZHIYI_LLAMA_BIN": "/opt/old/llama"
+          },
+          "toml_map": {},
+          "deprecated_aliases": [
+            "ZHIYI_LLAMA_BIN"
+          ],
+          "required": true
+        },
+        "expect_partial": {
+          "ok": false,
+          "value": null,
+          "source": "missing",
+          "warnings": [
+            "Deprecated env var ZHIYI_LLAMA_BIN ignored; use ZHIYI_LLAMA_SERVER"
+          ]
+        },
+        "expect_non_empty_fields": [
+          "error"
+        ]
+      },
+      {
+        "id": "spec1_deprecated_alias_warns_while_canonical_env_used",
+        "spec": "SPEC-1",
+        "description": "When both canonical and deprecated env vars are set, canonical value is used and deprecation warning is emitted",
+        "args": {
+          "key": "llama_server",
+          "env_map": {
+            "ZHIYI_LLAMA_SERVER": "/opt/new/llama-server",
+            "ZHIYI_LLAMA_BIN": "/opt/old/llama"
+          },
+          "toml_map": {},
+          "deprecated_aliases": [
+            "ZHIYI_LLAMA_BIN"
+          ],
+          "required": true
+        },
+        "expect": {
+          "ok": true,
+          "value": "/opt/new/llama-server",
+          "source": "env",
+          "warnings": [
+            "Deprecated env var ZHIYI_LLAMA_BIN ignored; use ZHIYI_LLAMA_SERVER"
+          ],
+          "error": ""
+        }
+      },
+      {
+        "id": "spec1_deprecated_aliases_deduplicated",
+        "spec": "SPEC-1",
+        "description": "Duplicate entries in deprecated_aliases emit a single deduplicated warning",
+        "args": {
+          "key": "llama_server",
+          "env_map": {
+            "ZHIYI_LLAMA_SERVER": "/opt/new/llama-server",
+            "ZHIYI_LLAMA_BIN": "/opt/old/llama"
+          },
+          "toml_map": {},
+          "deprecated_aliases": [
+            "ZHIYI_LLAMA_BIN",
+            " ZHIYI_LLAMA_BIN "
+          ],
+          "required": true
+        },
+        "expect": {
+          "ok": true,
+          "value": "/opt/new/llama-server",
+          "source": "env",
+          "warnings": [
+            "Deprecated env var ZHIYI_LLAMA_BIN ignored; use ZHIYI_LLAMA_SERVER"
+          ],
+          "error": ""
+        }
+      },
+      {
+        "id": "spec1_deprecated_alias_blank_value_no_warning",
+        "spec": "SPEC-1",
+        "description": "Whitespace-only deprecated alias in env_map is treated as unset and emits no warning",
+        "args": {
+          "key": "llama_server",
+          "env_map": {
+            "ZHIYI_LLAMA_BIN": "   "
+          },
+          "toml_map": {
+            "llama_server": "/opt/bin/llama-server"
+          },
+          "deprecated_aliases": [
+            "ZHIYI_LLAMA_BIN"
+          ]
+        },
+        "expect": {
+          "ok": true,
+          "value": "/opt/bin/llama-server",
+          "source": "toml",
+          "warnings": [],
+          "error": ""
+        }
+      },
+      {
+        "id": "spec1_toml_bool_false_is_valid_value",
+        "spec": "SPEC-1",
+        "description": "Non-string falsy values like False in toml_map are treated as set, not unset",
+        "args": {
+          "key": "strict_mode",
+          "env_map": {},
+          "toml_map": {
+            "strict_mode": false
+          },
+          "required": true
+        },
+        "expect": {
+          "ok": true,
+          "value": false,
+          "source": "toml",
+          "warnings": [],
+          "error": ""
+        }
+      },
+      {
+        "id": "spec1_invalid_empty_key",
+        "spec": "SPEC-1",
+        "description": "Whitespace-only key raises ValueError",
+        "args": {
+          "key": "   ",
+          "env_map": {},
+          "toml_map": {}
+        },
+        "expect_error": "ValueError"
+      },
+      {
+        "id": "spec1_invalid_bool_key",
+        "spec": "SPEC-1",
+        "description": "Bool passed as key raises ValueError",
+        "args": {
+          "key": true,
+          "env_map": {},
+          "toml_map": {}
+        },
+        "expect_error": "ValueError"
+      },
+      {
+        "id": "spec1_invalid_env_map_non_dict",
+        "spec": "SPEC-1",
+        "description": "Non-dict env_map raises ValueError",
+        "args": {
+          "key": "sample_dir",
+          "env_map": [],
+          "toml_map": {}
+        },
+        "expect_error": "ValueError"
+      },
+      {
+        "id": "spec1_invalid_toml_map_non_dict",
+        "spec": "SPEC-1",
+        "description": "Non-dict toml_map raises ValueError",
+        "args": {
+          "key": "sample_dir",
+          "env_map": {},
+          "toml_map": "not-a-dict"
+        },
+        "expect_error": "ValueError"
+      },
+      {
+        "id": "spec1_invalid_required_int_one",
+        "spec": "SPEC-1",
+        "description": "Strict bool check rejects int 1 for required",
+        "args": {
+          "key": "sample_dir",
+          "env_map": {},
+          "toml_map": {},
+          "required": 1
+        },
+        "expect_error": "ValueError"
+      },
+      {
+        "id": "spec1_invalid_deprecated_aliases_bare_string",
+        "spec": "SPEC-1",
+        "description": "Bare string for deprecated_aliases raises ValueError instead of iterating characters",
+        "args": {
+          "key": "llama_server",
+          "env_map": {},
+          "toml_map": {},
+          "deprecated_aliases": "ZHIYI_LLAMA_BIN"
+        },
+        "expect_error": "ValueError"
+      },
+      {
+        "id": "spec1_invalid_deprecated_aliases_unhashable_element",
+        "spec": "SPEC-1",
+        "description": "Unhashable element in deprecated_aliases raises ValueError (not TypeError)",
+        "args": {
+          "key": "llama_server",
+          "env_map": {},
+          "toml_map": {},
+          "deprecated_aliases": [
+            [
+              "ZHIYI_LLAMA_BIN"
+            ]
+          ]
+        },
+        "expect_error": "ValueError"
+      }
+    ],
+    "detect_personal_paths": [
+      {
+        "id": "spec2_clean_config_empty",
+        "spec": "SPEC-2",
+        "description": "Clean config with relative paths, lowercase API URL /users/, and non-string primitives returns empty list",
+        "args": {
+          "config_map": {
+            "sample_dir": "./samples",
+            "api_endpoint": "https://api.example.com/users/123",
+            "retries": 3,
+            "strict": true,
+            "optional": null,
+            "nested": {
+              "paths": [
+                "/opt/zhiyi/bin",
+                "./work"
+              ]
+            }
+          }
+        },
+        "expect": []
+      },
+      {
+        "id": "spec2_detects_all_five_patterns_sorted",
+        "spec": "SPEC-2",
+        "description": "Detects all 5 hardcoded personal/machine path markers across nested dicts and lists in sorted order",
+        "args": {
+          "config_map": {
+            "z_mac": "/Users/alice/dev/repo",
+            "a_win": "C:\\Users\\bob\\project",
+            "nested": {
+              "linux_path": "/home/carol/models",
+              "items": [
+                "~/llama-build/bin/llama-server",
+                "ok-relative/path",
+                {
+                  "tag": "SCHEDULE-2026-001"
+                }
+              ]
+            }
+          }
+        },
+        "expect": [
+          {
+            "path": "a_win",
+            "value": "C:\\Users\\bob\\project",
+            "reason": "Windows personal home path"
+          },
+          {
+            "path": "nested.items[0]",
+            "value": "~/llama-build/bin/llama-server",
+            "reason": "Hardcoded llama-build home path"
+          },
+          {
+            "path": "nested.items[2].tag",
+            "value": "SCHEDULE-2026-001",
+            "reason": "Hardcoded schedule identifier"
+          },
+          {
+            "path": "nested.linux_path",
+            "value": "/home/carol/models",
+            "reason": "Linux personal home path"
+          },
+          {
+            "path": "z_mac",
+            "value": "/Users/alice/dev/repo",
+            "reason": "macOS personal home path"
+          }
+        ]
+      },
+      {
+        "id": "spec2_windows_lowercase_backslash_detected",
+        "spec": "SPEC-2",
+        "description": "Lowercase Windows path c:\\users\\bob is detected as Windows personal home path",
+        "args": {
+          "config_map": {
+            "win_lower": "c:\\users\\bob"
+          }
+        },
+        "expect": [
+          {
+            "path": "win_lower",
+            "value": "c:\\users\\bob",
+            "reason": "Windows personal home path"
+          }
+        ]
+      },
+      {
+        "id": "spec2_windows_forward_slash_not_misclassified_as_macos",
+        "spec": "SPEC-2",
+        "description": "Windows forward-slash path C:/Users/bob/project is classified as Windows (not macOS) personal home path",
+        "args": {
+          "config_map": {
+            "win_fwd": "C:/Users/bob/project"
+          }
+        },
+        "expect": [
+          {
+            "path": "win_fwd",
+            "value": "C:/Users/bob/project",
+            "reason": "Windows personal home path"
+          }
+        ]
+      },
+      {
+        "id": "spec2_invalid_config_map_list",
+        "spec": "SPEC-2",
+        "description": "Non-dict config_map (list) raises ValueError",
+        "args": {
+          "config_map": [
+            "/Users/alice"
+          ]
+        },
+        "expect_error": "ValueError"
+      },
+      {
+        "id": "spec2_invalid_config_map_none",
+        "spec": "SPEC-2",
+        "description": "Non-dict config_map (None) raises ValueError",
+        "args": {
+          "config_map": null
+        },
+        "expect_error": "ValueError"
+      }
+    ],
+    "evaluate_sandbox_policy": [
+      {
+        "id": "spec3_linux_all_six_true_allowed",
+        "spec": "SPEC-3",
+        "description": "Linux Tier-1 with all 6 strict-True capabilities is allowed",
+        "args": {
+          "platform_name": "linux",
+          "capabilities": {
+            "network_deny": true,
+            "write_lock": true,
+            "home_secret_isolation": true,
+            "argv_exec": true,
+            "process_group_reap": true,
+            "fail_closed_probe": true
+          }
+        },
+        "expect": {
+          "platform": "linux",
+          "tier": "tier1",
+          "allowed": true,
+          "fail_closed": false,
+          "missing_capabilities": [],
+          "reason": ""
+        }
+      },
+      {
+        "id": "spec3_darwin_trimmed_uppercase_allowed",
+        "spec": "SPEC-3",
+        "description": "Platform name with surrounding whitespace and uppercase is normalized",
+        "args": {
+          "platform_name": "  Darwin  ",
+          "capabilities": {
+            "network_deny": true,
+            "write_lock": true,
+            "home_secret_isolation": true,
+            "argv_exec": true,
+            "process_group_reap": true,
+            "fail_closed_probe": true
+          }
+        },
+        "expect": {
+          "platform": "darwin",
+          "tier": "tier1",
+          "allowed": true,
+          "fail_closed": false,
+          "missing_capabilities": [],
+          "reason": ""
+        }
+      },
+      {
+        "id": "spec3_wsl2_missing_capabilities_fail_closed",
+        "spec": "SPEC-3",
+        "description": "WSL2 missing or False capabilities fails closed with sorted missing list and non-empty reason",
+        "args": {
+          "platform_name": "wsl2",
+          "capabilities": {
+            "network_deny": true,
+            "write_lock": false,
+            "home_secret_isolation": true,
+            "process_group_reap": true,
+            "fail_closed_probe": true
+          }
+        },
+        "expect_partial": {
+          "platform": "wsl2",
+          "tier": "tier1",
+          "allowed": false,
+          "fail_closed": true,
+          "missing_capabilities": [
+            "argv_exec",
+            "write_lock"
+          ]
+        },
+        "expect_non_empty_fields": [
+          "reason"
+        ]
+      },
+      {
+        "id": "spec3_windows_tier2_fail_closed_even_all_six_true",
+        "spec": "SPEC-3",
+        "description": "Windows is Tier-2 and MUST fail-closed even when all 6 capabilities are True",
+        "args": {
+          "platform_name": "windows",
+          "capabilities": {
+            "network_deny": true,
+            "write_lock": true,
+            "home_secret_isolation": true,
+            "argv_exec": true,
+            "process_group_reap": true,
+            "fail_closed_probe": true
+          }
+        },
+        "expect_partial": {
+          "platform": "windows",
+          "tier": "tier2",
+          "allowed": false,
+          "fail_closed": true,
+          "missing_capabilities": []
+        },
+        "expect_non_empty_fields": [
+          "reason"
+        ]
+      },
+      {
+        "id": "spec3_truthy_non_bool_capabilities_rejected",
+        "spec": "SPEC-3",
+        "description": "Truthy non-bool values (1, 'yes', [True]) are rejected as missing capabilities",
+        "args": {
+          "platform_name": "linux",
+          "capabilities": {
+            "network_deny": 1,
+            "write_lock": "yes",
+            "home_secret_isolation": true,
+            "argv_exec": [
+              true
+            ],
+            "process_group_reap": true,
+            "fail_closed_probe": true
+          }
+        },
+        "expect_partial": {
+          "platform": "linux",
+          "tier": "tier1",
+          "allowed": false,
+          "fail_closed": true,
+          "missing_capabilities": [
+            "argv_exec",
+            "network_deny",
+            "write_lock"
+          ]
+        },
+        "expect_non_empty_fields": [
+          "reason"
+        ]
+      },
+      {
+        "id": "spec3_invalid_platform_unknown",
+        "spec": "SPEC-3",
+        "description": "Unknown platform raises ValueError",
+        "args": {
+          "platform_name": "freebsd",
+          "capabilities": {}
+        },
+        "expect_error": "ValueError"
+      },
+      {
+        "id": "spec3_invalid_platform_unhashable",
+        "spec": "SPEC-3",
+        "description": "Unhashable platform_name (list) raises ValueError instead of TypeError",
+        "args": {
+          "platform_name": [
+            "linux"
+          ],
+          "capabilities": {}
+        },
+        "expect_error": "ValueError"
+      },
+      {
+        "id": "spec3_invalid_platform_bool",
+        "spec": "SPEC-3",
+        "description": "Bool passed as platform_name raises ValueError",
+        "args": {
+          "platform_name": true,
+          "capabilities": {}
+        },
+        "expect_error": "ValueError"
+      },
+      {
+        "id": "spec3_invalid_capabilities_non_dict",
+        "spec": "SPEC-3",
+        "description": "Non-dict capabilities raises ValueError",
+        "args": {
+          "platform_name": "linux",
+          "capabilities": [
+            "network_deny"
+          ]
+        },
+        "expect_error": "ValueError"
+      }
+    ],
+    "select_memory_limit_strategy": [
+      {
+        "id": "spec4_issue152_typescript_linux_no_cgroup_uses_rss_watchdog",
+        "spec": "SPEC-4",
+        "description": "#152: TypeScript on Linux without cgroup MUST use rss_watchdog and NEVER prlimit_as",
+        "args": {
+          "platform_name": "linux",
+          "step_lang": "typescript",
+          "cgroup_available": false
+        },
+        "expect": {
+          "strategy": "rss_watchdog",
+          "warning": "Skipped prlimit --as for Node/V8 Wasm virtual address space"
+        }
+      },
+      {
+        "id": "spec4_issue152_typescript_wsl2_no_cgroup_uses_rss_watchdog",
+        "spec": "SPEC-4",
+        "description": "#152: TypeScript on WSL2 (case-insensitive) without cgroup uses rss_watchdog",
+        "args": {
+          "platform_name": " WSL2 ",
+          "step_lang": " TypeScript ",
+          "cgroup_available": false
+        },
+        "expect": {
+          "strategy": "rss_watchdog",
+          "warning": "Skipped prlimit --as for Node/V8 Wasm virtual address space"
+        }
+      },
+      {
+        "id": "spec4_typescript_linux_with_cgroup_uses_cgroup_memory_max",
+        "spec": "SPEC-4",
+        "description": "TypeScript on Linux with cgroup available uses cgroup_memory_max",
+        "args": {
+          "platform_name": "linux",
+          "step_lang": "typescript",
+          "cgroup_available": true
+        },
+        "expect": {
+          "strategy": "cgroup_memory_max",
+          "warning": ""
+        }
+      },
+      {
+        "id": "spec4_python_linux_no_cgroup_uses_prlimit_as",
+        "spec": "SPEC-4",
+        "description": "Python on Linux without cgroup uses prlimit_as",
+        "args": {
+          "platform_name": "linux",
+          "step_lang": "python",
+          "cgroup_available": false
+        },
+        "expect": {
+          "strategy": "prlimit_as",
+          "warning": ""
+        }
+      },
+      {
+        "id": "spec4_rust_wsl2_no_cgroup_uses_prlimit_as",
+        "spec": "SPEC-4",
+        "description": "Rust on WSL2 without cgroup uses prlimit_as",
+        "args": {
+          "platform_name": "wsl2",
+          "step_lang": "rust",
+          "cgroup_available": false
+        },
+        "expect": {
+          "strategy": "prlimit_as",
+          "warning": ""
+        }
+      },
+      {
+        "id": "spec4_darwin_always_rss_watchdog",
+        "spec": "SPEC-4",
+        "description": "macOS (darwin) always selects rss_watchdog regardless of cgroup_available",
+        "args": {
+          "platform_name": "darwin",
+          "step_lang": "go",
+          "cgroup_available": true
+        },
+        "expect": {
+          "strategy": "rss_watchdog",
+          "warning": ""
+        }
+      },
+      {
+        "id": "spec4_windows_always_unsupported",
+        "spec": "SPEC-4",
+        "description": "Windows always selects unsupported with Tier-2 warning",
+        "args": {
+          "platform_name": "windows",
+          "step_lang": "c",
+          "cgroup_available": true
+        },
+        "expect": {
+          "strategy": "unsupported",
+          "warning": "Tier-2 native Windows has no Layer-B memory cap"
+        }
+      },
+      {
+        "id": "spec4_invalid_cgroup_int_one",
+        "spec": "SPEC-4",
+        "description": "Strict bool check rejects int 1 for cgroup_available",
+        "args": {
+          "platform_name": "linux",
+          "step_lang": "python",
+          "cgroup_available": 1
+        },
+        "expect_error": "ValueError"
+      },
+      {
+        "id": "spec4_invalid_cgroup_int_zero",
+        "spec": "SPEC-4",
+        "description": "Strict bool check rejects int 0 for cgroup_available",
+        "args": {
+          "platform_name": "linux",
+          "step_lang": "typescript",
+          "cgroup_available": 0
+        },
+        "expect_error": "ValueError"
+      },
+      {
+        "id": "spec4_invalid_platform_unhashable",
+        "spec": "SPEC-4",
+        "description": "Unhashable platform_name raises ValueError (not TypeError)",
+        "args": {
+          "platform_name": [
+            "linux"
+          ],
+          "step_lang": "python",
+          "cgroup_available": false
+        },
+        "expect_error": "ValueError"
+      },
+      {
+        "id": "spec4_invalid_step_lang_unknown",
+        "spec": "SPEC-4",
+        "description": "Unsupported step_lang raises ValueError",
+        "args": {
+          "platform_name": "linux",
+          "step_lang": "java",
+          "cgroup_available": false
+        },
+        "expect_error": "ValueError"
+      },
+      {
+        "id": "spec4_invalid_step_lang_unhashable",
+        "spec": "SPEC-4",
+        "description": "Unhashable step_lang (dict) raises ValueError (not TypeError)",
+        "args": {
+          "platform_name": "linux",
+          "step_lang": {
+            "lang": "python"
+          },
+          "cgroup_available": false
+        },
+        "expect_error": "ValueError"
+      }
+    ],
+    "check_builder_cli_isolation": [
+      {
+        "id": "spec5_all_four_true_allowed",
+        "spec": "SPEC-5",
+        "description": "All 4 strict-True flags allow Builder CLI execution",
+        "args": {
+          "backend_caps": {
+            "tools_disabled": true,
+            "empty_workdir": true,
+            "single_turn_stdio": true,
+            "no_auto_retry": true
+          }
+        },
+        "expect": {
+          "allowed": true,
+          "fail_closed": false,
+          "missing": []
+        }
+      },
+      {
+        "id": "spec5_missing_tools_disabled_fail_closed",
+        "spec": "SPEC-5",
+        "description": "Missing tools_disabled fails closed",
+        "args": {
+          "backend_caps": {
+            "empty_workdir": true,
+            "single_turn_stdio": true,
+            "no_auto_retry": true
+          }
+        },
+        "expect": {
+          "allowed": false,
+          "fail_closed": true,
+          "missing": [
+            "tools_disabled"
+          ]
+        }
+      },
+      {
+        "id": "spec5_false_empty_workdir_fail_closed",
+        "spec": "SPEC-5",
+        "description": "empty_workdir=False fails closed",
+        "args": {
+          "backend_caps": {
+            "tools_disabled": true,
+            "empty_workdir": false,
+            "single_turn_stdio": true,
+            "no_auto_retry": true
+          }
+        },
+        "expect": {
+          "allowed": false,
+          "fail_closed": true,
+          "missing": [
+            "empty_workdir"
+          ]
+        }
+      },
+      {
+        "id": "spec5_missing_single_turn_stdio_fail_closed",
+        "spec": "SPEC-5",
+        "description": "Missing single_turn_stdio fails closed",
+        "args": {
+          "backend_caps": {
+            "tools_disabled": true,
+            "empty_workdir": true,
+            "no_auto_retry": true
+          }
+        },
+        "expect": {
+          "allowed": false,
+          "fail_closed": true,
+          "missing": [
+            "single_turn_stdio"
+          ]
+        }
+      },
+      {
+        "id": "spec5_false_no_auto_retry_fail_closed",
+        "spec": "SPEC-5",
+        "description": "no_auto_retry=False fails closed",
+        "args": {
+          "backend_caps": {
+            "tools_disabled": true,
+            "empty_workdir": true,
+            "single_turn_stdio": true,
+            "no_auto_retry": false
+          }
+        },
+        "expect": {
+          "allowed": false,
+          "fail_closed": true,
+          "missing": [
+            "no_auto_retry"
+          ]
+        }
+      },
+      {
+        "id": "spec5_truthy_non_bool_rejected",
+        "spec": "SPEC-5",
+        "description": "Truthy non-bools (1, 'true') are rejected as missing",
+        "args": {
+          "backend_caps": {
+            "tools_disabled": 1,
+            "empty_workdir": "true",
+            "single_turn_stdio": true,
+            "no_auto_retry": true
+          }
+        },
+        "expect": {
+          "allowed": false,
+          "fail_closed": true,
+          "missing": [
+            "empty_workdir",
+            "tools_disabled"
+          ]
+        }
+      },
+      {
+        "id": "spec5_empty_dict_all_four_missing",
+        "spec": "SPEC-5",
+        "description": "Empty dict fails closed with all 4 flags sorted in missing",
+        "args": {
+          "backend_caps": {}
+        },
+        "expect": {
+          "allowed": false,
+          "fail_closed": true,
+          "missing": [
+            "empty_workdir",
+            "no_auto_retry",
+            "single_turn_stdio",
+            "tools_disabled"
+          ]
+        }
+      },
+      {
+        "id": "spec5_invalid_backend_caps_list",
+        "spec": "SPEC-5",
+        "description": "Non-dict backend_caps (list) raises ValueError",
+        "args": {
+          "backend_caps": [
+            "tools_disabled"
+          ]
+        },
+        "expect_error": "ValueError"
+      },
+      {
+        "id": "spec5_invalid_backend_caps_none",
+        "spec": "SPEC-5",
+        "description": "Non-dict backend_caps (None) raises ValueError",
+        "args": {
+          "backend_caps": null
+        },
+        "expect_error": "ValueError"
+      }
+    ]
+  },
+  "properties": [
+    {
+      "id": "prop_deprecated_aliases_never_adopted",
+      "spec": "SPEC-1",
+      "statement": "For any key, if canonical env and toml_map are unset/blank, setting any deprecated_aliases in env_map NEVER produces source='env' or adopts the alias value; it only appends deduplicated sorted deprecation warnings."
+    },
+    {
+      "id": "prop_personal_paths_deterministic_order",
+      "spec": "SPEC-2",
+      "statement": "detect_personal_paths output is strictly sorted by (path, reason, value), classifies any case/slash variant of c:/users/ as Windows personal home path without misclassifying /api/users/ URLs, and never mutates config_map."
+    },
+    {
+      "id": "prop_sandbox_fail_closed_invariant",
+      "spec": "SPEC-3",
+      "statement": "evaluate_sandbox_policy always satisfies fail_closed == (not allowed), and whenever allowed is False, reason is a non-empty string; platform='windows' always yields tier='tier2' and allowed=False."
+    },
+    {
+      "id": "prop_typescript_never_prlimit_as",
+      "spec": "SPEC-4",
+      "statement": "select_memory_limit_strategy NEVER returns strategy='prlimit_as' for step_lang='typescript' on any platform or cgroup_available flag."
+    },
+    {
+      "id": "prop_builder_cli_all_four_required",
+      "spec": "SPEC-5",
+      "statement": "check_builder_cli_isolation returns allowed=True if and only if all 4 mandatory capabilities are strictly True (val is True), with fail_closed == (not allowed) and missing strictly sorted."
+    }
+  ]
+}

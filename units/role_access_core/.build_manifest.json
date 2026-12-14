@@ -1,0 +1,13 @@
+{
+  "unit": "role_access_core",
+  "shipped_path": "zhiyi/core/role_access_core.py",
+  "shipped_sha256": "adb648fc128efef1981fb801065aa4d2a0ac33e281b599745a494a7f4ab669f2",
+  "spec_sha256": "95c773997b0c5b34bb64aae5553565a4a63aca2adaf3bedeaa90ac483d7394fc",
+  "design_sha256": "900a2c58fff15b734835b4c7760c8496d944b9e3b6200307129b930e48b266ac",
+  "cases_sha256": "62141ea948e245484a26246310cbc7533d289b22c3d8a31c0ade006c69f5e49e",
+  "tests_passed": 69,
+  "tests_total": 69,
+  "max_cc": 6,
+  "max_nesting": 2,
+  "max_non_empty_lines": 21
+}

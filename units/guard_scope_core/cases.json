@@ -1,0 +1,1075 @@
+{
+  "unit": "guard_scope_core",
+  "runner_notes": {
+    "tuple_functions": [],
+    "notes": "All 6 public functions return JSON-native primitives/dicts/lists. build_guard_envelope expectations use exact SHA-256 fingerprints from zhiyi.core.fact_envelope_core.normalize_envelope."
+  },
+  "cases": [
+    {
+      "id": "GRD-001",
+      "function": "normalize_rel_path",
+      "args": [
+        "zhiyi/core/guard_scope_core.py"
+      ],
+      "kwargs": {},
+      "expected": "zhiyi/core/guard_scope_core.py",
+      "raises": null
+    },
+    {
+      "id": "GRD-002",
+      "function": "normalize_rel_path",
+      "args": [
+        "././zhiyi//core/./a.py"
+      ],
+      "kwargs": {},
+      "expected": "zhiyi/core/a.py",
+      "raises": null
+    },
+    {
+      "id": "GRD-003",
+      "function": "normalize_rel_path",
+      "args": [
+        "src\\core\\mod.py"
+      ],
+      "kwargs": {},
+      "expected": "src/core/mod.py",
+      "raises": null
+    },
+    {
+      "id": "GRD-004",
+      "function": "normalize_rel_path",
+      "args": [
+        "src/a..b.py"
+      ],
+      "kwargs": {},
+      "expected": "src/a..b.py",
+      "raises": null
+    },
+    {
+      "id": "GRD-005",
+      "function": "normalize_rel_path",
+      "args": [
+        "../secret.py"
+      ],
+      "kwargs": {},
+      "expected": null,
+      "raises": "ValueError"
+    },
+    {
+      "id": "GRD-006",
+      "function": "normalize_rel_path",
+      "args": [
+        "src/core/../../etc/passwd"
+      ],
+      "kwargs": {},
+      "expected": null,
+      "raises": "ValueError"
+    },
+    {
+      "id": "GRD-007",
+      "function": "normalize_rel_path",
+      "args": [
+        "/etc/passwd"
+      ],
+      "kwargs": {},
+      "expected": null,
+      "raises": "ValueError"
+    },
+    {
+      "id": "GRD-008",
+      "function": "normalize_rel_path",
+      "args": [
+        "C:/Users/dev/app.py"
+      ],
+      "kwargs": {},
+      "expected": null,
+      "raises": "ValueError"
+    },
+    {
+      "id": "GRD-009",
+      "function": "normalize_rel_path",
+      "args": [
+        "src/core/"
+      ],
+      "kwargs": {},
+      "expected": null,
+      "raises": "ValueError"
+    },
+    {
+      "id": "GRD-010",
+      "function": "normalize_rel_path",
+      "args": [
+        "./."
+      ],
+      "kwargs": {},
+      "expected": null,
+      "raises": "ValueError"
+    },
+    {
+      "id": "GRD-011",
+      "function": "normalize_rel_path",
+      "args": [
+        "src/a.py\n"
+      ],
+      "kwargs": {},
+      "expected": null,
+      "raises": "ValueError"
+    },
+    {
+      "id": "GRD-012",
+      "function": "normalize_rel_path",
+      "args": [
+        123
+      ],
+      "kwargs": {},
+      "expected": null,
+      "raises": "TypeError"
+    },
+    {
+      "id": "GRD-013",
+      "function": "match_glob",
+      "args": [
+        "src/a.py",
+        "src/a.py"
+      ],
+      "kwargs": {},
+      "expected": true,
+      "raises": null
+    },
+    {
+      "id": "GRD-014",
+      "function": "match_glob",
+      "args": [
+        "src/A.py",
+        "src/a.py"
+      ],
+      "kwargs": {},
+      "expected": false,
+      "raises": null
+    },
+    {
+      "id": "GRD-015",
+      "function": "match_glob",
+      "args": [
+        "src/foo.py",
+        "src/*.py"
+      ],
+      "kwargs": {},
+      "expected": true,
+      "raises": null
+    },
+    {
+      "id": "GRD-016",
+      "function": "match_glob",
+      "args": [
+        "src/sub/foo.py",
+        "src/*.py"
+      ],
+      "kwargs": {},
+      "expected": false,
+      "raises": null
+    },
+    {
+      "id": "GRD-017",
+      "function": "match_glob",
+      "args": [
+        "src/a.py",
+        "src/?.py"
+      ],
+      "kwargs": {},
+      "expected": true,
+      "raises": null
+    },
+    {
+      "id": "GRD-018",
+      "function": "match_glob",
+      "args": [
+        "src/ab.py",
+        "src/?.py"
+      ],
+      "kwargs": {},
+      "expected": false,
+      "raises": null
+    },
+    {
+      "id": "GRD-019",
+      "function": "match_glob",
+      "args": [
+        "a.py",
+        "**/*.py"
+      ],
+      "kwargs": {},
+      "expected": true,
+      "raises": null
+    },
+    {
+      "id": "GRD-020",
+      "function": "match_glob",
+      "args": [
+        "src/a.py",
+        "src/**/*.py"
+      ],
+      "kwargs": {},
+      "expected": true,
+      "raises": null
+    },
+    {
+      "id": "GRD-021",
+      "function": "match_glob",
+      "args": [
+        "src/x/y/a.py",
+        "src/**/*.py"
+      ],
+      "kwargs": {},
+      "expected": true,
+      "raises": null
+    },
+    {
+      "id": "GRD-022",
+      "function": "match_glob",
+      "args": [
+        "src/x/y.py",
+        "src/**"
+      ],
+      "kwargs": {},
+      "expected": true,
+      "raises": null
+    },
+    {
+      "id": "GRD-023",
+      "function": "match_glob",
+      "args": [
+        "src",
+        "src/**"
+      ],
+      "kwargs": {},
+      "expected": false,
+      "raises": null
+    },
+    {
+      "id": "GRD-024",
+      "function": "match_glob",
+      "args": [
+        "pkg/tests/sub/t.py",
+        "**/tests/**/*.py"
+      ],
+      "kwargs": {},
+      "expected": true,
+      "raises": null
+    },
+    {
+      "id": "GRD-025",
+      "function": "match_glob",
+      "args": [
+        "src/a+b[1].py",
+        "src/a+b[1].py"
+      ],
+      "kwargs": {},
+      "expected": true,
+      "raises": null
+    },
+    {
+      "id": "GRD-026",
+      "function": "match_glob",
+      "args": [
+        "src/foo.py",
+        "src/f**.py"
+      ],
+      "kwargs": {},
+      "expected": null,
+      "raises": "ValueError"
+    },
+    {
+      "id": "GRD-027",
+      "function": "match_glob",
+      "args": [
+        "src/foo.py",
+        null
+      ],
+      "kwargs": {},
+      "expected": null,
+      "raises": "TypeError"
+    },
+    {
+      "id": "GRD-028",
+      "function": "evaluate_scope_boundary",
+      "args": [
+        [
+          "./zhiyi/core/a.py",
+          "zhiyi\\core\\a.py",
+          "zhiyi/core/b.py"
+        ],
+        [
+          "zhiyi/core/*.py"
+        ]
+      ],
+      "kwargs": {},
+      "expected": {
+        "passed": true,
+        "in_scope": [
+          "zhiyi/core/a.py",
+          "zhiyi/core/b.py"
+        ],
+        "out_of_scope": [],
+        "excluded_hits": [],
+        "checked_files": [
+          "zhiyi/core/a.py",
+          "zhiyi/core/b.py"
+        ],
+        "violation_count": 0
+      },
+      "raises": null
+    },
+    {
+      "id": "GRD-029",
+      "function": "evaluate_scope_boundary",
+      "args": [
+        [
+          "zhiyi/core/a.py",
+          "zhiyi/core/secret.py",
+          "README.md"
+        ],
+        [
+          "zhiyi/**"
+        ],
+        [
+          "**/secret.py"
+        ]
+      ],
+      "kwargs": {},
+      "expected": {
+        "passed": false,
+        "in_scope": [
+          "zhiyi/core/a.py"
+        ],
+        "out_of_scope": [
+          "README.md"
+        ],
+        "excluded_hits": [
+          "zhiyi/core/secret.py"
+        ],
+        "checked_files": [
+          "README.md",
+          "zhiyi/core/a.py",
+          "zhiyi/core/secret.py"
+        ],
+        "violation_count": 2
+      },
+      "raises": null
+    },
+    {
+      "id": "GRD-030",
+      "function": "evaluate_scope_boundary",
+      "args": [
+        [],
+        [
+          "zhiyi/**"
+        ],
+        [
+          "**/*.secret"
+        ]
+      ],
+      "kwargs": {},
+      "expected": {
+        "passed": true,
+        "in_scope": [],
+        "out_of_scope": [],
+        "excluded_hits": [],
+        "checked_files": [],
+        "violation_count": 0
+      },
+      "raises": null
+    },
+    {
+      "id": "GRD-031",
+      "function": "evaluate_scope_boundary",
+      "args": [
+        [
+          "src/a.py"
+        ],
+        []
+      ],
+      "kwargs": {},
+      "expected": {
+        "passed": false,
+        "in_scope": [],
+        "out_of_scope": [
+          "src/a.py"
+        ],
+        "excluded_hits": [],
+        "checked_files": [
+          "src/a.py"
+        ],
+        "violation_count": 1
+      },
+      "raises": null
+    },
+    {
+      "id": "GRD-032",
+      "function": "evaluate_scope_boundary",
+      "args": [
+        [
+          "src/a.py"
+        ],
+        [
+          "src/**"
+        ],
+        [
+          "src/a.py"
+        ]
+      ],
+      "kwargs": {},
+      "expected": {
+        "passed": false,
+        "in_scope": [],
+        "out_of_scope": [],
+        "excluded_hits": [
+          "src/a.py"
+        ],
+        "checked_files": [
+          "src/a.py"
+        ],
+        "violation_count": 1
+      },
+      "raises": null
+    },
+    {
+      "id": "GRD-033",
+      "function": "evaluate_scope_boundary",
+      "args": [
+        "src/a.py",
+        [
+          "src/**"
+        ]
+      ],
+      "kwargs": {},
+      "expected": null,
+      "raises": "TypeError"
+    },
+    {
+      "id": "GRD-034",
+      "function": "evaluate_scope_boundary",
+      "args": [
+        [
+          "../escape.py"
+        ],
+        [
+          "**"
+        ]
+      ],
+      "kwargs": {},
+      "expected": null,
+      "raises": "ValueError"
+    },
+    {
+      "id": "GRD-035",
+      "function": "classify_guard_level",
+      "args": [
+        0
+      ],
+      "kwargs": {},
+      "expected": {
+        "strikes": 0,
+        "level": "clear",
+        "remaining_before_halt": 3,
+        "requires_human": false,
+        "halted": false,
+        "thresholds": {
+          "warn": 1,
+          "escalate": 2,
+          "halt": 3
+        }
+      },
+      "raises": null
+    },
+    {
+      "id": "GRD-036",
+      "function": "classify_guard_level",
+      "args": [
+        1
+      ],
+      "kwargs": {},
+      "expected": {
+        "strikes": 1,
+        "level": "warn",
+        "remaining_before_halt": 2,
+        "requires_human": false,
+        "halted": false,
+        "thresholds": {
+          "warn": 1,
+          "escalate": 2,
+          "halt": 3
+        }
+      },
+      "raises": null
+    },
+    {
+      "id": "GRD-037",
+      "function": "classify_guard_level",
+      "args": [
+        2
+      ],
+      "kwargs": {},
+      "expected": {
+        "strikes": 2,
+        "level": "escalate",
+        "remaining_before_halt": 1,
+        "requires_human": true,
+        "halted": false,
+        "thresholds": {
+          "warn": 1,
+          "escalate": 2,
+          "halt": 3
+        }
+      },
+      "raises": null
+    },
+    {
+      "id": "GRD-038",
+      "function": "classify_guard_level",
+      "args": [
+        5
+      ],
+      "kwargs": {},
+      "expected": {
+        "strikes": 5,
+        "level": "halt",
+        "remaining_before_halt": 0,
+        "requires_human": true,
+        "halted": true,
+        "thresholds": {
+          "warn": 1,
+          "escalate": 2,
+          "halt": 3
+        }
+      },
+      "raises": null
+    },
+    {
+      "id": "GRD-039",
+      "function": "classify_guard_level",
+      "args": [
+        4
+      ],
+      "kwargs": {
+        "warn_threshold": 2,
+        "escalate_threshold": 4,
+        "halt_threshold": 6
+      },
+      "expected": {
+        "strikes": 4,
+        "level": "escalate",
+        "remaining_before_halt": 2,
+        "requires_human": true,
+        "halted": false,
+        "thresholds": {
+          "warn": 2,
+          "escalate": 4,
+          "halt": 6
+        }
+      },
+      "raises": null
+    },
+    {
+      "id": "GRD-040",
+      "function": "classify_guard_level",
+      "args": [
+        -1
+      ],
+      "kwargs": {},
+      "expected": null,
+      "raises": "ValueError"
+    },
+    {
+      "id": "GRD-041",
+      "function": "classify_guard_level",
+      "args": [
+        true
+      ],
+      "kwargs": {},
+      "expected": null,
+      "raises": "TypeError"
+    },
+    {
+      "id": "GRD-042",
+      "function": "classify_guard_level",
+      "args": [
+        1
+      ],
+      "kwargs": {
+        "warn_threshold": 2,
+        "escalate_threshold": 2,
+        "halt_threshold": 3
+      },
+      "expected": null,
+      "raises": "ValueError"
+    },
+    {
+      "id": "GRD-043",
+      "function": "evaluate_guard_strikes",
+      "args": [
+        []
+      ],
+      "kwargs": {},
+      "expected": {
+        "count_mode": "consecutive",
+        "effective_strikes": 0,
+        "total_strikes": 0,
+        "max_consecutive_strikes": 0,
+        "event_count": 0,
+        "counts_by_kind": {
+          "pass": 0,
+          "failure": 0,
+          "scope_violation": 0,
+          "guard_warning": 0
+        },
+        "level": "clear",
+        "remaining_before_halt": 3,
+        "requires_human": false,
+        "halted": false,
+        "thresholds": {
+          "warn": 1,
+          "escalate": 2,
+          "halt": 3
+        }
+      },
+      "raises": null
+    },
+    {
+      "id": "GRD-044",
+      "function": "evaluate_guard_strikes",
+      "args": [
+        [
+          {
+            "kind": "failure"
+          },
+          {
+            "kind": "failure"
+          },
+          {
+            "kind": "pass"
+          },
+          {
+            "kind": "guard_warning"
+          }
+        ]
+      ],
+      "kwargs": {},
+      "expected": {
+        "count_mode": "consecutive",
+        "effective_strikes": 1,
+        "total_strikes": 3,
+        "max_consecutive_strikes": 2,
+        "event_count": 4,
+        "counts_by_kind": {
+          "pass": 1,
+          "failure": 2,
+          "scope_violation": 0,
+          "guard_warning": 1
+        },
+        "level": "warn",
+        "remaining_before_halt": 2,
+        "requires_human": false,
+        "halted": false,
+        "thresholds": {
+          "warn": 1,
+          "escalate": 2,
+          "halt": 3
+        }
+      },
+      "raises": null
+    },
+    {
+      "id": "GRD-045",
+      "function": "evaluate_guard_strikes",
+      "args": [
+        [
+          {
+            "kind": "failure"
+          },
+          {
+            "kind": "pass"
+          },
+          {
+            "kind": "scope_violation"
+          }
+        ]
+      ],
+      "kwargs": {
+        "count_mode": "cumulative"
+      },
+      "expected": {
+        "count_mode": "cumulative",
+        "effective_strikes": 2,
+        "total_strikes": 2,
+        "max_consecutive_strikes": 1,
+        "event_count": 3,
+        "counts_by_kind": {
+          "pass": 1,
+          "failure": 1,
+          "scope_violation": 1,
+          "guard_warning": 0
+        },
+        "level": "escalate",
+        "remaining_before_halt": 1,
+        "requires_human": true,
+        "halted": false,
+        "thresholds": {
+          "warn": 1,
+          "escalate": 2,
+          "halt": 3
+        }
+      },
+      "raises": null
+    },
+    {
+      "id": "GRD-046",
+      "function": "evaluate_guard_strikes",
+      "args": [
+        [
+          {
+            "kind": "scope_violation",
+            "weight": 2,
+            "unit_id": "u1"
+          },
+          {
+            "kind": "guard_warning",
+            "weight": 1
+          }
+        ]
+      ],
+      "kwargs": {},
+      "expected": {
+        "count_mode": "consecutive",
+        "effective_strikes": 3,
+        "total_strikes": 3,
+        "max_consecutive_strikes": 3,
+        "event_count": 2,
+        "counts_by_kind": {
+          "pass": 0,
+          "failure": 0,
+          "scope_violation": 1,
+          "guard_warning": 1
+        },
+        "level": "halt",
+        "remaining_before_halt": 0,
+        "requires_human": true,
+        "halted": true,
+        "thresholds": {
+          "warn": 1,
+          "escalate": 2,
+          "halt": 3
+        }
+      },
+      "raises": null
+    },
+    {
+      "id": "GRD-047",
+      "function": "evaluate_guard_strikes",
+      "args": [
+        [
+          {
+            "kind": "unknown"
+          }
+        ]
+      ],
+      "kwargs": {},
+      "expected": null,
+      "raises": "ValueError"
+    },
+    {
+      "id": "GRD-048",
+      "function": "evaluate_guard_strikes",
+      "args": [
+        [
+          {
+            "kind": "pass",
+            "weight": 1
+          }
+        ]
+      ],
+      "kwargs": {},
+      "expected": null,
+      "raises": "ValueError"
+    },
+    {
+      "id": "GRD-049",
+      "function": "evaluate_guard_strikes",
+      "args": [
+        [
+          {
+            "kind": "failure",
+            "weight": true
+          }
+        ]
+      ],
+      "kwargs": {},
+      "expected": null,
+      "raises": "TypeError"
+    },
+    {
+      "id": "GRD-050",
+      "function": "evaluate_guard_strikes",
+      "args": [
+        []
+      ],
+      "kwargs": {
+        "count_mode": "rolling"
+      },
+      "expected": null,
+      "raises": "ValueError"
+    },
+    {
+      "id": "GRD-051",
+      "function": "build_guard_envelope",
+      "args": [],
+      "kwargs": {
+        "scope_result": {
+          "passed": true,
+          "in_scope": [
+            "zhiyi/core/a.py"
+          ],
+          "out_of_scope": [],
+          "excluded_hits": [],
+          "checked_files": [
+            "zhiyi/core/a.py"
+          ],
+          "violation_count": 0
+        }
+      },
+      "expected": {
+        "source": "guard_scope",
+        "schema_version": "1.0.0",
+        "checked_scope": [
+          "scope_boundary",
+          "zhiyi/core/a.py"
+        ],
+        "unchecked_scope": [],
+        "findings": []
+      },
+      "raises": null
+    },
+    {
+      "id": "GRD-052",
+      "function": "build_guard_envelope",
+      "args": [],
+      "kwargs": {
+        "scope_result": {
+          "passed": false,
+          "in_scope": [
+            "zhiyi/core/a.py"
+          ],
+          "out_of_scope": [
+            "README.md"
+          ],
+          "excluded_hits": [
+            "zhiyi/core/secret.py"
+          ],
+          "checked_files": [
+            "README.md",
+            "zhiyi/core/a.py",
+            "zhiyi/core/secret.py"
+          ],
+          "violation_count": 2
+        }
+      },
+      "expected": {
+        "source": "guard_scope",
+        "schema_version": "1.0.0",
+        "checked_scope": [
+          "README.md",
+          "scope_boundary",
+          "zhiyi/core/a.py",
+          "zhiyi/core/secret.py"
+        ],
+        "unchecked_scope": [],
+        "findings": [
+          {
+            "id": "29e66e0a6758bfa9",
+            "logical_id": "GUARD-SCOPE-EXCLUDED:zhiyi/core/secret.py",
+            "summary": "Changed file matches excluded glob: zhiyi/core/secret.py",
+            "evidence": {
+              "file": "zhiyi/core/secret.py",
+              "violation": "excluded_hit"
+            },
+            "confirmed_by": "rule",
+            "confidence": "high",
+            "status": "open"
+          },
+          {
+            "id": "63315d24a35a8c17",
+            "logical_id": "GUARD-SCOPE-OUT:README.md",
+            "summary": "Changed file is outside allowed scope globs: README.md",
+            "evidence": {
+              "file": "README.md",
+              "violation": "out_of_scope"
+            },
+            "confirmed_by": "rule",
+            "confidence": "high",
+            "status": "open"
+          }
+        ]
+      },
+      "raises": null
+    },
+    {
+      "id": "GRD-053",
+      "function": "build_guard_envelope",
+      "args": [],
+      "kwargs": {
+        "guard_result": {
+          "count_mode": "consecutive",
+          "effective_strikes": 0,
+          "total_strikes": 0,
+          "max_consecutive_strikes": 0,
+          "event_count": 1,
+          "counts_by_kind": {
+            "pass": 1,
+            "failure": 0,
+            "scope_violation": 0,
+            "guard_warning": 0
+          },
+          "level": "clear",
+          "remaining_before_halt": 3,
+          "requires_human": false,
+          "halted": false,
+          "thresholds": {
+            "warn": 1,
+            "escalate": 2,
+            "halt": 3
+          }
+        }
+      },
+      "expected": {
+        "source": "guard_scope",
+        "schema_version": "1.0.0",
+        "checked_scope": [
+          "guard_tier"
+        ],
+        "unchecked_scope": [],
+        "findings": []
+      },
+      "raises": null
+    },
+    {
+      "id": "GRD-054",
+      "function": "build_guard_envelope",
+      "args": [],
+      "kwargs": {
+        "scope_result": {
+          "passed": true,
+          "in_scope": [
+            "zhiyi/core/a.py"
+          ],
+          "out_of_scope": [],
+          "excluded_hits": [],
+          "checked_files": [
+            "zhiyi/core/a.py"
+          ],
+          "violation_count": 0
+        },
+        "guard_result": {
+          "count_mode": "consecutive",
+          "effective_strikes": 3,
+          "total_strikes": 3,
+          "max_consecutive_strikes": 3,
+          "event_count": 3,
+          "counts_by_kind": {
+            "pass": 0,
+            "failure": 1,
+            "scope_violation": 1,
+            "guard_warning": 1
+          },
+          "level": "halt",
+          "remaining_before_halt": 0,
+          "requires_human": true,
+          "halted": true,
+          "thresholds": {
+            "warn": 1,
+            "escalate": 2,
+            "halt": 3
+          }
+        },
+        "unchecked_scope": [
+          {
+            "item": "git_history",
+            "reason": "shallow_clone"
+          }
+        ]
+      },
+      "expected": {
+        "source": "guard_scope",
+        "schema_version": "1.0.0",
+        "checked_scope": [
+          "guard_tier",
+          "scope_boundary",
+          "zhiyi/core/a.py"
+        ],
+        "unchecked_scope": [
+          {
+            "item": "git_history",
+            "reason": "shallow_clone"
+          }
+        ],
+        "findings": [
+          {
+            "id": "5d8f13fc55c2a1f5",
+            "logical_id": "GUARD-TIER-HALT",
+            "summary": "Product guard reached level 'halt' with 3 strike(s)",
+            "evidence": {
+              "level": "halt",
+              "effective_strikes": 3,
+              "remaining_before_halt": 0,
+              "requires_human": true,
+              "halted": true
+            },
+            "confirmed_by": "rule",
+            "confidence": "high",
+            "status": "open"
+          }
+        ]
+      },
+      "raises": null
+    },
+    {
+      "id": "GRD-055",
+      "function": "build_guard_envelope",
+      "args": [],
+      "kwargs": {},
+      "expected": null,
+      "raises": "ValueError"
+    },
+    {
+      "id": "GRD-056",
+      "function": "build_guard_envelope",
+      "args": [],
+      "kwargs": {
+        "guard_result": {
+          "count_mode": "consecutive",
+          "effective_strikes": 2,
+          "total_strikes": 2,
+          "max_consecutive_strikes": 2,
+          "event_count": 2,
+          "counts_by_kind": {
+            "pass": 0,
+            "failure": 1,
+            "scope_violation": 1,
+            "guard_warning": 0
+          },
+          "level": "escalate",
+          "remaining_before_halt": 1,
+          "requires_human": true,
+          "halted": false,
+          "thresholds": {
+            "warn": 1,
+            "escalate": 2,
+            "halt": 3
+          }
+        },
+        "schema_version": "bad"
+      },
+      "expected": null,
+      "raises": "ValueError"
+    }
+  ]
+}

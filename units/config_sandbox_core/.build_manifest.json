@@ -1,0 +1,13 @@
+{
+  "unit": "config_sandbox_core",
+  "shipped_path": "zhiyi/core/config_sandbox_core.py",
+  "shipped_sha256": "4253ff1c12c06ee61f2a56cb00f093037d789adb7896e195e943be4617c7bc3e",
+  "spec_sha256": "2c520e9089b6b217fb4364c9f00335f07a5afab9704930b8020af76333ee4f6c",
+  "design_sha256": "6708b72fbfb49aa0c788487a5a2d6b08bd06ce71f429061bbbc5c9c77a639b01",
+  "cases_sha256": "cd2b3c8e394df337117d3bf0d95071112f1d9cb8eebf31fdc4c24f56a190db84",
+  "tests_passed": 53,
+  "tests_total": 53,
+  "max_cc": 5,
+  "max_nesting": 2,
+  "max_non_empty_lines": 24
+}

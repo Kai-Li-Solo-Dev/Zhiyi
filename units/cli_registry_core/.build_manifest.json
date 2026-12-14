@@ -1,0 +1,13 @@
+{
+  "unit": "cli_registry_core",
+  "shipped_path": "zhiyi/core/cli_registry_core.py",
+  "shipped_sha256": "a34916023ff2a7ac91177f081406b6895638240065627b3bca44c394f60edcb2",
+  "spec_sha256": "10909284bad8e85519050b9b00f90c5b99f9d67fc4ba4c3496416f374732b199",
+  "design_sha256": "3b3bf3f7ba79669469e2f1c1c890c9655684d9cc30eed8b394f9cd69f4939d34",
+  "cases_sha256": "d80da53464ba071e4fa778697da8a02cdd5e5c88f5e2b44e6a0cab6365309bd4",
+  "tests_passed": 58,
+  "tests_total": 58,
+  "max_cc": 6,
+  "max_nesting": 3,
+  "max_non_empty_lines": 25
+}

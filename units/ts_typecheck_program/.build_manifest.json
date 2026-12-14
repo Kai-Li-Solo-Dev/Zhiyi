@@ -1,7 +1,0 @@
-{
-  "unit": "ts_typecheck_program",
-  "file": "ts_typecheck_program.py",
-  "sha256": "cdfadf3562e28757ca799884edc128968e264618edffd7dffde2b58689cc5530",
-  "audit_verdict": "PASS",
-  "built_at": "2026-12-13 00:16:41"
-}

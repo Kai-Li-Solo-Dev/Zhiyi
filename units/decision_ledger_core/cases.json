@@ -1,0 +1,1159 @@
+{
+  "unit": "decision_ledger_core",
+  "runner_notes": {
+    "language": "python3.11+",
+    "fingerprint_protocol": "hashlib.sha256(json.dumps([scope.strip(), topic.strip(), text.replace('\\r\\n', '\\n').replace('\\r', '\\n').strip()], ensure_ascii=False, separators=(',', ':')).encode('utf-8')).hexdigest()[:16]",
+    "error_convention": "Cases with expect_error MUST raise the named exception class (ValueError) without leaking TypeError for unhashable or wrong-typed inputs.",
+    "immutability": "All functions MUST NOT mutate caller-supplied lists or dicts."
+  },
+  "functions": {
+    "compute_subject_fingerprint": [
+      {
+        "id": "fp_basic",
+        "description": "Standard ASCII scope, topic, and text",
+        "args": ["kp1", "auth_mode", "Use OAuth2 with PKCE."],
+        "expected": "aa2ca9d38324b614"
+      },
+      {
+        "id": "fp_trim_and_crlf_cr",
+        "description": "Trims scope/topic/text and normalizes CRLF and CR line endings to LF",
+        "args": ["  kp1  ", "\tauth_mode\n", "  Line 1\r\nLine 2\rLine 3  \r\n"],
+        "expected": "48eb86c7cbf37683"
+      },
+      {
+        "id": "fp_normalized_equivalent",
+        "description": "Already-normalized LF text produces identical fingerprint to CRLF/CR variant",
+        "args": ["kp1", "auth_mode", "Line 1\nLine 2\nLine 3"],
+        "expected": "48eb86c7cbf37683"
+      },
+      {
+        "id": "fp_empty_text_allowed",
+        "description": "Empty text string is valid",
+        "args": ["kp1", "optional_note", ""],
+        "expected": "726559beb3524bf7"
+      },
+      {
+        "id": "fp_whitespace_only_text_equals_empty",
+        "description": "Whitespace-only text normalizes to empty string",
+        "args": ["kp1", "optional_note", "   \r\n\t  "],
+        "expected": "726559beb3524bf7"
+      },
+      {
+        "id": "fp_unicode_utf8",
+        "description": "Handles Unicode Traditional Chinese text deterministically",
+        "args": ["pr-102", "命名規範", "採用繁體中文\r\n與 UTF-8 編碼"],
+        "expected": "53036b63eae229ea"
+      },
+      {
+        "id": "fp_delimiter_collision_a",
+        "description": "Pipe character in scope does not collide with pipe in topic",
+        "args": ["a|b", "c", "same"],
+        "expected": "911e50342222ff3f"
+      },
+      {
+        "id": "fp_delimiter_collision_b",
+        "description": "Pipe character in topic produces distinct fingerprint from pipe in scope",
+        "args": ["a", "b|c", "same"],
+        "expected": "460a873ff6999bac"
+      },
+      {
+        "id": "fp_scope_topic_order_1",
+        "description": "Order sensitivity (alpha, beta)",
+        "args": ["alpha", "beta", "text"],
+        "expected": "e54d5eb0ddef5b0b"
+      },
+      {
+        "id": "fp_scope_topic_order_2",
+        "description": "Order sensitivity (beta, alpha) differs from (alpha, beta)",
+        "args": ["beta", "alpha", "text"],
+        "expected": "23e7f83440add7fb"
+      },
+      {
+        "id": "fp_err_empty_scope",
+        "description": "Empty scope raises ValueError",
+        "args": ["", "topic", "text"],
+        "expect_error": "ValueError"
+      },
+      {
+        "id": "fp_err_whitespace_scope",
+        "description": "Whitespace-only scope raises ValueError",
+        "args": ["   \t\n", "topic", "text"],
+        "expect_error": "ValueError"
+      },
+      {
+        "id": "fp_err_non_str_scope",
+        "description": "Non-string scope raises ValueError",
+        "args": [123, "topic", "text"],
+        "expect_error": "ValueError"
+      },
+      {
+        "id": "fp_err_unhashable_scope",
+        "description": "Unhashable list scope raises ValueError",
+        "args": [["kp1"], "topic", "text"],
+        "expect_error": "ValueError"
+      },
+      {
+        "id": "fp_err_empty_topic",
+        "description": "Empty topic raises ValueError",
+        "args": ["kp1", "", "text"],
+        "expect_error": "ValueError"
+      },
+      {
+        "id": "fp_err_none_topic",
+        "description": "None topic raises ValueError",
+        "args": ["kp1", null, "text"],
+        "expect_error": "ValueError"
+      },
+      {
+        "id": "fp_err_none_text",
+        "description": "None text raises ValueError",
+        "args": ["kp1", "topic", null],
+        "expect_error": "ValueError"
+      },
+      {
+        "id": "fp_err_int_text",
+        "description": "Integer text raises ValueError",
+        "args": ["kp1", "topic", 42],
+        "expect_error": "ValueError"
+      },
+      {
+        "id": "fp_err_list_text",
+        "description": "List text raises ValueError",
+        "args": ["kp1", "topic", ["line1"]],
+        "expect_error": "ValueError"
+      }
+    ],
+    "normalize_decision_entry": [
+      {
+        "id": "norm_open_defaults",
+        "description": "Open entry with omitted resolution and omitted actor defaults to empty resolution and system actor",
+        "args": [
+          {
+            "id": "  dec-01 ",
+            "scope": " kp1 ",
+            "topic": " auth_mode ",
+            "fingerprint": "aa2ca9d38324b614",
+            "status": "open",
+            "round": 1
+          }
+        ],
+        "expected": {
+          "id": "dec-01",
+          "scope": "kp1",
+          "topic": "auth_mode",
+          "fingerprint": "aa2ca9d38324b614",
+          "status": "open",
+          "resolution": "",
+          "actor": "system",
+          "round": 1
+        }
+      },
+      {
+        "id": "norm_open_whitespace_resolution_and_actor",
+        "description": "Open entry with whitespace resolution and whitespace actor normalizes to '' and 'system'",
+        "args": [
+          {
+            "id": "dec-02",
+            "scope": "kp1",
+            "topic": "auth_mode",
+            "fingerprint": "aa2ca9d38324b614",
+            "status": "open",
+            "resolution": "   ",
+            "actor": "   ",
+            "round": 2
+          }
+        ],
+        "expected": {
+          "id": "dec-02",
+          "scope": "kp1",
+          "topic": "auth_mode",
+          "fingerprint": "aa2ca9d38324b614",
+          "status": "open",
+          "resolution": "",
+          "actor": "system",
+          "round": 2
+        }
+      },
+      {
+        "id": "norm_open_explicit_actor_and_note",
+        "description": "Open entry preserves trimmed non-empty actor and resolution if provided",
+        "args": [
+          {
+            "id": "dec-03",
+            "scope": "pr-102",
+            "topic": "naming",
+            "fingerprint": "53036b63eae229ea",
+            "status": "open",
+            "resolution": "  awaiting confirmation  ",
+            "actor": " human ",
+            "round": 1
+          }
+        ],
+        "expected": {
+          "id": "dec-03",
+          "scope": "pr-102",
+          "topic": "naming",
+          "fingerprint": "53036b63eae229ea",
+          "status": "open",
+          "resolution": "awaiting confirmation",
+          "actor": "human",
+          "round": 1
+        }
+      },
+      {
+        "id": "norm_confirmed_strips_extra_keys",
+        "description": "Confirmed entry trims fields and strips non-canonical extra keys",
+        "args": [
+          {
+            "id": " dec-04 ",
+            "scope": " kp1 ",
+            "topic": " auth_mode ",
+            "fingerprint": "aa2ca9d38324b614",
+            "status": "confirmed",
+            "resolution": "  Approved PKCE flow  ",
+            "actor": " human ",
+            "round": 3,
+            "extra_mutable": [1, 2, 3]
+          }
+        ],
+        "expected": {
+          "id": "dec-04",
+          "scope": "kp1",
+          "topic": "auth_mode",
+          "fingerprint": "aa2ca9d38324b614",
+          "status": "confirmed",
+          "resolution": "Approved PKCE flow",
+          "actor": "human",
+          "round": 3
+        }
+      },
+      {
+        "id": "norm_rejected_valid",
+        "description": "Valid rejected entry signed by human",
+        "args": [
+          {
+            "id": "dec-05",
+            "scope": "pr-102",
+            "topic": "cache",
+            "fingerprint": "48eb86c7cbf37683",
+            "status": "rejected",
+            "resolution": "Do not add Redis dependency",
+            "actor": "human",
+            "round": 1
+          }
+        ],
+        "expected": {
+          "id": "dec-05",
+          "scope": "pr-102",
+          "topic": "cache",
+          "fingerprint": "48eb86c7cbf37683",
+          "status": "rejected",
+          "resolution": "Do not add Redis dependency",
+          "actor": "human",
+          "round": 1
+        }
+      },
+      {
+        "id": "norm_waived_valid",
+        "description": "Valid waived entry signed by human",
+        "args": [
+          {
+            "id": "dec-06",
+            "scope": "pr-102",
+            "topic": "legacy_compat",
+            "fingerprint": "726559beb3524bf7",
+            "status": "waived",
+            "resolution": "Deferred to v2 milestone",
+            "actor": "human",
+            "round": 4
+          }
+        ],
+        "expected": {
+          "id": "dec-06",
+          "scope": "pr-102",
+          "topic": "legacy_compat",
+          "fingerprint": "726559beb3524bf7",
+          "status": "waived",
+          "resolution": "Deferred to v2 milestone",
+          "actor": "human",
+          "round": 4
+        }
+      },
+      {
+        "id": "norm_err_non_dict",
+        "description": "Non-dict entry raises ValueError",
+        "args": [["not", "a", "dict"]],
+        "expect_error": "ValueError"
+      },
+      {
+        "id": "norm_err_empty_id",
+        "description": "Whitespace-only id raises ValueError",
+        "args": [
+          {
+            "id": "   ",
+            "scope": "kp1",
+            "topic": "t",
+            "fingerprint": "aa2ca9d38324b614",
+            "status": "open",
+            "round": 1
+          }
+        ],
+        "expect_error": "ValueError"
+      },
+      {
+        "id": "norm_err_unhashable_id",
+        "description": "Unhashable list id raises ValueError",
+        "args": [
+          {
+            "id": ["dec-01"],
+            "scope": "kp1",
+            "topic": "t",
+            "fingerprint": "aa2ca9d38324b614",
+            "status": "open",
+            "round": 1
+          }
+        ],
+        "expect_error": "ValueError"
+      },
+      {
+        "id": "norm_err_missing_scope",
+        "description": "Missing scope raises ValueError",
+        "args": [
+          {
+            "id": "dec-01",
+            "topic": "t",
+            "fingerprint": "aa2ca9d38324b614",
+            "status": "open",
+            "round": 1
+          }
+        ],
+        "expect_error": "ValueError"
+      },
+      {
+        "id": "norm_err_empty_topic",
+        "description": "Empty topic raises ValueError",
+        "args": [
+          {
+            "id": "dec-01",
+            "scope": "kp1",
+            "topic": "",
+            "fingerprint": "aa2ca9d38324b614",
+            "status": "open",
+            "round": 1
+          }
+        ],
+        "expect_error": "ValueError"
+      },
+      {
+        "id": "norm_err_fingerprint_uppercase",
+        "description": "Uppercase hex fingerprint raises ValueError",
+        "args": [
+          {
+            "id": "dec-01",
+            "scope": "kp1",
+            "topic": "t",
+            "fingerprint": "AA2CA9D38324B614",
+            "status": "open",
+            "round": 1
+          }
+        ],
+        "expect_error": "ValueError"
+      },
+      {
+        "id": "norm_err_fingerprint_trailing_newline",
+        "description": "Fingerprint with trailing newline raises ValueError (guards against regex $ trap)",
+        "args": [
+          {
+            "id": "dec-01",
+            "scope": "kp1",
+            "topic": "t",
+            "fingerprint": "aa2ca9d38324b614\n",
+            "status": "open",
+            "round": 1
+          }
+        ],
+        "expect_error": "ValueError"
+      },
+      {
+        "id": "norm_err_fingerprint_short",
+        "description": "15-char fingerprint raises ValueError",
+        "args": [
+          {
+            "id": "dec-01",
+            "scope": "kp1",
+            "topic": "t",
+            "fingerprint": "aa2ca9d38324b61",
+            "status": "open",
+            "round": 1
+          }
+        ],
+        "expect_error": "ValueError"
+      },
+      {
+        "id": "norm_err_fingerprint_padded",
+        "description": "Fingerprint with surrounding spaces raises ValueError",
+        "args": [
+          {
+            "id": "dec-01",
+            "scope": "kp1",
+            "topic": "t",
+            "fingerprint": " aa2ca9d38324b614 ",
+            "status": "open",
+            "round": 1
+          }
+        ],
+        "expect_error": "ValueError"
+      },
+      {
+        "id": "norm_err_fingerprint_non_hex",
+        "description": "Non-hex 16-char string raises ValueError",
+        "args": [
+          {
+            "id": "dec-01",
+            "scope": "kp1",
+            "topic": "t",
+            "fingerprint": "zz2ca9d38324b614",
+            "status": "open",
+            "round": 1
+          }
+        ],
+        "expect_error": "ValueError"
+      },
+      {
+        "id": "norm_err_status_unknown",
+        "description": "Unknown status raises ValueError",
+        "args": [
+          {
+            "id": "dec-01",
+            "scope": "kp1",
+            "topic": "t",
+            "fingerprint": "aa2ca9d38324b614",
+            "status": "stale",
+            "resolution": "x",
+            "actor": "human",
+            "round": 1
+          }
+        ],
+        "expect_error": "ValueError"
+      },
+      {
+        "id": "norm_err_status_padded",
+        "description": "Status with whitespace padding raises ValueError",
+        "args": [
+          {
+            "id": "dec-01",
+            "scope": "kp1",
+            "topic": "t",
+            "fingerprint": "aa2ca9d38324b614",
+            "status": " open ",
+            "round": 1
+          }
+        ],
+        "expect_error": "ValueError"
+      },
+      {
+        "id": "norm_err_status_unhashable",
+        "description": "Unhashable list status raises ValueError (not TypeError)",
+        "args": [
+          {
+            "id": "dec-01",
+            "scope": "kp1",
+            "topic": "t",
+            "fingerprint": "aa2ca9d38324b614",
+            "status": ["open"],
+            "round": 1
+          }
+        ],
+        "expect_error": "ValueError"
+      },
+      {
+        "id": "norm_err_confirmed_empty_resolution",
+        "description": "Confirmed entry with empty resolution raises ValueError",
+        "args": [
+          {
+            "id": "dec-01",
+            "scope": "kp1",
+            "topic": "t",
+            "fingerprint": "aa2ca9d38324b614",
+            "status": "confirmed",
+            "resolution": "   ",
+            "actor": "human",
+            "round": 1
+          }
+        ],
+        "expect_error": "ValueError"
+      },
+      {
+        "id": "norm_err_open_none_resolution",
+        "description": "Open entry with explicit None resolution raises ValueError",
+        "args": [
+          {
+            "id": "dec-01",
+            "scope": "kp1",
+            "topic": "t",
+            "fingerprint": "aa2ca9d38324b614",
+            "status": "open",
+            "resolution": null,
+            "round": 1
+          }
+        ],
+        "expect_error": "ValueError"
+      },
+      {
+        "id": "norm_err_confirmed_non_human_actor",
+        "description": "Confirmed entry with actor 'system' raises ValueError",
+        "args": [
+          {
+            "id": "dec-01",
+            "scope": "kp1",
+            "topic": "t",
+            "fingerprint": "aa2ca9d38324b614",
+            "status": "confirmed",
+            "resolution": "Approved",
+            "actor": "system",
+            "round": 1
+          }
+        ],
+        "expect_error": "ValueError"
+      },
+      {
+        "id": "norm_err_waived_missing_actor",
+        "description": "Waived entry with missing actor raises ValueError",
+        "args": [
+          {
+            "id": "dec-01",
+            "scope": "kp1",
+            "topic": "t",
+            "fingerprint": "aa2ca9d38324b614",
+            "status": "waived",
+            "resolution": "Waived",
+            "round": 1
+          }
+        ],
+        "expect_error": "ValueError"
+      },
+      {
+        "id": "norm_err_open_non_str_actor",
+        "description": "Open entry with integer actor raises ValueError",
+        "args": [
+          {
+            "id": "dec-01",
+            "scope": "kp1",
+            "topic": "t",
+            "fingerprint": "aa2ca9d38324b614",
+            "status": "open",
+            "actor": 99,
+            "round": 1
+          }
+        ],
+        "expect_error": "ValueError"
+      },
+      {
+        "id": "norm_err_round_bool_true",
+        "description": "Boolean True for round raises ValueError (bool is int subclass trap)",
+        "args": [
+          {
+            "id": "dec-01",
+            "scope": "kp1",
+            "topic": "t",
+            "fingerprint": "aa2ca9d38324b614",
+            "status": "open",
+            "round": true
+          }
+        ],
+        "expect_error": "ValueError"
+      },
+      {
+        "id": "norm_err_round_bool_false",
+        "description": "Boolean False for round raises ValueError",
+        "args": [
+          {
+            "id": "dec-01",
+            "scope": "kp1",
+            "topic": "t",
+            "fingerprint": "aa2ca9d38324b614",
+            "status": "open",
+            "round": false
+          }
+        ],
+        "expect_error": "ValueError"
+      },
+      {
+        "id": "norm_err_round_zero",
+        "description": "Zero round raises ValueError",
+        "args": [
+          {
+            "id": "dec-01",
+            "scope": "kp1",
+            "topic": "t",
+            "fingerprint": "aa2ca9d38324b614",
+            "status": "open",
+            "round": 0
+          }
+        ],
+        "expect_error": "ValueError"
+      },
+      {
+        "id": "norm_err_round_negative",
+        "description": "Negative round raises ValueError",
+        "args": [
+          {
+            "id": "dec-01",
+            "scope": "kp1",
+            "topic": "t",
+            "fingerprint": "aa2ca9d38324b614",
+            "status": "open",
+            "round": -2
+          }
+        ],
+        "expect_error": "ValueError"
+      },
+      {
+        "id": "norm_err_round_float",
+        "description": "Float round raises ValueError",
+        "args": [
+          {
+            "id": "dec-01",
+            "scope": "kp1",
+            "topic": "t",
+            "fingerprint": "aa2ca9d38324b614",
+            "status": "open",
+            "round": 1.0
+          }
+        ],
+        "expect_error": "ValueError"
+      },
+      {
+        "id": "norm_err_round_str",
+        "description": "String round raises ValueError",
+        "args": [
+          {
+            "id": "dec-01",
+            "scope": "kp1",
+            "topic": "t",
+            "fingerprint": "aa2ca9d38324b614",
+            "status": "open",
+            "round": "1"
+          }
+        ],
+        "expect_error": "ValueError"
+      }
+    ],
+    "reconcile_ledger": [
+      {
+        "id": "rec_all_transitions",
+        "description": "Covers confirmed unchanged, rejected stale, waived unchanged, open unchanged, open changed (stays open), and archived (both signed and open)",
+        "args": [
+          [
+            {
+              "id": "d1",
+              "scope": "kp1",
+              "topic": "t1",
+              "fingerprint": "aa2ca9d38324b614",
+              "status": "confirmed",
+              "resolution": "Use PKCE",
+              "actor": "human",
+              "round": 1
+            },
+            {
+              "id": "d2",
+              "scope": "kp1",
+              "topic": "t2",
+              "fingerprint": "48eb86c7cbf37683",
+              "status": "rejected",
+              "resolution": "No Redis",
+              "actor": "human",
+              "round": 1
+            },
+            {
+              "id": "d3",
+              "scope": "kp1",
+              "topic": "t3",
+              "fingerprint": "726559beb3524bf7",
+              "status": "waived",
+              "resolution": "Later",
+              "actor": "human",
+              "round": 2
+            },
+            {
+              "id": "d4",
+              "scope": "kp1",
+              "topic": "t4",
+              "fingerprint": "53036b63eae229ea",
+              "status": "open",
+              "round": 1
+            },
+            {
+              "id": "d5",
+              "scope": "kp1",
+              "topic": "t5",
+              "fingerprint": "911e50342222ff3f",
+              "status": "open",
+              "round": 1
+            },
+            {
+              "id": "d6",
+              "scope": "kp1",
+              "topic": "t6",
+              "fingerprint": "460a873ff6999bac",
+              "status": "confirmed",
+              "resolution": "Old topic",
+              "actor": "human",
+              "round": 1
+            },
+            {
+              "id": "d7",
+              "scope": "kp1",
+              "topic": "t7",
+              "fingerprint": "e54d5eb0ddef5b0b",
+              "status": "open",
+              "round": 1
+            }
+          ],
+          {
+            "d1": "aa2ca9d38324b614",
+            "d2": "23e7f83440add7fb",
+            "d3": "726559beb3524bf7",
+            "d4": "53036b63eae229ea",
+            "d5": "23e7f83440add7fb"
+          }
+        ],
+        "expected": [
+          {
+            "id": "d1",
+            "scope": "kp1",
+            "topic": "t1",
+            "fingerprint": "aa2ca9d38324b614",
+            "status": "confirmed",
+            "resolution": "Use PKCE",
+            "actor": "human",
+            "round": 1,
+            "effective_status": "confirmed"
+          },
+          {
+            "id": "d2",
+            "scope": "kp1",
+            "topic": "t2",
+            "fingerprint": "48eb86c7cbf37683",
+            "status": "rejected",
+            "resolution": "No Redis",
+            "actor": "human",
+            "round": 1,
+            "effective_status": "stale"
+          },
+          {
+            "id": "d3",
+            "scope": "kp1",
+            "topic": "t3",
+            "fingerprint": "726559beb3524bf7",
+            "status": "waived",
+            "resolution": "Later",
+            "actor": "human",
+            "round": 2,
+            "effective_status": "waived"
+          },
+          {
+            "id": "d4",
+            "scope": "kp1",
+            "topic": "t4",
+            "fingerprint": "53036b63eae229ea",
+            "status": "open",
+            "resolution": "",
+            "actor": "system",
+            "round": 1,
+            "effective_status": "open"
+          },
+          {
+            "id": "d5",
+            "scope": "kp1",
+            "topic": "t5",
+            "fingerprint": "911e50342222ff3f",
+            "status": "open",
+            "resolution": "",
+            "actor": "system",
+            "round": 1,
+            "effective_status": "open"
+          },
+          {
+            "id": "d6",
+            "scope": "kp1",
+            "topic": "t6",
+            "fingerprint": "460a873ff6999bac",
+            "status": "confirmed",
+            "resolution": "Old topic",
+            "actor": "human",
+            "round": 1,
+            "effective_status": "archived"
+          },
+          {
+            "id": "d7",
+            "scope": "kp1",
+            "topic": "t7",
+            "fingerprint": "e54d5eb0ddef5b0b",
+            "status": "open",
+            "resolution": "",
+            "actor": "system",
+            "round": 1,
+            "effective_status": "archived"
+          }
+        ]
+      },
+      {
+        "id": "rec_empty_entries",
+        "description": "Empty entries list with valid fingerprints returns empty list",
+        "args": [[], {"d1": "aa2ca9d38324b614"}],
+        "expected": []
+      },
+      {
+        "id": "rec_trimmed_ids_match",
+        "description": "Trimmed entry IDs match trimmed fingerprint map keys",
+        "args": [
+          [
+            {
+              "id": " d1 ",
+              "scope": "kp1",
+              "topic": "t1",
+              "fingerprint": "aa2ca9d38324b614",
+              "status": "waived",
+              "resolution": "OK",
+              "actor": "human",
+              "round": 1
+            }
+          ],
+          {" d1 ": "48eb86c7cbf37683"}
+        ],
+        "expected": [
+          {
+            "id": "d1",
+            "scope": "kp1",
+            "topic": "t1",
+            "fingerprint": "aa2ca9d38324b614",
+            "status": "waived",
+            "resolution": "OK",
+            "actor": "human",
+            "round": 1,
+            "effective_status": "stale"
+          }
+        ]
+      },
+      {
+        "id": "rec_err_non_list_entries",
+        "description": "Non-list entries raises ValueError",
+        "args": [{"id": "d1"}, {}],
+        "expect_error": "ValueError"
+      },
+      {
+        "id": "rec_err_non_dict_fingerprints",
+        "description": "Non-dict current_fingerprints raises ValueError",
+        "args": [[], [["d1", "aa2ca9d38324b614"]]],
+        "expect_error": "ValueError"
+      },
+      {
+        "id": "rec_err_duplicate_entry_ids",
+        "description": "Duplicate entry IDs after trimming raises ValueError",
+        "args": [
+          [
+            {
+              "id": "d1",
+              "scope": "kp1",
+              "topic": "t1",
+              "fingerprint": "aa2ca9d38324b614",
+              "status": "open",
+              "round": 1
+            },
+            {
+              "id": " d1 ",
+              "scope": "kp1",
+              "topic": "t2",
+              "fingerprint": "48eb86c7cbf37683",
+              "status": "open",
+              "round": 1
+            }
+          ],
+          {"d1": "aa2ca9d38324b614"}
+        ],
+        "expect_error": "ValueError"
+      },
+      {
+        "id": "rec_err_duplicate_trimmed_fp_keys",
+        "description": "Duplicate current_fingerprints keys after trimming raises ValueError",
+        "args": [
+          [],
+          {"d1": "aa2ca9d38324b614", " d1 ": "48eb86c7cbf37683"}
+        ],
+        "expect_error": "ValueError"
+      },
+      {
+        "id": "rec_err_empty_fp_key",
+        "description": "Empty key in current_fingerprints raises ValueError",
+        "args": [[], {"  ": "aa2ca9d38324b614"}],
+        "expect_error": "ValueError"
+      },
+      {
+        "id": "rec_err_malformed_fp_value",
+        "description": "Malformed fingerprint value (trailing newline) raises ValueError",
+        "args": [[], {"d1": "aa2ca9d38324b614\n"}],
+        "expect_error": "ValueError"
+      },
+      {
+        "id": "rec_err_malformed_fp_uppercase",
+        "description": "Uppercase fingerprint value raises ValueError",
+        "args": [[], {"d1": "AA2CA9D38324B614"}],
+        "expect_error": "ValueError"
+      },
+      {
+        "id": "rec_err_invalid_entry_inside_list",
+        "description": "Invalid entry inside entries raises ValueError",
+        "args": [[{"id": "d1", "status": "open"}], {}],
+        "expect_error": "ValueError"
+      }
+    ],
+    "evaluate_blocking_gate": [
+      {
+        "id": "gate_unblocked_all_signed_and_archived",
+        "description": "All signed statuses plus archived is unblocked with sorted signed_ids",
+        "args": [
+          [
+            {"id": "d3", "effective_status": "waived"},
+            {"id": "d1", "effective_status": "confirmed"},
+            {"id": "d2", "effective_status": "rejected"},
+            {"id": "d4", "effective_status": "archived"}
+          ]
+        ],
+        "expected": {
+          "blocked": false,
+          "open_ids": [],
+          "stale_ids": [],
+          "signed_ids": ["d1", "d2", "d3"]
+        }
+      },
+      {
+        "id": "gate_blocked_by_open",
+        "description": "Open decision blocks gate",
+        "args": [
+          [
+            {"id": "d2", "effective_status": "open"},
+            {"id": "d1", "effective_status": "confirmed"}
+          ]
+        ],
+        "expected": {
+          "blocked": true,
+          "open_ids": ["d2"],
+          "stale_ids": [],
+          "signed_ids": ["d1"]
+        }
+      },
+      {
+        "id": "gate_blocked_by_stale",
+        "description": "Stale decision blocks gate",
+        "args": [
+          [
+            {"id": "d2", "effective_status": "stale"},
+            {"id": "d1", "effective_status": "waived"}
+          ]
+        ],
+        "expected": {
+          "blocked": true,
+          "open_ids": [],
+          "stale_ids": ["d2"],
+          "signed_ids": ["d1"]
+        }
+      },
+      {
+        "id": "gate_mixed_sorted",
+        "description": "Mixed statuses are partitioned and sorted ascending",
+        "args": [
+          [
+            {"id": "z-open", "effective_status": "open"},
+            {"id": "b-stale", "effective_status": "stale"},
+            {"id": "a-open", "effective_status": "open"},
+            {"id": "a-stale", "effective_status": "stale"},
+            {"id": "c-waived", "effective_status": "waived"},
+            {"id": "a-conf", "effective_status": "confirmed"},
+            {"id": "b-rej", "effective_status": "rejected"},
+            {"id": "x-arch", "effective_status": "archived"}
+          ]
+        ],
+        "expected": {
+          "blocked": true,
+          "open_ids": ["a-open", "z-open"],
+          "stale_ids": ["a-stale", "b-stale"],
+          "signed_ids": ["a-conf", "b-rej", "c-waived"]
+        }
+      },
+      {
+        "id": "gate_empty_list",
+        "description": "Empty reconciled_entries is unblocked",
+        "args": [[]],
+        "expected": {
+          "blocked": false,
+          "open_ids": [],
+          "stale_ids": [],
+          "signed_ids": []
+        }
+      },
+      {
+        "id": "gate_err_non_list",
+        "description": "Non-list input raises ValueError",
+        "args": [null],
+        "expect_error": "ValueError"
+      },
+      {
+        "id": "gate_err_non_dict_item",
+        "description": "Non-dict item raises ValueError",
+        "args": [["d1"]],
+        "expect_error": "ValueError"
+      },
+      {
+        "id": "gate_err_duplicate_id",
+        "description": "Duplicate trimmed ID raises ValueError",
+        "args": [
+          [
+            {"id": "d1", "effective_status": "open"},
+            {"id": " d1 ", "effective_status": "confirmed"}
+          ]
+        ],
+        "expect_error": "ValueError"
+      },
+      {
+        "id": "gate_err_invalid_effective_status",
+        "description": "Unknown effective_status raises ValueError",
+        "args": [[{"id": "d1", "effective_status": "pending"}]],
+        "expect_error": "ValueError"
+      },
+      {
+        "id": "gate_err_unhashable_effective_status",
+        "description": "Unhashable effective_status raises ValueError (not TypeError)",
+        "args": [[{"id": "d1", "effective_status": ["open"]}]],
+        "expect_error": "ValueError"
+      }
+    ],
+    "check_relitigation": [
+      {
+        "id": "relit_signed_violations_deduped_and_sorted",
+        "description": "Challenging confirmed, rejected, and waived IDs triggers violation with sorted unique IDs",
+        "args": [
+          [
+            {"id": "d3", "effective_status": "waived"},
+            {"id": "d1", "effective_status": "confirmed"},
+            {"id": "d2", "effective_status": "rejected"}
+          ],
+          ["d3", "d1", " d1 ", "d2"]
+        ],
+        "expected": {
+          "relitigated_ids": ["d1", "d2", "d3"],
+          "violation": true
+        }
+      },
+      {
+        "id": "relit_non_signed_and_unknown_allowed",
+        "description": "Challenging open, stale, archived, and unknown IDs is NOT a violation",
+        "args": [
+          [
+            {"id": "d-open", "effective_status": "open"},
+            {"id": "d-stale", "effective_status": "stale"},
+            {"id": "d-arch", "effective_status": "archived"},
+            {"id": "d-conf", "effective_status": "confirmed"}
+          ],
+          ["d-open", "d-stale", "d-arch", "d-unknown"]
+        ],
+        "expected": {
+          "relitigated_ids": [],
+          "violation": false
+        }
+      },
+      {
+        "id": "relit_mixed_filters_only_signed",
+        "description": "Mixed challenge list reports only signed IDs",
+        "args": [
+          [
+            {"id": "d1", "effective_status": "confirmed"},
+            {"id": "d2", "effective_status": "stale"},
+            {"id": "d3", "effective_status": "open"},
+            {"id": "d4", "effective_status": "waived"}
+          ],
+          ["d4", "d2", "d3", "unknown-1", "d1"]
+        ],
+        "expected": {
+          "relitigated_ids": ["d1", "d4"],
+          "violation": true
+        }
+      },
+      {
+        "id": "relit_empty_challenges",
+        "description": "Empty challenged_ids yields no violation",
+        "args": [
+          [{"id": "d1", "effective_status": "confirmed"}],
+          []
+        ],
+        "expected": {
+          "relitigated_ids": [],
+          "violation": false
+        }
+      },
+      {
+        "id": "relit_empty_entries",
+        "description": "Empty reconciled_entries treats all challenged IDs as unknown (no violation)",
+        "args": [[], ["d1", "d2"]],
+        "expected": {
+          "relitigated_ids": [],
+          "violation": false
+        }
+      },
+      {
+        "id": "relit_err_non_list_entries",
+        "description": "Non-list reconciled_entries raises ValueError",
+        "args": [{}, ["d1"]],
+        "expect_error": "ValueError"
+      },
+      {
+        "id": "relit_err_non_list_challenged",
+        "description": "String challenged_ids raises ValueError (must be list)",
+        "args": [[], "d1"],
+        "expect_error": "ValueError"
+      },
+      {
+        "id": "relit_err_empty_challenged_id",
+        "description": "Whitespace-only challenged ID raises ValueError",
+        "args": [[], ["   "]],
+        "expect_error": "ValueError"
+      },
+      {
+        "id": "relit_err_non_str_challenged_id",
+        "description": "Non-string challenged ID raises ValueError",
+        "args": [[], [123]],
+        "expect_error": "ValueError"
+      },
+      {
+        "id": "relit_err_unhashable_challenged_id",
+        "description": "Unhashable list challenged ID raises ValueError",
+        "args": [[], [["d1"]]],
+        "expect_error": "ValueError"
+      },
+      {
+        "id": "relit_err_invalid_entry_status",
+        "description": "Invalid effective_status in reconciled_entries raises ValueError",
+        "args": [[{"id": "d1", "effective_status": "bogus"}], []],
+        "expect_error": "ValueError"
+      }
+    ]
+  },
+  "properties": [
+    {
+      "id": "prop_fingerprint_determinism_and_crlf_invariance",
+      "description": "compute_subject_fingerprint returns identical 16-char lowercase hex for identical inputs and is invariant to surrounding whitespace on scope/topic/text and CRLF/CR/LF line endings."
+    },
+    {
+      "id": "prop_no_input_mutation_and_no_aliasing",
+      "description": "Neither normalize_decision_entry nor reconcile_ledger mutates its input dicts/lists, and mutating returned structures does not affect original inputs."
+    },
+    {
+      "id": "prop_normalize_idempotence",
+      "description": "For any valid entry dict, normalize_decision_entry(normalize_decision_entry(entry)) == normalize_decision_entry(entry)."
+    },
+    {
+      "id": "prop_lifecycle_end_to_end",
+      "description": "Open -> human signs confirmed -> reconcile unchanged (gate unblocked, relitigation violation=True) -> underlying text edited -> reconcile (effective_status='stale', gate blocked, relitigation violation=False) -> subject removed -> reconcile (effective_status='archived', gate unblocked, relitigation violation=False)."
+    }
+  ]
+}

@@ -1,0 +1,1948 @@
+{
+  "unit": "policy_preset_core",
+  "runner_notes": {
+    "tuple_functions": [],
+    "notes": "Pure Python 3.11+ stdlib + Layer-0 fact_envelope_core unit with zero I/O. All invalid types, unhashable inputs, non-bool flags, and unknown enum values raise ValueError. All 5 non-overridable invariants remain permanently locked to 'block'; any violation yields status='block', exit_code=3, allow_llm_audit=False. Non-empty unchecked_disclosures never allow status='pass'."
+  },
+  "cases": [
+    {
+      "id": "POL-001",
+      "function": "resolve_policy",
+      "args": [],
+      "kwargs": {},
+      "expected": {
+        "preset": "strict",
+        "invariants": {
+          "sandbox_fail_closed": "block",
+          "role_isolation": "block",
+          "sync_report_verify": "block",
+          "paper_not_pr_proof": "block",
+          "custom_gate_sandboxed": "block"
+        },
+        "gates": {
+          "tool_missing": "block",
+          "schema_mismatch": "block",
+          "rule_failure": "block",
+          "acceptance_executable": "block",
+          "manifest_hash": "block",
+          "env_missing": "block",
+          "product_review": "block",
+          "unchecked_scope": "block"
+        },
+        "invariant_violations": [],
+        "valid": true
+      },
+      "raises": null
+    },
+    {
+      "id": "POL-002",
+      "function": "resolve_policy",
+      "args": [
+        "guided"
+      ],
+      "kwargs": {},
+      "expected": {
+        "preset": "guided",
+        "invariants": {
+          "sandbox_fail_closed": "block",
+          "role_isolation": "block",
+          "sync_report_verify": "block",
+          "paper_not_pr_proof": "block",
+          "custom_gate_sandboxed": "block"
+        },
+        "gates": {
+          "tool_missing": "warn",
+          "schema_mismatch": "warn",
+          "rule_failure": "warn",
+          "acceptance_executable": "warn",
+          "manifest_hash": "warn",
+          "env_missing": "warn",
+          "product_review": "warn",
+          "unchecked_scope": "warn"
+        },
+        "invariant_violations": [],
+        "valid": true
+      },
+      "raises": null
+    },
+    {
+      "id": "POL-003",
+      "function": "resolve_policy",
+      "args": [
+        "  GuIdEd  "
+      ],
+      "kwargs": {},
+      "expected": {
+        "preset": "guided",
+        "invariants": {
+          "sandbox_fail_closed": "block",
+          "role_isolation": "block",
+          "sync_report_verify": "block",
+          "paper_not_pr_proof": "block",
+          "custom_gate_sandboxed": "block"
+        },
+        "gates": {
+          "tool_missing": "warn",
+          "schema_mismatch": "warn",
+          "rule_failure": "warn",
+          "acceptance_executable": "warn",
+          "manifest_hash": "warn",
+          "env_missing": "warn",
+          "product_review": "warn",
+          "unchecked_scope": "warn"
+        },
+        "invariant_violations": [],
+        "valid": true
+      },
+      "raises": null
+    },
+    {
+      "id": "POL-004",
+      "function": "resolve_policy",
+      "args": [
+        "strict",
+        {
+          "product_review": "warn",
+          "env_missing": "off"
+        }
+      ],
+      "kwargs": {},
+      "expected": {
+        "preset": "strict",
+        "invariants": {
+          "sandbox_fail_closed": "block",
+          "role_isolation": "block",
+          "sync_report_verify": "block",
+          "paper_not_pr_proof": "block",
+          "custom_gate_sandboxed": "block"
+        },
+        "gates": {
+          "tool_missing": "block",
+          "schema_mismatch": "block",
+          "rule_failure": "block",
+          "acceptance_executable": "block",
+          "manifest_hash": "block",
+          "env_missing": "off",
+          "product_review": "warn",
+          "unchecked_scope": "block"
+        },
+        "invariant_violations": [],
+        "valid": true
+      },
+      "raises": null
+    },
+    {
+      "id": "POL-005",
+      "function": "resolve_policy",
+      "args": [
+        "guided",
+        {
+          "my_custom_lint": " BLOCK "
+        }
+      ],
+      "kwargs": {},
+      "expected": {
+        "preset": "guided",
+        "invariants": {
+          "sandbox_fail_closed": "block",
+          "role_isolation": "block",
+          "sync_report_verify": "block",
+          "paper_not_pr_proof": "block",
+          "custom_gate_sandboxed": "block"
+        },
+        "gates": {
+          "tool_missing": "warn",
+          "schema_mismatch": "warn",
+          "rule_failure": "warn",
+          "acceptance_executable": "warn",
+          "manifest_hash": "warn",
+          "env_missing": "warn",
+          "product_review": "warn",
+          "unchecked_scope": "warn",
+          "my_custom_lint": "block"
+        },
+        "invariant_violations": [],
+        "valid": true
+      },
+      "raises": null
+    },
+    {
+      "id": "POL-006",
+      "function": "resolve_policy",
+      "args": [
+        "strict",
+        {
+          "sandbox_fail_closed": "block"
+        }
+      ],
+      "kwargs": {},
+      "expected": {
+        "preset": "strict",
+        "invariants": {
+          "sandbox_fail_closed": "block",
+          "role_isolation": "block",
+          "sync_report_verify": "block",
+          "paper_not_pr_proof": "block",
+          "custom_gate_sandboxed": "block"
+        },
+        "gates": {
+          "tool_missing": "block",
+          "schema_mismatch": "block",
+          "rule_failure": "block",
+          "acceptance_executable": "block",
+          "manifest_hash": "block",
+          "env_missing": "block",
+          "product_review": "block",
+          "unchecked_scope": "block"
+        },
+        "invariant_violations": [],
+        "valid": true
+      },
+      "raises": null
+    },
+    {
+      "id": "POL-007",
+      "function": "resolve_policy",
+      "args": [
+        "strict",
+        {
+          "sandbox_fail_closed": "off"
+        }
+      ],
+      "kwargs": {},
+      "expected": {
+        "preset": "strict",
+        "invariants": {
+          "sandbox_fail_closed": "block",
+          "role_isolation": "block",
+          "sync_report_verify": "block",
+          "paper_not_pr_proof": "block",
+          "custom_gate_sandboxed": "block"
+        },
+        "gates": {
+          "tool_missing": "block",
+          "schema_mismatch": "block",
+          "rule_failure": "block",
+          "acceptance_executable": "block",
+          "manifest_hash": "block",
+          "env_missing": "block",
+          "product_review": "block",
+          "unchecked_scope": "block"
+        },
+        "invariant_violations": [
+          "sandbox_fail_closed: cannot set non-overridable invariant to 'off'"
+        ],
+        "valid": false
+      },
+      "raises": null
+    },
+    {
+      "id": "POL-008",
+      "function": "resolve_policy",
+      "args": [
+        "guided",
+        {
+          "role_isolation": "warn"
+        }
+      ],
+      "kwargs": {},
+      "expected": {
+        "preset": "guided",
+        "invariants": {
+          "sandbox_fail_closed": "block",
+          "role_isolation": "block",
+          "sync_report_verify": "block",
+          "paper_not_pr_proof": "block",
+          "custom_gate_sandboxed": "block"
+        },
+        "gates": {
+          "tool_missing": "warn",
+          "schema_mismatch": "warn",
+          "rule_failure": "warn",
+          "acceptance_executable": "warn",
+          "manifest_hash": "warn",
+          "env_missing": "warn",
+          "product_review": "warn",
+          "unchecked_scope": "warn"
+        },
+        "invariant_violations": [
+          "role_isolation: cannot set non-overridable invariant to 'warn'"
+        ],
+        "valid": false
+      },
+      "raises": null
+    },
+    {
+      "id": "POL-009",
+      "function": "resolve_policy",
+      "args": [
+        "strict",
+        {
+          "sync_report_verify": "off",
+          "paper_not_pr_proof": "warn",
+          "custom_gate_sandboxed": "off"
+        }
+      ],
+      "kwargs": {},
+      "expected": {
+        "preset": "strict",
+        "invariants": {
+          "sandbox_fail_closed": "block",
+          "role_isolation": "block",
+          "sync_report_verify": "block",
+          "paper_not_pr_proof": "block",
+          "custom_gate_sandboxed": "block"
+        },
+        "gates": {
+          "tool_missing": "block",
+          "schema_mismatch": "block",
+          "rule_failure": "block",
+          "acceptance_executable": "block",
+          "manifest_hash": "block",
+          "env_missing": "block",
+          "product_review": "block",
+          "unchecked_scope": "block"
+        },
+        "invariant_violations": [
+          "custom_gate_sandboxed: cannot set non-overridable invariant to 'off'",
+          "paper_not_pr_proof: cannot set non-overridable invariant to 'warn'",
+          "sync_report_verify: cannot set non-overridable invariant to 'off'"
+        ],
+        "valid": false
+      },
+      "raises": null
+    },
+    {
+      "id": "POL-010",
+      "function": "resolve_policy",
+      "args": [
+        "strict",
+        {
+          "  SANDBOX_FAIL_CLOSED  ": "OFF"
+        }
+      ],
+      "kwargs": {},
+      "expected": {
+        "preset": "strict",
+        "invariants": {
+          "sandbox_fail_closed": "block",
+          "role_isolation": "block",
+          "sync_report_verify": "block",
+          "paper_not_pr_proof": "block",
+          "custom_gate_sandboxed": "block"
+        },
+        "gates": {
+          "tool_missing": "block",
+          "schema_mismatch": "block",
+          "rule_failure": "block",
+          "acceptance_executable": "block",
+          "manifest_hash": "block",
+          "env_missing": "block",
+          "product_review": "block",
+          "unchecked_scope": "block"
+        },
+        "invariant_violations": [
+          "sandbox_fail_closed: cannot set non-overridable invariant to 'off'"
+        ],
+        "valid": false
+      },
+      "raises": null
+    },
+    {
+      "id": "POL-011",
+      "function": "resolve_policy",
+      "args": [
+        "relaxed"
+      ],
+      "kwargs": {},
+      "expected": null,
+      "raises": "ValueError"
+    },
+    {
+      "id": "POL-012",
+      "function": "resolve_policy",
+      "args": [
+        "strict",
+        [
+          "tool_missing"
+        ]
+      ],
+      "kwargs": {},
+      "expected": null,
+      "raises": "ValueError"
+    },
+    {
+      "id": "POL-013",
+      "function": "resolve_policy",
+      "args": [
+        "strict",
+        {
+          "rule_failure": "skip"
+        }
+      ],
+      "kwargs": {},
+      "expected": null,
+      "raises": "ValueError"
+    },
+    {
+      "id": "POL-014",
+      "function": "resolve_policy",
+      "args": [
+        [
+          "strict"
+        ]
+      ],
+      "kwargs": {},
+      "expected": null,
+      "raises": "ValueError"
+    },
+    {
+      "id": "POL-015",
+      "function": "classify_tool_blind_spot",
+      "args": [
+        "zhiyimap",
+        "ok",
+        "1.2.0",
+        "1.0.0",
+        1
+      ],
+      "kwargs": {},
+      "expected": {
+        "tool": "zhiyimap",
+        "category": "checked",
+        "gate": "",
+        "unchecked_entry": null
+      },
+      "raises": null
+    },
+    {
+      "id": "POL-016",
+      "function": "classify_tool_blind_spot",
+      "args": [
+        "zhiyilink",
+        "ok",
+        "2.0.0",
+        "1.0.0",
+        1
+      ],
+      "kwargs": {},
+      "expected": {
+        "tool": "zhiyilink",
+        "category": "schema_mismatch",
+        "gate": "schema_mismatch",
+        "unchecked_entry": {
+          "item": "tool:zhiyilink",
+          "reason": "major version 2 exceeds max_major 1"
+        }
+      },
+      "raises": null
+    },
+    {
+      "id": "POL-017",
+      "function": "classify_tool_blind_spot",
+      "args": [
+        "zhiyienv",
+        "ok",
+        "0.9.0",
+        "1.0.0",
+        1
+      ],
+      "kwargs": {},
+      "expected": {
+        "tool": "zhiyienv",
+        "category": "schema_mismatch",
+        "gate": "schema_mismatch",
+        "unchecked_entry": {
+          "item": "tool:zhiyienv",
+          "reason": "version 0.9.0 is below min_supported 1.0.0"
+        }
+      },
+      "raises": null
+    },
+    {
+      "id": "POL-018",
+      "function": "classify_tool_blind_spot",
+      "args": [
+        "zhiyienv",
+        "ok",
+        "not-semver",
+        "1.0.0",
+        1
+      ],
+      "kwargs": {},
+      "expected": {
+        "tool": "zhiyienv",
+        "category": "schema_mismatch",
+        "gate": "schema_mismatch",
+        "unchecked_entry": {
+          "item": "tool:zhiyienv",
+          "reason": "reported_version must be a valid MAJOR.MINOR.PATCH string"
+        }
+      },
+      "raises": null
+    },
+    {
+      "id": "POL-019",
+      "function": "classify_tool_blind_spot",
+      "args": [
+        "zhiyienv",
+        "missing"
+      ],
+      "kwargs": {},
+      "expected": {
+        "tool": "zhiyienv",
+        "category": "tool_missing",
+        "gate": "tool_missing",
+        "unchecked_entry": {
+          "item": "tool:zhiyienv",
+          "reason": "tool zhiyienv is not installed"
+        }
+      },
+      "raises": null
+    },
+    {
+      "id": "POL-020",
+      "function": "classify_tool_blind_spot",
+      "args": [
+        "zhiyimap",
+        "MISSING"
+      ],
+      "kwargs": {
+        "detail": "  binary not found in PATH  "
+      },
+      "expected": {
+        "tool": "zhiyimap",
+        "category": "tool_missing",
+        "gate": "tool_missing",
+        "unchecked_entry": {
+          "item": "tool:zhiyimap",
+          "reason": "binary not found in PATH"
+        }
+      },
+      "raises": null
+    },
+    {
+      "id": "POL-021",
+      "function": "classify_tool_blind_spot",
+      "args": [
+        "zhiyilink",
+        "timeout"
+      ],
+      "kwargs": {},
+      "expected": {
+        "tool": "zhiyilink",
+        "category": "timeout",
+        "gate": "unchecked_scope",
+        "unchecked_entry": {
+          "item": "tool:zhiyilink",
+          "reason": "tool zhiyilink failed (timeout)"
+        }
+      },
+      "raises": null
+    },
+    {
+      "id": "POL-022",
+      "function": "classify_tool_blind_spot",
+      "args": [
+        "zhiyimap",
+        "corrupt_json"
+      ],
+      "kwargs": {
+        "detail": "unexpected EOF at byte 42"
+      },
+      "expected": {
+        "tool": "zhiyimap",
+        "category": "corrupt_json",
+        "gate": "unchecked_scope",
+        "unchecked_entry": {
+          "item": "tool:zhiyimap",
+          "reason": "unexpected EOF at byte 42"
+        }
+      },
+      "raises": null
+    },
+    {
+      "id": "POL-023",
+      "function": "classify_tool_blind_spot",
+      "args": [
+        "zhiyienv",
+        "exec_error"
+      ],
+      "kwargs": {},
+      "expected": {
+        "tool": "zhiyienv",
+        "category": "exec_error",
+        "gate": "unchecked_scope",
+        "unchecked_entry": {
+          "item": "tool:zhiyienv",
+          "reason": "tool zhiyienv failed (exec_error)"
+        }
+      },
+      "raises": null
+    },
+    {
+      "id": "POL-024",
+      "function": "classify_tool_blind_spot",
+      "args": [
+        "zhiyienv",
+        "crashed"
+      ],
+      "kwargs": {},
+      "expected": null,
+      "raises": "ValueError"
+    },
+    {
+      "id": "POL-025",
+      "function": "classify_tool_blind_spot",
+      "args": [
+        "zhiyienv",
+        "missing"
+      ],
+      "kwargs": {
+        "detail": 123
+      },
+      "expected": null,
+      "raises": "ValueError"
+    },
+    {
+      "id": "POL-026",
+      "function": "check_custom_gate_execution",
+      "args": [
+        "repo_lint",
+        "repo",
+        true,
+        false
+      ],
+      "kwargs": {},
+      "expected": {
+        "gate": "repo_lint",
+        "allowed": true,
+        "execution_mode": "sandboxed",
+        "invariant_violation": ""
+      },
+      "raises": null
+    },
+    {
+      "id": "POL-027",
+      "function": "check_custom_gate_execution",
+      "args": [
+        "repo_lint",
+        "repo",
+        false,
+        false
+      ],
+      "kwargs": {},
+      "expected": {
+        "gate": "repo_lint",
+        "allowed": false,
+        "execution_mode": "rejected",
+        "invariant_violation": "custom_gate_sandboxed: repo custom gate 'repo_lint' cannot run unsandboxed on host"
+      },
+      "raises": null
+    },
+    {
+      "id": "POL-028",
+      "function": "check_custom_gate_execution",
+      "args": [
+        "repo_lint",
+        "repo",
+        false,
+        true
+      ],
+      "kwargs": {},
+      "expected": {
+        "gate": "repo_lint",
+        "allowed": false,
+        "execution_mode": "rejected",
+        "invariant_violation": "custom_gate_sandboxed: repo custom gate 'repo_lint' cannot run unsandboxed on host"
+      },
+      "raises": null
+    },
+    {
+      "id": "POL-029",
+      "function": "check_custom_gate_execution",
+      "args": [
+        "local_sec",
+        "user",
+        true,
+        false
+      ],
+      "kwargs": {},
+      "expected": {
+        "gate": "local_sec",
+        "allowed": true,
+        "execution_mode": "sandboxed",
+        "invariant_violation": ""
+      },
+      "raises": null
+    },
+    {
+      "id": "POL-030",
+      "function": "check_custom_gate_execution",
+      "args": [
+        "local_sec",
+        "user",
+        false,
+        true
+      ],
+      "kwargs": {},
+      "expected": {
+        "gate": "local_sec",
+        "allowed": true,
+        "execution_mode": "user_trusted_host",
+        "invariant_violation": ""
+      },
+      "raises": null
+    },
+    {
+      "id": "POL-031",
+      "function": "check_custom_gate_execution",
+      "args": [
+        "local_sec",
+        "user",
+        false,
+        false
+      ],
+      "kwargs": {},
+      "expected": {
+        "gate": "local_sec",
+        "allowed": false,
+        "execution_mode": "rejected",
+        "invariant_violation": "custom_gate_sandboxed: user custom gate 'local_sec' requires sandbox or explicit user trust"
+      },
+      "raises": null
+    },
+    {
+      "id": "POL-032",
+      "function": "check_custom_gate_execution",
+      "args": [
+        "repo_lint",
+        "repo",
+        1,
+        false
+      ],
+      "kwargs": {},
+      "expected": null,
+      "raises": "ValueError"
+    },
+    {
+      "id": "POL-033",
+      "function": "check_custom_gate_execution",
+      "args": [
+        "repo_lint",
+        "global",
+        true,
+        false
+      ],
+      "kwargs": {},
+      "expected": null,
+      "raises": "ValueError"
+    },
+    {
+      "id": "POL-034",
+      "function": "check_acceptance_proof",
+      "args": [
+        "executable",
+        "pr",
+        true
+      ],
+      "kwargs": {},
+      "expected": {
+        "acceptance_type": "executable",
+        "stage": "pr",
+        "allowed": true,
+        "invariant_violation": "",
+        "gate": ""
+      },
+      "raises": null
+    },
+    {
+      "id": "POL-035",
+      "function": "check_acceptance_proof",
+      "args": [
+        "executable",
+        "kp4",
+        false
+      ],
+      "kwargs": {},
+      "expected": {
+        "acceptance_type": "executable",
+        "stage": "kp4",
+        "allowed": false,
+        "invariant_violation": "",
+        "gate": "acceptance_executable"
+      },
+      "raises": null
+    },
+    {
+      "id": "POL-036",
+      "function": "check_acceptance_proof",
+      "args": [
+        "paper",
+        "kp1",
+        true
+      ],
+      "kwargs": {},
+      "expected": {
+        "acceptance_type": "paper",
+        "stage": "kp1",
+        "allowed": true,
+        "invariant_violation": "",
+        "gate": ""
+      },
+      "raises": null
+    },
+    {
+      "id": "POL-037",
+      "function": "check_acceptance_proof",
+      "args": [
+        "paper",
+        "kp1",
+        false
+      ],
+      "kwargs": {},
+      "expected": {
+        "acceptance_type": "paper",
+        "stage": "kp1",
+        "allowed": false,
+        "invariant_violation": "",
+        "gate": "paper_walkthrough"
+      },
+      "raises": null
+    },
+    {
+      "id": "POL-038",
+      "function": "check_acceptance_proof",
+      "args": [
+        "paper",
+        "pr",
+        true
+      ],
+      "kwargs": {},
+      "expected": {
+        "acceptance_type": "paper",
+        "stage": "pr",
+        "allowed": false,
+        "invariant_violation": "paper_not_pr_proof: paper acceptance cannot serve as final proof for stage 'pr'",
+        "gate": "acceptance_executable"
+      },
+      "raises": null
+    },
+    {
+      "id": "POL-039",
+      "function": "check_acceptance_proof",
+      "args": [
+        "paper",
+        "kp4",
+        true
+      ],
+      "kwargs": {},
+      "expected": {
+        "acceptance_type": "paper",
+        "stage": "kp4",
+        "allowed": false,
+        "invariant_violation": "paper_not_pr_proof: paper acceptance cannot serve as final proof for stage 'kp4'",
+        "gate": "acceptance_executable"
+      },
+      "raises": null
+    },
+    {
+      "id": "POL-040",
+      "function": "check_acceptance_proof",
+      "args": [
+        "executable",
+        "kp2",
+        true
+      ],
+      "kwargs": {},
+      "expected": null,
+      "raises": "ValueError"
+    },
+    {
+      "id": "POL-041",
+      "function": "check_acceptance_proof",
+      "args": [
+        "executable",
+        "pr",
+        "yes"
+      ],
+      "kwargs": {},
+      "expected": null,
+      "raises": "ValueError"
+    },
+    {
+      "id": "POL-042",
+      "function": "evaluate_gate_verdict",
+      "args": [
+        {
+          "sources": [
+            "zhiyienv"
+          ],
+          "checked_scope": [
+            ".env.example"
+          ],
+          "unchecked_scope": [],
+          "findings": [],
+          "has_unchecked": false
+        },
+        {
+          "preset": "strict",
+          "invariants": {
+            "sandbox_fail_closed": "block",
+            "role_isolation": "block",
+            "sync_report_verify": "block",
+            "paper_not_pr_proof": "block",
+            "custom_gate_sandboxed": "block"
+          },
+          "gates": {
+            "tool_missing": "block",
+            "schema_mismatch": "block",
+            "rule_failure": "block",
+            "acceptance_executable": "block",
+            "manifest_hash": "block",
+            "env_missing": "block",
+            "product_review": "block",
+            "unchecked_scope": "block"
+          },
+          "invariant_violations": [],
+          "valid": true
+        },
+        {
+          "platform": "linux",
+          "tier": "tier1",
+          "allowed": true,
+          "fail_closed": false,
+          "missing_capabilities": [],
+          "reason": ""
+        }
+      ],
+      "kwargs": {},
+      "expected": {
+        "status": "pass",
+        "exit_code": 0,
+        "allow_llm_audit": true,
+        "preset": "strict",
+        "blocking_reasons": [],
+        "warnings": [],
+        "unchecked_disclosures": [],
+        "invariant_violations": []
+      },
+      "raises": null
+    },
+    {
+      "id": "POL-043",
+      "function": "evaluate_gate_verdict",
+      "args": [
+        {
+          "sources": [
+            "zhiyienv"
+          ],
+          "checked_scope": [
+            ".env.example"
+          ],
+          "unchecked_scope": [],
+          "findings": [
+            {
+              "logical_id": "env:APP_BASE_URL",
+              "summary": "Missing in .env.example",
+              "confirmed_by": "rule",
+              "status": "open"
+            }
+          ],
+          "has_unchecked": false
+        },
+        {
+          "preset": "strict",
+          "invariants": {
+            "sandbox_fail_closed": "block",
+            "role_isolation": "block",
+            "sync_report_verify": "block",
+            "paper_not_pr_proof": "block",
+            "custom_gate_sandboxed": "block"
+          },
+          "gates": {
+            "tool_missing": "block",
+            "schema_mismatch": "block",
+            "rule_failure": "block",
+            "acceptance_executable": "block",
+            "manifest_hash": "block",
+            "env_missing": "block",
+            "product_review": "block",
+            "unchecked_scope": "block"
+          },
+          "invariant_violations": [],
+          "valid": true
+        }
+      ],
+      "kwargs": {},
+      "expected": {
+        "status": "block",
+        "exit_code": 1,
+        "allow_llm_audit": false,
+        "preset": "strict",
+        "blocking_reasons": [
+          "env:APP_BASE_URL: Missing in .env.example"
+        ],
+        "warnings": [],
+        "unchecked_disclosures": [],
+        "invariant_violations": []
+      },
+      "raises": null
+    },
+    {
+      "id": "POL-044",
+      "function": "evaluate_gate_verdict",
+      "args": [
+        {
+          "sources": [
+            "zhiyienv"
+          ],
+          "checked_scope": [
+            ".env.example"
+          ],
+          "unchecked_scope": [],
+          "findings": [
+            {
+              "logical_id": "env:APP_BASE_URL",
+              "summary": "Missing in .env.example",
+              "confirmed_by": "rule",
+              "status": "open"
+            }
+          ],
+          "has_unchecked": false
+        },
+        {
+          "preset": "guided",
+          "invariants": {
+            "sandbox_fail_closed": "block",
+            "role_isolation": "block",
+            "sync_report_verify": "block",
+            "paper_not_pr_proof": "block",
+            "custom_gate_sandboxed": "block"
+          },
+          "gates": {
+            "tool_missing": "warn",
+            "schema_mismatch": "warn",
+            "rule_failure": "warn",
+            "acceptance_executable": "warn",
+            "manifest_hash": "warn",
+            "env_missing": "warn",
+            "product_review": "warn",
+            "unchecked_scope": "warn"
+          },
+          "invariant_violations": [],
+          "valid": true
+        }
+      ],
+      "kwargs": {},
+      "expected": {
+        "status": "warn",
+        "exit_code": 0,
+        "allow_llm_audit": true,
+        "preset": "guided",
+        "blocking_reasons": [],
+        "warnings": [
+          "env:APP_BASE_URL: Missing in .env.example"
+        ],
+        "unchecked_disclosures": [],
+        "invariant_violations": []
+      },
+      "raises": null
+    },
+    {
+      "id": "POL-045",
+      "function": "evaluate_gate_verdict",
+      "args": [
+        {
+          "sources": [
+            "zhiyienv"
+          ],
+          "checked_scope": [
+            ".env.example"
+          ],
+          "unchecked_scope": [],
+          "findings": [
+            {
+              "logical_id": "env:OLD_VAR",
+              "summary": "False positive",
+              "confirmed_by": "rule",
+              "status": "rejected"
+            }
+          ],
+          "has_unchecked": false
+        },
+        {
+          "preset": "strict",
+          "invariants": {
+            "sandbox_fail_closed": "block",
+            "role_isolation": "block",
+            "sync_report_verify": "block",
+            "paper_not_pr_proof": "block",
+            "custom_gate_sandboxed": "block"
+          },
+          "gates": {
+            "tool_missing": "block",
+            "schema_mismatch": "block",
+            "rule_failure": "block",
+            "acceptance_executable": "block",
+            "manifest_hash": "block",
+            "env_missing": "block",
+            "product_review": "block",
+            "unchecked_scope": "block"
+          },
+          "invariant_violations": [],
+          "valid": true
+        }
+      ],
+      "kwargs": {},
+      "expected": {
+        "status": "pass",
+        "exit_code": 0,
+        "allow_llm_audit": true,
+        "preset": "strict",
+        "blocking_reasons": [],
+        "warnings": [],
+        "unchecked_disclosures": [],
+        "invariant_violations": []
+      },
+      "raises": null
+    },
+    {
+      "id": "POL-046",
+      "function": "evaluate_gate_verdict",
+      "args": [
+        {
+          "sources": [
+            "zhiyienv"
+          ],
+          "checked_scope": [
+            ".env.example"
+          ],
+          "unchecked_scope": [],
+          "findings": [
+            {
+              "logical_id": "env:APP_BASE_URL",
+              "summary": "Missing in .env.example",
+              "confirmed_by": "rule",
+              "status": "confirmed",
+              "gate": "env_missing"
+            }
+          ],
+          "has_unchecked": false
+        },
+        {
+          "preset": "strict",
+          "invariants": {
+            "sandbox_fail_closed": "block",
+            "role_isolation": "block",
+            "sync_report_verify": "block",
+            "paper_not_pr_proof": "block",
+            "custom_gate_sandboxed": "block"
+          },
+          "gates": {
+            "tool_missing": "block",
+            "schema_mismatch": "block",
+            "rule_failure": "block",
+            "acceptance_executable": "block",
+            "manifest_hash": "block",
+            "env_missing": "warn",
+            "product_review": "block",
+            "unchecked_scope": "block"
+          },
+          "invariant_violations": [],
+          "valid": true
+        }
+      ],
+      "kwargs": {},
+      "expected": {
+        "status": "warn",
+        "exit_code": 0,
+        "allow_llm_audit": true,
+        "preset": "strict",
+        "blocking_reasons": [],
+        "warnings": [
+          "env:APP_BASE_URL: Missing in .env.example"
+        ],
+        "unchecked_disclosures": [],
+        "invariant_violations": []
+      },
+      "raises": null
+    },
+    {
+      "id": "POL-047",
+      "function": "evaluate_gate_verdict",
+      "args": [
+        {
+          "sources": [
+            "zhiyienv"
+          ],
+          "checked_scope": [
+            ".env.example"
+          ],
+          "unchecked_scope": [],
+          "findings": [
+            {
+              "logical_id": "review:style",
+              "summary": "Minor formatting suggestion",
+              "confirmed_by": "rule",
+              "status": "open",
+              "gate": "product_review"
+            }
+          ],
+          "has_unchecked": false
+        },
+        {
+          "preset": "strict",
+          "invariants": {
+            "sandbox_fail_closed": "block",
+            "role_isolation": "block",
+            "sync_report_verify": "block",
+            "paper_not_pr_proof": "block",
+            "custom_gate_sandboxed": "block"
+          },
+          "gates": {
+            "tool_missing": "block",
+            "schema_mismatch": "block",
+            "rule_failure": "block",
+            "acceptance_executable": "block",
+            "manifest_hash": "block",
+            "env_missing": "block",
+            "product_review": "off",
+            "unchecked_scope": "block"
+          },
+          "invariant_violations": [],
+          "valid": true
+        }
+      ],
+      "kwargs": {},
+      "expected": {
+        "status": "pass",
+        "exit_code": 0,
+        "allow_llm_audit": true,
+        "preset": "strict",
+        "blocking_reasons": [],
+        "warnings": [],
+        "unchecked_disclosures": [],
+        "invariant_violations": []
+      },
+      "raises": null
+    },
+    {
+      "id": "POL-048",
+      "function": "evaluate_gate_verdict",
+      "args": [
+        {
+          "sources": [
+            "zhiyienv"
+          ],
+          "checked_scope": [
+            ".env.example"
+          ],
+          "unchecked_scope": [
+            {
+              "item": "prod.env",
+              "reason": "not mounted"
+            }
+          ],
+          "findings": [],
+          "has_unchecked": true
+        },
+        {
+          "preset": "strict",
+          "invariants": {
+            "sandbox_fail_closed": "block",
+            "role_isolation": "block",
+            "sync_report_verify": "block",
+            "paper_not_pr_proof": "block",
+            "custom_gate_sandboxed": "block"
+          },
+          "gates": {
+            "tool_missing": "block",
+            "schema_mismatch": "block",
+            "rule_failure": "block",
+            "acceptance_executable": "block",
+            "manifest_hash": "block",
+            "env_missing": "block",
+            "product_review": "block",
+            "unchecked_scope": "block"
+          },
+          "invariant_violations": [],
+          "valid": true
+        }
+      ],
+      "kwargs": {},
+      "expected": {
+        "status": "block",
+        "exit_code": 1,
+        "allow_llm_audit": false,
+        "preset": "strict",
+        "blocking_reasons": [
+          "unchecked:prod.env: not mounted"
+        ],
+        "warnings": [],
+        "unchecked_disclosures": [
+          {
+            "item": "prod.env",
+            "reason": "not mounted"
+          }
+        ],
+        "invariant_violations": []
+      },
+      "raises": null
+    },
+    {
+      "id": "POL-049",
+      "function": "evaluate_gate_verdict",
+      "args": [
+        {
+          "sources": [
+            "zhiyienv"
+          ],
+          "checked_scope": [
+            ".env.example"
+          ],
+          "unchecked_scope": [
+            {
+              "item": "prod.env",
+              "reason": "not mounted"
+            }
+          ],
+          "findings": [],
+          "has_unchecked": true
+        },
+        {
+          "preset": "guided",
+          "invariants": {
+            "sandbox_fail_closed": "block",
+            "role_isolation": "block",
+            "sync_report_verify": "block",
+            "paper_not_pr_proof": "block",
+            "custom_gate_sandboxed": "block"
+          },
+          "gates": {
+            "tool_missing": "warn",
+            "schema_mismatch": "warn",
+            "rule_failure": "warn",
+            "acceptance_executable": "warn",
+            "manifest_hash": "warn",
+            "env_missing": "warn",
+            "product_review": "warn",
+            "unchecked_scope": "warn"
+          },
+          "invariant_violations": [],
+          "valid": true
+        }
+      ],
+      "kwargs": {},
+      "expected": {
+        "status": "warn",
+        "exit_code": 0,
+        "allow_llm_audit": true,
+        "preset": "guided",
+        "blocking_reasons": [],
+        "warnings": [
+          "unchecked:prod.env: not mounted"
+        ],
+        "unchecked_disclosures": [
+          {
+            "item": "prod.env",
+            "reason": "not mounted"
+          }
+        ],
+        "invariant_violations": []
+      },
+      "raises": null
+    },
+    {
+      "id": "POL-050",
+      "function": "evaluate_gate_verdict",
+      "args": [
+        {
+          "sources": [
+            "zhiyienv"
+          ],
+          "checked_scope": [
+            ".env.example"
+          ],
+          "unchecked_scope": [
+            {
+              "item": "prod.env",
+              "reason": "not mounted"
+            }
+          ],
+          "findings": [],
+          "has_unchecked": true
+        },
+        {
+          "preset": "guided",
+          "invariants": {
+            "sandbox_fail_closed": "block",
+            "role_isolation": "block",
+            "sync_report_verify": "block",
+            "paper_not_pr_proof": "block",
+            "custom_gate_sandboxed": "block"
+          },
+          "gates": {
+            "tool_missing": "warn",
+            "schema_mismatch": "warn",
+            "rule_failure": "warn",
+            "acceptance_executable": "warn",
+            "manifest_hash": "warn",
+            "env_missing": "warn",
+            "product_review": "warn",
+            "unchecked_scope": "off"
+          },
+          "invariant_violations": [],
+          "valid": true
+        }
+      ],
+      "kwargs": {},
+      "expected": {
+        "status": "warn",
+        "exit_code": 0,
+        "allow_llm_audit": true,
+        "preset": "guided",
+        "blocking_reasons": [],
+        "warnings": [],
+        "unchecked_disclosures": [
+          {
+            "item": "prod.env",
+            "reason": "not mounted"
+          }
+        ],
+        "invariant_violations": []
+      },
+      "raises": null
+    },
+    {
+      "id": "POL-051",
+      "function": "evaluate_gate_verdict",
+      "args": [
+        {
+          "sources": [
+            "zhiyienv"
+          ],
+          "checked_scope": [
+            ".env.example"
+          ],
+          "unchecked_scope": [],
+          "findings": [
+            {
+              "logical_id": "arch:coupling",
+              "summary": "Potential seam coupling",
+              "confirmed_by": "ai",
+              "status": "open"
+            },
+            {
+              "logical_id": "scan:binary",
+              "summary": "Binary blob skipped",
+              "confirmed_by": "unchecked",
+              "status": "needs-info"
+            }
+          ],
+          "has_unchecked": false
+        },
+        {
+          "preset": "guided",
+          "invariants": {
+            "sandbox_fail_closed": "block",
+            "role_isolation": "block",
+            "sync_report_verify": "block",
+            "paper_not_pr_proof": "block",
+            "custom_gate_sandboxed": "block"
+          },
+          "gates": {
+            "tool_missing": "warn",
+            "schema_mismatch": "warn",
+            "rule_failure": "warn",
+            "acceptance_executable": "warn",
+            "manifest_hash": "warn",
+            "env_missing": "warn",
+            "product_review": "warn",
+            "unchecked_scope": "warn"
+          },
+          "invariant_violations": [],
+          "valid": true
+        }
+      ],
+      "kwargs": {},
+      "expected": {
+        "status": "warn",
+        "exit_code": 0,
+        "allow_llm_audit": true,
+        "preset": "guided",
+        "blocking_reasons": [],
+        "warnings": [
+          "[ai] arch:coupling: Potential seam coupling",
+          "unchecked:scan:binary: Binary blob skipped"
+        ],
+        "unchecked_disclosures": [
+          {
+            "item": "scan:binary",
+            "reason": "Binary blob skipped"
+          }
+        ],
+        "invariant_violations": []
+      },
+      "raises": null
+    },
+    {
+      "id": "POL-052",
+      "function": "evaluate_gate_verdict",
+      "args": [
+        {
+          "sources": [
+            "zhiyienv"
+          ],
+          "checked_scope": [
+            ".env.example"
+          ],
+          "unchecked_scope": [],
+          "findings": [],
+          "has_unchecked": false
+        },
+        {
+          "preset": "guided",
+          "invariants": {
+            "sandbox_fail_closed": "block",
+            "role_isolation": "block",
+            "sync_report_verify": "block",
+            "paper_not_pr_proof": "block",
+            "custom_gate_sandboxed": "block"
+          },
+          "gates": {
+            "tool_missing": "warn",
+            "schema_mismatch": "warn",
+            "rule_failure": "warn",
+            "acceptance_executable": "warn",
+            "manifest_hash": "warn",
+            "env_missing": "warn",
+            "product_review": "warn",
+            "unchecked_scope": "warn"
+          },
+          "invariant_violations": [],
+          "valid": true
+        },
+        {
+          "platform": "windows",
+          "tier": "tier2",
+          "allowed": false,
+          "fail_closed": true,
+          "missing_capabilities": [],
+          "reason": "Tier-2 platform is not allowed for fail-closed sandbox"
+        }
+      ],
+      "kwargs": {},
+      "expected": {
+        "status": "block",
+        "exit_code": 3,
+        "allow_llm_audit": false,
+        "preset": "guided",
+        "blocking_reasons": [],
+        "warnings": [],
+        "unchecked_disclosures": [],
+        "invariant_violations": [
+          "sandbox_fail_closed: Tier-2 platform is not allowed for fail-closed sandbox"
+        ]
+      },
+      "raises": null
+    },
+    {
+      "id": "POL-053",
+      "function": "evaluate_gate_verdict",
+      "args": [
+        {
+          "sources": [
+            "zhiyienv"
+          ],
+          "checked_scope": [
+            ".env.example"
+          ],
+          "unchecked_scope": [],
+          "findings": [],
+          "has_unchecked": false
+        },
+        {
+          "preset": "guided",
+          "invariants": {
+            "sandbox_fail_closed": "block",
+            "role_isolation": "block",
+            "sync_report_verify": "block",
+            "paper_not_pr_proof": "block",
+            "custom_gate_sandboxed": "block"
+          },
+          "gates": {
+            "tool_missing": "warn",
+            "schema_mismatch": "warn",
+            "rule_failure": "warn",
+            "acceptance_executable": "warn",
+            "manifest_hash": "warn",
+            "env_missing": "warn",
+            "product_review": "warn",
+            "unchecked_scope": "warn"
+          },
+          "invariant_violations": [],
+          "valid": true
+        },
+        {
+          "platform": "linux",
+          "tier": "tier1",
+          "allowed": true,
+          "fail_closed": false,
+          "missing_capabilities": [],
+          "reason": ""
+        }
+      ],
+      "kwargs": {
+        "runtime_checks": {
+          "role_isolation_ok": false,
+          "builder_isolation": {
+            "allowed": false,
+            "fail_closed": true,
+            "missing": [
+              "tools_disabled"
+            ]
+          }
+        }
+      },
+      "expected": {
+        "status": "block",
+        "exit_code": 3,
+        "allow_llm_audit": false,
+        "preset": "guided",
+        "blocking_reasons": [],
+        "warnings": [],
+        "unchecked_disclosures": [],
+        "invariant_violations": [
+          "role_isolation: code builder CLI physical isolation failed",
+          "role_isolation: role whitelist isolation check failed"
+        ]
+      },
+      "raises": null
+    },
+    {
+      "id": "POL-054",
+      "function": "evaluate_gate_verdict",
+      "args": [
+        {
+          "sources": [
+            "zhiyienv"
+          ],
+          "checked_scope": [
+            ".env.example"
+          ],
+          "unchecked_scope": [],
+          "findings": [],
+          "has_unchecked": false
+        },
+        {
+          "preset": "guided",
+          "invariants": {
+            "sandbox_fail_closed": "block",
+            "role_isolation": "block",
+            "sync_report_verify": "block",
+            "paper_not_pr_proof": "block",
+            "custom_gate_sandboxed": "block"
+          },
+          "gates": {
+            "tool_missing": "warn",
+            "schema_mismatch": "warn",
+            "rule_failure": "warn",
+            "acceptance_executable": "warn",
+            "manifest_hash": "warn",
+            "env_missing": "warn",
+            "product_review": "warn",
+            "unchecked_scope": "warn"
+          },
+          "invariant_violations": [],
+          "valid": true
+        },
+        {
+          "platform": "linux",
+          "tier": "tier1",
+          "allowed": true,
+          "fail_closed": false,
+          "missing_capabilities": [],
+          "reason": ""
+        }
+      ],
+      "kwargs": {
+        "runtime_checks": {
+          "report_verified": false
+        }
+      },
+      "expected": {
+        "status": "block",
+        "exit_code": 3,
+        "allow_llm_audit": false,
+        "preset": "guided",
+        "blocking_reasons": [],
+        "warnings": [],
+        "unchecked_disclosures": [],
+        "invariant_violations": [
+          "sync_report_verify: auditor report failed synchronous verification"
+        ]
+      },
+      "raises": null
+    },
+    {
+      "id": "POL-055",
+      "function": "evaluate_gate_verdict",
+      "args": [
+        {
+          "sources": [
+            "zhiyienv"
+          ],
+          "checked_scope": [
+            ".env.example"
+          ],
+          "unchecked_scope": [],
+          "findings": [],
+          "has_unchecked": false
+        },
+        {
+          "preset": "guided",
+          "invariants": {
+            "sandbox_fail_closed": "block",
+            "role_isolation": "block",
+            "sync_report_verify": "block",
+            "paper_not_pr_proof": "block",
+            "custom_gate_sandboxed": "block"
+          },
+          "gates": {
+            "tool_missing": "warn",
+            "schema_mismatch": "warn",
+            "rule_failure": "warn",
+            "acceptance_executable": "warn",
+            "manifest_hash": "warn",
+            "env_missing": "warn",
+            "product_review": "warn",
+            "unchecked_scope": "warn"
+          },
+          "invariant_violations": [],
+          "valid": true
+        },
+        {
+          "platform": "linux",
+          "tier": "tier1",
+          "allowed": true,
+          "fail_closed": false,
+          "missing_capabilities": [],
+          "reason": ""
+        }
+      ],
+      "kwargs": {
+        "runtime_checks": {
+          "acceptance_check": {
+            "acceptance_type": "paper",
+            "stage": "pr",
+            "allowed": false,
+            "invariant_violation": "paper_not_pr_proof: paper acceptance cannot serve as final proof for stage 'pr'",
+            "gate": "acceptance_executable"
+          },
+          "custom_gate_checks": [
+            {
+              "gate": "repo_lint",
+              "allowed": false,
+              "execution_mode": "rejected",
+              "invariant_violation": "custom_gate_sandboxed: repo custom gate 'repo_lint' cannot run unsandboxed on host"
+            }
+          ]
+        }
+      },
+      "expected": {
+        "status": "block",
+        "exit_code": 3,
+        "allow_llm_audit": false,
+        "preset": "guided",
+        "blocking_reasons": [],
+        "warnings": [],
+        "unchecked_disclosures": [],
+        "invariant_violations": [
+          "custom_gate_sandboxed: repo custom gate 'repo_lint' cannot run unsandboxed on host",
+          "paper_not_pr_proof: paper acceptance cannot serve as final proof for stage 'pr'"
+        ]
+      },
+      "raises": null
+    },
+    {
+      "id": "POL-056",
+      "function": "evaluate_gate_verdict",
+      "args": [
+        {
+          "sources": [
+            "zhiyienv"
+          ],
+          "checked_scope": [
+            ".env.example"
+          ],
+          "unchecked_scope": [],
+          "findings": [
+            {
+              "logical_id": "env:X",
+              "summary": "Missing X",
+              "confirmed_by": "rule",
+              "status": "open"
+            }
+          ],
+          "has_unchecked": false
+        },
+        {
+          "preset": "strict",
+          "invariants": {
+            "sandbox_fail_closed": "block",
+            "role_isolation": "block",
+            "sync_report_verify": "off",
+            "paper_not_pr_proof": "block",
+            "custom_gate_sandboxed": "block"
+          },
+          "gates": {
+            "tool_missing": "block",
+            "schema_mismatch": "block",
+            "rule_failure": "block",
+            "acceptance_executable": "block",
+            "manifest_hash": "block",
+            "env_missing": "block",
+            "product_review": "block",
+            "unchecked_scope": "block"
+          },
+          "invariant_violations": [
+            "sandbox_fail_closed: cannot set non-overridable invariant to 'off'"
+          ],
+          "valid": false
+        }
+      ],
+      "kwargs": {},
+      "expected": {
+        "status": "block",
+        "exit_code": 3,
+        "allow_llm_audit": false,
+        "preset": "strict",
+        "blocking_reasons": [
+          "env:X: Missing X"
+        ],
+        "warnings": [],
+        "unchecked_disclosures": [],
+        "invariant_violations": [
+          "sandbox_fail_closed: cannot set non-overridable invariant to 'off'",
+          "sync_report_verify: invariant must remain locked to 'block'"
+        ]
+      },
+      "raises": null
+    },
+    {
+      "id": "POL-057",
+      "function": "evaluate_gate_verdict",
+      "args": [
+        {
+          "sources": [
+            "zhiyienv"
+          ],
+          "checked_scope": [
+            ".env.example"
+          ],
+          "unchecked_scope": [],
+          "findings": [],
+          "has_unchecked": false
+        },
+        {
+          "preset": "strict",
+          "invariants": {
+            "sandbox_fail_closed": "block",
+            "role_isolation": "block",
+            "sync_report_verify": "block",
+            "paper_not_pr_proof": "block",
+            "custom_gate_sandboxed": "block"
+          },
+          "gates": {
+            "tool_missing": "warn",
+            "schema_mismatch": "block",
+            "rule_failure": "block",
+            "acceptance_executable": "block",
+            "manifest_hash": "block",
+            "env_missing": "block",
+            "product_review": "block",
+            "unchecked_scope": "block"
+          },
+          "invariant_violations": [],
+          "valid": true
+        },
+        {
+          "platform": "linux",
+          "tier": "tier1",
+          "allowed": true,
+          "fail_closed": false,
+          "missing_capabilities": [],
+          "reason": ""
+        }
+      ],
+      "kwargs": {
+        "runtime_checks": {
+          "tool_blind_spots": [
+            {
+              "tool": "zhiyienv",
+              "category": "tool_missing",
+              "gate": "tool_missing",
+              "unchecked_entry": {
+                "item": "tool:zhiyienv",
+                "reason": "tool zhiyienv is not installed"
+              }
+            }
+          ]
+        }
+      },
+      "expected": {
+        "status": "warn",
+        "exit_code": 0,
+        "allow_llm_audit": true,
+        "preset": "strict",
+        "blocking_reasons": [],
+        "warnings": [
+          "tool_missing:tool:zhiyienv: tool zhiyienv is not installed"
+        ],
+        "unchecked_disclosures": [
+          {
+            "item": "tool:zhiyienv",
+            "reason": "tool zhiyienv is not installed"
+          }
+        ],
+        "invariant_violations": []
+      },
+      "raises": null
+    },
+    {
+      "id": "POL-058",
+      "function": "evaluate_gate_verdict",
+      "args": [
+        {
+          "unchecked_scope": []
+        },
+        {
+          "preset": "strict",
+          "invariants": {
+            "sandbox_fail_closed": "block",
+            "role_isolation": "block",
+            "sync_report_verify": "block",
+            "paper_not_pr_proof": "block",
+            "custom_gate_sandboxed": "block"
+          },
+          "gates": {
+            "tool_missing": "block",
+            "schema_mismatch": "block",
+            "rule_failure": "block",
+            "acceptance_executable": "block",
+            "manifest_hash": "block",
+            "env_missing": "block",
+            "product_review": "block",
+            "unchecked_scope": "block"
+          },
+          "invariant_violations": [],
+          "valid": true
+        }
+      ],
+      "kwargs": {},
+      "expected": null,
+      "raises": "ValueError"
+    }
+  ]
+}

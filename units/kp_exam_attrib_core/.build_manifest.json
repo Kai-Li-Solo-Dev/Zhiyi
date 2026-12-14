@@ -1,0 +1,13 @@
+{
+  "unit": "kp_exam_attrib_core",
+  "shipped_path": "zhiyi/core/kp_exam_attrib_core.py",
+  "shipped_sha256": "1b63e5a3b85f2cc50568f091b818a7213f4ba60ac47bac7b71dc89beea7c9250",
+  "spec_sha256": "d94616785aa6afa81dfeb892ef8db92a0470a00a595e8c2cb6282456929db800",
+  "design_sha256": "b49466557e3f68df48a860f814a70a23ac3f1e2a3d446994234f5eb1e96d608d",
+  "cases_sha256": "197ea773337425ee2bce8b082ad4a84cf1901efd823ee63805c424bdb669f908",
+  "tests_passed": 55,
+  "tests_total": 55,
+  "max_cc": 6,
+  "max_nesting": 2,
+  "max_non_empty_lines": 24
+}

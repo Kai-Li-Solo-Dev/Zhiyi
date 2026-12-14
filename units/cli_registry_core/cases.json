@@ -1,0 +1,1779 @@
+{
+  "unit": "cli_registry_core",
+  "runner_notes": {
+    "tuple_functions": [],
+    "notes": "Pure Python 3.11+ stdlib + Layer-0 fact_envelope_core unit with zero I/O, zero sys.argv, and zero argparse side-effects. Invalid API inputs raise ValueError; CLI usage/contract errors in parse_argv return ok=False with exit_code=2. Exit codes follow 0 (ok/warn), 1 (gate_block), 2 (usage_error), 3 (system_error)."
+  },
+  "cases": [
+    {
+      "id": "CLI-001",
+      "function": "get_builtin_registry",
+      "args": [],
+      "kwargs": {},
+      "expected": {
+        "audit": {
+          "name": "audit",
+          "description": "Run cold or overall auditor verification gate.",
+          "flags": [
+            {
+              "name": "mode",
+              "type": "str",
+              "default": "unit",
+              "choices": [
+                "unit",
+                "map",
+                "diff"
+              ],
+              "required": false,
+              "description": "Audit scope mode."
+            },
+            {
+              "name": "unit",
+              "type": "str",
+              "default": null,
+              "choices": null,
+              "required": false,
+              "description": "Target unit name."
+            }
+          ],
+          "positional": [],
+          "mcp_exposed": true
+        },
+        "build": {
+          "name": "build",
+          "description": "Run KP3 blind builder and write build manifest.",
+          "flags": [
+            {
+              "name": "unit",
+              "type": "str",
+              "default": null,
+              "choices": null,
+              "required": true,
+              "description": "Target unit name."
+            },
+            {
+              "name": "dry-run",
+              "type": "bool",
+              "default": false,
+              "choices": null,
+              "required": false,
+              "description": "Validate inputs without writing files."
+            }
+          ],
+          "positional": [],
+          "mcp_exposed": true
+        },
+        "check-prep": {
+          "name": "check-prep",
+          "description": "Run KP1 preparation checks on spec and acceptance contract.",
+          "flags": [
+            {
+              "name": "unit",
+              "type": "str",
+              "default": null,
+              "choices": null,
+              "required": false,
+              "description": "Target unit name."
+            }
+          ],
+          "positional": [],
+          "mcp_exposed": true
+        },
+        "decide": {
+          "name": "decide",
+          "description": "Record a human decision in the fingerprint ledger.",
+          "flags": [
+            {
+              "name": "reason",
+              "type": "str",
+              "default": null,
+              "choices": null,
+              "required": false,
+              "description": "Decision rationale."
+            }
+          ],
+          "positional": [
+            {
+              "name": "decision-id",
+              "required": true,
+              "choices": null,
+              "description": "Decision fingerprint identifier."
+            },
+            {
+              "name": "action",
+              "required": true,
+              "choices": [
+                "confirm",
+                "reject",
+                "waive"
+              ],
+              "description": "Decision action."
+            }
+          ],
+          "mcp_exposed": true
+        },
+        "design": {
+          "name": "design",
+          "description": "Validate KP2a unit design and locked function list.",
+          "flags": [
+            {
+              "name": "unit",
+              "type": "str",
+              "default": null,
+              "choices": null,
+              "required": true,
+              "description": "Target unit name."
+            }
+          ],
+          "positional": [],
+          "mcp_exposed": true
+        },
+        "doctor": {
+          "name": "doctor",
+          "description": "Inspect environment, sandbox capability, and external tools.",
+          "flags": [
+            {
+              "name": "strict",
+              "type": "bool",
+              "default": false,
+              "choices": null,
+              "required": false,
+              "description": "Fail on missing optional tools."
+            }
+          ],
+          "positional": [],
+          "mcp_exposed": true
+        },
+        "init": {
+          "name": "init",
+          "description": "Initialize Zhiyi vNext project configuration.",
+          "flags": [
+            {
+              "name": "preset",
+              "type": "str",
+              "default": "guided",
+              "choices": [
+                "strict",
+                "guided"
+              ],
+              "required": false,
+              "description": "Default policy preset."
+            },
+            {
+              "name": "force",
+              "type": "bool",
+              "default": false,
+              "choices": null,
+              "required": false,
+              "description": "Overwrite existing configuration."
+            }
+          ],
+          "positional": [],
+          "mcp_exposed": false
+        },
+        "setup": {
+          "name": "setup",
+          "description": "Bootstrap Zhiyi vNext workspace and verify toolchain.",
+          "flags": [
+            {
+              "name": "force",
+              "type": "bool",
+              "default": false,
+              "choices": null,
+              "required": false,
+              "description": "Overwrite existing setup files."
+            }
+          ],
+          "positional": [],
+          "mcp_exposed": false
+        },
+        "status": {
+          "name": "status",
+          "description": "Report unit lifecycle stages and drift signals.",
+          "flags": [
+            {
+              "name": "unit",
+              "type": "str",
+              "default": null,
+              "choices": null,
+              "required": false,
+              "description": "Filter status to one unit."
+            }
+          ],
+          "positional": [],
+          "mcp_exposed": true
+        },
+        "verify": {
+          "name": "verify",
+          "description": "Run KP4 and pre-PR verification gates.",
+          "flags": [
+            {
+              "name": "preset",
+              "type": "str",
+              "default": null,
+              "choices": [
+                "strict",
+                "guided"
+              ],
+              "required": false,
+              "description": "Policy preset."
+            },
+            {
+              "name": "only",
+              "type": "list",
+              "default": [],
+              "choices": [
+                "acceptance",
+                "map",
+                "link",
+                "env",
+                "review"
+              ],
+              "required": false,
+              "description": "Run only selected gates."
+            }
+          ],
+          "positional": [],
+          "mcp_exposed": true
+        }
+      },
+      "raises": null
+    },
+    {
+      "id": "CLI-002",
+      "function": "validate_registry",
+      "args": [
+        [
+          {
+            "name": "zeta",
+            "description": "Zeta command.",
+            "flags": [
+              {
+                "name": "verbose",
+                "type": "bool",
+                "description": "Verbose mode."
+              }
+            ],
+            "mcp_exposed": false
+          },
+          {
+            "name": "alpha",
+            "description": "Alpha command.",
+            "flags": [
+              {
+                "name": "mode",
+                "type": "str",
+                "default": "fast",
+                "choices": [
+                  "fast",
+                  "safe"
+                ],
+                "description": "Mode."
+              },
+              {
+                "name": "tags",
+                "type": "list",
+                "choices": [
+                  "a",
+                  "b"
+                ],
+                "description": "Tags."
+              }
+            ],
+            "positional": [
+              {
+                "name": "target",
+                "description": "Target path."
+              }
+            ],
+            "mcp_exposed": true
+          }
+        ]
+      ],
+      "kwargs": {},
+      "expected": {
+        "alpha": {
+          "name": "alpha",
+          "description": "Alpha command.",
+          "flags": [
+            {
+              "name": "mode",
+              "type": "str",
+              "default": "fast",
+              "choices": [
+                "fast",
+                "safe"
+              ],
+              "required": false,
+              "description": "Mode."
+            },
+            {
+              "name": "tags",
+              "type": "list",
+              "default": [],
+              "choices": [
+                "a",
+                "b"
+              ],
+              "required": false,
+              "description": "Tags."
+            }
+          ],
+          "positional": [
+            {
+              "name": "target",
+              "required": true,
+              "choices": null,
+              "description": "Target path."
+            }
+          ],
+          "mcp_exposed": true
+        },
+        "zeta": {
+          "name": "zeta",
+          "description": "Zeta command.",
+          "flags": [
+            {
+              "name": "verbose",
+              "type": "bool",
+              "default": false,
+              "choices": null,
+              "required": false,
+              "description": "Verbose mode."
+            }
+          ],
+          "positional": [],
+          "mcp_exposed": false
+        }
+      },
+      "raises": null
+    },
+    {
+      "id": "CLI-003",
+      "function": "validate_registry",
+      "args": [
+        []
+      ],
+      "kwargs": {},
+      "expected": null,
+      "raises": "ValueError"
+    },
+    {
+      "id": "CLI-004",
+      "function": "validate_registry",
+      "args": [
+        {
+          "status": {
+            "name": "status",
+            "description": "Report unit lifecycle stages and drift signals.",
+            "flags": [
+              {
+                "name": "unit",
+                "type": "str",
+                "default": null,
+                "choices": null,
+                "required": false,
+                "description": "Filter status to one unit."
+              }
+            ],
+            "positional": [],
+            "mcp_exposed": true
+          }
+        }
+      ],
+      "kwargs": {},
+      "expected": null,
+      "raises": "ValueError"
+    },
+    {
+      "id": "CLI-005",
+      "function": "validate_registry",
+      "args": [
+        [
+          {
+            "name": "dup",
+            "description": "First."
+          },
+          {
+            "name": "dup",
+            "description": "Second."
+          }
+        ]
+      ],
+      "kwargs": {},
+      "expected": null,
+      "raises": "ValueError"
+    },
+    {
+      "id": "CLI-006",
+      "function": "validate_registry",
+      "args": [
+        [
+          {
+            "name": "Bad_Name",
+            "description": "Invalid name."
+          }
+        ]
+      ],
+      "kwargs": {},
+      "expected": null,
+      "raises": "ValueError"
+    },
+    {
+      "id": "CLI-007",
+      "function": "validate_registry",
+      "args": [
+        [
+          {
+            "name": "ping",
+            "description": "Ping.",
+            "flags": [
+              {
+                "name": "json",
+                "type": "bool",
+                "description": "Reserved."
+              }
+            ]
+          }
+        ]
+      ],
+      "kwargs": {},
+      "expected": null,
+      "raises": "ValueError"
+    },
+    {
+      "id": "CLI-008",
+      "function": "validate_registry",
+      "args": [
+        [
+          {
+            "name": "ping",
+            "description": "Ping.",
+            "flags": [
+              {
+                "name": "count",
+                "type": "int",
+                "description": "Bad type."
+              }
+            ]
+          }
+        ]
+      ],
+      "kwargs": {},
+      "expected": null,
+      "raises": "ValueError"
+    },
+    {
+      "id": "CLI-009",
+      "function": "validate_registry",
+      "args": [
+        [
+          {
+            "name": "ping",
+            "description": "Ping.",
+            "flags": [
+              {
+                "name": "force",
+                "type": "bool",
+                "required": true,
+                "description": "Bad bool."
+              }
+            ]
+          }
+        ]
+      ],
+      "kwargs": {},
+      "expected": null,
+      "raises": "ValueError"
+    },
+    {
+      "id": "CLI-010",
+      "function": "validate_registry",
+      "args": [
+        [
+          {
+            "name": "ping",
+            "description": "Ping.",
+            "flags": [
+              {
+                "name": "force",
+                "type": "bool",
+                "choices": [
+                  "yes"
+                ],
+                "description": "Bad bool choices."
+              }
+            ]
+          }
+        ]
+      ],
+      "kwargs": {},
+      "expected": null,
+      "raises": "ValueError"
+    },
+    {
+      "id": "CLI-011",
+      "function": "validate_registry",
+      "args": [
+        [
+          {
+            "name": "ping",
+            "description": "Ping.",
+            "flags": [
+              {
+                "name": "mode",
+                "type": "str",
+                "default": "bad",
+                "choices": [
+                  "a",
+                  "b"
+                ],
+                "description": "Bad default."
+              }
+            ]
+          }
+        ]
+      ],
+      "kwargs": {},
+      "expected": null,
+      "raises": "ValueError"
+    },
+    {
+      "id": "CLI-012",
+      "function": "validate_registry",
+      "args": [
+        [
+          {
+            "name": "ping",
+            "description": "Ping.",
+            "flags": [
+              {
+                "name": "only",
+                "type": "list",
+                "default": [
+                  "a",
+                  "bad"
+                ],
+                "choices": [
+                  "a",
+                  "b"
+                ],
+                "description": "Bad list default."
+              }
+            ]
+          }
+        ]
+      ],
+      "kwargs": {},
+      "expected": null,
+      "raises": "ValueError"
+    },
+    {
+      "id": "CLI-013",
+      "function": "validate_registry",
+      "args": [
+        [
+          {
+            "name": "ping",
+            "description": "Ping.",
+            "flags": [
+              {
+                "name": "target",
+                "type": "str",
+                "description": "Flag."
+              }
+            ],
+            "positional": [
+              {
+                "name": "target",
+                "description": "Collision."
+              }
+            ]
+          }
+        ]
+      ],
+      "kwargs": {},
+      "expected": null,
+      "raises": "ValueError"
+    },
+    {
+      "id": "CLI-014",
+      "function": "validate_registry",
+      "args": [
+        [
+          {
+            "name": "ping",
+            "description": "Ping.",
+            "positional": [
+              {
+                "name": "opt",
+                "required": false,
+                "description": "Optional."
+              },
+              {
+                "name": "req",
+                "required": true,
+                "description": "Required after optional."
+              }
+            ]
+          }
+        ]
+      ],
+      "kwargs": {},
+      "expected": null,
+      "raises": "ValueError"
+    },
+    {
+      "id": "CLI-015",
+      "function": "validate_registry",
+      "args": [
+        [
+          {
+            "name": "ping",
+            "description": "Ping.",
+            "mcp_exposed": 1
+          }
+        ]
+      ],
+      "kwargs": {},
+      "expected": null,
+      "raises": "ValueError"
+    },
+    {
+      "id": "CLI-016",
+      "function": "export_mcp_tools",
+      "args": [
+        {
+          "deploy-check": {
+            "name": "deploy-check",
+            "description": "Check deploy readiness.",
+            "flags": [
+              {
+                "name": "env",
+                "type": "str",
+                "default": "staging",
+                "choices": [
+                  "staging",
+                  "prod"
+                ],
+                "required": false,
+                "description": "Target environment."
+              },
+              {
+                "name": "tags",
+                "type": "list",
+                "default": [],
+                "choices": [
+                  "fast",
+                  "deep"
+                ],
+                "required": false,
+                "description": "Check tags."
+              },
+              {
+                "name": "dry-run",
+                "type": "bool",
+                "default": false,
+                "choices": null,
+                "required": false,
+                "description": "Dry run flag."
+              }
+            ],
+            "positional": [
+              {
+                "name": "service",
+                "required": true,
+                "choices": null,
+                "description": "Service name."
+              },
+              {
+                "name": "region",
+                "required": false,
+                "choices": [
+                  "us",
+                  "eu"
+                ],
+                "description": "Optional region."
+              }
+            ],
+            "mcp_exposed": true
+          },
+          "internal-reset": {
+            "name": "internal-reset",
+            "description": "Local reset only.",
+            "flags": [],
+            "positional": [],
+            "mcp_exposed": false
+          }
+        }
+      ],
+      "kwargs": {},
+      "expected": [
+        {
+          "name": "zhiyi_deploy_check",
+          "command": "deploy-check",
+          "description": "Check deploy readiness.",
+          "inputSchema": {
+            "type": "object",
+            "properties": {
+              "dry-run": {
+                "type": "boolean",
+                "description": "Dry run flag.",
+                "default": false
+              },
+              "env": {
+                "type": "string",
+                "description": "Target environment.",
+                "default": "staging",
+                "enum": [
+                  "staging",
+                  "prod"
+                ]
+              },
+              "region": {
+                "type": "string",
+                "description": "Optional region.",
+                "enum": [
+                  "us",
+                  "eu"
+                ]
+              },
+              "service": {
+                "type": "string",
+                "description": "Service name."
+              },
+              "tags": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "enum": [
+                    "fast",
+                    "deep"
+                  ]
+                },
+                "description": "Check tags.",
+                "default": []
+              }
+            },
+            "required": [
+              "service"
+            ],
+            "additionalProperties": false
+          }
+        }
+      ],
+      "raises": null
+    },
+    {
+      "id": "CLI-017",
+      "function": "export_mcp_tools",
+      "args": [
+        {
+          "setup": {
+            "name": "setup",
+            "description": "Bootstrap Zhiyi vNext workspace and verify toolchain.",
+            "flags": [
+              {
+                "name": "force",
+                "type": "bool",
+                "default": false,
+                "choices": null,
+                "required": false,
+                "description": "Overwrite existing setup files."
+              }
+            ],
+            "positional": [],
+            "mcp_exposed": false
+          },
+          "init": {
+            "name": "init",
+            "description": "Initialize Zhiyi vNext project configuration.",
+            "flags": [
+              {
+                "name": "preset",
+                "type": "str",
+                "default": "strict",
+                "choices": [
+                  "strict",
+                  "guided"
+                ],
+                "required": false,
+                "description": "Default policy preset."
+              },
+              {
+                "name": "force",
+                "type": "bool",
+                "default": false,
+                "choices": null,
+                "required": false,
+                "description": "Overwrite existing configuration."
+              }
+            ],
+            "positional": [],
+            "mcp_exposed": false
+          }
+        }
+      ],
+      "kwargs": {},
+      "expected": [],
+      "raises": null
+    },
+    {
+      "id": "CLI-018",
+      "function": "export_mcp_tools",
+      "args": [
+        {
+          "check-prep": {
+            "name": "check-prep",
+            "description": "Run KP1 preparation checks on spec and acceptance contract.",
+            "flags": [
+              {
+                "name": "unit",
+                "type": "str",
+                "default": null,
+                "choices": null,
+                "required": false,
+                "description": "Target unit name."
+              }
+            ],
+            "positional": [],
+            "mcp_exposed": true
+          },
+          "decide": {
+            "name": "decide",
+            "description": "Record a human decision in the fingerprint ledger.",
+            "flags": [
+              {
+                "name": "reason",
+                "type": "str",
+                "default": null,
+                "choices": null,
+                "required": false,
+                "description": "Decision rationale."
+              }
+            ],
+            "positional": [
+              {
+                "name": "decision-id",
+                "required": true,
+                "choices": null,
+                "description": "Decision fingerprint identifier."
+              },
+              {
+                "name": "action",
+                "required": true,
+                "choices": [
+                  "confirm",
+                  "reject",
+                  "waive"
+                ],
+                "description": "Decision action."
+              }
+            ],
+            "mcp_exposed": true
+          }
+        }
+      ],
+      "kwargs": {},
+      "expected": [
+        {
+          "name": "zhiyi_check_prep",
+          "command": "check-prep",
+          "description": "Run KP1 preparation checks on spec and acceptance contract.",
+          "inputSchema": {
+            "type": "object",
+            "properties": {
+              "unit": {
+                "type": "string",
+                "description": "Target unit name."
+              }
+            },
+            "required": [],
+            "additionalProperties": false
+          }
+        },
+        {
+          "name": "zhiyi_decide",
+          "command": "decide",
+          "description": "Record a human decision in the fingerprint ledger.",
+          "inputSchema": {
+            "type": "object",
+            "properties": {
+              "action": {
+                "type": "string",
+                "description": "Decision action.",
+                "enum": [
+                  "confirm",
+                  "reject",
+                  "waive"
+                ]
+              },
+              "decision-id": {
+                "type": "string",
+                "description": "Decision fingerprint identifier."
+              },
+              "reason": {
+                "type": "string",
+                "description": "Decision rationale."
+              }
+            },
+            "required": [
+              "action",
+              "decision-id"
+            ],
+            "additionalProperties": false
+          }
+        }
+      ],
+      "raises": null
+    },
+    {
+      "id": "CLI-019",
+      "function": "export_mcp_tools",
+      "args": [
+        {}
+      ],
+      "kwargs": {},
+      "expected": null,
+      "raises": "ValueError"
+    },
+    {
+      "id": "CLI-020",
+      "function": "export_mcp_tools",
+      "args": [
+        {
+          "wrong-key": {
+            "name": "status",
+            "description": "Report unit lifecycle stages and drift signals.",
+            "flags": [
+              {
+                "name": "unit",
+                "type": "str",
+                "default": null,
+                "choices": null,
+                "required": false,
+                "description": "Filter status to one unit."
+              }
+            ],
+            "positional": [],
+            "mcp_exposed": true
+          }
+        }
+      ],
+      "kwargs": {},
+      "expected": null,
+      "raises": "ValueError"
+    },
+    {
+      "id": "CLI-021",
+      "function": "parse_argv",
+      "args": [
+        [
+          "status"
+        ]
+      ],
+      "kwargs": {},
+      "expected": {
+        "ok": true,
+        "command": "status",
+        "args": {
+          "unit": null
+        },
+        "json_mode": false,
+        "exit_code": 0,
+        "error": null
+      },
+      "raises": null
+    },
+    {
+      "id": "CLI-022",
+      "function": "parse_argv",
+      "args": [
+        [
+          "verify",
+          "--preset",
+          "guided",
+          "--only",
+          "link",
+          "--only",
+          "env",
+          "--json"
+        ]
+      ],
+      "kwargs": {},
+      "expected": {
+        "ok": true,
+        "command": "verify",
+        "args": {
+          "preset": "guided",
+          "only": [
+            "link",
+            "env"
+          ]
+        },
+        "json_mode": true,
+        "exit_code": 0,
+        "error": null
+      },
+      "raises": null
+    },
+    {
+      "id": "CLI-023",
+      "function": "parse_argv",
+      "args": [
+        [
+          "--json",
+          "verify",
+          "--preset=guided",
+          "--only=review"
+        ]
+      ],
+      "kwargs": {},
+      "expected": {
+        "ok": true,
+        "command": "verify",
+        "args": {
+          "preset": "guided",
+          "only": [
+            "review"
+          ]
+        },
+        "json_mode": true,
+        "exit_code": 0,
+        "error": null
+      },
+      "raises": null
+    },
+    {
+      "id": "CLI-024",
+      "function": "parse_argv",
+      "args": [
+        [
+          "build",
+          "--unit",
+          "cli_registry_core",
+          "--dry-run"
+        ]
+      ],
+      "kwargs": {},
+      "expected": {
+        "ok": true,
+        "command": "build",
+        "args": {
+          "unit": "cli_registry_core",
+          "dry-run": true
+        },
+        "json_mode": false,
+        "exit_code": 0,
+        "error": null
+      },
+      "raises": null
+    },
+    {
+      "id": "CLI-025",
+      "function": "parse_argv",
+      "args": [
+        [
+          "decide",
+          "fp-123",
+          "confirm",
+          "--reason",
+          "looks good"
+        ]
+      ],
+      "kwargs": {},
+      "expected": {
+        "ok": true,
+        "command": "decide",
+        "args": {
+          "decision-id": "fp-123",
+          "action": "confirm",
+          "reason": "looks good"
+        },
+        "json_mode": false,
+        "exit_code": 0,
+        "error": null
+      },
+      "raises": null
+    },
+    {
+      "id": "CLI-026",
+      "function": "parse_argv",
+      "args": [
+        [
+          "deploy-check",
+          "api-gateway",
+          "--dry-run"
+        ],
+        {
+          "deploy-check": {
+            "name": "deploy-check",
+            "description": "Check deploy readiness.",
+            "flags": [
+              {
+                "name": "env",
+                "type": "str",
+                "default": "staging",
+                "choices": [
+                  "staging",
+                  "prod"
+                ],
+                "required": false,
+                "description": "Target environment."
+              },
+              {
+                "name": "tags",
+                "type": "list",
+                "default": [],
+                "choices": [
+                  "fast",
+                  "deep"
+                ],
+                "required": false,
+                "description": "Check tags."
+              },
+              {
+                "name": "dry-run",
+                "type": "bool",
+                "default": false,
+                "choices": null,
+                "required": false,
+                "description": "Dry run flag."
+              }
+            ],
+            "positional": [
+              {
+                "name": "service",
+                "required": true,
+                "choices": null,
+                "description": "Service name."
+              },
+              {
+                "name": "region",
+                "required": false,
+                "choices": [
+                  "us",
+                  "eu"
+                ],
+                "description": "Optional region."
+              }
+            ],
+            "mcp_exposed": true
+          },
+          "internal-reset": {
+            "name": "internal-reset",
+            "description": "Local reset only.",
+            "flags": [],
+            "positional": [],
+            "mcp_exposed": false
+          }
+        }
+      ],
+      "kwargs": {},
+      "expected": {
+        "ok": true,
+        "command": "deploy-check",
+        "args": {
+          "service": "api-gateway",
+          "region": null,
+          "env": "staging",
+          "tags": [],
+          "dry-run": true
+        },
+        "json_mode": false,
+        "exit_code": 0,
+        "error": null
+      },
+      "raises": null
+    },
+    {
+      "id": "CLI-027",
+      "function": "parse_argv",
+      "args": [
+        [
+          "audit",
+          "--mode",
+          "map",
+          "--mode",
+          "diff"
+        ]
+      ],
+      "kwargs": {},
+      "expected": {
+        "ok": true,
+        "command": "audit",
+        "args": {
+          "mode": "diff",
+          "unit": null
+        },
+        "json_mode": false,
+        "exit_code": 0,
+        "error": null
+      },
+      "raises": null
+    },
+    {
+      "id": "CLI-028",
+      "function": "parse_argv",
+      "args": [
+        []
+      ],
+      "kwargs": {},
+      "expected": {
+        "ok": false,
+        "command": null,
+        "args": {},
+        "json_mode": false,
+        "exit_code": 2,
+        "error": "missing command"
+      },
+      "raises": null
+    },
+    {
+      "id": "CLI-029",
+      "function": "parse_argv",
+      "args": [
+        [
+          "--json"
+        ]
+      ],
+      "kwargs": {},
+      "expected": {
+        "ok": false,
+        "command": null,
+        "args": {},
+        "json_mode": true,
+        "exit_code": 2,
+        "error": "missing command"
+      },
+      "raises": null
+    },
+    {
+      "id": "CLI-030",
+      "function": "parse_argv",
+      "args": [
+        [
+          "--json=true",
+          "status"
+        ]
+      ],
+      "kwargs": {},
+      "expected": {
+        "ok": false,
+        "command": null,
+        "args": {},
+        "json_mode": false,
+        "exit_code": 2,
+        "error": "--json does not take a value"
+      },
+      "raises": null
+    },
+    {
+      "id": "CLI-031",
+      "function": "parse_argv",
+      "args": [
+        [
+          "bogus"
+        ]
+      ],
+      "kwargs": {},
+      "expected": {
+        "ok": false,
+        "command": null,
+        "args": {},
+        "json_mode": false,
+        "exit_code": 2,
+        "error": "unknown command: bogus"
+      },
+      "raises": null
+    },
+    {
+      "id": "CLI-032",
+      "function": "parse_argv",
+      "args": [
+        [
+          "status",
+          "--unknown"
+        ]
+      ],
+      "kwargs": {},
+      "expected": {
+        "ok": false,
+        "command": "status",
+        "args": {},
+        "json_mode": false,
+        "exit_code": 2,
+        "error": "unknown flag: --unknown"
+      },
+      "raises": null
+    },
+    {
+      "id": "CLI-033",
+      "function": "parse_argv",
+      "args": [
+        [
+          "status",
+          "-x"
+        ]
+      ],
+      "kwargs": {},
+      "expected": {
+        "ok": false,
+        "command": "status",
+        "args": {},
+        "json_mode": false,
+        "exit_code": 2,
+        "error": "unknown flag: -x"
+      },
+      "raises": null
+    },
+    {
+      "id": "CLI-034",
+      "function": "parse_argv",
+      "args": [
+        [
+          "doctor",
+          "--strict=true"
+        ]
+      ],
+      "kwargs": {},
+      "expected": {
+        "ok": false,
+        "command": "doctor",
+        "args": {},
+        "json_mode": false,
+        "exit_code": 2,
+        "error": "flag --strict does not take a value"
+      },
+      "raises": null
+    },
+    {
+      "id": "CLI-035",
+      "function": "parse_argv",
+      "args": [
+        [
+          "design",
+          "--unit"
+        ]
+      ],
+      "kwargs": {},
+      "expected": {
+        "ok": false,
+        "command": "design",
+        "args": {},
+        "json_mode": false,
+        "exit_code": 2,
+        "error": "flag --unit requires a value"
+      },
+      "raises": null
+    },
+    {
+      "id": "CLI-036",
+      "function": "parse_argv",
+      "args": [
+        [
+          "design",
+          "--unit="
+        ]
+      ],
+      "kwargs": {},
+      "expected": {
+        "ok": false,
+        "command": "design",
+        "args": {},
+        "json_mode": false,
+        "exit_code": 2,
+        "error": "flag --unit requires a value"
+      },
+      "raises": null
+    },
+    {
+      "id": "CLI-037",
+      "function": "parse_argv",
+      "args": [
+        [
+          "design"
+        ]
+      ],
+      "kwargs": {},
+      "expected": {
+        "ok": false,
+        "command": "design",
+        "args": {},
+        "json_mode": false,
+        "exit_code": 2,
+        "error": "missing required flag: --unit"
+      },
+      "raises": null
+    },
+    {
+      "id": "CLI-038",
+      "function": "parse_argv",
+      "args": [
+        [
+          "decide",
+          "fp-123"
+        ]
+      ],
+      "kwargs": {},
+      "expected": {
+        "ok": false,
+        "command": "decide",
+        "args": {},
+        "json_mode": false,
+        "exit_code": 2,
+        "error": "missing required positional argument: action"
+      },
+      "raises": null
+    },
+    {
+      "id": "CLI-039",
+      "function": "parse_argv",
+      "args": [
+        [
+          "status",
+          "extra"
+        ]
+      ],
+      "kwargs": {},
+      "expected": {
+        "ok": false,
+        "command": "status",
+        "args": {},
+        "json_mode": false,
+        "exit_code": 2,
+        "error": "unexpected positional argument: extra"
+      },
+      "raises": null
+    },
+    {
+      "id": "CLI-040",
+      "function": "parse_argv",
+      "args": [
+        [
+          "verify",
+          "--preset",
+          "yolo"
+        ]
+      ],
+      "kwargs": {},
+      "expected": {
+        "ok": false,
+        "command": "verify",
+        "args": {},
+        "json_mode": false,
+        "exit_code": 2,
+        "error": "invalid value for --preset: 'yolo' (expected one of strict, guided)"
+      },
+      "raises": null
+    },
+    {
+      "id": "CLI-041",
+      "function": "parse_argv",
+      "args": [
+        [
+          "decide",
+          "fp-1",
+          "approve"
+        ]
+      ],
+      "kwargs": {},
+      "expected": {
+        "ok": false,
+        "command": "decide",
+        "args": {},
+        "json_mode": false,
+        "exit_code": 2,
+        "error": "invalid value for action: 'approve' (expected one of confirm, reject, waive)"
+      },
+      "raises": null
+    },
+    {
+      "id": "CLI-042",
+      "function": "parse_argv",
+      "args": [
+        "status"
+      ],
+      "kwargs": {},
+      "expected": null,
+      "raises": "ValueError"
+    },
+    {
+      "id": "CLI-043",
+      "function": "parse_argv",
+      "args": [
+        [
+          "status",
+          123
+        ]
+      ],
+      "kwargs": {},
+      "expected": null,
+      "raises": "ValueError"
+    },
+    {
+      "id": "CLI-044",
+      "function": "resolve_exit_code",
+      "args": [
+        "pass",
+        "strict"
+      ],
+      "kwargs": {},
+      "expected": 0,
+      "raises": null
+    },
+    {
+      "id": "CLI-045",
+      "function": "resolve_exit_code",
+      "args": [
+        "WARN",
+        "Guided"
+      ],
+      "kwargs": {},
+      "expected": 0,
+      "raises": null
+    },
+    {
+      "id": "CLI-046",
+      "function": "resolve_exit_code",
+      "args": [
+        "block"
+      ],
+      "kwargs": {},
+      "expected": 1,
+      "raises": null
+    },
+    {
+      "id": "CLI-047",
+      "function": "resolve_exit_code",
+      "args": [
+        "usage_error",
+        "strict"
+      ],
+      "kwargs": {},
+      "expected": 2,
+      "raises": null
+    },
+    {
+      "id": "CLI-048",
+      "function": "resolve_exit_code",
+      "args": [
+        "sandbox_error",
+        "guided"
+      ],
+      "kwargs": {},
+      "expected": 3,
+      "raises": null
+    },
+    {
+      "id": "CLI-049",
+      "function": "resolve_exit_code",
+      "args": [
+        "unknown_status"
+      ],
+      "kwargs": {},
+      "expected": null,
+      "raises": "ValueError"
+    },
+    {
+      "id": "CLI-050",
+      "function": "resolve_exit_code",
+      "args": [
+        "pass",
+        "relaxed"
+      ],
+      "kwargs": {},
+      "expected": null,
+      "raises": "ValueError"
+    },
+    {
+      "id": "CLI-051",
+      "function": "format_command_output",
+      "args": [
+        "verify",
+        {
+          "unit": "cli_registry_core",
+          "passed": 58,
+          "gates": [
+            "link",
+            "env"
+          ]
+        }
+      ],
+      "kwargs": {
+        "mode": "text",
+        "exit_code": 0
+      },
+      "expected": {
+        "mode": "text",
+        "command": "verify",
+        "ok": true,
+        "status": "ok",
+        "exit_code": 0,
+        "content": "[OK] verify (exit=0)\ngates: [\"link\", \"env\"]\npassed: 58\nunit: cli_registry_core"
+      },
+      "raises": null
+    },
+    {
+      "id": "CLI-052",
+      "function": "format_command_output",
+      "args": [
+        "verify",
+        {
+          "blocking": [
+            "env_missing"
+          ]
+        }
+      ],
+      "kwargs": {
+        "mode": "json",
+        "exit_code": 1
+      },
+      "expected": {
+        "mode": "json",
+        "command": "verify",
+        "ok": false,
+        "status": "gate_block",
+        "exit_code": 1,
+        "content": "{\"command\":\"verify\",\"exit_code\":1,\"ok\":false,\"payload\":{\"blocking\":[\"env_missing\"]},\"status\":\"gate_block\"}"
+      },
+      "raises": null
+    },
+    {
+      "id": "CLI-053",
+      "function": "format_command_output",
+      "args": [
+        "status",
+        {
+          "stage": "kp2a"
+        }
+      ],
+      "kwargs": {
+        "mode": "mcp",
+        "exit_code": 0
+      },
+      "expected": {
+        "mode": "mcp",
+        "command": "status",
+        "ok": true,
+        "status": "ok",
+        "exit_code": 0,
+        "isError": false,
+        "content": [
+          {
+            "type": "text",
+            "text": "{\"command\":\"status\",\"exit_code\":0,\"ok\":true,\"payload\":{\"stage\":\"kp2a\"},\"status\":\"ok\"}"
+          }
+        ],
+        "structuredContent": {
+          "command": "status",
+          "ok": true,
+          "status": "ok",
+          "exit_code": 0,
+          "payload": {
+            "stage": "kp2a"
+          }
+        }
+      },
+      "raises": null
+    },
+    {
+      "id": "CLI-054",
+      "function": "format_command_output",
+      "args": [
+        "doctor",
+        {
+          "reason": "bwrap missing"
+        }
+      ],
+      "kwargs": {
+        "mode": "mcp",
+        "exit_code": 3
+      },
+      "expected": {
+        "mode": "mcp",
+        "command": "doctor",
+        "ok": false,
+        "status": "system_error",
+        "exit_code": 3,
+        "isError": true,
+        "content": [
+          {
+            "type": "text",
+            "text": "{\"command\":\"doctor\",\"exit_code\":3,\"ok\":false,\"payload\":{\"reason\":\"bwrap missing\"},\"status\":\"system_error\"}"
+          }
+        ],
+        "structuredContent": {
+          "command": "doctor",
+          "ok": false,
+          "status": "system_error",
+          "exit_code": 3,
+          "payload": {
+            "reason": "bwrap missing"
+          }
+        }
+      },
+      "raises": null
+    },
+    {
+      "id": "CLI-055",
+      "function": "format_command_output",
+      "args": [
+        "",
+        {
+          "a": 1
+        }
+      ],
+      "kwargs": {},
+      "expected": null,
+      "raises": "ValueError"
+    },
+    {
+      "id": "CLI-056",
+      "function": "format_command_output",
+      "args": [
+        "status",
+        {
+          "a": 1
+        }
+      ],
+      "kwargs": {
+        "mode": "yaml"
+      },
+      "expected": null,
+      "raises": "ValueError"
+    },
+    {
+      "id": "CLI-057",
+      "function": "format_command_output",
+      "args": [
+        "status",
+        {
+          "a": 1
+        }
+      ],
+      "kwargs": {
+        "mode": "text",
+        "exit_code": true
+      },
+      "expected": null,
+      "raises": "ValueError"
+    },
+    {
+      "id": "CLI-058",
+      "function": "format_command_output",
+      "args": [
+        "status",
+        {
+          "a": 1
+        }
+      ],
+      "kwargs": {
+        "mode": "text",
+        "exit_code": 4
+      },
+      "expected": null,
+      "raises": "ValueError"
+    }
+  ]
+}

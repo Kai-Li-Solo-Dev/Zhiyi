@@ -1,0 +1,2330 @@
+{
+  "unit": "status_drift_core",
+  "runner_notes": {
+    "tuple_functions": [],
+    "notes": "All 5 public functions return JSON-serializable dicts; exact FactEnvelope SHA-256 IDs and error types verified against Layer-0/1/2 dependencies."
+  },
+  "cases": [
+    {
+      "id": "SDR-001",
+      "function": "validate_stage_transition",
+      "args": [
+        "init",
+        "kp1_prep"
+      ],
+      "kwargs": {},
+      "expected": {
+        "current_stage": "init",
+        "target_stage": "kp1_prep",
+        "allowed": true,
+        "reason": "allowed",
+        "allowed_targets": [
+          "halted",
+          "kp1_prep"
+        ]
+      },
+      "raises": null
+    },
+    {
+      "id": "SDR-002",
+      "function": "validate_stage_transition",
+      "args": [
+        "kp4_verify",
+        "sealed"
+      ],
+      "kwargs": {},
+      "expected": {
+        "current_stage": "kp4_verify",
+        "target_stage": "sealed",
+        "allowed": true,
+        "reason": "allowed",
+        "allowed_targets": [
+          "halted",
+          "kp2_design",
+          "kp3_build",
+          "sealed"
+        ]
+      },
+      "raises": null
+    },
+    {
+      "id": "SDR-003",
+      "function": "validate_stage_transition",
+      "args": [
+        "halted",
+        "kp2_design"
+      ],
+      "kwargs": {},
+      "expected": {
+        "current_stage": "halted",
+        "target_stage": "kp2_design",
+        "allowed": true,
+        "reason": "allowed",
+        "allowed_targets": [
+          "kp1_prep",
+          "kp2_design",
+          "kp3_build"
+        ]
+      },
+      "raises": null
+    },
+    {
+      "id": "SDR-004",
+      "function": "validate_stage_transition",
+      "args": [
+        "kp2_design",
+        "kp2_design"
+      ],
+      "kwargs": {},
+      "expected": {
+        "current_stage": "kp2_design",
+        "target_stage": "kp2_design",
+        "allowed": false,
+        "reason": "same_stage",
+        "allowed_targets": [
+          "halted",
+          "kp1_prep",
+          "kp3_build"
+        ]
+      },
+      "raises": null
+    },
+    {
+      "id": "SDR-005",
+      "function": "validate_stage_transition",
+      "args": [
+        "sealed",
+        "kp1_prep"
+      ],
+      "kwargs": {},
+      "expected": {
+        "current_stage": "sealed",
+        "target_stage": "kp1_prep",
+        "allowed": false,
+        "reason": "sealed_is_terminal",
+        "allowed_targets": []
+      },
+      "raises": null
+    },
+    {
+      "id": "SDR-006",
+      "function": "validate_stage_transition",
+      "args": [
+        "halted",
+        "sealed"
+      ],
+      "kwargs": {},
+      "expected": {
+        "current_stage": "halted",
+        "target_stage": "sealed",
+        "allowed": false,
+        "reason": "invalid_transition",
+        "allowed_targets": [
+          "kp1_prep",
+          "kp2_design",
+          "kp3_build"
+        ]
+      },
+      "raises": null
+    },
+    {
+      "id": "SDR-007",
+      "function": "validate_stage_transition",
+      "args": [
+        123,
+        "kp1_prep"
+      ],
+      "kwargs": {},
+      "expected": null,
+      "raises": "TypeError"
+    },
+    {
+      "id": "SDR-008",
+      "function": "validate_stage_transition",
+      "args": [
+        "init",
+        "unknown_stage"
+      ],
+      "kwargs": {},
+      "expected": null,
+      "raises": "ValueError"
+    },
+    {
+      "id": "SDR-009",
+      "function": "resolve_unit_stage",
+      "args": [
+        {}
+      ],
+      "kwargs": {},
+      "expected": {
+        "stage": "kp1_prep",
+        "next_gate": "kp1_ready",
+        "gates": {
+          "kp1_ready": false,
+          "kp2_audited": false,
+          "kp3_passed": false,
+          "kp4_passed": false,
+          "manifest_sealed": false,
+          "halted": false
+        },
+        "ready_to_seal": false
+      },
+      "raises": null
+    },
+    {
+      "id": "SDR-010",
+      "function": "resolve_unit_stage",
+      "args": [
+        {
+          "kp1_ready": true,
+          "kp2_audited": true,
+          "kp3_passed": true
+        }
+      ],
+      "kwargs": {},
+      "expected": {
+        "stage": "kp4_verify",
+        "next_gate": "kp4_passed",
+        "gates": {
+          "kp1_ready": true,
+          "kp2_audited": true,
+          "kp3_passed": true,
+          "kp4_passed": false,
+          "manifest_sealed": false,
+          "halted": false
+        },
+        "ready_to_seal": false
+      },
+      "raises": null
+    },
+    {
+      "id": "SDR-011",
+      "function": "resolve_unit_stage",
+      "args": [
+        {
+          "kp1_ready": true,
+          "kp2_audited": true,
+          "kp3_passed": true,
+          "kp4_passed": true
+        }
+      ],
+      "kwargs": {},
+      "expected": {
+        "stage": "kp4_verify",
+        "next_gate": "manifest_sealed",
+        "gates": {
+          "kp1_ready": true,
+          "kp2_audited": true,
+          "kp3_passed": true,
+          "kp4_passed": true,
+          "manifest_sealed": false,
+          "halted": false
+        },
+        "ready_to_seal": true
+      },
+      "raises": null
+    },
+    {
+      "id": "SDR-012",
+      "function": "resolve_unit_stage",
+      "args": [
+        {
+          "kp1_ready": true,
+          "kp2_audited": true,
+          "kp3_passed": true,
+          "kp4_passed": true,
+          "manifest_sealed": true
+        }
+      ],
+      "kwargs": {},
+      "expected": {
+        "stage": "sealed",
+        "next_gate": "none",
+        "gates": {
+          "kp1_ready": true,
+          "kp2_audited": true,
+          "kp3_passed": true,
+          "kp4_passed": true,
+          "manifest_sealed": true,
+          "halted": false
+        },
+        "ready_to_seal": false
+      },
+      "raises": null
+    },
+    {
+      "id": "SDR-013",
+      "function": "resolve_unit_stage",
+      "args": [
+        {
+          "kp1_ready": true,
+          "kp2_audited": true,
+          "halted": true
+        }
+      ],
+      "kwargs": {},
+      "expected": {
+        "stage": "halted",
+        "next_gate": "human_recovery",
+        "gates": {
+          "kp1_ready": true,
+          "kp2_audited": true,
+          "kp3_passed": false,
+          "kp4_passed": false,
+          "manifest_sealed": false,
+          "halted": true
+        },
+        "ready_to_seal": false
+      },
+      "raises": null
+    },
+    {
+      "id": "SDR-014",
+      "function": "resolve_unit_stage",
+      "args": [
+        "not_a_dict"
+      ],
+      "kwargs": {},
+      "expected": null,
+      "raises": "TypeError"
+    },
+    {
+      "id": "SDR-015",
+      "function": "resolve_unit_stage",
+      "args": [
+        {
+          "kp1_ready": 1
+        }
+      ],
+      "kwargs": {},
+      "expected": null,
+      "raises": "TypeError"
+    },
+    {
+      "id": "SDR-016",
+      "function": "resolve_unit_stage",
+      "args": [
+        {
+          "bogus_gate": true
+        }
+      ],
+      "kwargs": {},
+      "expected": null,
+      "raises": "ValueError"
+    },
+    {
+      "id": "SDR-017",
+      "function": "resolve_unit_stage",
+      "args": [
+        {
+          "kp1_ready": true,
+          "kp3_passed": true
+        }
+      ],
+      "kwargs": {},
+      "expected": null,
+      "raises": "ValueError"
+    },
+    {
+      "id": "SDR-018",
+      "function": "resolve_unit_stage",
+      "args": [
+        {
+          "kp1_ready": true,
+          "kp2_audited": true,
+          "kp3_passed": true,
+          "kp4_passed": true,
+          "manifest_sealed": true,
+          "halted": true
+        }
+      ],
+      "kwargs": {},
+      "expected": null,
+      "raises": "ValueError"
+    },
+    {
+      "id": "SDR-019",
+      "function": "detect_drift_signals",
+      "args": [
+        {}
+      ],
+      "kwargs": {},
+      "expected": {
+        "signals": [
+          {
+            "signal": "consecutive_failures",
+            "triggered": false,
+            "actual": 0,
+            "threshold": 3,
+            "severity": "none"
+          },
+          {
+            "signal": "design_churn",
+            "triggered": false,
+            "actual": 0,
+            "threshold": 3,
+            "severity": "none"
+          },
+          {
+            "signal": "builder_resubmits",
+            "triggered": false,
+            "actual": 0,
+            "threshold": 3,
+            "severity": "none"
+          },
+          {
+            "signal": "guard_strikes",
+            "triggered": false,
+            "actual": 0,
+            "threshold": 1,
+            "severity": "none"
+          },
+          {
+            "signal": "complexity_drift",
+            "triggered": false,
+            "actual": 0,
+            "threshold": 2,
+            "severity": "none"
+          }
+        ],
+        "drift_detected": false,
+        "overall_severity": "none",
+        "triggered_signals": [],
+        "guard_summary": {
+          "count_mode": "consecutive",
+          "effective_strikes": 0,
+          "total_strikes": 0,
+          "max_consecutive_strikes": 0,
+          "event_count": 0,
+          "counts_by_kind": {
+            "pass": 0,
+            "failure": 0,
+            "scope_violation": 0,
+            "guard_warning": 0
+          },
+          "level": "clear",
+          "remaining_before_halt": 3,
+          "requires_human": false,
+          "halted": false,
+          "thresholds": {
+            "warn": 1,
+            "escalate": 2,
+            "halt": 3
+          }
+        }
+      },
+      "raises": null
+    },
+    {
+      "id": "SDR-020",
+      "function": "detect_drift_signals",
+      "args": [
+        {
+          "exam_outcomes": [
+            "pass",
+            "fail",
+            "error",
+            "fail"
+          ]
+        }
+      ],
+      "kwargs": {},
+      "expected": {
+        "signals": [
+          {
+            "signal": "consecutive_failures",
+            "triggered": true,
+            "actual": 3,
+            "threshold": 3,
+            "severity": "escalate"
+          },
+          {
+            "signal": "design_churn",
+            "triggered": false,
+            "actual": 0,
+            "threshold": 3,
+            "severity": "none"
+          },
+          {
+            "signal": "builder_resubmits",
+            "triggered": false,
+            "actual": 0,
+            "threshold": 3,
+            "severity": "none"
+          },
+          {
+            "signal": "guard_strikes",
+            "triggered": false,
+            "actual": 0,
+            "threshold": 1,
+            "severity": "none"
+          },
+          {
+            "signal": "complexity_drift",
+            "triggered": false,
+            "actual": 0,
+            "threshold": 2,
+            "severity": "none"
+          }
+        ],
+        "drift_detected": true,
+        "overall_severity": "escalate",
+        "triggered_signals": [
+          "consecutive_failures"
+        ],
+        "guard_summary": {
+          "count_mode": "consecutive",
+          "effective_strikes": 0,
+          "total_strikes": 0,
+          "max_consecutive_strikes": 0,
+          "event_count": 0,
+          "counts_by_kind": {
+            "pass": 0,
+            "failure": 0,
+            "scope_violation": 0,
+            "guard_warning": 0
+          },
+          "level": "clear",
+          "remaining_before_halt": 3,
+          "requires_human": false,
+          "halted": false,
+          "thresholds": {
+            "warn": 1,
+            "escalate": 2,
+            "halt": 3
+          }
+        }
+      },
+      "raises": null
+    },
+    {
+      "id": "SDR-021",
+      "function": "detect_drift_signals",
+      "args": [
+        {
+          "exam_outcomes": [
+            "fail",
+            "fail",
+            "fail",
+            "pass",
+            "fail"
+          ]
+        }
+      ],
+      "kwargs": {},
+      "expected": {
+        "signals": [
+          {
+            "signal": "consecutive_failures",
+            "triggered": false,
+            "actual": 1,
+            "threshold": 3,
+            "severity": "none"
+          },
+          {
+            "signal": "design_churn",
+            "triggered": false,
+            "actual": 0,
+            "threshold": 3,
+            "severity": "none"
+          },
+          {
+            "signal": "builder_resubmits",
+            "triggered": false,
+            "actual": 0,
+            "threshold": 3,
+            "severity": "none"
+          },
+          {
+            "signal": "guard_strikes",
+            "triggered": false,
+            "actual": 0,
+            "threshold": 1,
+            "severity": "none"
+          },
+          {
+            "signal": "complexity_drift",
+            "triggered": false,
+            "actual": 0,
+            "threshold": 2,
+            "severity": "none"
+          }
+        ],
+        "drift_detected": false,
+        "overall_severity": "none",
+        "triggered_signals": [],
+        "guard_summary": {
+          "count_mode": "consecutive",
+          "effective_strikes": 0,
+          "total_strikes": 0,
+          "max_consecutive_strikes": 0,
+          "event_count": 0,
+          "counts_by_kind": {
+            "pass": 0,
+            "failure": 0,
+            "scope_violation": 0,
+            "guard_warning": 0
+          },
+          "level": "clear",
+          "remaining_before_halt": 3,
+          "requires_human": false,
+          "halted": false,
+          "thresholds": {
+            "warn": 1,
+            "escalate": 2,
+            "halt": 3
+          }
+        }
+      },
+      "raises": null
+    },
+    {
+      "id": "SDR-022",
+      "function": "detect_drift_signals",
+      "args": [
+        {
+          "design_revisions": 3
+        }
+      ],
+      "kwargs": {},
+      "expected": {
+        "signals": [
+          {
+            "signal": "consecutive_failures",
+            "triggered": false,
+            "actual": 0,
+            "threshold": 3,
+            "severity": "none"
+          },
+          {
+            "signal": "design_churn",
+            "triggered": true,
+            "actual": 3,
+            "threshold": 3,
+            "severity": "escalate"
+          },
+          {
+            "signal": "builder_resubmits",
+            "triggered": false,
+            "actual": 0,
+            "threshold": 3,
+            "severity": "none"
+          },
+          {
+            "signal": "guard_strikes",
+            "triggered": false,
+            "actual": 0,
+            "threshold": 1,
+            "severity": "none"
+          },
+          {
+            "signal": "complexity_drift",
+            "triggered": false,
+            "actual": 0,
+            "threshold": 2,
+            "severity": "none"
+          }
+        ],
+        "drift_detected": true,
+        "overall_severity": "escalate",
+        "triggered_signals": [
+          "design_churn"
+        ],
+        "guard_summary": {
+          "count_mode": "consecutive",
+          "effective_strikes": 0,
+          "total_strikes": 0,
+          "max_consecutive_strikes": 0,
+          "event_count": 0,
+          "counts_by_kind": {
+            "pass": 0,
+            "failure": 0,
+            "scope_violation": 0,
+            "guard_warning": 0
+          },
+          "level": "clear",
+          "remaining_before_halt": 3,
+          "requires_human": false,
+          "halted": false,
+          "thresholds": {
+            "warn": 1,
+            "escalate": 2,
+            "halt": 3
+          }
+        }
+      },
+      "raises": null
+    },
+    {
+      "id": "SDR-023",
+      "function": "detect_drift_signals",
+      "args": [
+        {
+          "builder_attempts": 3
+        }
+      ],
+      "kwargs": {},
+      "expected": {
+        "signals": [
+          {
+            "signal": "consecutive_failures",
+            "triggered": false,
+            "actual": 0,
+            "threshold": 3,
+            "severity": "none"
+          },
+          {
+            "signal": "design_churn",
+            "triggered": false,
+            "actual": 0,
+            "threshold": 3,
+            "severity": "none"
+          },
+          {
+            "signal": "builder_resubmits",
+            "triggered": true,
+            "actual": 3,
+            "threshold": 3,
+            "severity": "warn"
+          },
+          {
+            "signal": "guard_strikes",
+            "triggered": false,
+            "actual": 0,
+            "threshold": 1,
+            "severity": "none"
+          },
+          {
+            "signal": "complexity_drift",
+            "triggered": false,
+            "actual": 0,
+            "threshold": 2,
+            "severity": "none"
+          }
+        ],
+        "drift_detected": true,
+        "overall_severity": "warn",
+        "triggered_signals": [
+          "builder_resubmits"
+        ],
+        "guard_summary": {
+          "count_mode": "consecutive",
+          "effective_strikes": 0,
+          "total_strikes": 0,
+          "max_consecutive_strikes": 0,
+          "event_count": 0,
+          "counts_by_kind": {
+            "pass": 0,
+            "failure": 0,
+            "scope_violation": 0,
+            "guard_warning": 0
+          },
+          "level": "clear",
+          "remaining_before_halt": 3,
+          "requires_human": false,
+          "halted": false,
+          "thresholds": {
+            "warn": 1,
+            "escalate": 2,
+            "halt": 3
+          }
+        }
+      },
+      "raises": null
+    },
+    {
+      "id": "SDR-024",
+      "function": "detect_drift_signals",
+      "args": [
+        {
+          "guard_events": [
+            {
+              "kind": "failure"
+            },
+            {
+              "kind": "scope_violation"
+            }
+          ]
+        }
+      ],
+      "kwargs": {},
+      "expected": {
+        "signals": [
+          {
+            "signal": "consecutive_failures",
+            "triggered": false,
+            "actual": 0,
+            "threshold": 3,
+            "severity": "none"
+          },
+          {
+            "signal": "design_churn",
+            "triggered": false,
+            "actual": 0,
+            "threshold": 3,
+            "severity": "none"
+          },
+          {
+            "signal": "builder_resubmits",
+            "triggered": false,
+            "actual": 0,
+            "threshold": 3,
+            "severity": "none"
+          },
+          {
+            "signal": "guard_strikes",
+            "triggered": true,
+            "actual": 2,
+            "threshold": 1,
+            "severity": "escalate"
+          },
+          {
+            "signal": "complexity_drift",
+            "triggered": false,
+            "actual": 0,
+            "threshold": 2,
+            "severity": "none"
+          }
+        ],
+        "drift_detected": true,
+        "overall_severity": "escalate",
+        "triggered_signals": [
+          "guard_strikes"
+        ],
+        "guard_summary": {
+          "count_mode": "consecutive",
+          "effective_strikes": 2,
+          "total_strikes": 2,
+          "max_consecutive_strikes": 2,
+          "event_count": 2,
+          "counts_by_kind": {
+            "pass": 0,
+            "failure": 1,
+            "scope_violation": 1,
+            "guard_warning": 0
+          },
+          "level": "escalate",
+          "remaining_before_halt": 1,
+          "requires_human": true,
+          "halted": false,
+          "thresholds": {
+            "warn": 1,
+            "escalate": 2,
+            "halt": 3
+          }
+        }
+      },
+      "raises": null
+    },
+    {
+      "id": "SDR-025",
+      "function": "detect_drift_signals",
+      "args": [
+        {
+          "guard_events": [
+            {
+              "kind": "failure"
+            },
+            {
+              "kind": "failure"
+            },
+            {
+              "kind": "scope_violation"
+            }
+          ]
+        }
+      ],
+      "kwargs": {},
+      "expected": {
+        "signals": [
+          {
+            "signal": "consecutive_failures",
+            "triggered": false,
+            "actual": 0,
+            "threshold": 3,
+            "severity": "none"
+          },
+          {
+            "signal": "design_churn",
+            "triggered": false,
+            "actual": 0,
+            "threshold": 3,
+            "severity": "none"
+          },
+          {
+            "signal": "builder_resubmits",
+            "triggered": false,
+            "actual": 0,
+            "threshold": 3,
+            "severity": "none"
+          },
+          {
+            "signal": "guard_strikes",
+            "triggered": true,
+            "actual": 3,
+            "threshold": 1,
+            "severity": "halt"
+          },
+          {
+            "signal": "complexity_drift",
+            "triggered": false,
+            "actual": 0,
+            "threshold": 2,
+            "severity": "none"
+          }
+        ],
+        "drift_detected": true,
+        "overall_severity": "halt",
+        "triggered_signals": [
+          "guard_strikes"
+        ],
+        "guard_summary": {
+          "count_mode": "consecutive",
+          "effective_strikes": 3,
+          "total_strikes": 3,
+          "max_consecutive_strikes": 3,
+          "event_count": 3,
+          "counts_by_kind": {
+            "pass": 0,
+            "failure": 2,
+            "scope_violation": 1,
+            "guard_warning": 0
+          },
+          "level": "halt",
+          "remaining_before_halt": 0,
+          "requires_human": true,
+          "halted": true,
+          "thresholds": {
+            "warn": 1,
+            "escalate": 2,
+            "halt": 3
+          }
+        }
+      },
+      "raises": null
+    },
+    {
+      "id": "SDR-026",
+      "function": "detect_drift_signals",
+      "args": [
+        {
+          "guard_events": [
+            {
+              "kind": "failure"
+            },
+            {
+              "kind": "pass"
+            },
+            {
+              "kind": "failure"
+            }
+          ]
+        }
+      ],
+      "kwargs": {
+        "guard_count_mode": "cumulative"
+      },
+      "expected": {
+        "signals": [
+          {
+            "signal": "consecutive_failures",
+            "triggered": false,
+            "actual": 0,
+            "threshold": 3,
+            "severity": "none"
+          },
+          {
+            "signal": "design_churn",
+            "triggered": false,
+            "actual": 0,
+            "threshold": 3,
+            "severity": "none"
+          },
+          {
+            "signal": "builder_resubmits",
+            "triggered": false,
+            "actual": 0,
+            "threshold": 3,
+            "severity": "none"
+          },
+          {
+            "signal": "guard_strikes",
+            "triggered": true,
+            "actual": 2,
+            "threshold": 1,
+            "severity": "escalate"
+          },
+          {
+            "signal": "complexity_drift",
+            "triggered": false,
+            "actual": 0,
+            "threshold": 2,
+            "severity": "none"
+          }
+        ],
+        "drift_detected": true,
+        "overall_severity": "escalate",
+        "triggered_signals": [
+          "guard_strikes"
+        ],
+        "guard_summary": {
+          "count_mode": "cumulative",
+          "effective_strikes": 2,
+          "total_strikes": 2,
+          "max_consecutive_strikes": 1,
+          "event_count": 3,
+          "counts_by_kind": {
+            "pass": 1,
+            "failure": 2,
+            "scope_violation": 0,
+            "guard_warning": 0
+          },
+          "level": "escalate",
+          "remaining_before_halt": 1,
+          "requires_human": true,
+          "halted": false,
+          "thresholds": {
+            "warn": 1,
+            "escalate": 2,
+            "halt": 3
+          }
+        }
+      },
+      "raises": null
+    },
+    {
+      "id": "SDR-027",
+      "function": "detect_drift_signals",
+      "args": [
+        {
+          "complexity_snapshots": [
+            {
+              "max_cc": 2,
+              "passed": true
+            },
+            {
+              "max_cc": 4,
+              "passed": true
+            }
+          ]
+        }
+      ],
+      "kwargs": {},
+      "expected": {
+        "signals": [
+          {
+            "signal": "consecutive_failures",
+            "triggered": false,
+            "actual": 0,
+            "threshold": 3,
+            "severity": "none"
+          },
+          {
+            "signal": "design_churn",
+            "triggered": false,
+            "actual": 0,
+            "threshold": 3,
+            "severity": "none"
+          },
+          {
+            "signal": "builder_resubmits",
+            "triggered": false,
+            "actual": 0,
+            "threshold": 3,
+            "severity": "none"
+          },
+          {
+            "signal": "guard_strikes",
+            "triggered": false,
+            "actual": 0,
+            "threshold": 1,
+            "severity": "none"
+          },
+          {
+            "signal": "complexity_drift",
+            "triggered": true,
+            "actual": 2,
+            "threshold": 2,
+            "severity": "warn"
+          }
+        ],
+        "drift_detected": true,
+        "overall_severity": "warn",
+        "triggered_signals": [
+          "complexity_drift"
+        ],
+        "guard_summary": {
+          "count_mode": "consecutive",
+          "effective_strikes": 0,
+          "total_strikes": 0,
+          "max_consecutive_strikes": 0,
+          "event_count": 0,
+          "counts_by_kind": {
+            "pass": 0,
+            "failure": 0,
+            "scope_violation": 0,
+            "guard_warning": 0
+          },
+          "level": "clear",
+          "remaining_before_halt": 3,
+          "requires_human": false,
+          "halted": false,
+          "thresholds": {
+            "warn": 1,
+            "escalate": 2,
+            "halt": 3
+          }
+        }
+      },
+      "raises": null
+    },
+    {
+      "id": "SDR-028",
+      "function": "detect_drift_signals",
+      "args": [
+        {
+          "complexity_snapshots": [
+            {
+              "max_cc": 5,
+              "passed": true
+            },
+            {
+              "max_cc": 5,
+              "passed": false
+            }
+          ]
+        }
+      ],
+      "kwargs": {},
+      "expected": {
+        "signals": [
+          {
+            "signal": "consecutive_failures",
+            "triggered": false,
+            "actual": 0,
+            "threshold": 3,
+            "severity": "none"
+          },
+          {
+            "signal": "design_churn",
+            "triggered": false,
+            "actual": 0,
+            "threshold": 3,
+            "severity": "none"
+          },
+          {
+            "signal": "builder_resubmits",
+            "triggered": false,
+            "actual": 0,
+            "threshold": 3,
+            "severity": "none"
+          },
+          {
+            "signal": "guard_strikes",
+            "triggered": false,
+            "actual": 0,
+            "threshold": 1,
+            "severity": "none"
+          },
+          {
+            "signal": "complexity_drift",
+            "triggered": true,
+            "actual": 0,
+            "threshold": 2,
+            "severity": "escalate"
+          }
+        ],
+        "drift_detected": true,
+        "overall_severity": "escalate",
+        "triggered_signals": [
+          "complexity_drift"
+        ],
+        "guard_summary": {
+          "count_mode": "consecutive",
+          "effective_strikes": 0,
+          "total_strikes": 0,
+          "max_consecutive_strikes": 0,
+          "event_count": 0,
+          "counts_by_kind": {
+            "pass": 0,
+            "failure": 0,
+            "scope_violation": 0,
+            "guard_warning": 0
+          },
+          "level": "clear",
+          "remaining_before_halt": 3,
+          "requires_human": false,
+          "halted": false,
+          "thresholds": {
+            "warn": 1,
+            "escalate": 2,
+            "halt": 3
+          }
+        }
+      },
+      "raises": null
+    },
+    {
+      "id": "SDR-029",
+      "function": "detect_drift_signals",
+      "args": [
+        {
+          "exam_outcomes": [
+            "fail",
+            "fail"
+          ],
+          "builder_attempts": 2
+        }
+      ],
+      "kwargs": {
+        "thresholds": {
+          "consecutive_failures": 2,
+          "builder_resubmits": 2
+        }
+      },
+      "expected": {
+        "signals": [
+          {
+            "signal": "consecutive_failures",
+            "triggered": true,
+            "actual": 2,
+            "threshold": 2,
+            "severity": "escalate"
+          },
+          {
+            "signal": "design_churn",
+            "triggered": false,
+            "actual": 0,
+            "threshold": 3,
+            "severity": "none"
+          },
+          {
+            "signal": "builder_resubmits",
+            "triggered": true,
+            "actual": 2,
+            "threshold": 2,
+            "severity": "warn"
+          },
+          {
+            "signal": "guard_strikes",
+            "triggered": false,
+            "actual": 0,
+            "threshold": 1,
+            "severity": "none"
+          },
+          {
+            "signal": "complexity_drift",
+            "triggered": false,
+            "actual": 0,
+            "threshold": 2,
+            "severity": "none"
+          }
+        ],
+        "drift_detected": true,
+        "overall_severity": "escalate",
+        "triggered_signals": [
+          "consecutive_failures",
+          "builder_resubmits"
+        ],
+        "guard_summary": {
+          "count_mode": "consecutive",
+          "effective_strikes": 0,
+          "total_strikes": 0,
+          "max_consecutive_strikes": 0,
+          "event_count": 0,
+          "counts_by_kind": {
+            "pass": 0,
+            "failure": 0,
+            "scope_violation": 0,
+            "guard_warning": 0
+          },
+          "level": "clear",
+          "remaining_before_halt": 3,
+          "requires_human": false,
+          "halted": false,
+          "thresholds": {
+            "warn": 1,
+            "escalate": 2,
+            "halt": 3
+          }
+        }
+      },
+      "raises": null
+    },
+    {
+      "id": "SDR-030",
+      "function": "detect_drift_signals",
+      "args": [
+        "not_a_dict"
+      ],
+      "kwargs": {},
+      "expected": null,
+      "raises": "TypeError"
+    },
+    {
+      "id": "SDR-031",
+      "function": "detect_drift_signals",
+      "args": [
+        {
+          "unknown_field": 1
+        }
+      ],
+      "kwargs": {},
+      "expected": null,
+      "raises": "ValueError"
+    },
+    {
+      "id": "SDR-032",
+      "function": "detect_drift_signals",
+      "args": [
+        {
+          "design_revisions": true
+        }
+      ],
+      "kwargs": {},
+      "expected": null,
+      "raises": "TypeError"
+    },
+    {
+      "id": "SDR-033",
+      "function": "detect_drift_signals",
+      "args": [
+        {
+          "builder_attempts": -1
+        }
+      ],
+      "kwargs": {},
+      "expected": null,
+      "raises": "ValueError"
+    },
+    {
+      "id": "SDR-034",
+      "function": "detect_drift_signals",
+      "args": [
+        {}
+      ],
+      "kwargs": {
+        "thresholds": {
+          "design_churn": 0
+        }
+      },
+      "expected": null,
+      "raises": "ValueError"
+    },
+    {
+      "id": "SDR-035",
+      "function": "detect_drift_signals",
+      "args": [
+        {}
+      ],
+      "kwargs": {
+        "thresholds": {
+          "guard_warn": 2,
+          "guard_escalate": 2,
+          "guard_halt": 3
+        }
+      },
+      "expected": null,
+      "raises": "ValueError"
+    },
+    {
+      "id": "SDR-036",
+      "function": "recommend_next_step",
+      "args": [
+        {}
+      ],
+      "kwargs": {},
+      "expected": {
+        "stage": "kp1_prep",
+        "status": "in_progress",
+        "target_role": "architect",
+        "next_action": "complete_kp1_prep",
+        "blocking_reasons": [],
+        "drift_severity": "none",
+        "decision_gate": {
+          "blocked": false,
+          "open_ids": [],
+          "stale_ids": [],
+          "signed_ids": []
+        }
+      },
+      "raises": null
+    },
+    {
+      "id": "SDR-037",
+      "function": "recommend_next_step",
+      "args": [
+        {
+          "kp1_ready": true,
+          "kp2_audited": true,
+          "kp3_passed": true
+        }
+      ],
+      "kwargs": {},
+      "expected": {
+        "stage": "kp4_verify",
+        "status": "in_progress",
+        "target_role": "auditor",
+        "next_action": "run_kp4_acceptance_verify",
+        "blocking_reasons": [],
+        "drift_severity": "none",
+        "decision_gate": {
+          "blocked": false,
+          "open_ids": [],
+          "stale_ids": [],
+          "signed_ids": []
+        }
+      },
+      "raises": null
+    },
+    {
+      "id": "SDR-038",
+      "function": "recommend_next_step",
+      "args": [
+        {
+          "kp1_ready": true,
+          "kp2_audited": true,
+          "kp3_passed": true,
+          "kp4_passed": true
+        }
+      ],
+      "kwargs": {},
+      "expected": {
+        "stage": "kp4_verify",
+        "status": "in_progress",
+        "target_role": "human",
+        "next_action": "seal_unit_manifest",
+        "blocking_reasons": [],
+        "drift_severity": "none",
+        "decision_gate": {
+          "blocked": false,
+          "open_ids": [],
+          "stale_ids": [],
+          "signed_ids": []
+        }
+      },
+      "raises": null
+    },
+    {
+      "id": "SDR-039",
+      "function": "recommend_next_step",
+      "args": [
+        {
+          "kp1_ready": true,
+          "kp2_audited": true,
+          "kp3_passed": true,
+          "kp4_passed": true,
+          "manifest_sealed": true
+        }
+      ],
+      "kwargs": {
+        "decisions": [
+          {
+            "id": "D-1",
+            "effective_status": "open"
+          }
+        ]
+      },
+      "expected": {
+        "stage": "sealed",
+        "status": "sealed",
+        "target_role": "none",
+        "next_action": "none",
+        "blocking_reasons": [],
+        "drift_severity": "none",
+        "decision_gate": {
+          "blocked": true,
+          "open_ids": [
+            "D-1"
+          ],
+          "stale_ids": [],
+          "signed_ids": []
+        }
+      },
+      "raises": null
+    },
+    {
+      "id": "SDR-040",
+      "function": "recommend_next_step",
+      "args": [
+        {
+          "kp1_ready": true,
+          "kp2_audited": true,
+          "halted": true
+        }
+      ],
+      "kwargs": {},
+      "expected": {
+        "stage": "halted",
+        "status": "halted",
+        "target_role": "human",
+        "next_action": "human_review_and_recovery",
+        "blocking_reasons": [
+          "unit_halted"
+        ],
+        "drift_severity": "none",
+        "decision_gate": {
+          "blocked": false,
+          "open_ids": [],
+          "stale_ids": [],
+          "signed_ids": []
+        }
+      },
+      "raises": null
+    },
+    {
+      "id": "SDR-041",
+      "function": "recommend_next_step",
+      "args": [
+        {
+          "kp1_ready": true,
+          "kp2_audited": true
+        }
+      ],
+      "kwargs": {
+        "drift_report": {
+          "drift_detected": true,
+          "overall_severity": "halt",
+          "triggered_signals": [
+            "guard_strikes"
+          ]
+        }
+      },
+      "expected": {
+        "stage": "kp3_build",
+        "status": "halted",
+        "target_role": "human",
+        "next_action": "human_review_and_recovery",
+        "blocking_reasons": [
+          "drift_halt"
+        ],
+        "drift_severity": "halt",
+        "decision_gate": {
+          "blocked": false,
+          "open_ids": [],
+          "stale_ids": [],
+          "signed_ids": []
+        }
+      },
+      "raises": null
+    },
+    {
+      "id": "SDR-042",
+      "function": "recommend_next_step",
+      "args": [
+        {
+          "kp1_ready": true,
+          "kp2_audited": true
+        }
+      ],
+      "kwargs": {
+        "drift_report": {
+          "drift_detected": true,
+          "overall_severity": "escalate",
+          "triggered_signals": [
+            "consecutive_failures"
+          ]
+        },
+        "decisions": [
+          {
+            "id": "D-1",
+            "effective_status": "open"
+          }
+        ]
+      },
+      "expected": {
+        "stage": "kp3_build",
+        "status": "blocked",
+        "target_role": "human",
+        "next_action": "human_triage_drift_escalation",
+        "blocking_reasons": [
+          "drift_escalate",
+          "decision_open:D-1"
+        ],
+        "drift_severity": "escalate",
+        "decision_gate": {
+          "blocked": true,
+          "open_ids": [
+            "D-1"
+          ],
+          "stale_ids": [],
+          "signed_ids": []
+        }
+      },
+      "raises": null
+    },
+    {
+      "id": "SDR-043",
+      "function": "recommend_next_step",
+      "args": [
+        {
+          "kp1_ready": true,
+          "kp2_audited": true
+        }
+      ],
+      "kwargs": {
+        "drift_report": {
+          "drift_detected": true,
+          "overall_severity": "warn",
+          "triggered_signals": [
+            "builder_resubmits"
+          ]
+        },
+        "decisions": [
+          {
+            "id": "D-1",
+            "effective_status": "open"
+          },
+          {
+            "id": "D-2",
+            "effective_status": "stale"
+          }
+        ]
+      },
+      "expected": {
+        "stage": "kp3_build",
+        "status": "blocked",
+        "target_role": "human",
+        "next_action": "resolve_open_or_stale_decisions",
+        "blocking_reasons": [
+          "decision_open:D-1",
+          "decision_stale:D-2"
+        ],
+        "drift_severity": "warn",
+        "decision_gate": {
+          "blocked": true,
+          "open_ids": [
+            "D-1"
+          ],
+          "stale_ids": [
+            "D-2"
+          ],
+          "signed_ids": []
+        }
+      },
+      "raises": null
+    },
+    {
+      "id": "SDR-044",
+      "function": "recommend_next_step",
+      "args": [
+        {
+          "kp1_ready": true,
+          "kp2_audited": true
+        }
+      ],
+      "kwargs": {
+        "attribution": {
+          "passed": false,
+          "category": "logic_mismatch",
+          "blame_role": "code_builder",
+          "next_action": "fix_logic_mismatch_and_rerun_kp3"
+        }
+      },
+      "expected": {
+        "stage": "kp3_build",
+        "status": "blocked",
+        "target_role": "code_builder",
+        "next_action": "fix_logic_mismatch_and_rerun_kp3",
+        "blocking_reasons": [
+          "exam_logic_mismatch"
+        ],
+        "drift_severity": "none",
+        "decision_gate": {
+          "blocked": false,
+          "open_ids": [],
+          "stale_ids": [],
+          "signed_ids": []
+        }
+      },
+      "raises": null
+    },
+    {
+      "id": "SDR-045",
+      "function": "recommend_next_step",
+      "args": [
+        {
+          "kp1_ready": true,
+          "kp2_audited": true,
+          "kp3_passed": true
+        }
+      ],
+      "kwargs": {
+        "attribution": {
+          "passed": false,
+          "category": "acceptance_failure",
+          "blame_role": "maintainer",
+          "next_action": "repair_acceptance_contract_and_rerun_kp4"
+        }
+      },
+      "expected": {
+        "stage": "kp4_verify",
+        "status": "blocked",
+        "target_role": "human",
+        "next_action": "repair_acceptance_contract_and_rerun_kp4",
+        "blocking_reasons": [
+          "exam_acceptance_failure"
+        ],
+        "drift_severity": "none",
+        "decision_gate": {
+          "blocked": false,
+          "open_ids": [],
+          "stale_ids": [],
+          "signed_ids": []
+        }
+      },
+      "raises": null
+    },
+    {
+      "id": "SDR-046",
+      "function": "recommend_next_step",
+      "args": [
+        {
+          "kp1_ready": true,
+          "kp2_audited": true
+        }
+      ],
+      "kwargs": {
+        "drift_report": {
+          "drift_detected": true,
+          "overall_severity": "warn",
+          "triggered_signals": [
+            "builder_resubmits"
+          ]
+        }
+      },
+      "expected": {
+        "stage": "kp3_build",
+        "status": "in_progress",
+        "target_role": "code_builder",
+        "next_action": "implement_unit_and_run_kp3",
+        "blocking_reasons": [],
+        "drift_severity": "warn",
+        "decision_gate": {
+          "blocked": false,
+          "open_ids": [],
+          "stale_ids": [],
+          "signed_ids": []
+        }
+      },
+      "raises": null
+    },
+    {
+      "id": "SDR-047",
+      "function": "recommend_next_step",
+      "args": [
+        {
+          "kp1_ready": true,
+          "kp2_audited": true
+        }
+      ],
+      "kwargs": {
+        "drift_report": "bad"
+      },
+      "expected": null,
+      "raises": "TypeError"
+    },
+    {
+      "id": "SDR-048",
+      "function": "recommend_next_step",
+      "args": [
+        {
+          "kp1_ready": true,
+          "kp2_audited": true
+        }
+      ],
+      "kwargs": {
+        "decisions": "bad_decisions"
+      },
+      "expected": null,
+      "raises": "ValueError"
+    },
+    {
+      "id": "SDR-049",
+      "function": "recommend_next_step",
+      "args": [
+        {
+          "kp1_ready": true,
+          "kp2_audited": true
+        }
+      ],
+      "kwargs": {
+        "attribution": {
+          "passed": false,
+          "category": "invalid_cat",
+          "blame_role": "code_builder",
+          "next_action": "fix"
+        }
+      },
+      "expected": null,
+      "raises": "ValueError"
+    },
+    {
+      "id": "SDR-050",
+      "function": "build_status_envelope",
+      "args": [
+        "unit_alpha",
+        {}
+      ],
+      "kwargs": {},
+      "expected": {
+        "unit": "unit_alpha",
+        "stage": "kp1_prep",
+        "status": "in_progress",
+        "target_role": "architect",
+        "next_action": "complete_kp1_prep",
+        "blocking_reasons": [],
+        "drift": null,
+        "recommendation": {
+          "stage": "kp1_prep",
+          "status": "in_progress",
+          "target_role": "architect",
+          "next_action": "complete_kp1_prep",
+          "blocking_reasons": [],
+          "drift_severity": "none",
+          "decision_gate": {
+            "blocked": false,
+            "open_ids": [],
+            "stale_ids": [],
+            "signed_ids": []
+          }
+        },
+        "envelope": {
+          "source": "status_drift_core",
+          "schema_version": "1.0.0",
+          "checked_scope": [
+            "unit_stage"
+          ],
+          "unchecked_scope": [
+            {
+              "item": "drift_history",
+              "reason": "not_provided"
+            },
+            {
+              "item": "decision_ledger",
+              "reason": "not_provided"
+            },
+            {
+              "item": "exam_attribution",
+              "reason": "not_provided"
+            }
+          ],
+          "findings": []
+        }
+      },
+      "raises": null
+    },
+    {
+      "id": "SDR-051",
+      "function": "build_status_envelope",
+      "args": [
+        "unit_beta",
+        {
+          "kp1_ready": true,
+          "kp2_audited": true
+        }
+      ],
+      "kwargs": {
+        "history": {
+          "builder_attempts": 3
+        }
+      },
+      "expected": {
+        "unit": "unit_beta",
+        "stage": "kp3_build",
+        "status": "in_progress",
+        "target_role": "code_builder",
+        "next_action": "implement_unit_and_run_kp3",
+        "blocking_reasons": [],
+        "drift": {
+          "signals": [
+            {
+              "signal": "consecutive_failures",
+              "triggered": false,
+              "actual": 0,
+              "threshold": 3,
+              "severity": "none"
+            },
+            {
+              "signal": "design_churn",
+              "triggered": false,
+              "actual": 0,
+              "threshold": 3,
+              "severity": "none"
+            },
+            {
+              "signal": "builder_resubmits",
+              "triggered": true,
+              "actual": 3,
+              "threshold": 3,
+              "severity": "warn"
+            },
+            {
+              "signal": "guard_strikes",
+              "triggered": false,
+              "actual": 0,
+              "threshold": 1,
+              "severity": "none"
+            },
+            {
+              "signal": "complexity_drift",
+              "triggered": false,
+              "actual": 0,
+              "threshold": 2,
+              "severity": "none"
+            }
+          ],
+          "drift_detected": true,
+          "overall_severity": "warn",
+          "triggered_signals": [
+            "builder_resubmits"
+          ],
+          "guard_summary": {
+            "count_mode": "consecutive",
+            "effective_strikes": 0,
+            "total_strikes": 0,
+            "max_consecutive_strikes": 0,
+            "event_count": 0,
+            "counts_by_kind": {
+              "pass": 0,
+              "failure": 0,
+              "scope_violation": 0,
+              "guard_warning": 0
+            },
+            "level": "clear",
+            "remaining_before_halt": 3,
+            "requires_human": false,
+            "halted": false,
+            "thresholds": {
+              "warn": 1,
+              "escalate": 2,
+              "halt": 3
+            }
+          }
+        },
+        "recommendation": {
+          "stage": "kp3_build",
+          "status": "in_progress",
+          "target_role": "code_builder",
+          "next_action": "implement_unit_and_run_kp3",
+          "blocking_reasons": [],
+          "drift_severity": "warn",
+          "decision_gate": {
+            "blocked": false,
+            "open_ids": [],
+            "stale_ids": [],
+            "signed_ids": []
+          }
+        },
+        "envelope": {
+          "source": "status_drift_core",
+          "schema_version": "1.0.0",
+          "checked_scope": [
+            "drift_signals",
+            "unit_stage"
+          ],
+          "unchecked_scope": [
+            {
+              "item": "decision_ledger",
+              "reason": "not_provided"
+            },
+            {
+              "item": "exam_attribution",
+              "reason": "not_provided"
+            }
+          ],
+          "findings": [
+            {
+              "id": "3d5a32708d1330f9",
+              "logical_id": "unit_beta:drift:builder_resubmits",
+              "summary": "unit_beta triggered drift signal 'builder_resubmits' (warn)",
+              "evidence": {
+                "unit": "unit_beta",
+                "signal": "builder_resubmits",
+                "actual": 3,
+                "threshold": 3,
+                "severity": "warn"
+              },
+              "confirmed_by": "rule",
+              "confidence": "high",
+              "status": "open"
+            }
+          ]
+        }
+      },
+      "raises": null
+    },
+    {
+      "id": "SDR-052",
+      "function": "build_status_envelope",
+      "args": [
+        "unit_gamma",
+        {
+          "kp1_ready": true,
+          "kp2_audited": true
+        }
+      ],
+      "kwargs": {
+        "history": {
+          "exam_outcomes": [
+            "fail",
+            "fail",
+            "fail"
+          ],
+          "guard_events": [
+            {
+              "kind": "scope_violation"
+            }
+          ]
+        },
+        "decisions": [
+          {
+            "id": "DEC-1",
+            "effective_status": "open"
+          },
+          {
+            "id": "DEC-2",
+            "effective_status": "confirmed"
+          }
+        ],
+        "attribution": {
+          "passed": false,
+          "category": "logic_mismatch",
+          "blame_role": "code_builder",
+          "next_action": "fix_logic_mismatch_and_rerun_kp3"
+        }
+      },
+      "expected": {
+        "unit": "unit_gamma",
+        "stage": "kp3_build",
+        "status": "blocked",
+        "target_role": "human",
+        "next_action": "human_triage_drift_escalation",
+        "blocking_reasons": [
+          "drift_escalate",
+          "decision_open:DEC-1",
+          "exam_logic_mismatch"
+        ],
+        "drift": {
+          "signals": [
+            {
+              "signal": "consecutive_failures",
+              "triggered": true,
+              "actual": 3,
+              "threshold": 3,
+              "severity": "escalate"
+            },
+            {
+              "signal": "design_churn",
+              "triggered": false,
+              "actual": 0,
+              "threshold": 3,
+              "severity": "none"
+            },
+            {
+              "signal": "builder_resubmits",
+              "triggered": false,
+              "actual": 0,
+              "threshold": 3,
+              "severity": "none"
+            },
+            {
+              "signal": "guard_strikes",
+              "triggered": true,
+              "actual": 1,
+              "threshold": 1,
+              "severity": "warn"
+            },
+            {
+              "signal": "complexity_drift",
+              "triggered": false,
+              "actual": 0,
+              "threshold": 2,
+              "severity": "none"
+            }
+          ],
+          "drift_detected": true,
+          "overall_severity": "escalate",
+          "triggered_signals": [
+            "consecutive_failures",
+            "guard_strikes"
+          ],
+          "guard_summary": {
+            "count_mode": "consecutive",
+            "effective_strikes": 1,
+            "total_strikes": 1,
+            "max_consecutive_strikes": 1,
+            "event_count": 1,
+            "counts_by_kind": {
+              "pass": 0,
+              "failure": 0,
+              "scope_violation": 1,
+              "guard_warning": 0
+            },
+            "level": "warn",
+            "remaining_before_halt": 2,
+            "requires_human": false,
+            "halted": false,
+            "thresholds": {
+              "warn": 1,
+              "escalate": 2,
+              "halt": 3
+            }
+          }
+        },
+        "recommendation": {
+          "stage": "kp3_build",
+          "status": "blocked",
+          "target_role": "human",
+          "next_action": "human_triage_drift_escalation",
+          "blocking_reasons": [
+            "drift_escalate",
+            "decision_open:DEC-1",
+            "exam_logic_mismatch"
+          ],
+          "drift_severity": "escalate",
+          "decision_gate": {
+            "blocked": true,
+            "open_ids": [
+              "DEC-1"
+            ],
+            "stale_ids": [],
+            "signed_ids": [
+              "DEC-2"
+            ]
+          }
+        },
+        "envelope": {
+          "source": "status_drift_core",
+          "schema_version": "1.0.0",
+          "checked_scope": [
+            "decision_ledger",
+            "drift_signals",
+            "exam_attribution",
+            "unit_stage"
+          ],
+          "unchecked_scope": [],
+          "findings": [
+            {
+              "id": "75a4fc370b7f1581",
+              "logical_id": "unit_gamma:status:blocked",
+              "summary": "unit_gamma is blocked at stage kp3_build (target: human)",
+              "evidence": {
+                "unit": "unit_gamma",
+                "stage": "kp3_build",
+                "status": "blocked",
+                "target_role": "human",
+                "next_action": "human_triage_drift_escalation",
+                "blocking_reasons": [
+                  "drift_escalate",
+                  "decision_open:DEC-1",
+                  "exam_logic_mismatch"
+                ]
+              },
+              "confirmed_by": "rule",
+              "confidence": "high",
+              "status": "open"
+            },
+            {
+              "id": "6d6b406e509d8392",
+              "logical_id": "unit_gamma:drift:consecutive_failures",
+              "summary": "unit_gamma triggered drift signal 'consecutive_failures' (escalate)",
+              "evidence": {
+                "unit": "unit_gamma",
+                "signal": "consecutive_failures",
+                "actual": 3,
+                "threshold": 3,
+                "severity": "escalate"
+              },
+              "confirmed_by": "rule",
+              "confidence": "high",
+              "status": "open"
+            },
+            {
+              "id": "3ad3aa17ecc0c850",
+              "logical_id": "unit_gamma:drift:guard_strikes",
+              "summary": "unit_gamma triggered drift signal 'guard_strikes' (warn)",
+              "evidence": {
+                "unit": "unit_gamma",
+                "signal": "guard_strikes",
+                "actual": 1,
+                "threshold": 1,
+                "severity": "warn"
+              },
+              "confirmed_by": "rule",
+              "confidence": "high",
+              "status": "open"
+            }
+          ]
+        }
+      },
+      "raises": null
+    },
+    {
+      "id": "SDR-053",
+      "function": "build_status_envelope",
+      "args": [
+        "unit_delta",
+        {
+          "kp1_ready": true,
+          "kp2_audited": true,
+          "kp3_passed": true,
+          "kp4_passed": true,
+          "manifest_sealed": true
+        }
+      ],
+      "kwargs": {
+        "history": {},
+        "decisions": [
+          {
+            "id": "DEC-1",
+            "effective_status": "confirmed"
+          }
+        ],
+        "attribution": {
+          "passed": true,
+          "category": "pass",
+          "blame_role": "none",
+          "next_action": "proceed_to_next_gate"
+        },
+        "schema_version": "2.1.0"
+      },
+      "expected": {
+        "unit": "unit_delta",
+        "stage": "sealed",
+        "status": "sealed",
+        "target_role": "none",
+        "next_action": "none",
+        "blocking_reasons": [],
+        "drift": {
+          "signals": [
+            {
+              "signal": "consecutive_failures",
+              "triggered": false,
+              "actual": 0,
+              "threshold": 3,
+              "severity": "none"
+            },
+            {
+              "signal": "design_churn",
+              "triggered": false,
+              "actual": 0,
+              "threshold": 3,
+              "severity": "none"
+            },
+            {
+              "signal": "builder_resubmits",
+              "triggered": false,
+              "actual": 0,
+              "threshold": 3,
+              "severity": "none"
+            },
+            {
+              "signal": "guard_strikes",
+              "triggered": false,
+              "actual": 0,
+              "threshold": 1,
+              "severity": "none"
+            },
+            {
+              "signal": "complexity_drift",
+              "triggered": false,
+              "actual": 0,
+              "threshold": 2,
+              "severity": "none"
+            }
+          ],
+          "drift_detected": false,
+          "overall_severity": "none",
+          "triggered_signals": [],
+          "guard_summary": {
+            "count_mode": "consecutive",
+            "effective_strikes": 0,
+            "total_strikes": 0,
+            "max_consecutive_strikes": 0,
+            "event_count": 0,
+            "counts_by_kind": {
+              "pass": 0,
+              "failure": 0,
+              "scope_violation": 0,
+              "guard_warning": 0
+            },
+            "level": "clear",
+            "remaining_before_halt": 3,
+            "requires_human": false,
+            "halted": false,
+            "thresholds": {
+              "warn": 1,
+              "escalate": 2,
+              "halt": 3
+            }
+          }
+        },
+        "recommendation": {
+          "stage": "sealed",
+          "status": "sealed",
+          "target_role": "none",
+          "next_action": "none",
+          "blocking_reasons": [],
+          "drift_severity": "none",
+          "decision_gate": {
+            "blocked": false,
+            "open_ids": [],
+            "stale_ids": [],
+            "signed_ids": [
+              "DEC-1"
+            ]
+          }
+        },
+        "envelope": {
+          "source": "status_drift_core",
+          "schema_version": "2.1.0",
+          "checked_scope": [
+            "decision_ledger",
+            "drift_signals",
+            "exam_attribution",
+            "unit_stage"
+          ],
+          "unchecked_scope": [],
+          "findings": []
+        }
+      },
+      "raises": null
+    },
+    {
+      "id": "SDR-054",
+      "function": "build_status_envelope",
+      "args": [
+        "   ",
+        {}
+      ],
+      "kwargs": {},
+      "expected": null,
+      "raises": "ValueError"
+    },
+    {
+      "id": "SDR-055",
+      "function": "build_status_envelope",
+      "args": [
+        "unit_err",
+        {}
+      ],
+      "kwargs": {
+        "schema_version": "bad-ver"
+      },
+      "expected": null,
+      "raises": "ValueError"
+    },
+    {
+      "id": "SDR-056",
+      "function": "build_status_envelope",
+      "args": [
+        "unit_err",
+        "not_a_dict"
+      ],
+      "kwargs": {},
+      "expected": null,
+      "raises": "TypeError"
+    }
+  ]
+}

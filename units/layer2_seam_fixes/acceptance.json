@@ -1,0 +1,33 @@
+{
+  "unit": "layer2_seam_fixes",
+  "cases": [
+    {
+      "id": "ACC-L2-01",
+      "kind": "executable",
+      "spec_id": "SPEC-L2-01",
+      "description": "Single decision ledger authority in _config_io.py shared by decide, check-prep, and audit",
+      "command": "python3 -m unittest discover -s tests -v"
+    },
+    {
+      "id": "ACC-L2-02",
+      "kind": "executable",
+      "spec_id": "SPEC-L2-02",
+      "description": "run_build executes cases.json inside sandbox/runner.py using configurable target_src_root",
+      "command": "python3 -m unittest discover -s tests -v"
+    },
+    {
+      "id": "ACC-L2-03",
+      "kind": "executable",
+      "spec_id": "SPEC-L2-03",
+      "description": "local_zone calls /apply-template before /tokenize and /completion while preserving 3 compute invariants",
+      "command": "python3 -m unittest discover -s tests -v"
+    },
+    {
+      "id": "ACC-L2-04",
+      "kind": "executable",
+      "spec_id": "SPEC-L2-04",
+      "description": "Static Layer-2 guardrails and full continuous KP1->KP4 CLI chain pass",
+      "command": "python3 -m unittest discover -s tests -v"
+    }
+  ]
+}

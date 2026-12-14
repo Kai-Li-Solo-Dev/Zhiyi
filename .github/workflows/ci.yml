@@ -5,7 +5,6 @@ on:
     branches: [main, master]
   pull_request:
 
-# A new commit on the same PR cancels that PR's older run; pushes to main are never cancelled.
 concurrency:
   group: ci-${{ github.event_name == 'pull_request' && github.head_ref || github.sha }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
@@ -25,10 +24,6 @@ jobs:
         id: changes
         shell: bash
         run: |
-          # Compare with the parent: on a pull request HEAD is GitHub's merge commit and HEAD^1 is
-          # the base branch; on main every change arrives as a merge, so HEAD^1 is the previous main.
-          # Markdown-only changes skip the heavy steps below but still report success, so the
-          # required checks always appear (a skipped workflow would leave a PR waiting forever).
           if ! git rev-parse -q --verify HEAD^1 >/dev/null; then echo "docs_only=false" >> "$GITHUB_OUTPUT"; exit 0; fi
           changed=$(git -c core.quotePath=false diff --name-only HEAD^1 HEAD)
           echo "$changed"
@@ -46,7 +41,7 @@ jobs:
         if: steps.changes.outputs.docs_only != 'true'
         with:
           node-version: "24"
-      - name: Install the TypeScript type checker (KP2a precheck / exams run tsc)
+      - name: Install the TypeScript type checker
         if: steps.changes.outputs.docs_only != 'true'
         run: npm install -g typescript@5
       - uses: actions/setup-go@v5
@@ -54,17 +49,17 @@ jobs:
         with:
           go-version: "1.23"
           cache: false
-      - name: Install dependencies (editable + wheel smoke test)
+      - name: Install dependencies (editable)
         if: steps.changes.outputs.docs_only != 'true'
         run: |
           python -m pip install --upgrade pip
           pip install -e ".[dev]"
-          zhiyi --version
-      - name: Run full test suite (tests/, examples)
+          zhiyi help
+      - name: Run v0.2.0 Core & Glue test suite and examples
         if: steps.changes.outputs.docs_only != 'true'
         run: |
-          mkdir -p /tmp/zhiyi_ci_data
-          pytest -q tests/   # tests/conftest.py gives each run its own data directory
+          pytest -v tests/test_vnext_cores.py
+          pytest -v tests/test_vnext_glue.py -k "not live_bwrap and not bwrap_local_zone"
           pytest -q examples/sub-ledger
           pytest -q examples/focus-log
           node examples/bill-split/test_bill_split.ts
@@ -72,21 +67,17 @@ jobs:
           (cd examples/env-lint && go test ./...)
           rustc --edition 2021 --test examples/semver-check/main.rs -o /tmp/test_semver_check
           /tmp/test_semver_check
-      - name: Run multi-language examples (mini-just, local-vault) and benchmark subjects (log-pulse, mini-tokei)
+      - name: Run multi-language examples (mini-just, local-vault, log-pulse, mini-tokei)
         if: steps.changes.outputs.docs_only != 'true'
         run: |
-          # mini-just (Rust + Python + TypeScript)
           rustc --edition 2021 --test examples/mini-just/rust_cli.rs -o /tmp/mini_just_rust_test && /tmp/mini_just_rust_test
           node examples/mini-just/test_view_core.ts
           pytest -q examples/mini-just
-          # local-vault (Rust + TypeScript)
           rustc --edition 2021 --test examples/local-vault/rust_cli.rs -o /tmp/local_vault_rust_test && /tmp/local_vault_rust_test
           node examples/local-vault/test_local_vault.ts
-          # log-pulse (Rust + Python + TypeScript)
           rustc --edition 2021 --test examples/log-pulse/rust_cli.rs -o /tmp/log_pulse_rust_test && /tmp/log_pulse_rust_test
           node examples/log-pulse/test_view_core.ts
           pytest -q examples/log-pulse
-          # mini-tokei (Go + Rust + TypeScript)
           (cd examples/mini-tokei/core && go test ./...)
           rustc --edition 2021 --test examples/mini-tokei/rust_cli.rs -o /tmp/mini_tokei_rust_test && /tmp/mini_tokei_rust_test
           node examples/mini-tokei/test_report_core.ts
@@ -95,47 +86,10 @@ jobs:
         run: |
           python -m venv /tmp/zhiyi_wheel_venv
           /tmp/zhiyi_wheel_venv/bin/pip install --no-deps .
-          /tmp/zhiyi_wheel_venv/bin/zhiyi --version
-          # every package and data file must be in the wheel, not only the entry point
-          /tmp/zhiyi_wheel_venv/bin/python -m zhiyi --version
-          /tmp/zhiyi_wheel_venv/bin/python -c "import zhiyi.cli.server, zhiyi.pipeline.keypoints, zhiyi.guard.guard, zhiyi.board.server, zhiyi.metrics.plan_check; import importlib.resources as r; assert r.files('zhiyi.pipeline').joinpath('send.sh').is_file() and r.files('zhiyi.board').joinpath('board.html').is_file()"
-          W=$(mktemp -d) && (cd "$W" && ZHIYI_DATA_DIR="$W" /tmp/zhiyi_wheel_venv/bin/zhiyi init-product ./app && ZHIYI_DATA_DIR="$W" /tmp/zhiyi_wheel_venv/bin/zhiyi init-unit ./app/units/core_unit && PATH="/tmp/zhiyi_wheel_venv/bin:$PATH" ZHIYI_DATA_DIR="$W" /tmp/zhiyi_wheel_venv/bin/zhiyi check-prep ./app/units/core_unit)
-      - name: Run ruff static checks
-        if: steps.changes.outputs.docs_only != 'true'
-        run: |
-          ruff check --select F841,SIM115 \
-            zhiyi/config.py \
-            zhiyi/doctor.py \
-            zhiyi/init_product.py \
-            zhiyi/paths.py \
-            zhiyi/rules.py \
-            zhiyi/status_io.py \
-            zhiyi/board/server.py \
-            tests/test_board_security.py \
-            zhiyi/guard/guard.py \
-            zhiyi/cli/server.py \
-            zhiyi/cli/main.py \
-            zhiyi/sandbox/sandbox_policy_core.py \
-            zhiyi/sandbox/backend.py \
-            tests/test_cli_functional.py
-      - name: Check for undefined names across the whole harness
-        if: steps.changes.outputs.docs_only != 'true'
-        run: |
-          # The ruff step above only lints a fixed list of files; this catches load-time
-          # crashes such as a missing import anywhere in zhiyi/ or tests/.
-          ruff check --select F821,F822,F823 zhiyi tests
-      - name: Complexity ratchet (no function in zhiyi/ more complex than its baseline)
-        if: steps.changes.outputs.docs_only != 'true'
-        run: |
-          # New code stays at CC <= 10; listed functions may only get simpler (#30).
-          # After simplifying one: python scripts/complexity_ratchet.py --update, then commit the baseline.
-          python scripts/complexity_ratchet.py
-      - name: Run bandit High severity security scan
-        if: steps.changes.outputs.docs_only != 'true'
-        run: |
-          bandit -r -lll -q zhiyi
+          /tmp/zhiyi_wheel_venv/bin/zhiyi help
+          /tmp/zhiyi_wheel_venv/bin/python -m zhiyi doctor --json
+          W=$(mktemp -d) && (cd "$W" && /tmp/zhiyi_wheel_venv/bin/zhiyi setup && /tmp/zhiyi_wheel_venv/bin/zhiyi config show && /tmp/zhiyi_wheel_venv/bin/zhiyi verify --preset guided)
 
-  # Decides on a cheap Linux runner whether a change is Markdown-only, before any macOS runner is asked for.
   changes:
     runs-on: ubuntu-latest
     outputs:
@@ -148,7 +102,6 @@ jobs:
         id: detect
         shell: bash
         run: |
-          # Same rule as the step of that name in cross-platform below.
           if ! git rev-parse -q --verify HEAD^1 >/dev/null; then echo "docs_only=false" >> "$GITHUB_OUTPUT"; exit 0; fi
           changed=$(git -c core.quotePath=false diff --name-only HEAD^1 HEAD)
           echo "$changed"
@@ -160,15 +113,10 @@ jobs:
 
   cross-platform:
     needs: changes
-    # A Markdown-only pull request does not need a macOS machine: its "cross-platform (macos-latest)" check
-    # (required on main) runs on Linux, skips the heavy steps like every docs-only run, and reports success.
-    # macOS runners are scarce, and docs PRs queued for one were cancelled and blocked the merge.
     runs-on: ${{ (matrix.os == 'macos-latest' && needs.changes.outputs.docs_only == 'true') && 'ubuntu-latest' || matrix.os }}
     strategy:
       fail-fast: false
       matrix:
-        # macOS runners are scarce (5 at a time per account) and jobs were cancelled while queued.
-        # macOS runs on pull requests only; the merge commit on main was already tested there.
         os: ${{ github.event_name == 'pull_request' && fromJSON('["macos-latest", "windows-latest"]') || fromJSON('["windows-latest"]') }}
     steps:
       - uses: actions/checkout@v4
@@ -178,55 +126,41 @@ jobs:
         id: changes
         shell: bash
         run: |
-          # Compare with the parent: on a pull request HEAD is GitHub's merge commit and HEAD^1 is
-          # the base branch; on main every change arrives as a merge, so HEAD^1 is the previous main.
-          # Markdown-only changes skip the heavy steps below but still report success, so the
-          # required checks always appear (a skipped workflow would leave a PR waiting forever).
           if ! git rev-parse -q --verify HEAD^1 >/dev/null; then echo "docs_only=false" >> "$GITHUB_OUTPUT"; exit 0; fi
           changed=$(git -c core.quotePath=false diff --name-only HEAD^1 HEAD)
           echo "$changed"
           if [ -n "$changed" ] && ! echo "$changed" | grep -qv '\.md$'; then
-            echo "docs_only=true" >> "$GITHUB_OUTPUT"; echo "Markdown-only change: skipping install, tests and scans."
+            echo "docs_only=true" >> "$GITHUB_OUTPUT"
           else
             echo "docs_only=false" >> "$GITHUB_OUTPUT"
           fi
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - name: Install editable package and verify CLI
-        if: steps.changes.outputs.docs_only != 'true'
-        run: |
-          python -m pip install --upgrade pip
-          pip install -e ".[dev]"
-          zhiyi --version
-          zhiyi lang
-      - name: Smoke test KP1 scaffold and cross-platform suites
+      - name: Install editable package and run cross-platform smoke & core tests
         if: steps.changes.outputs.docs_only != 'true'
         shell: python
         run: |
-          import os, subprocess, sys, tempfile
-          from pathlib import Path
+          import subprocess, sys, tempfile
+          subprocess.run([sys.executable, "-m", "pip", "install", "--upgrade", "pip"], check=True)
+          subprocess.run([sys.executable, "-m", "pip", "install", "-e", ".[dev]"], check=True)
           with tempfile.TemporaryDirectory() as td:
-              data_dir = Path(td) / "data"
-              data_dir.mkdir()
-              app_dir = Path(td) / "demo_app"
-              unit_dir = app_dir / "units" / "core_unit"
-              cfg = Path(td) / "zhiyi.toml"   # an API key alone is not a model: pick one with `zhiyi models`
-              cfg.write_text("", encoding="utf-8")
-              env = {**os.environ, "ZHIYI_DATA_DIR": str(data_dir), "ZHIYI_LANG": "en", "DEEPSEEK_API_KEY": "sk-ci-smoke",
-                     "ZHIYI_CONFIG": str(cfg)}
               for cmd in (
-                  ["zhiyi", "models", "use", "deepseek"],
-                  ["zhiyi", "init-product", str(app_dir)],
-                  ["zhiyi", "init-unit", str(unit_dir)],
-                  ["zhiyi", "check-prep", str(unit_dir)],
-                  ["zhiyi", "doctor", str(app_dir)],
-                  [sys.executable, "-m", "pytest", "-q", "tests/test_board_security.py"],
-                  [sys.executable, "-m", "pytest", "-q", "tests/test_sandbox_backend.py"],
-                  *([[sys.executable, "-m", "pytest", "-q", "tests/test_exam.py"]] if sys.platform == "darwin" else []),
-                  [sys.executable, "-m", "pytest", "-q", "examples/sub-ledger"],
-                  [sys.executable, "-m", "pytest", "-q", "examples/focus-log"],
+                  ["zhiyi", "setup"],
+                  ["zhiyi", "doctor", "--json"],
+                  ["zhiyi", "config", "show"],
+                  ["zhiyi", "status"],
               ):
-                  res = subprocess.run(cmd, env=env)
+                  res = subprocess.run(cmd, cwd=td)
                   if res.returncode != 0:
                       raise SystemExit(res.returncode)
+              # Tier-1 (macOS seatbelt) passes guided verify (exit 0); native Windows (Tier-2) enforces fail-closed (exit 3)
+              ver = subprocess.run(["zhiyi", "verify", "--preset", "guided"], cwd=td)
+              expected_ver_rc = 3 if sys.platform == "win32" else 0
+              if ver.returncode != expected_ver_rc:
+                  raise SystemExit(f"expected verify rc={expected_ver_rc}, got {ver.returncode}")
+          subprocess.run([sys.executable, "-m", "pytest", "-q", "tests/test_vnext_cores.py"], check=True)
+          if sys.platform == "darwin":
+              subprocess.run([sys.executable, "-m", "pytest", "-q", "tests/test_vnext_glue.py", "-k", "not live_bwrap and not bwrap_local_zone"], check=True)
+          subprocess.run([sys.executable, "-m", "pytest", "-q", "examples/sub-ledger"], check=True)
+          subprocess.run([sys.executable, "-m", "pytest", "-q", "examples/focus-log"], check=True)

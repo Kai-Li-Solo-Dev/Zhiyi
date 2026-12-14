@@ -7,7 +7,7 @@ leaves everything between keypoints free.
 
 Who reads this: the agent building a unit, before it starts; anyone changing
 Zhiyi itself, before adding anything. The original Chinese working notes
-(2026-11 to 12) are kept in [`judge1.0/做一支py.md`](../judge1.0/做一支py.md).
+(2026-11 to 12) are kept in [`judge1.0/做一支py.md`](../structure_map.md).
 
 File names: every file has an English and a Chinese name, and both are
 accepted (`structure_map.md` / `結構圖.md`, `acceptance.json` / `產品驗收.json`,

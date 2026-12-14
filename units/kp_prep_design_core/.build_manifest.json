@@ -1,0 +1,13 @@
+{
+  "unit": "kp_prep_design_core",
+  "shipped_path": "zhiyi/core/kp_prep_design_core.py",
+  "shipped_sha256": "ac4405ac684247d658f85990ade800f87f8803d86f12135cb071424231e09834",
+  "spec_sha256": "0a48e80a6dda0255428036065b12163735613f7f3d8f318186eba42735d43d27",
+  "design_sha256": "8de9594773b6ae10385cdd500d5d356ddf3a6a5ac1927690c12e6a31e124fa68",
+  "cases_sha256": "c57862371e397c1b74908ab51a0e285dd1956f26e841365438784f705c0579ee",
+  "tests_passed": 58,
+  "tests_total": 58,
+  "max_cc": 6,
+  "max_nesting": 3,
+  "max_non_empty_lines": 24
+}

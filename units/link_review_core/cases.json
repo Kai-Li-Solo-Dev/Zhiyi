@@ -1,0 +1,1651 @@
+{
+  "unit": "link_review_core",
+  "runner_notes": {
+    "tuple_functions": [],
+    "notes": "Black-box test suite for Layer-1 unit #11 link_review_core (58 cases across all 6 public functions). Cases with non-null 'raises' must raise ValueError without leaking TypeError/AttributeError. Functions must not mutate caller inputs."
+  },
+  "cases": [
+    {
+      "id": "LNK-001",
+      "function": "parse_logical_fqn",
+      "args": [
+        "unit:link_review_core::parse_logical_fqn"
+      ],
+      "kwargs": {},
+      "expected": {
+        "kind": "unit",
+        "target": "link_review_core",
+        "symbol": "parse_logical_fqn",
+        "canonical": "unit:link_review_core::parse_logical_fqn"
+      },
+      "raises": null
+    },
+    {
+      "id": "LNK-002",
+      "function": "parse_logical_fqn",
+      "args": [
+        "  unit:auth_core::Token.verify  "
+      ],
+      "kwargs": {},
+      "expected": {
+        "kind": "unit",
+        "target": "auth_core",
+        "symbol": "Token.verify",
+        "canonical": "unit:auth_core::Token.verify"
+      },
+      "raises": null
+    },
+    {
+      "id": "LNK-003",
+      "function": "parse_logical_fqn",
+      "args": [
+        "zhiyi.core.link_review_core::reconcile_manifest"
+      ],
+      "kwargs": {},
+      "expected": {
+        "kind": "module",
+        "target": "zhiyi.core.link_review_core",
+        "symbol": "reconcile_manifest",
+        "canonical": "zhiyi.core.link_review_core::reconcile_manifest"
+      },
+      "raises": null
+    },
+    {
+      "id": "LNK-004",
+      "function": "parse_logical_fqn",
+      "args": [
+        "src/auth::verify_token"
+      ],
+      "kwargs": {},
+      "expected": {
+        "kind": "module",
+        "target": "src.auth",
+        "symbol": "verify_token",
+        "canonical": "src.auth::verify_token"
+      },
+      "raises": null
+    },
+    {
+      "id": "LNK-005",
+      "function": "parse_logical_fqn",
+      "args": [
+        "unit:link_review_core:parse_logical_fqn"
+      ],
+      "kwargs": {},
+      "expected": null,
+      "raises": "ValueError"
+    },
+    {
+      "id": "LNK-006",
+      "function": "parse_logical_fqn",
+      "args": [
+        "unit:a::b::c"
+      ],
+      "kwargs": {},
+      "expected": null,
+      "raises": "ValueError"
+    },
+    {
+      "id": "LNK-007",
+      "function": "parse_logical_fqn",
+      "args": [
+        "unit:BadCase::fn"
+      ],
+      "kwargs": {},
+      "expected": null,
+      "raises": "ValueError"
+    },
+    {
+      "id": "LNK-008",
+      "function": "parse_logical_fqn",
+      "args": [
+        "unit:auth::bad symbol"
+      ],
+      "kwargs": {},
+      "expected": null,
+      "raises": "ValueError"
+    },
+    {
+      "id": "LNK-009",
+      "function": "parse_logical_fqn",
+      "args": [
+        "../escape::fn"
+      ],
+      "kwargs": {},
+      "expected": null,
+      "raises": "ValueError"
+    },
+    {
+      "id": "LNK-010",
+      "function": "parse_logical_fqn",
+      "args": [
+        123
+      ],
+      "kwargs": {},
+      "expected": null,
+      "raises": "ValueError"
+    },
+    {
+      "id": "LNK-011",
+      "function": "resolve_unit_source_path",
+      "args": [
+        "link_review_core",
+        "zhiyi/core"
+      ],
+      "kwargs": {},
+      "expected": "zhiyi/core/link_review_core.py",
+      "raises": null
+    },
+    {
+      "id": "LNK-012",
+      "function": "resolve_unit_source_path",
+      "args": [
+        "auth_core",
+        "src/"
+      ],
+      "kwargs": {},
+      "expected": "src/auth_core.py",
+      "raises": null
+    },
+    {
+      "id": "LNK-013",
+      "function": "resolve_unit_source_path",
+      "args": [
+        "url_check",
+        "src/net",
+        ".rs"
+      ],
+      "kwargs": {},
+      "expected": "src/net/url_check.rs",
+      "raises": null
+    },
+    {
+      "id": "LNK-014",
+      "function": "resolve_unit_source_path",
+      "args": [
+        "parser_core",
+        "packages/core/ts"
+      ],
+      "kwargs": {
+        "ext": ".ts"
+      },
+      "expected": "packages/core/ts/parser_core.ts",
+      "raises": null
+    },
+    {
+      "id": "LNK-015",
+      "function": "resolve_unit_source_path",
+      "args": [
+        "BadUnit",
+        "src"
+      ],
+      "kwargs": {},
+      "expected": null,
+      "raises": "ValueError"
+    },
+    {
+      "id": "LNK-016",
+      "function": "resolve_unit_source_path",
+      "args": [
+        "auth_core",
+        "/abs/src"
+      ],
+      "kwargs": {},
+      "expected": null,
+      "raises": "ValueError"
+    },
+    {
+      "id": "LNK-017",
+      "function": "resolve_unit_source_path",
+      "args": [
+        "auth_core",
+        "../escape"
+      ],
+      "kwargs": {},
+      "expected": null,
+      "raises": "ValueError"
+    },
+    {
+      "id": "LNK-018",
+      "function": "resolve_unit_source_path",
+      "args": [
+        "auth_core",
+        "src\\win"
+      ],
+      "kwargs": {},
+      "expected": null,
+      "raises": "ValueError"
+    },
+    {
+      "id": "LNK-019",
+      "function": "resolve_unit_source_path",
+      "args": [
+        "auth_core",
+        "src",
+        "py"
+      ],
+      "kwargs": {},
+      "expected": null,
+      "raises": "ValueError"
+    },
+    {
+      "id": "LNK-020",
+      "function": "audit_unit_links",
+      "args": [
+        "auth_core",
+        "zhiyi/core",
+        [
+          "SPEC-AUTH-01",
+          "SPEC-AUTH-02"
+        ],
+        [
+          "verify",
+          "issue"
+        ],
+        [
+          {
+            "spec_id": "SPEC-AUTH-01",
+            "fqn": "unit:auth_core::verify"
+          },
+          {
+            "spec_id": "SPEC-AUTH-02",
+            "fqn": "unit:auth_core::issue"
+          }
+        ],
+        [
+          "spec.md",
+          "design.md",
+          "cases.json"
+        ]
+      ],
+      "kwargs": {},
+      "expected": {
+        "unit": "auth_core",
+        "expected_shipped_path": "zhiyi/core/auth_core.py",
+        "duplicate_sources": [],
+        "spec_without_code": [],
+        "code_without_spec": [],
+        "broken_fqn_links": [],
+        "valid_links": [
+          {
+            "spec_id": "SPEC-AUTH-01",
+            "fqn": "unit:auth_core::verify",
+            "symbol": "verify",
+            "path": "zhiyi/core/auth_core.py"
+          },
+          {
+            "spec_id": "SPEC-AUTH-02",
+            "fqn": "unit:auth_core::issue",
+            "symbol": "issue",
+            "path": "zhiyi/core/auth_core.py"
+          }
+        ],
+        "ok": true
+      },
+      "raises": null
+    },
+    {
+      "id": "LNK-021",
+      "function": "audit_unit_links",
+      "args": [
+        "url_check",
+        "src",
+        [
+          "SPEC-URL-01"
+        ],
+        [
+          "check_url"
+        ],
+        [
+          {
+            "spec_id": "SPEC-URL-01",
+            "fqn": "src/url_check::check_url"
+          }
+        ],
+        [
+          "spec.md",
+          "design.md"
+        ],
+        ".rs"
+      ],
+      "kwargs": {},
+      "expected": {
+        "unit": "url_check",
+        "expected_shipped_path": "src/url_check.rs",
+        "duplicate_sources": [],
+        "spec_without_code": [],
+        "code_without_spec": [],
+        "broken_fqn_links": [],
+        "valid_links": [
+          {
+            "spec_id": "SPEC-URL-01",
+            "fqn": "src.url_check::check_url",
+            "symbol": "check_url",
+            "path": "src/url_check.rs"
+          }
+        ],
+        "ok": true
+      },
+      "raises": null
+    },
+    {
+      "id": "LNK-022",
+      "function": "audit_unit_links",
+      "args": [
+        "auth_core",
+        "zhiyi/core",
+        [
+          "SPEC-AUTH-01"
+        ],
+        [
+          "verify"
+        ],
+        [
+          {
+            "spec_id": "SPEC-AUTH-01",
+            "fqn": "unit:auth_core::verify"
+          }
+        ],
+        [
+          "spec.md",
+          "units/auth_core/auth_core.py"
+        ]
+      ],
+      "kwargs": {},
+      "expected": {
+        "unit": "auth_core",
+        "expected_shipped_path": "zhiyi/core/auth_core.py",
+        "duplicate_sources": [
+          "units/auth_core/auth_core.py"
+        ],
+        "spec_without_code": [],
+        "code_without_spec": [],
+        "broken_fqn_links": [],
+        "valid_links": [
+          {
+            "spec_id": "SPEC-AUTH-01",
+            "fqn": "unit:auth_core::verify",
+            "symbol": "verify",
+            "path": "zhiyi/core/auth_core.py"
+          }
+        ],
+        "ok": false
+      },
+      "raises": null
+    },
+    {
+      "id": "LNK-023",
+      "function": "audit_unit_links",
+      "args": [
+        "auth_core",
+        "src",
+        [
+          "SPEC-AUTH-01",
+          "SPEC-AUTH-02"
+        ],
+        [
+          "verify"
+        ],
+        [
+          {
+            "spec_id": "SPEC-AUTH-01",
+            "fqn": "unit:auth_core::verify"
+          }
+        ],
+        [
+          "spec.md"
+        ]
+      ],
+      "kwargs": {},
+      "expected": {
+        "unit": "auth_core",
+        "expected_shipped_path": "src/auth_core.py",
+        "duplicate_sources": [],
+        "spec_without_code": [
+          "SPEC-AUTH-02"
+        ],
+        "code_without_spec": [],
+        "broken_fqn_links": [],
+        "valid_links": [
+          {
+            "spec_id": "SPEC-AUTH-01",
+            "fqn": "unit:auth_core::verify",
+            "symbol": "verify",
+            "path": "src/auth_core.py"
+          }
+        ],
+        "ok": false
+      },
+      "raises": null
+    },
+    {
+      "id": "LNK-024",
+      "function": "audit_unit_links",
+      "args": [
+        "auth_core",
+        "src",
+        [
+          "SPEC-AUTH-01"
+        ],
+        [
+          "verify",
+          "legacy_helper"
+        ],
+        [
+          {
+            "spec_id": "SPEC-AUTH-01",
+            "fqn": "unit:auth_core::verify"
+          }
+        ],
+        [
+          "spec.md"
+        ]
+      ],
+      "kwargs": {},
+      "expected": {
+        "unit": "auth_core",
+        "expected_shipped_path": "src/auth_core.py",
+        "duplicate_sources": [],
+        "spec_without_code": [],
+        "code_without_spec": [
+          "legacy_helper"
+        ],
+        "broken_fqn_links": [],
+        "valid_links": [
+          {
+            "spec_id": "SPEC-AUTH-01",
+            "fqn": "unit:auth_core::verify",
+            "symbol": "verify",
+            "path": "src/auth_core.py"
+          }
+        ],
+        "ok": false
+      },
+      "raises": null
+    },
+    {
+      "id": "LNK-025",
+      "function": "audit_unit_links",
+      "args": [
+        "auth_core",
+        "src",
+        [
+          "SPEC-AUTH-01"
+        ],
+        [
+          "verify"
+        ],
+        [
+          {
+            "spec_id": "SPEC-AUTH-01",
+            "fqn": "not_an_fqn"
+          }
+        ],
+        []
+      ],
+      "kwargs": {},
+      "expected": {
+        "unit": "auth_core",
+        "expected_shipped_path": "src/auth_core.py",
+        "duplicate_sources": [],
+        "spec_without_code": [
+          "SPEC-AUTH-01"
+        ],
+        "code_without_spec": [
+          "verify"
+        ],
+        "broken_fqn_links": [
+          {
+            "spec_id": "SPEC-AUTH-01",
+            "fqn": "not_an_fqn",
+            "reason": "invalid_fqn_syntax"
+          }
+        ],
+        "valid_links": [],
+        "ok": false
+      },
+      "raises": null
+    },
+    {
+      "id": "LNK-026",
+      "function": "audit_unit_links",
+      "args": [
+        "auth_core",
+        "src",
+        [
+          "SPEC-AUTH-01"
+        ],
+        [
+          "verify"
+        ],
+        [
+          {
+            "spec_id": "SPEC-AUTH-01",
+            "fqn": "unit:auth_core::verify"
+          },
+          {
+            "spec_id": "SPEC-GHOST-99",
+            "fqn": "unit:auth_core::verify"
+          }
+        ],
+        []
+      ],
+      "kwargs": {},
+      "expected": {
+        "unit": "auth_core",
+        "expected_shipped_path": "src/auth_core.py",
+        "duplicate_sources": [],
+        "spec_without_code": [],
+        "code_without_spec": [],
+        "broken_fqn_links": [
+          {
+            "spec_id": "SPEC-GHOST-99",
+            "fqn": "unit:auth_core::verify",
+            "reason": "unknown_spec_id"
+          }
+        ],
+        "valid_links": [
+          {
+            "spec_id": "SPEC-AUTH-01",
+            "fqn": "unit:auth_core::verify",
+            "symbol": "verify",
+            "path": "src/auth_core.py"
+          }
+        ],
+        "ok": false
+      },
+      "raises": null
+    },
+    {
+      "id": "LNK-027",
+      "function": "audit_unit_links",
+      "args": [
+        "auth_core",
+        "zhiyi/core",
+        [
+          "SPEC-AUTH-01"
+        ],
+        [
+          "verify"
+        ],
+        [
+          {
+            "spec_id": "SPEC-AUTH-01",
+            "fqn": "unit:other_unit::verify"
+          },
+          {
+            "spec_id": "SPEC-AUTH-01",
+            "fqn": "src.auth_core::verify"
+          }
+        ],
+        []
+      ],
+      "kwargs": {},
+      "expected": {
+        "unit": "auth_core",
+        "expected_shipped_path": "zhiyi/core/auth_core.py",
+        "duplicate_sources": [],
+        "spec_without_code": [
+          "SPEC-AUTH-01"
+        ],
+        "code_without_spec": [
+          "verify"
+        ],
+        "broken_fqn_links": [
+          {
+            "spec_id": "SPEC-AUTH-01",
+            "fqn": "unit:other_unit::verify",
+            "reason": "target_mismatch"
+          },
+          {
+            "spec_id": "SPEC-AUTH-01",
+            "fqn": "src.auth_core::verify",
+            "reason": "target_mismatch"
+          }
+        ],
+        "valid_links": [],
+        "ok": false
+      },
+      "raises": null
+    },
+    {
+      "id": "LNK-028",
+      "function": "audit_unit_links",
+      "args": [
+        "auth_core",
+        "src",
+        [
+          "SPEC-AUTH-01"
+        ],
+        [
+          "verify"
+        ],
+        [
+          {
+            "spec_id": "SPEC-AUTH-01",
+            "fqn": "unit:auth_core::missing_fn"
+          }
+        ],
+        []
+      ],
+      "kwargs": {},
+      "expected": {
+        "unit": "auth_core",
+        "expected_shipped_path": "src/auth_core.py",
+        "duplicate_sources": [],
+        "spec_without_code": [
+          "SPEC-AUTH-01"
+        ],
+        "code_without_spec": [
+          "verify"
+        ],
+        "broken_fqn_links": [
+          {
+            "spec_id": "SPEC-AUTH-01",
+            "fqn": "unit:auth_core::missing_fn",
+            "reason": "unknown_symbol"
+          }
+        ],
+        "valid_links": [],
+        "ok": false
+      },
+      "raises": null
+    },
+    {
+      "id": "LNK-029",
+      "function": "audit_unit_links",
+      "args": [
+        "auth_core",
+        "src",
+        "SPEC-1",
+        [
+          "verify"
+        ],
+        [],
+        []
+      ],
+      "kwargs": {},
+      "expected": null,
+      "raises": "ValueError"
+    },
+    {
+      "id": "LNK-030",
+      "function": "audit_unit_links",
+      "args": [
+        "auth_core",
+        "src",
+        [
+          "SPEC-1"
+        ],
+        [
+          "verify"
+        ],
+        [
+          "bad_link"
+        ],
+        []
+      ],
+      "kwargs": {},
+      "expected": null,
+      "raises": "ValueError"
+    },
+    {
+      "id": "LNK-031",
+      "function": "audit_unit_links",
+      "args": [
+        "auth_core",
+        "src",
+        [
+          "SPEC-1"
+        ],
+        [
+          ""
+        ],
+        [],
+        []
+      ],
+      "kwargs": {},
+      "expected": null,
+      "raises": "ValueError"
+    },
+    {
+      "id": "LNK-032",
+      "function": "reconcile_manifest",
+      "args": [
+        "link_review_core",
+        "zhiyi/core",
+        {
+          "shipped_path": "zhiyi/core/link_review_core.py",
+          "shipped_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "spec_sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+          "design_sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+          "cases_sha256": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd"
+        },
+        {
+          "shipped_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "spec_sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+          "design_sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+          "cases_sha256": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd"
+        }
+      ],
+      "kwargs": {},
+      "expected": {
+        "unit": "link_review_core",
+        "status": "clean",
+        "expected_shipped_path": "zhiyi/core/link_review_core.py",
+        "recorded_shipped_path": "zhiyi/core/link_review_core.py",
+        "path_mismatch": false,
+        "drifted_hashes": [],
+        "has_duplicate_source": false,
+        "ok": true
+      },
+      "raises": null
+    },
+    {
+      "id": "LNK-033",
+      "function": "reconcile_manifest",
+      "args": [
+        "auth_core",
+        "src",
+        {
+          "shipped_path": "./src/auth_core.py",
+          "shipped_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "spec_sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+          "design_sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+          "cases_sha256": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd"
+        },
+        {
+          "shipped_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "spec_sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+          "design_sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+          "cases_sha256": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd"
+        }
+      ],
+      "kwargs": {},
+      "expected": {
+        "unit": "auth_core",
+        "status": "clean",
+        "expected_shipped_path": "src/auth_core.py",
+        "recorded_shipped_path": "src/auth_core.py",
+        "path_mismatch": false,
+        "drifted_hashes": [],
+        "has_duplicate_source": false,
+        "ok": true
+      },
+      "raises": null
+    },
+    {
+      "id": "LNK-034",
+      "function": "reconcile_manifest",
+      "args": [
+        "auth_core",
+        "src",
+        null,
+        {
+          "shipped_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "spec_sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+          "design_sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+          "cases_sha256": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd"
+        }
+      ],
+      "kwargs": {},
+      "expected": {
+        "unit": "auth_core",
+        "status": "missing_manifest",
+        "expected_shipped_path": "src/auth_core.py",
+        "recorded_shipped_path": null,
+        "path_mismatch": false,
+        "drifted_hashes": [],
+        "has_duplicate_source": false,
+        "ok": false
+      },
+      "raises": null
+    },
+    {
+      "id": "LNK-035",
+      "function": "reconcile_manifest",
+      "args": [
+        "auth_core",
+        "src",
+        {},
+        {
+          "shipped_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "spec_sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+          "design_sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+          "cases_sha256": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd"
+        },
+        true
+      ],
+      "kwargs": {},
+      "expected": {
+        "unit": "auth_core",
+        "status": "missing_manifest",
+        "expected_shipped_path": "src/auth_core.py",
+        "recorded_shipped_path": null,
+        "path_mismatch": false,
+        "drifted_hashes": [],
+        "has_duplicate_source": true,
+        "ok": false
+      },
+      "raises": null
+    },
+    {
+      "id": "LNK-036",
+      "function": "reconcile_manifest",
+      "args": [
+        "auth_core",
+        "src",
+        {
+          "shipped_path": "src/auth_core.py",
+          "shipped_sha256": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+          "spec_sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+          "design_sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+          "cases_sha256": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd"
+        },
+        {
+          "shipped_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "spec_sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+          "design_sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+          "cases_sha256": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd"
+        }
+      ],
+      "kwargs": {},
+      "expected": {
+        "unit": "auth_core",
+        "status": "hash_drift",
+        "expected_shipped_path": "src/auth_core.py",
+        "recorded_shipped_path": "src/auth_core.py",
+        "path_mismatch": false,
+        "drifted_hashes": [
+          {
+            "field": "shipped_sha256",
+            "recorded": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+            "actual": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+          }
+        ],
+        "has_duplicate_source": false,
+        "ok": false
+      },
+      "raises": null
+    },
+    {
+      "id": "LNK-037",
+      "function": "reconcile_manifest",
+      "args": [
+        "auth_core",
+        "src",
+        {
+          "shipped_path": "src/auth_core.py",
+          "shipped_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "spec_sha256": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+          "design_sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc"
+        },
+        {
+          "shipped_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "spec_sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+          "design_sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+          "cases_sha256": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd"
+        }
+      ],
+      "kwargs": {},
+      "expected": {
+        "unit": "auth_core",
+        "status": "hash_drift",
+        "expected_shipped_path": "src/auth_core.py",
+        "recorded_shipped_path": "src/auth_core.py",
+        "path_mismatch": false,
+        "drifted_hashes": [
+          {
+            "field": "spec_sha256",
+            "recorded": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+            "actual": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+          },
+          {
+            "field": "cases_sha256",
+            "recorded": "",
+            "actual": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd"
+          }
+        ],
+        "has_duplicate_source": false,
+        "ok": false
+      },
+      "raises": null
+    },
+    {
+      "id": "LNK-038",
+      "function": "reconcile_manifest",
+      "args": [
+        "auth_core",
+        "src",
+        {
+          "shipped_path": "units/auth_core/auth_core.py",
+          "shipped_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "spec_sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+          "design_sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+          "cases_sha256": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd"
+        },
+        {
+          "shipped_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "spec_sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+          "design_sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+          "cases_sha256": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd"
+        }
+      ],
+      "kwargs": {},
+      "expected": {
+        "unit": "auth_core",
+        "status": "path_drift",
+        "expected_shipped_path": "src/auth_core.py",
+        "recorded_shipped_path": "units/auth_core/auth_core.py",
+        "path_mismatch": true,
+        "drifted_hashes": [],
+        "has_duplicate_source": false,
+        "ok": false
+      },
+      "raises": null
+    },
+    {
+      "id": "LNK-039",
+      "function": "reconcile_manifest",
+      "args": [
+        "auth_core",
+        "src",
+        {
+          "shipped_path": "old/auth_core.py",
+          "shipped_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "spec_sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+          "design_sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+          "cases_sha256": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee"
+        },
+        {
+          "shipped_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "spec_sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+          "design_sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+          "cases_sha256": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd"
+        },
+        true
+      ],
+      "kwargs": {},
+      "expected": {
+        "unit": "auth_core",
+        "status": "duplicate_source",
+        "expected_shipped_path": "src/auth_core.py",
+        "recorded_shipped_path": "old/auth_core.py",
+        "path_mismatch": true,
+        "drifted_hashes": [
+          {
+            "field": "cases_sha256",
+            "recorded": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+            "actual": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd"
+          }
+        ],
+        "has_duplicate_source": true,
+        "ok": false
+      },
+      "raises": null
+    },
+    {
+      "id": "LNK-040",
+      "function": "reconcile_manifest",
+      "args": [
+        "auth_core",
+        "src",
+        {
+          "shipped_path": "zhiyi/core/link_review_core.py",
+          "shipped_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "spec_sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+          "design_sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+          "cases_sha256": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd"
+        },
+        {
+          "shipped_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+        }
+      ],
+      "kwargs": {},
+      "expected": null,
+      "raises": "ValueError"
+    },
+    {
+      "id": "LNK-041",
+      "function": "reconcile_manifest",
+      "args": [
+        "auth_core",
+        "src",
+        {
+          "shipped_path": "zhiyi/core/link_review_core.py",
+          "shipped_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "spec_sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+          "design_sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+          "cases_sha256": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd"
+        },
+        {
+          "shipped_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "spec_sha256": "not-a-sha",
+          "design_sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+          "cases_sha256": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd"
+        }
+      ],
+      "kwargs": {},
+      "expected": null,
+      "raises": "ValueError"
+    },
+    {
+      "id": "LNK-042",
+      "function": "reconcile_manifest",
+      "args": [
+        "auth_core",
+        "src",
+        {
+          "shipped_path": "zhiyi/core/link_review_core.py",
+          "shipped_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "spec_sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+          "design_sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+          "cases_sha256": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd"
+        },
+        {
+          "shipped_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "spec_sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+          "design_sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+          "cases_sha256": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd"
+        },
+        1
+      ],
+      "kwargs": {},
+      "expected": null,
+      "raises": "ValueError"
+    },
+    {
+      "id": "LNK-043",
+      "function": "build_review_diagnostic",
+      "args": [
+        {
+          "kind": "missing_manifest",
+          "unit": "auth_core",
+          "path": "units/auth_core/.build_manifest.json",
+          "detail": {
+            "expected_path": "src/auth_core.py"
+          }
+        }
+      ],
+      "kwargs": {},
+      "expected": {
+        "kind": "missing_manifest",
+        "unit": "auth_core",
+        "logical_id": "link_review:auth_core:missing_manifest:manifest",
+        "where": "units/auth_core/.build_manifest.json (auth_core)",
+        "why": "Unit 'auth_core' is missing .build_manifest.json for hash and path verification.",
+        "how": "Run zhiyi build to generate units/auth_core/.build_manifest.json with current hashes.",
+        "next": "zhiyi build && zhiyi verify --only review",
+        "patch": {
+          "op": "add",
+          "path": "units/auth_core/.build_manifest.json",
+          "value": {
+            "unit": "auth_core",
+            "shipped_path": "src/auth_core.py"
+          }
+        }
+      },
+      "raises": null
+    },
+    {
+      "id": "LNK-044",
+      "function": "build_review_diagnostic",
+      "args": [
+        {
+          "kind": "hash_drift",
+          "unit": "auth_core",
+          "path": "units/auth_core/.build_manifest.json",
+          "detail": {
+            "field": "spec_sha256",
+            "actual": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+          }
+        }
+      ],
+      "kwargs": {},
+      "expected": {
+        "kind": "hash_drift",
+        "unit": "auth_core",
+        "logical_id": "link_review:auth_core:hash_drift:spec_sha256",
+        "where": "units/auth_core/.build_manifest.json (auth_core)",
+        "why": "Manifest hash 'spec_sha256' for unit 'auth_core' does not match the actual file SHA-256.",
+        "how": "Re-run zhiyi build or update 'spec_sha256' in units/auth_core/.build_manifest.json to the actual SHA-256.",
+        "next": "zhiyi build && zhiyi verify --only review",
+        "patch": {
+          "op": "replace",
+          "path": "units/auth_core/.build_manifest.json#/spec_sha256",
+          "value": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+        }
+      },
+      "raises": null
+    },
+    {
+      "id": "LNK-045",
+      "function": "build_review_diagnostic",
+      "args": [
+        {
+          "kind": "path_drift",
+          "unit": "auth_core",
+          "path": "units/auth_core/.build_manifest.json",
+          "detail": {
+            "expected_path": "src/auth_core.py"
+          }
+        }
+      ],
+      "kwargs": {},
+      "expected": {
+        "kind": "path_drift",
+        "unit": "auth_core",
+        "logical_id": "link_review:auth_core:path_drift:shipped_path",
+        "where": "units/auth_core/.build_manifest.json (auth_core)",
+        "why": "Manifest shipped_path for unit 'auth_core' does not match the configured target_src_root path.",
+        "how": "Update shipped_path in units/auth_core/.build_manifest.json to the expected target_src_root path.",
+        "next": "zhiyi build && zhiyi verify --only review",
+        "patch": {
+          "op": "replace",
+          "path": "units/auth_core/.build_manifest.json#/shipped_path",
+          "value": "src/auth_core.py"
+        }
+      },
+      "raises": null
+    },
+    {
+      "id": "LNK-046",
+      "function": "build_review_diagnostic",
+      "args": [
+        {
+          "kind": "duplicate_source",
+          "unit": "auth_core",
+          "path": "units/auth_core/auth_core.py",
+          "detail": {
+            "duplicate_path": "units/auth_core/auth_core.py",
+            "expected_path": "src/auth_core.py"
+          }
+        }
+      ],
+      "kwargs": {},
+      "expected": {
+        "kind": "duplicate_source",
+        "unit": "auth_core",
+        "logical_id": "link_review:auth_core:duplicate_source:units/auth_core/auth_core.py",
+        "where": "units/auth_core/auth_core.py (auth_core)",
+        "why": "Duplicate source file 'units/auth_core/auth_core.py' exists in units/auth_core/ alongside target_src_root.",
+        "how": "Remove duplicate source 'units/auth_core/auth_core.py' and keep only the single source under target_src_root.",
+        "next": "zhiyi verify --only review",
+        "patch": {
+          "op": "remove",
+          "path": "units/auth_core/auth_core.py",
+          "value": null
+        }
+      },
+      "raises": null
+    },
+    {
+      "id": "LNK-047",
+      "function": "build_review_diagnostic",
+      "args": [
+        {
+          "kind": "spec_without_code",
+          "unit": "auth_core",
+          "path": "units/auth_core/spec.md",
+          "detail": {
+            "spec_id": "SPEC-AUTH-02"
+          }
+        }
+      ],
+      "kwargs": {},
+      "expected": {
+        "kind": "spec_without_code",
+        "unit": "auth_core",
+        "logical_id": "link_review:auth_core:spec_without_code:SPEC-AUTH-02",
+        "where": "units/auth_core/spec.md (auth_core)",
+        "why": "Spec requirement 'SPEC-AUTH-02' in unit 'auth_core' has no valid FQN link to a code symbol.",
+        "how": "Implement the code symbol and add a valid FQN link for 'SPEC-AUTH-02' in units/auth_core/spec.md.",
+        "next": "zhiyi verify --only review",
+        "patch": {
+          "op": "add",
+          "path": "units/auth_core/spec.md",
+          "value": {
+            "spec_id": "SPEC-AUTH-02",
+            "unit": "auth_core"
+          }
+        }
+      },
+      "raises": null
+    },
+    {
+      "id": "LNK-048",
+      "function": "build_review_diagnostic",
+      "args": [
+        {
+          "kind": "code_without_spec",
+          "unit": "auth_core",
+          "path": "src/auth_core.py",
+          "detail": {
+            "symbol": "legacy_helper"
+          }
+        }
+      ],
+      "kwargs": {},
+      "expected": {
+        "kind": "code_without_spec",
+        "unit": "auth_core",
+        "logical_id": "link_review:auth_core:code_without_spec:legacy_helper",
+        "where": "src/auth_core.py (auth_core)",
+        "why": "Code symbol 'legacy_helper' in unit 'auth_core' is not linked to any spec requirement.",
+        "how": "Add a numbered spec requirement in units/auth_core/spec.md or remove orphan symbol 'legacy_helper'.",
+        "next": "zhiyi verify --only review",
+        "patch": {
+          "op": "add",
+          "path": "units/auth_core/spec.md",
+          "value": {
+            "symbol": "legacy_helper",
+            "unit": "auth_core"
+          }
+        }
+      },
+      "raises": null
+    },
+    {
+      "id": "LNK-049",
+      "function": "build_review_diagnostic",
+      "args": [
+        {
+          "kind": "broken_fqn_link",
+          "unit": "auth_core",
+          "path": "units/auth_core/spec.md",
+          "detail": {
+            "spec_id": "SPEC-AUTH-01",
+            "fqn": "unit:auth_core::missing_fn",
+            "reason": "unknown_symbol"
+          }
+        }
+      ],
+      "kwargs": {},
+      "expected": {
+        "kind": "broken_fqn_link",
+        "unit": "auth_core",
+        "logical_id": "link_review:auth_core:broken_fqn_link:unit:auth_core::missing_fn",
+        "where": "units/auth_core/spec.md (auth_core)",
+        "why": "Logical FQN link 'unit:auth_core::missing_fn' in unit 'auth_core' is broken or unresolved.",
+        "how": "Fix FQN link 'unit:auth_core::missing_fn' in units/auth_core/spec.md to reference a valid spec_id, target, and symbol.",
+        "next": "zhiyi verify --only review",
+        "patch": {
+          "op": "replace",
+          "path": "units/auth_core/spec.md",
+          "value": {
+            "spec_id": "SPEC-AUTH-01",
+            "fqn": "unit:auth_core::<symbol>"
+          }
+        }
+      },
+      "raises": null
+    },
+    {
+      "id": "LNK-050",
+      "function": "build_review_diagnostic",
+      "args": [
+        {
+          "kind": "missing_doc_map_entry",
+          "unit": "auth_core",
+          "path": "src/auth_core.py",
+          "detail": {
+            "doc_path": "structure_map.md"
+          }
+        }
+      ],
+      "kwargs": {},
+      "expected": {
+        "kind": "missing_doc_map_entry",
+        "unit": "auth_core",
+        "logical_id": "link_review:auth_core:missing_doc_map_entry:structure_map.md",
+        "where": "src/auth_core.py (auth_core)",
+        "why": "Unit 'auth_core' is missing a corresponding entry in 'structure_map.md'.",
+        "how": "Register unit 'auth_core' and its target_src_root path in 'structure_map.md'.",
+        "next": "zhiyi verify --only review",
+        "patch": {
+          "op": "add",
+          "path": "structure_map.md",
+          "value": {
+            "unit": "auth_core",
+            "path": "src/auth_core.py"
+          }
+        }
+      },
+      "raises": null
+    },
+    {
+      "id": "LNK-051",
+      "function": "build_review_diagnostic",
+      "args": [
+        "not-a-dict"
+      ],
+      "kwargs": {},
+      "expected": null,
+      "raises": "ValueError"
+    },
+    {
+      "id": "LNK-052",
+      "function": "build_review_diagnostic",
+      "args": [
+        {
+          "kind": "unknown_kind",
+          "unit": "auth_core",
+          "path": "src/auth_core.py"
+        }
+      ],
+      "kwargs": {},
+      "expected": null,
+      "raises": "ValueError"
+    },
+    {
+      "id": "LNK-053",
+      "function": "build_review_diagnostic",
+      "args": [
+        {
+          "kind": "hash_drift",
+          "unit": "auth_core",
+          "path": "x",
+          "detail": [
+            "bad"
+          ]
+        }
+      ],
+      "kwargs": {},
+      "expected": null,
+      "raises": "ValueError"
+    },
+    {
+      "id": "LNK-054",
+      "function": "build_link_review_envelope",
+      "args": [
+        "auth_core",
+        "src",
+        {
+          "unit": "auth_core",
+          "expected_shipped_path": "src/auth_core.py",
+          "duplicate_sources": [],
+          "spec_without_code": [],
+          "code_without_spec": [],
+          "broken_fqn_links": [],
+          "valid_links": [],
+          "ok": true
+        },
+        {
+          "unit": "auth_core",
+          "status": "clean",
+          "expected_shipped_path": "src/auth_core.py",
+          "recorded_shipped_path": "src/auth_core.py",
+          "path_mismatch": false,
+          "drifted_hashes": [],
+          "has_duplicate_source": false,
+          "ok": true
+        }
+      ],
+      "kwargs": {},
+      "expected": {
+        "source": "link_review_core",
+        "schema_version": "1.0.0",
+        "checked_scope": [
+          "manifest:auth_core",
+          "src_root:src",
+          "unit:auth_core"
+        ],
+        "unchecked_scope": [],
+        "findings": []
+      },
+      "raises": null
+    },
+    {
+      "id": "LNK-055",
+      "function": "build_link_review_envelope",
+      "args": [
+        "auth_core",
+        "src",
+        {
+          "unit": "auth_core",
+          "expected_shipped_path": "src/auth_core.py",
+          "duplicate_sources": [
+            "units/auth_core/auth_core.py"
+          ],
+          "spec_without_code": [
+            "SPEC-AUTH-02"
+          ],
+          "code_without_spec": [],
+          "broken_fqn_links": [],
+          "valid_links": [],
+          "ok": false
+        },
+        {
+          "unit": "auth_core",
+          "status": "duplicate_source",
+          "expected_shipped_path": "src/auth_core.py",
+          "recorded_shipped_path": "src/auth_core.py",
+          "path_mismatch": false,
+          "drifted_hashes": [
+            {
+              "field": "shipped_sha256",
+              "recorded": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+              "actual": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+            }
+          ],
+          "has_duplicate_source": true,
+          "ok": false
+        },
+        [
+          {
+            "kind": "missing_doc_map_entry",
+            "unit": "auth_core",
+            "path": "src/auth_core.py",
+            "detail": {
+              "doc_path": "structure_map.md"
+            }
+          }
+        ],
+        [
+          {
+            "item": "benchmarks/p2",
+            "reason": "skipped in quick mode"
+          }
+        ],
+        "1.2.0"
+      ],
+      "kwargs": {},
+      "expected": {
+        "source": "link_review_core",
+        "schema_version": "1.2.0",
+        "checked_scope": [
+          "manifest:auth_core",
+          "src_root:src",
+          "unit:auth_core"
+        ],
+        "unchecked_scope": [
+          {
+            "item": "benchmarks/p2",
+            "reason": "skipped in quick mode"
+          }
+        ],
+        "findings": [
+          {
+            "id": "4b6ca22134750b4d",
+            "logical_id": "link_review:auth_core:duplicate_source:units/auth_core/auth_core.py",
+            "summary": "units/auth_core/auth_core.py (auth_core): Duplicate source file 'units/auth_core/auth_core.py' exists in units/auth_core/ alongside target_src_root.",
+            "evidence": {
+              "kind": "duplicate_source",
+              "unit": "auth_core",
+              "where": "units/auth_core/auth_core.py (auth_core)",
+              "why": "Duplicate source file 'units/auth_core/auth_core.py' exists in units/auth_core/ alongside target_src_root.",
+              "how": "Remove duplicate source 'units/auth_core/auth_core.py' and keep only the single source under target_src_root.",
+              "next": "zhiyi verify --only review",
+              "patch": {
+                "op": "remove",
+                "path": "units/auth_core/auth_core.py",
+                "value": null
+              }
+            },
+            "confirmed_by": "rule",
+            "confidence": "high",
+            "status": "open"
+          },
+          {
+            "id": "1b4156e71fe6b6c1",
+            "logical_id": "link_review:auth_core:spec_without_code:SPEC-AUTH-02",
+            "summary": "units/auth_core/spec.md (auth_core): Spec requirement 'SPEC-AUTH-02' in unit 'auth_core' has no valid FQN link to a code symbol.",
+            "evidence": {
+              "kind": "spec_without_code",
+              "unit": "auth_core",
+              "where": "units/auth_core/spec.md (auth_core)",
+              "why": "Spec requirement 'SPEC-AUTH-02' in unit 'auth_core' has no valid FQN link to a code symbol.",
+              "how": "Implement the code symbol and add a valid FQN link for 'SPEC-AUTH-02' in units/auth_core/spec.md.",
+              "next": "zhiyi verify --only review",
+              "patch": {
+                "op": "add",
+                "path": "units/auth_core/spec.md",
+                "value": {
+                  "spec_id": "SPEC-AUTH-02",
+                  "unit": "auth_core"
+                }
+              }
+            },
+            "confirmed_by": "rule",
+            "confidence": "high",
+            "status": "open"
+          },
+          {
+            "id": "1db90008a46dfbe0",
+            "logical_id": "link_review:auth_core:hash_drift:shipped_sha256",
+            "summary": "units/auth_core/.build_manifest.json (auth_core): Manifest hash 'shipped_sha256' for unit 'auth_core' does not match the actual file SHA-256.",
+            "evidence": {
+              "kind": "hash_drift",
+              "unit": "auth_core",
+              "where": "units/auth_core/.build_manifest.json (auth_core)",
+              "why": "Manifest hash 'shipped_sha256' for unit 'auth_core' does not match the actual file SHA-256.",
+              "how": "Re-run zhiyi build or update 'shipped_sha256' in units/auth_core/.build_manifest.json to the actual SHA-256.",
+              "next": "zhiyi build && zhiyi verify --only review",
+              "patch": {
+                "op": "replace",
+                "path": "units/auth_core/.build_manifest.json#/shipped_sha256",
+                "value": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+              }
+            },
+            "confirmed_by": "rule",
+            "confidence": "high",
+            "status": "open"
+          },
+          {
+            "id": "a0f5946dde554a3c",
+            "logical_id": "link_review:auth_core:missing_doc_map_entry:structure_map.md",
+            "summary": "src/auth_core.py (auth_core): Unit 'auth_core' is missing a corresponding entry in 'structure_map.md'.",
+            "evidence": {
+              "kind": "missing_doc_map_entry",
+              "unit": "auth_core",
+              "where": "src/auth_core.py (auth_core)",
+              "why": "Unit 'auth_core' is missing a corresponding entry in 'structure_map.md'.",
+              "how": "Register unit 'auth_core' and its target_src_root path in 'structure_map.md'.",
+              "next": "zhiyi verify --only review",
+              "patch": {
+                "op": "add",
+                "path": "structure_map.md",
+                "value": {
+                  "unit": "auth_core",
+                  "path": "src/auth_core.py"
+                }
+              }
+            },
+            "confirmed_by": "rule",
+            "confidence": "high",
+            "status": "open"
+          }
+        ]
+      },
+      "raises": null
+    },
+    {
+      "id": "LNK-056",
+      "function": "build_link_review_envelope",
+      "args": [
+        "auth_core",
+        "src",
+        {
+          "unit": "auth_core",
+          "expected_shipped_path": "src/auth_core.py",
+          "duplicate_sources": [],
+          "spec_without_code": [],
+          "code_without_spec": [],
+          "broken_fqn_links": [],
+          "valid_links": [],
+          "ok": true
+        },
+        {
+          "unit": "auth_core",
+          "status": "clean",
+          "expected_shipped_path": "src/auth_core.py",
+          "recorded_shipped_path": "src/auth_core.py",
+          "path_mismatch": false,
+          "drifted_hashes": [],
+          "has_duplicate_source": false,
+          "ok": true
+        },
+        null,
+        null,
+        "bad-ver"
+      ],
+      "kwargs": {},
+      "expected": null,
+      "raises": "ValueError"
+    },
+    {
+      "id": "LNK-057",
+      "function": "build_link_review_envelope",
+      "args": [
+        "auth_core",
+        "src",
+        {
+          "unit": "auth_core",
+          "expected_shipped_path": "src/auth_core.py",
+          "duplicate_sources": [],
+          "spec_without_code": [],
+          "code_without_spec": [],
+          "broken_fqn_links": [],
+          "valid_links": [],
+          "ok": true
+        },
+        {
+          "unit": "auth_core",
+          "status": "clean",
+          "expected_shipped_path": "src/auth_core.py",
+          "recorded_shipped_path": "src/auth_core.py",
+          "path_mismatch": false,
+          "drifted_hashes": [],
+          "has_duplicate_source": false,
+          "ok": true
+        },
+        "not-a-list"
+      ],
+      "kwargs": {},
+      "expected": null,
+      "raises": "ValueError"
+    },
+    {
+      "id": "LNK-058",
+      "function": "build_link_review_envelope",
+      "args": [
+        "auth_core",
+        "src",
+        "not-a-dict",
+        {
+          "unit": "auth_core",
+          "status": "clean",
+          "expected_shipped_path": "src/auth_core.py",
+          "recorded_shipped_path": "src/auth_core.py",
+          "path_mismatch": false,
+          "drifted_hashes": [],
+          "has_duplicate_source": false,
+          "ok": true
+        }
+      ],
+      "kwargs": {},
+      "expected": null,
+      "raises": "ValueError"
+    }
+  ]
+}

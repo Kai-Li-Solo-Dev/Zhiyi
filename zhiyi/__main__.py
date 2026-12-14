@@ -1,8 +1,6 @@
-"""`python -m zhiyi ...` runs the same CLI as the `zhiyi` command."""
-import sys
+"""Module entry point for `python -m zhiyi`."""
 
-from zhiyi.cli.main import main
+from zhiyi.cli.main import cli_main
 
 if __name__ == "__main__":
-    sys.argv[0] = "zhiyi"
-    main()
+    cli_main()

@@ -1,0 +1,1773 @@
+{
+  "unit": "kp_prep_design_core",
+  "runner_notes": {
+    "tuple_functions": [],
+    "notes": "All 6 public functions return JSON-native dicts. Covers SPEC-KPP-01..07 including decision_ledger_core.evaluate_blocking_gate and role_access_core.validate_dispatch_boundary integration, plus normal and invalid-input cases for every public function."
+  },
+  "cases": [
+    {
+      "id": "KPP-001",
+      "function": "parse_spec_markers",
+      "args": [
+        "# Spec\n- SPEC-KPP-02: validate acceptance\n- SPEC-KPP-01: parse markers\nRefers to SPEC-KPP-01 again."
+      ],
+      "kwargs": {},
+      "expected": {
+        "spec_ids": [
+          "SPEC-KPP-01",
+          "SPEC-KPP-02"
+        ],
+        "ambiguities": [],
+        "has_spec_ids": true,
+        "has_open_ambiguities": false
+      },
+      "raises": null
+    },
+    {
+      "id": "KPP-002",
+      "function": "parse_spec_markers",
+      "args": [
+        "# Spec\n- SPEC-URL-01: parse URL\n[OPEN_AMBIGUITY: case_norm | Should hostnames be lowercased?]"
+      ],
+      "kwargs": {},
+      "expected": {
+        "spec_ids": [
+          "SPEC-URL-01"
+        ],
+        "ambiguities": [
+          {
+            "line": 3,
+            "topic": "case_norm",
+            "question": "Should hostnames be lowercased?",
+            "raw": "[OPEN_AMBIGUITY: case_norm | Should hostnames be lowercased?]"
+          }
+        ],
+        "has_spec_ids": true,
+        "has_open_ambiguities": true
+      },
+      "raises": null
+    },
+    {
+      "id": "KPP-003",
+      "function": "parse_spec_markers",
+      "args": [
+        "SPEC-A1-01\r\n[OPEN_AMBIGUITY]\r\n[OPEN_AMBIGUITY: retry_policy]"
+      ],
+      "kwargs": {},
+      "expected": {
+        "spec_ids": [
+          "SPEC-A1-01"
+        ],
+        "ambiguities": [
+          {
+            "line": 2,
+            "topic": "line-2",
+            "question": "",
+            "raw": "[OPEN_AMBIGUITY]"
+          },
+          {
+            "line": 3,
+            "topic": "retry_policy",
+            "question": "",
+            "raw": "[OPEN_AMBIGUITY: retry_policy]"
+          }
+        ],
+        "has_spec_ids": true,
+        "has_open_ambiguities": true
+      },
+      "raises": null
+    },
+    {
+      "id": "KPP-004",
+      "function": "parse_spec_markers",
+      "args": [
+        "SPEC-API-102 and SPEC-AUTH-01\n[OPEN_AMBIGUITY: t1 | q1] and [OPEN_AMBIGUITY: t2 | q2]"
+      ],
+      "kwargs": {},
+      "expected": {
+        "spec_ids": [
+          "SPEC-API-102",
+          "SPEC-AUTH-01"
+        ],
+        "ambiguities": [
+          {
+            "line": 2,
+            "topic": "t1",
+            "question": "q1",
+            "raw": "[OPEN_AMBIGUITY: t1 | q1]"
+          },
+          {
+            "line": 2,
+            "topic": "t2",
+            "question": "q2",
+            "raw": "[OPEN_AMBIGUITY: t2 | q2]"
+          }
+        ],
+        "has_spec_ids": true,
+        "has_open_ambiguities": true
+      },
+      "raises": null
+    },
+    {
+      "id": "KPP-005",
+      "function": "parse_spec_markers",
+      "args": [
+        "Plain specification prose without any structured requirement tags."
+      ],
+      "kwargs": {},
+      "expected": {
+        "spec_ids": [],
+        "ambiguities": [],
+        "has_spec_ids": false,
+        "has_open_ambiguities": false
+      },
+      "raises": null
+    },
+    {
+      "id": "KPP-006",
+      "function": "parse_spec_markers",
+      "args": [
+        "SPEC-X-01\n[OPEN_AMBIGUITY: | Missing topic name?]"
+      ],
+      "kwargs": {},
+      "expected": {
+        "spec_ids": [
+          "SPEC-X-01"
+        ],
+        "ambiguities": [
+          {
+            "line": 2,
+            "topic": "line-2",
+            "question": "Missing topic name?",
+            "raw": "[OPEN_AMBIGUITY: | Missing topic name?]"
+          }
+        ],
+        "has_spec_ids": true,
+        "has_open_ambiguities": true
+      },
+      "raises": null
+    },
+    {
+      "id": "KPP-007",
+      "function": "parse_spec_markers",
+      "args": [
+        123
+      ],
+      "kwargs": {},
+      "expected": null,
+      "raises": "TypeError"
+    },
+    {
+      "id": "KPP-008",
+      "function": "parse_spec_markers",
+      "args": [
+        ""
+      ],
+      "kwargs": {},
+      "expected": null,
+      "raises": "ValueError"
+    },
+    {
+      "id": "KPP-009",
+      "function": "parse_spec_markers",
+      "args": [
+        "   \n\t  "
+      ],
+      "kwargs": {},
+      "expected": null,
+      "raises": "ValueError"
+    },
+    {
+      "id": "KPP-010",
+      "function": "validate_acceptance_contract",
+      "args": [
+        {
+          "unit": "url_check_core",
+          "cases": [
+            {
+              "id": "ACC-1",
+              "kind": "executable",
+              "spec_id": "SPEC-URL-01",
+              "description": "CLI check passes on valid URL",
+              "command": "pytest tests/test_url.py"
+            },
+            {
+              "id": "ACC-2",
+              "kind": "paper",
+              "spec_id": "SPEC-URL-02",
+              "description": "Design walkthrough for error wording"
+            }
+          ]
+        }
+      ],
+      "kwargs": {
+        "valid_spec_ids": [
+          "SPEC-URL-01",
+          "SPEC-URL-02"
+        ]
+      },
+      "expected": {
+        "valid": true,
+        "unit": "url_check_core",
+        "total_cases": 2,
+        "executable_count": 1,
+        "paper_count": 1,
+        "has_executable_coverage": true,
+        "paper_only": false,
+        "pr_eligible": true,
+        "errors": []
+      },
+      "raises": null
+    },
+    {
+      "id": "KPP-011",
+      "function": "validate_acceptance_contract",
+      "args": [
+        {
+          "unit": "math_core",
+          "cases": [
+            {
+              "id": "ACC-1",
+              "kind": "executable",
+              "spec_id": "SPEC-M-01",
+              "description": "Falsy input and expected values are accepted",
+              "input": 0,
+              "expected": ""
+            }
+          ]
+        }
+      ],
+      "kwargs": {},
+      "expected": {
+        "valid": true,
+        "unit": "math_core",
+        "total_cases": 1,
+        "executable_count": 1,
+        "paper_count": 0,
+        "has_executable_coverage": true,
+        "paper_only": false,
+        "pr_eligible": true,
+        "errors": []
+      },
+      "raises": null
+    },
+    {
+      "id": "KPP-012",
+      "function": "validate_acceptance_contract",
+      "args": [
+        {
+          "unit": "doc_unit",
+          "cases": [
+            {
+              "id": "ACC-1",
+              "kind": "paper",
+              "spec_id": "SPEC-DOC-01",
+              "description": "KP1 paper walkthrough only"
+            }
+          ]
+        }
+      ],
+      "kwargs": {},
+      "expected": {
+        "valid": true,
+        "unit": "doc_unit",
+        "total_cases": 1,
+        "executable_count": 0,
+        "paper_count": 1,
+        "has_executable_coverage": false,
+        "paper_only": true,
+        "pr_eligible": false,
+        "errors": []
+      },
+      "raises": null
+    },
+    {
+      "id": "KPP-013",
+      "function": "validate_acceptance_contract",
+      "args": [
+        {
+          "unit": "url_check_core",
+          "cases": [
+            {
+              "id": "ACC-1",
+              "kind": "executable",
+              "spec_id": "SPEC-URL-01",
+              "description": "Missing command and expected",
+              "input": "https://example.com"
+            }
+          ]
+        }
+      ],
+      "kwargs": {},
+      "expected": {
+        "valid": false,
+        "unit": "url_check_core",
+        "total_cases": 1,
+        "executable_count": 1,
+        "paper_count": 0,
+        "has_executable_coverage": true,
+        "paper_only": false,
+        "pr_eligible": false,
+        "errors": [
+          "case[0]:executable_missing_runner_spec"
+        ]
+      },
+      "raises": null
+    },
+    {
+      "id": "KPP-014",
+      "function": "validate_acceptance_contract",
+      "args": [
+        {
+          "unit": "url_check_core",
+          "cases": [
+            {
+              "id": "ACC-1",
+              "kind": "paper",
+              "spec_id": "SPEC-URL-01",
+              "description": "First"
+            },
+            {
+              "id": "ACC-1",
+              "kind": "paper",
+              "spec_id": "SPEC-URL-99",
+              "description": "Duplicate id and unknown spec"
+            }
+          ]
+        }
+      ],
+      "kwargs": {
+        "valid_spec_ids": [
+          "SPEC-URL-01"
+        ]
+      },
+      "expected": {
+        "valid": false,
+        "unit": "url_check_core",
+        "total_cases": 2,
+        "executable_count": 0,
+        "paper_count": 2,
+        "has_executable_coverage": false,
+        "paper_only": true,
+        "pr_eligible": false,
+        "errors": [
+          "case[1]:duplicate_id:ACC-1",
+          "case[1]:unknown_spec_id:SPEC-URL-99"
+        ]
+      },
+      "raises": null
+    },
+    {
+      "id": "KPP-015",
+      "function": "validate_acceptance_contract",
+      "args": [
+        {
+          "unit": "  ",
+          "cases": [
+            {
+              "id": "ACC-1",
+              "kind": "manual",
+              "spec_id": "SPEC-URL-01",
+              "description": ""
+            }
+          ]
+        }
+      ],
+      "kwargs": {},
+      "expected": {
+        "valid": false,
+        "unit": "",
+        "total_cases": 1,
+        "executable_count": 0,
+        "paper_count": 0,
+        "has_executable_coverage": false,
+        "paper_only": false,
+        "pr_eligible": false,
+        "errors": [
+          "missing_or_invalid_unit",
+          "case[0]:invalid_description",
+          "case[0]:invalid_kind"
+        ]
+      },
+      "raises": null
+    },
+    {
+      "id": "KPP-016",
+      "function": "validate_acceptance_contract",
+      "args": [
+        {
+          "unit": "url_check_core",
+          "cases": []
+        }
+      ],
+      "kwargs": {},
+      "expected": {
+        "valid": false,
+        "unit": "url_check_core",
+        "total_cases": 0,
+        "executable_count": 0,
+        "paper_count": 0,
+        "has_executable_coverage": false,
+        "paper_only": false,
+        "pr_eligible": false,
+        "errors": [
+          "cases_must_not_be_empty"
+        ]
+      },
+      "raises": null
+    },
+    {
+      "id": "KPP-017",
+      "function": "validate_acceptance_contract",
+      "args": [
+        {
+          "unit": "url_check_core",
+          "cases": [
+            "not-a-dict"
+          ]
+        }
+      ],
+      "kwargs": {},
+      "expected": {
+        "valid": false,
+        "unit": "url_check_core",
+        "total_cases": 1,
+        "executable_count": 0,
+        "paper_count": 0,
+        "has_executable_coverage": false,
+        "paper_only": false,
+        "pr_eligible": false,
+        "errors": [
+          "case[0]:not_a_dict"
+        ]
+      },
+      "raises": null
+    },
+    {
+      "id": "KPP-018",
+      "function": "validate_acceptance_contract",
+      "args": [
+        []
+      ],
+      "kwargs": {},
+      "expected": null,
+      "raises": "TypeError"
+    },
+    {
+      "id": "KPP-019",
+      "function": "validate_acceptance_contract",
+      "args": [
+        {
+          "unit": "u",
+          "cases": []
+        }
+      ],
+      "kwargs": {
+        "valid_spec_ids": "SPEC-U-01"
+      },
+      "expected": null,
+      "raises": "TypeError"
+    },
+    {
+      "id": "KPP-020",
+      "function": "validate_acceptance_contract",
+      "args": [
+        {
+          "unit": "u",
+          "cases": []
+        }
+      ],
+      "kwargs": {
+        "valid_spec_ids": [
+          ""
+        ]
+      },
+      "expected": null,
+      "raises": "ValueError"
+    },
+    {
+      "id": "KPP-021",
+      "function": "evaluate_kp1_prep",
+      "args": [
+        "- SPEC-URL-01: parse URL",
+        {
+          "unit": "url_core",
+          "cases": [
+            {
+              "id": "ACC-1",
+              "kind": "executable",
+              "spec_id": "SPEC-URL-01",
+              "description": "Run URL test",
+              "command": "pytest"
+            }
+          ]
+        },
+        [
+          {
+            "id": "DEC-1",
+            "effective_status": "confirmed"
+          }
+        ]
+      ],
+      "kwargs": {},
+      "expected": {
+        "ready": true,
+        "blocking_reasons": [],
+        "warnings": [],
+        "spec_ids": [
+          "SPEC-URL-01"
+        ],
+        "open_ambiguities": [],
+        "acceptance": {
+          "valid": true,
+          "unit": "url_core",
+          "total_cases": 1,
+          "executable_count": 1,
+          "paper_count": 0,
+          "has_executable_coverage": true,
+          "paper_only": false,
+          "pr_eligible": true,
+          "errors": []
+        },
+        "decision_gate": {
+          "blocked": false,
+          "open_ids": [],
+          "stale_ids": [],
+          "signed_ids": [
+            "DEC-1"
+          ]
+        }
+      },
+      "raises": null
+    },
+    {
+      "id": "KPP-022",
+      "function": "evaluate_kp1_prep",
+      "args": [
+        "- SPEC-URL-01: parse URL",
+        {
+          "unit": "url_core",
+          "cases": [
+            {
+              "id": "ACC-1",
+              "kind": "paper",
+              "spec_id": "SPEC-URL-01",
+              "description": "Walkthrough only"
+            }
+          ]
+        }
+      ],
+      "kwargs": {},
+      "expected": {
+        "ready": true,
+        "blocking_reasons": [],
+        "warnings": [
+          "paper_only_acceptance"
+        ],
+        "spec_ids": [
+          "SPEC-URL-01"
+        ],
+        "open_ambiguities": [],
+        "acceptance": {
+          "valid": true,
+          "unit": "url_core",
+          "total_cases": 1,
+          "executable_count": 0,
+          "paper_count": 1,
+          "has_executable_coverage": false,
+          "paper_only": true,
+          "pr_eligible": false,
+          "errors": []
+        },
+        "decision_gate": {
+          "blocked": false,
+          "open_ids": [],
+          "stale_ids": [],
+          "signed_ids": []
+        }
+      },
+      "raises": null
+    },
+    {
+      "id": "KPP-023",
+      "function": "evaluate_kp1_prep",
+      "args": [
+        "- SPEC-URL-01: parse URL\n[OPEN_AMBIGUITY: scheme | Allow ftp?]",
+        {
+          "unit": "url_core",
+          "cases": [
+            {
+              "id": "ACC-1",
+              "kind": "executable",
+              "spec_id": "SPEC-URL-01",
+              "description": "Run URL test",
+              "command": "pytest"
+            }
+          ]
+        }
+      ],
+      "kwargs": {},
+      "expected": {
+        "ready": false,
+        "blocking_reasons": [
+          "open_ambiguities"
+        ],
+        "warnings": [],
+        "spec_ids": [
+          "SPEC-URL-01"
+        ],
+        "open_ambiguities": [
+          {
+            "line": 2,
+            "topic": "scheme",
+            "question": "Allow ftp?",
+            "raw": "[OPEN_AMBIGUITY: scheme | Allow ftp?]"
+          }
+        ],
+        "acceptance": {
+          "valid": true,
+          "unit": "url_core",
+          "total_cases": 1,
+          "executable_count": 1,
+          "paper_count": 0,
+          "has_executable_coverage": true,
+          "paper_only": false,
+          "pr_eligible": true,
+          "errors": []
+        },
+        "decision_gate": {
+          "blocked": false,
+          "open_ids": [],
+          "stale_ids": [],
+          "signed_ids": []
+        }
+      },
+      "raises": null
+    },
+    {
+      "id": "KPP-024",
+      "function": "evaluate_kp1_prep",
+      "args": [
+        "- SPEC-URL-01: parse URL",
+        {
+          "unit": "url_core",
+          "cases": [
+            {
+              "id": "ACC-1",
+              "kind": "executable",
+              "spec_id": "SPEC-URL-01",
+              "description": "Run URL test",
+              "command": "pytest"
+            }
+          ]
+        },
+        [
+          {
+            "id": "DEC-1",
+            "effective_status": "open"
+          }
+        ]
+      ],
+      "kwargs": {},
+      "expected": {
+        "ready": false,
+        "blocking_reasons": [
+          "open_decisions"
+        ],
+        "warnings": [],
+        "spec_ids": [
+          "SPEC-URL-01"
+        ],
+        "open_ambiguities": [],
+        "acceptance": {
+          "valid": true,
+          "unit": "url_core",
+          "total_cases": 1,
+          "executable_count": 1,
+          "paper_count": 0,
+          "has_executable_coverage": true,
+          "paper_only": false,
+          "pr_eligible": true,
+          "errors": []
+        },
+        "decision_gate": {
+          "blocked": true,
+          "open_ids": [
+            "DEC-1"
+          ],
+          "stale_ids": [],
+          "signed_ids": []
+        }
+      },
+      "raises": null
+    },
+    {
+      "id": "KPP-025",
+      "function": "evaluate_kp1_prep",
+      "args": [
+        "- SPEC-URL-01: parse URL",
+        {
+          "unit": "url_core",
+          "cases": [
+            {
+              "id": "ACC-1",
+              "kind": "executable",
+              "spec_id": "SPEC-URL-01",
+              "description": "Run URL test",
+              "command": "pytest"
+            }
+          ]
+        },
+        [
+          {
+            "id": "DEC-1",
+            "effective_status": "stale"
+          }
+        ]
+      ],
+      "kwargs": {},
+      "expected": {
+        "ready": false,
+        "blocking_reasons": [
+          "stale_decisions"
+        ],
+        "warnings": [],
+        "spec_ids": [
+          "SPEC-URL-01"
+        ],
+        "open_ambiguities": [],
+        "acceptance": {
+          "valid": true,
+          "unit": "url_core",
+          "total_cases": 1,
+          "executable_count": 1,
+          "paper_count": 0,
+          "has_executable_coverage": true,
+          "paper_only": false,
+          "pr_eligible": true,
+          "errors": []
+        },
+        "decision_gate": {
+          "blocked": true,
+          "open_ids": [],
+          "stale_ids": [
+            "DEC-1"
+          ],
+          "signed_ids": []
+        }
+      },
+      "raises": null
+    },
+    {
+      "id": "KPP-026",
+      "function": "evaluate_kp1_prep",
+      "args": [
+        "No spec IDs here\n[OPEN_AMBIGUITY]",
+        {
+          "unit": "url_core",
+          "cases": []
+        },
+        [
+          {
+            "id": "DEC-1",
+            "effective_status": "open"
+          },
+          {
+            "id": "DEC-2",
+            "effective_status": "stale"
+          }
+        ]
+      ],
+      "kwargs": {},
+      "expected": {
+        "ready": false,
+        "blocking_reasons": [
+          "missing_spec_ids",
+          "open_ambiguities",
+          "invalid_acceptance",
+          "open_decisions",
+          "stale_decisions"
+        ],
+        "warnings": [],
+        "spec_ids": [],
+        "open_ambiguities": [
+          {
+            "line": 2,
+            "topic": "line-2",
+            "question": "",
+            "raw": "[OPEN_AMBIGUITY]"
+          }
+        ],
+        "acceptance": {
+          "valid": false,
+          "unit": "url_core",
+          "total_cases": 0,
+          "executable_count": 0,
+          "paper_count": 0,
+          "has_executable_coverage": false,
+          "paper_only": false,
+          "pr_eligible": false,
+          "errors": [
+            "cases_must_not_be_empty"
+          ]
+        },
+        "decision_gate": {
+          "blocked": true,
+          "open_ids": [
+            "DEC-1"
+          ],
+          "stale_ids": [
+            "DEC-2"
+          ],
+          "signed_ids": []
+        }
+      },
+      "raises": null
+    },
+    {
+      "id": "KPP-027",
+      "function": "evaluate_kp1_prep",
+      "args": [
+        "- SPEC-URL-01: parse URL",
+        {
+          "unit": "url_core",
+          "cases": [
+            {
+              "id": "ACC-1",
+              "kind": "executable",
+              "spec_id": "SPEC-URL-01",
+              "description": "Run URL test",
+              "command": "pytest"
+            }
+          ]
+        },
+        [
+          {
+            "id": "DEC-1",
+            "effective_status": "archived"
+          },
+          {
+            "id": "DEC-2",
+            "effective_status": "waived"
+          }
+        ]
+      ],
+      "kwargs": {},
+      "expected": {
+        "ready": true,
+        "blocking_reasons": [],
+        "warnings": [],
+        "spec_ids": [
+          "SPEC-URL-01"
+        ],
+        "open_ambiguities": [],
+        "acceptance": {
+          "valid": true,
+          "unit": "url_core",
+          "total_cases": 1,
+          "executable_count": 1,
+          "paper_count": 0,
+          "has_executable_coverage": true,
+          "paper_only": false,
+          "pr_eligible": true,
+          "errors": []
+        },
+        "decision_gate": {
+          "blocked": false,
+          "open_ids": [],
+          "stale_ids": [],
+          "signed_ids": [
+            "DEC-2"
+          ]
+        }
+      },
+      "raises": null
+    },
+    {
+      "id": "KPP-028",
+      "function": "evaluate_kp1_prep",
+      "args": [
+        "- SPEC-URL-01: parse URL",
+        {
+          "unit": "url_core",
+          "cases": [
+            {
+              "id": "ACC-1",
+              "kind": "paper",
+              "spec_id": "SPEC-URL-01",
+              "description": "Walkthrough"
+            }
+          ]
+        },
+        {}
+      ],
+      "kwargs": {},
+      "expected": null,
+      "raises": "ValueError"
+    },
+    {
+      "id": "KPP-029",
+      "function": "evaluate_kp1_prep",
+      "args": [
+        null,
+        {
+          "unit": "url_core",
+          "cases": []
+        }
+      ],
+      "kwargs": {},
+      "expected": null,
+      "raises": "TypeError"
+    },
+    {
+      "id": "KPP-030",
+      "function": "validate_function_list_lock",
+      "args": [
+        [
+          {
+            "name": "parse_url",
+            "cc": 6,
+            "nesting": 3,
+            "lines": 25
+          },
+          {
+            "name": "_strip_scheme",
+            "cc": 1,
+            "nesting": 0,
+            "lines": 4
+          }
+        ]
+      ],
+      "kwargs": {},
+      "expected": {
+        "valid": true,
+        "total_functions": 2,
+        "public_functions": [
+          "parse_url"
+        ],
+        "helper_functions": [
+          "_strip_scheme"
+        ],
+        "budget": {
+          "max_cc": 6,
+          "max_nesting": 3,
+          "max_lines": 25
+        },
+        "errors": []
+      },
+      "raises": null
+    },
+    {
+      "id": "KPP-031",
+      "function": "validate_function_list_lock",
+      "args": [
+        [
+          {
+            "name": "foo",
+            "cc": 2,
+            "nesting": 1,
+            "lines": 10
+          },
+          {
+            "name": "foo",
+            "cc": 2,
+            "nesting": 1,
+            "lines": 10
+          }
+        ]
+      ],
+      "kwargs": {},
+      "expected": {
+        "valid": false,
+        "total_functions": 2,
+        "public_functions": [
+          "foo"
+        ],
+        "helper_functions": [],
+        "budget": {
+          "max_cc": 6,
+          "max_nesting": 3,
+          "max_lines": 25
+        },
+        "errors": [
+          "fn[1]:duplicate_name:foo"
+        ]
+      },
+      "raises": null
+    },
+    {
+      "id": "KPP-032",
+      "function": "validate_function_list_lock",
+      "args": [
+        [
+          {
+            "name": "1bad",
+            "cc": 1,
+            "nesting": 0,
+            "lines": 5
+          },
+          {
+            "name": "def",
+            "cc": 1,
+            "nesting": 0,
+            "lines": 5
+          },
+          {
+            "name": "ok_fn",
+            "cc": 2,
+            "nesting": 1,
+            "lines": 8
+          }
+        ]
+      ],
+      "kwargs": {},
+      "expected": {
+        "valid": false,
+        "total_functions": 3,
+        "public_functions": [
+          "ok_fn"
+        ],
+        "helper_functions": [],
+        "budget": {
+          "max_cc": 6,
+          "max_nesting": 3,
+          "max_lines": 25
+        },
+        "errors": [
+          "fn[0]:invalid_name",
+          "fn[1]:invalid_name"
+        ]
+      },
+      "raises": null
+    },
+    {
+      "id": "KPP-033",
+      "function": "validate_function_list_lock",
+      "args": [
+        [
+          {
+            "name": "heavy_fn",
+            "cc": 7,
+            "nesting": 4,
+            "lines": 26
+          }
+        ]
+      ],
+      "kwargs": {},
+      "expected": {
+        "valid": false,
+        "total_functions": 1,
+        "public_functions": [
+          "heavy_fn"
+        ],
+        "helper_functions": [],
+        "budget": {
+          "max_cc": 6,
+          "max_nesting": 3,
+          "max_lines": 25
+        },
+        "errors": [
+          "fn[0]:cc_exceeds_budget:7>6",
+          "fn[0]:nesting_exceeds_budget:4>3",
+          "fn[0]:lines_exceeds_budget:26>25"
+        ]
+      },
+      "raises": null
+    },
+    {
+      "id": "KPP-034",
+      "function": "validate_function_list_lock",
+      "args": [
+        [
+          {
+            "name": "bad_types",
+            "cc": true,
+            "nesting": -1,
+            "lines": 0
+          }
+        ]
+      ],
+      "kwargs": {},
+      "expected": {
+        "valid": false,
+        "total_functions": 1,
+        "public_functions": [
+          "bad_types"
+        ],
+        "helper_functions": [],
+        "budget": {
+          "max_cc": 6,
+          "max_nesting": 3,
+          "max_lines": 25
+        },
+        "errors": [
+          "fn[0]:invalid_cc",
+          "fn[0]:invalid_nesting",
+          "fn[0]:invalid_lines"
+        ]
+      },
+      "raises": null
+    },
+    {
+      "id": "KPP-035",
+      "function": "validate_function_list_lock",
+      "args": [
+        [
+          {
+            "name": "_only_helper",
+            "cc": 2,
+            "nesting": 1,
+            "lines": 10
+          }
+        ]
+      ],
+      "kwargs": {},
+      "expected": {
+        "valid": false,
+        "total_functions": 1,
+        "public_functions": [],
+        "helper_functions": [
+          "_only_helper"
+        ],
+        "budget": {
+          "max_cc": 6,
+          "max_nesting": 3,
+          "max_lines": 25
+        },
+        "errors": [
+          "no_public_functions"
+        ]
+      },
+      "raises": null
+    },
+    {
+      "id": "KPP-036",
+      "function": "validate_function_list_lock",
+      "args": [
+        []
+      ],
+      "kwargs": {},
+      "expected": {
+        "valid": false,
+        "total_functions": 0,
+        "public_functions": [],
+        "helper_functions": [],
+        "budget": {
+          "max_cc": 6,
+          "max_nesting": 3,
+          "max_lines": 25
+        },
+        "errors": [
+          "empty_function_lock"
+        ]
+      },
+      "raises": null
+    },
+    {
+      "id": "KPP-037",
+      "function": "validate_function_list_lock",
+      "args": [
+        {}
+      ],
+      "kwargs": {},
+      "expected": null,
+      "raises": "TypeError"
+    },
+    {
+      "id": "KPP-038",
+      "function": "validate_function_list_lock",
+      "args": [
+        []
+      ],
+      "kwargs": {
+        "max_cc": true
+      },
+      "expected": null,
+      "raises": "TypeError"
+    },
+    {
+      "id": "KPP-039",
+      "function": "validate_function_list_lock",
+      "args": [
+        []
+      ],
+      "kwargs": {
+        "max_lines": 0
+      },
+      "expected": null,
+      "raises": "ValueError"
+    },
+    {
+      "id": "KPP-040",
+      "function": "validate_test_depth_contract",
+      "args": [
+        [
+          "foo",
+          "bar"
+        ],
+        {
+          "unit": "demo",
+          "cases": [
+            {
+              "id": "D-1",
+              "function": "foo",
+              "raises": null
+            },
+            {
+              "id": "D-2",
+              "function": "foo",
+              "raises": "ValueError"
+            },
+            {
+              "id": "D-3",
+              "function": "bar",
+              "raises": null
+            },
+            {
+              "id": "D-4",
+              "function": "bar",
+              "raises": "TypeError"
+            }
+          ]
+        }
+      ],
+      "kwargs": {},
+      "expected": {
+        "valid": true,
+        "coverage": {
+          "bar": {
+            "normal": 1,
+            "invalid": 1
+          },
+          "foo": {
+            "normal": 1,
+            "invalid": 1
+          }
+        },
+        "missing_normal": [],
+        "missing_invalid": [],
+        "has_properties": false,
+        "errors": []
+      },
+      "raises": null
+    },
+    {
+      "id": "KPP-041",
+      "function": "validate_test_depth_contract",
+      "args": [
+        [
+          "foo",
+          "bar"
+        ],
+        {
+          "unit": "demo",
+          "cases": [
+            {
+              "id": "D-1",
+              "function": "foo",
+              "raises": null
+            },
+            {
+              "id": "D-2",
+              "function": "foo",
+              "raises": "ValueError"
+            },
+            {
+              "id": "D-3",
+              "function": "bar",
+              "raises": null
+            }
+          ]
+        }
+      ],
+      "kwargs": {},
+      "expected": {
+        "valid": false,
+        "coverage": {
+          "bar": {
+            "normal": 1,
+            "invalid": 0
+          },
+          "foo": {
+            "normal": 1,
+            "invalid": 1
+          }
+        },
+        "missing_normal": [],
+        "missing_invalid": [
+          "bar"
+        ],
+        "has_properties": false,
+        "errors": [
+          "missing_invalid_case:bar"
+        ]
+      },
+      "raises": null
+    },
+    {
+      "id": "KPP-042",
+      "function": "validate_test_depth_contract",
+      "args": [
+        [
+          "foo"
+        ],
+        {
+          "unit": "demo",
+          "cases": [
+            {
+              "id": "D-1",
+              "function": "foo",
+              "raises": "ValueError"
+            }
+          ]
+        }
+      ],
+      "kwargs": {},
+      "expected": {
+        "valid": false,
+        "coverage": {
+          "foo": {
+            "normal": 0,
+            "invalid": 1
+          }
+        },
+        "missing_normal": [
+          "foo"
+        ],
+        "missing_invalid": [],
+        "has_properties": false,
+        "errors": [
+          "missing_normal_case:foo"
+        ]
+      },
+      "raises": null
+    },
+    {
+      "id": "KPP-043",
+      "function": "validate_test_depth_contract",
+      "args": [
+        [
+          "foo"
+        ],
+        {
+          "unit": "demo",
+          "properties": [
+            {
+              "id": "PROP-1",
+              "function": "foo"
+            }
+          ],
+          "cases": [
+            {
+              "id": "D-1",
+              "function": "foo",
+              "raises": null
+            },
+            {
+              "id": "D-2",
+              "function": "foo",
+              "raises": "ValueError"
+            }
+          ]
+        }
+      ],
+      "kwargs": {
+        "require_properties": true
+      },
+      "expected": {
+        "valid": true,
+        "coverage": {
+          "foo": {
+            "normal": 1,
+            "invalid": 1
+          }
+        },
+        "missing_normal": [],
+        "missing_invalid": [],
+        "has_properties": true,
+        "errors": []
+      },
+      "raises": null
+    },
+    {
+      "id": "KPP-044",
+      "function": "validate_test_depth_contract",
+      "args": [
+        [
+          "foo"
+        ],
+        {
+          "unit": "demo",
+          "property_cases": true,
+          "cases": [
+            {
+              "id": "D-1",
+              "function": "foo",
+              "raises": null
+            },
+            {
+              "id": "D-2",
+              "function": "foo",
+              "raises": "TypeError"
+            }
+          ]
+        }
+      ],
+      "kwargs": {
+        "require_properties": true
+      },
+      "expected": {
+        "valid": true,
+        "coverage": {
+          "foo": {
+            "normal": 1,
+            "invalid": 1
+          }
+        },
+        "missing_normal": [],
+        "missing_invalid": [],
+        "has_properties": true,
+        "errors": []
+      },
+      "raises": null
+    },
+    {
+      "id": "KPP-045",
+      "function": "validate_test_depth_contract",
+      "args": [
+        [
+          "foo"
+        ],
+        {
+          "unit": "demo",
+          "property_cases": false,
+          "properties": [],
+          "cases": [
+            {
+              "id": "D-1",
+              "function": "foo",
+              "raises": null
+            },
+            {
+              "id": "D-2",
+              "function": "foo",
+              "raises": "ValueError"
+            }
+          ]
+        }
+      ],
+      "kwargs": {
+        "require_properties": true
+      },
+      "expected": {
+        "valid": false,
+        "coverage": {
+          "foo": {
+            "normal": 1,
+            "invalid": 1
+          }
+        },
+        "missing_normal": [],
+        "missing_invalid": [],
+        "has_properties": false,
+        "errors": [
+          "missing_property_tests"
+        ]
+      },
+      "raises": null
+    },
+    {
+      "id": "KPP-046",
+      "function": "validate_test_depth_contract",
+      "args": [
+        [
+          "foo"
+        ],
+        {
+          "unit": "demo",
+          "cases": [
+            "bad-case",
+            {
+              "id": "D-2",
+              "function": "",
+              "raises": null
+            },
+            {
+              "id": "D-3",
+              "function": "foo",
+              "raises": ""
+            }
+          ]
+        }
+      ],
+      "kwargs": {},
+      "expected": {
+        "valid": false,
+        "coverage": {
+          "foo": {
+            "normal": 0,
+            "invalid": 0
+          }
+        },
+        "missing_normal": [
+          "foo"
+        ],
+        "missing_invalid": [
+          "foo"
+        ],
+        "has_properties": false,
+        "errors": [
+          "case[0]:not_a_dict",
+          "case[1]:invalid_function",
+          "case[2]:invalid_raises",
+          "missing_normal_case:foo",
+          "missing_invalid_case:foo"
+        ]
+      },
+      "raises": null
+    },
+    {
+      "id": "KPP-047",
+      "function": "validate_test_depth_contract",
+      "args": [
+        [
+          "foo",
+          "foo"
+        ],
+        {
+          "unit": "demo",
+          "cases": []
+        }
+      ],
+      "kwargs": {},
+      "expected": null,
+      "raises": "ValueError"
+    },
+    {
+      "id": "KPP-048",
+      "function": "validate_test_depth_contract",
+      "args": [
+        [
+          "foo"
+        ],
+        {
+          "unit": "demo",
+          "cases": []
+        }
+      ],
+      "kwargs": {
+        "require_properties": "yes"
+      },
+      "expected": null,
+      "raises": "TypeError"
+    },
+    {
+      "id": "KPP-049",
+      "function": "validate_test_depth_contract",
+      "args": [
+        [
+          "foo"
+        ],
+        []
+      ],
+      "kwargs": {},
+      "expected": null,
+      "raises": "TypeError"
+    },
+    {
+      "id": "KPP-050",
+      "function": "assemble_builder_prompt",
+      "args": [
+        "parse_url",
+        {
+          "signature": "def parse_url(raw: str) -> str",
+          "rules": [
+            "Reject non-str with TypeError",
+            "Reject empty string with ValueError"
+          ],
+          "constants": [
+            "ALLOWED_SCHEMES = frozenset({'http', 'https'})"
+          ]
+        }
+      ],
+      "kwargs": {
+        "upstream_signatures": [
+          "def require_non_empty_str(value: Any, field_name: str) -> str"
+        ]
+      },
+      "expected": {
+        "filename": "prompt_parse_url.txt",
+        "prompt_text": "# Target Function: parse_url\n## Signature\ndef parse_url(raw: str) -> str\n## Complexity Budget\nCC <= 6, nesting <= 3, non-empty lines <= 25\n## Rules\n- Reject non-str with TypeError\n- Reject empty string with ValueError\n## Constants\n- ALLOWED_SCHEMES = frozenset({'http', 'https'})\n## Upstream Signatures\n- def require_non_empty_str(value: Any, field_name: str) -> str",
+        "boundary": {
+          "allowed": true,
+          "violations": [],
+          "sanitized_keys": [
+            "prompt_fn",
+            "upstream_signatures"
+          ]
+        }
+      },
+      "raises": null
+    },
+    {
+      "id": "KPP-051",
+      "function": "assemble_builder_prompt",
+      "args": [
+        "_strip_scheme",
+        {
+          "signature": "def _strip_scheme(raw: str) -> str",
+          "rules": [
+            "Remove leading http:// or https://"
+          ],
+          "budget": {
+            "max_cc": 5,
+            "max_nesting": 2,
+            "max_lines": 20
+          }
+        }
+      ],
+      "kwargs": {},
+      "expected": {
+        "filename": "prompt__strip_scheme.txt",
+        "prompt_text": "# Target Function: _strip_scheme\n## Signature\ndef _strip_scheme(raw: str) -> str\n## Complexity Budget\nCC <= 5, nesting <= 2, non-empty lines <= 20\n## Rules\n- Remove leading http:// or https://\n## Constants\n- (none)\n## Upstream Signatures\n- (none)",
+        "boundary": {
+          "allowed": true,
+          "violations": [],
+          "sanitized_keys": [
+            "prompt_fn",
+            "upstream_signatures"
+          ]
+        }
+      },
+      "raises": null
+    },
+    {
+      "id": "KPP-052",
+      "function": "assemble_builder_prompt",
+      "args": [
+        "parse_url",
+        {
+          "signature": "def parse_url(raw: str) -> str",
+          "rules": [
+            "Reject empty string"
+          ]
+        }
+      ],
+      "kwargs": {
+        "extra_artifacts": {
+          "cases": "cases.json"
+        }
+      },
+      "expected": null,
+      "raises": "ValueError"
+    },
+    {
+      "id": "KPP-053",
+      "function": "assemble_builder_prompt",
+      "args": [
+        "parse_url",
+        {
+          "signature": "def parse_url(raw: str) -> str",
+          "rules": [
+            "Reject empty string"
+          ]
+        }
+      ],
+      "kwargs": {
+        "extra_artifacts": {
+          "catalog": "{}",
+          "decisions": "[]",
+          "spec": "spec.md"
+        }
+      },
+      "expected": null,
+      "raises": "ValueError"
+    },
+    {
+      "id": "KPP-054",
+      "function": "assemble_builder_prompt",
+      "args": [
+        "parse_url",
+        {
+          "signature": "def parse_url(raw: str) -> str",
+          "rules": [
+            "Reject empty string"
+          ]
+        }
+      ],
+      "kwargs": {
+        "file_paths": [
+          "cases.json"
+        ]
+      },
+      "expected": null,
+      "raises": "ValueError"
+    },
+    {
+      "id": "KPP-055",
+      "function": "assemble_builder_prompt",
+      "args": [
+        42,
+        {
+          "signature": "def f() -> None",
+          "rules": [
+            "Do nothing"
+          ]
+        }
+      ],
+      "kwargs": {},
+      "expected": null,
+      "raises": "TypeError"
+    },
+    {
+      "id": "KPP-056",
+      "function": "assemble_builder_prompt",
+      "args": [
+        "class",
+        {
+          "signature": "def f() -> None",
+          "rules": [
+            "Do nothing"
+          ]
+        }
+      ],
+      "kwargs": {},
+      "expected": null,
+      "raises": "ValueError"
+    },
+    {
+      "id": "KPP-057",
+      "function": "assemble_builder_prompt",
+      "args": [
+        "parse_url",
+        {
+          "signature": "def parse_url(raw: str) -> str",
+          "rules": []
+        }
+      ],
+      "kwargs": {},
+      "expected": null,
+      "raises": "ValueError"
+    },
+    {
+      "id": "KPP-058",
+      "function": "assemble_builder_prompt",
+      "args": [
+        "parse_url",
+        {
+          "signature": "def parse_url(raw: str) -> str",
+          "rules": [
+            "Reject empty string"
+          ]
+        }
+      ],
+      "kwargs": {
+        "extra_artifacts": [
+          "cases"
+        ]
+      },
+      "expected": null,
+      "raises": "TypeError"
+    }
+  ]
+}

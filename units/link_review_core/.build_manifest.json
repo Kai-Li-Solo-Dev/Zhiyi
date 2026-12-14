@@ -1,0 +1,13 @@
+{
+  "unit": "link_review_core",
+  "shipped_path": "zhiyi/core/link_review_core.py",
+  "shipped_sha256": "0267b04854e6004e4deb8e0791ea2aae2f112bfe309ff8cb2346a0a8657eb05a",
+  "spec_sha256": "ed1ff62f8002b1d37a2889c336e37a14d5044f69692b8e81205a6b48083e792a",
+  "design_sha256": "38603a3cec92ac4037f156863c66ce8e153f17f538822574c4131161f9fcad67",
+  "cases_sha256": "6bc67612ab0cd6e0861ffd9ab208b1711f9826b9ffcdb54728633762551561a0",
+  "tests_passed": 58,
+  "tests_total": 58,
+  "max_cc": 6,
+  "max_nesting": 2,
+  "max_non_empty_lines": 25
+}

@@ -1,0 +1,2558 @@
+{
+  "unit": "role_access_core",
+  "runner_notes": {
+    "tuple_functions": [],
+    "notes": "All functions are pure stdlib + fact_envelope_core.require_non_empty_str with zero I/O. Never mutate caller inputs. Enum-like inputs (role, mode, artifact_class, effective_status, artifact_map keys) and file_paths require exact non-empty strings without leading/trailing whitespace or newlines; invalid or unhashable inputs raise ValueError (except validate_dispatch_boundary, which fails closed with invalid_role_or_mode on unknown/invalid role or mode). Path checks reject trailing '/', '..', and '.zhiyi' case-insensitively; prompt_fn is matched case-sensitively while all other artifact filename patterns are case-insensitive."
+  },
+  "cases": [
+    {
+      "id": "ROLE-001",
+      "function": "get_role_policy",
+      "args": [
+        "maintainer"
+      ],
+      "kwargs": {},
+      "expected": {
+        "role": "maintainer",
+        "mode": "default",
+        "allowed_artifacts": [
+          "acceptance",
+          "catalog",
+          "conversation_history",
+          "decisions",
+          "spec",
+          "structure_map",
+          "zhiyienv",
+          "zhiyilink"
+        ],
+        "forbidden_artifacts": [
+          "cases",
+          "catalog_unit_slice",
+          "design",
+          "diff_slice",
+          "guard_scope",
+          "product_code",
+          "prompt_fn",
+          "upstream_signatures",
+          "zhiyimap_diff"
+        ],
+        "conversation_history": true,
+        "read_only": false,
+        "tools_disabled": false,
+        "empty_temp_dir": false,
+        "single_turn_no_retry": false,
+        "decision_visibility": "all",
+        "catalog_scope": "full"
+      },
+      "raises": null
+    },
+    {
+      "id": "ROLE-002",
+      "function": "get_role_policy",
+      "args": [
+        "maintainer"
+      ],
+      "kwargs": {
+        "mode": "default"
+      },
+      "expected": {
+        "role": "maintainer",
+        "mode": "default",
+        "allowed_artifacts": [
+          "acceptance",
+          "catalog",
+          "conversation_history",
+          "decisions",
+          "spec",
+          "structure_map",
+          "zhiyienv",
+          "zhiyilink"
+        ],
+        "forbidden_artifacts": [
+          "cases",
+          "catalog_unit_slice",
+          "design",
+          "diff_slice",
+          "guard_scope",
+          "product_code",
+          "prompt_fn",
+          "upstream_signatures",
+          "zhiyimap_diff"
+        ],
+        "conversation_history": true,
+        "read_only": false,
+        "tools_disabled": false,
+        "empty_temp_dir": false,
+        "single_turn_no_retry": false,
+        "decision_visibility": "all",
+        "catalog_scope": "full"
+      },
+      "raises": null
+    },
+    {
+      "id": "ROLE-003",
+      "function": "get_role_policy",
+      "args": [
+        "overall_auditor"
+      ],
+      "kwargs": {
+        "mode": "gate_map"
+      },
+      "expected": {
+        "role": "overall_auditor",
+        "mode": "gate_map",
+        "allowed_artifacts": [
+          "acceptance",
+          "decisions",
+          "spec",
+          "structure_map"
+        ],
+        "forbidden_artifacts": [
+          "cases",
+          "catalog",
+          "catalog_unit_slice",
+          "conversation_history",
+          "design",
+          "diff_slice",
+          "guard_scope",
+          "product_code",
+          "prompt_fn",
+          "upstream_signatures",
+          "zhiyienv",
+          "zhiyilink",
+          "zhiyimap_diff"
+        ],
+        "conversation_history": false,
+        "read_only": true,
+        "tools_disabled": false,
+        "empty_temp_dir": false,
+        "single_turn_no_retry": false,
+        "decision_visibility": "all",
+        "catalog_scope": "none"
+      },
+      "raises": null
+    },
+    {
+      "id": "ROLE-004",
+      "function": "get_role_policy",
+      "args": [
+        "overall_auditor"
+      ],
+      "kwargs": {
+        "mode": "gate_diff"
+      },
+      "expected": {
+        "role": "overall_auditor",
+        "mode": "gate_diff",
+        "allowed_artifacts": [
+          "decisions",
+          "diff_slice",
+          "guard_scope",
+          "spec",
+          "zhiyienv",
+          "zhiyilink",
+          "zhiyimap_diff"
+        ],
+        "forbidden_artifacts": [
+          "acceptance",
+          "cases",
+          "catalog",
+          "catalog_unit_slice",
+          "conversation_history",
+          "design",
+          "product_code",
+          "prompt_fn",
+          "structure_map",
+          "upstream_signatures"
+        ],
+        "conversation_history": false,
+        "read_only": true,
+        "tools_disabled": false,
+        "empty_temp_dir": false,
+        "single_turn_no_retry": false,
+        "decision_visibility": "all",
+        "catalog_scope": "diff_only"
+      },
+      "raises": null
+    },
+    {
+      "id": "ROLE-005",
+      "function": "get_role_policy",
+      "args": [
+        "architect"
+      ],
+      "kwargs": {},
+      "expected": {
+        "role": "architect",
+        "mode": "default",
+        "allowed_artifacts": [
+          "catalog_unit_slice",
+          "conversation_history",
+          "decisions",
+          "spec"
+        ],
+        "forbidden_artifacts": [
+          "acceptance",
+          "cases",
+          "catalog",
+          "design",
+          "diff_slice",
+          "guard_scope",
+          "product_code",
+          "prompt_fn",
+          "structure_map",
+          "upstream_signatures",
+          "zhiyienv",
+          "zhiyilink",
+          "zhiyimap_diff"
+        ],
+        "conversation_history": true,
+        "read_only": false,
+        "tools_disabled": false,
+        "empty_temp_dir": false,
+        "single_turn_no_retry": false,
+        "decision_visibility": "signed_non_stale_unit",
+        "catalog_scope": "unit_slice"
+      },
+      "raises": null
+    },
+    {
+      "id": "ROLE-006",
+      "function": "get_role_policy",
+      "args": [
+        "co_auditor"
+      ],
+      "kwargs": {},
+      "expected": {
+        "role": "co_auditor",
+        "mode": "default",
+        "allowed_artifacts": [
+          "cases",
+          "catalog_unit_slice",
+          "decisions",
+          "design",
+          "spec"
+        ],
+        "forbidden_artifacts": [
+          "acceptance",
+          "catalog",
+          "conversation_history",
+          "diff_slice",
+          "guard_scope",
+          "product_code",
+          "prompt_fn",
+          "structure_map",
+          "upstream_signatures",
+          "zhiyienv",
+          "zhiyilink",
+          "zhiyimap_diff"
+        ],
+        "conversation_history": false,
+        "read_only": true,
+        "tools_disabled": false,
+        "empty_temp_dir": false,
+        "single_turn_no_retry": false,
+        "decision_visibility": "signed_non_stale",
+        "catalog_scope": "unit_slice"
+      },
+      "raises": null
+    },
+    {
+      "id": "ROLE-007",
+      "function": "get_role_policy",
+      "args": [
+        "code_builder"
+      ],
+      "kwargs": {},
+      "expected": {
+        "role": "code_builder",
+        "mode": "default",
+        "allowed_artifacts": [
+          "prompt_fn",
+          "upstream_signatures"
+        ],
+        "forbidden_artifacts": [
+          "acceptance",
+          "cases",
+          "catalog",
+          "catalog_unit_slice",
+          "conversation_history",
+          "decisions",
+          "design",
+          "diff_slice",
+          "guard_scope",
+          "product_code",
+          "spec",
+          "structure_map",
+          "zhiyienv",
+          "zhiyilink",
+          "zhiyimap_diff"
+        ],
+        "conversation_history": false,
+        "read_only": true,
+        "tools_disabled": true,
+        "empty_temp_dir": true,
+        "single_turn_no_retry": true,
+        "decision_visibility": "none",
+        "catalog_scope": "none"
+      },
+      "raises": null
+    },
+    {
+      "id": "ROLE-008",
+      "function": "get_role_policy",
+      "args": [
+        "overall_auditor"
+      ],
+      "kwargs": {},
+      "expected": null,
+      "raises": "ValueError"
+    },
+    {
+      "id": "ROLE-009",
+      "function": "get_role_policy",
+      "args": [
+        "overall_auditor"
+      ],
+      "kwargs": {
+        "mode": "default"
+      },
+      "expected": null,
+      "raises": "ValueError"
+    },
+    {
+      "id": "ROLE-010",
+      "function": "get_role_policy",
+      "args": [
+        "architect"
+      ],
+      "kwargs": {
+        "mode": "gate_diff"
+      },
+      "expected": null,
+      "raises": "ValueError"
+    },
+    {
+      "id": "ROLE-011",
+      "function": "get_role_policy",
+      "args": [
+        "unknown_role"
+      ],
+      "kwargs": {},
+      "expected": null,
+      "raises": "ValueError"
+    },
+    {
+      "id": "ROLE-012",
+      "function": "get_role_policy",
+      "args": [
+        " architect "
+      ],
+      "kwargs": {},
+      "expected": null,
+      "raises": "ValueError"
+    },
+    {
+      "id": "ROLE-013",
+      "function": "get_role_policy",
+      "args": [
+        [
+          "code_builder"
+        ]
+      ],
+      "kwargs": {},
+      "expected": null,
+      "raises": "ValueError"
+    },
+    {
+      "id": "ROLE-014",
+      "function": "is_artifact_allowed",
+      "args": [
+        "maintainer",
+        "catalog"
+      ],
+      "kwargs": {},
+      "expected": true,
+      "raises": null
+    },
+    {
+      "id": "ROLE-015",
+      "function": "is_artifact_allowed",
+      "args": [
+        "maintainer",
+        "product_code"
+      ],
+      "kwargs": {},
+      "expected": false,
+      "raises": null
+    },
+    {
+      "id": "ROLE-016",
+      "function": "is_artifact_allowed",
+      "args": [
+        "overall_auditor",
+        "structure_map"
+      ],
+      "kwargs": {
+        "mode": "gate_map"
+      },
+      "expected": true,
+      "raises": null
+    },
+    {
+      "id": "ROLE-017",
+      "function": "is_artifact_allowed",
+      "args": [
+        "overall_auditor",
+        "zhiyilink"
+      ],
+      "kwargs": {
+        "mode": "gate_map"
+      },
+      "expected": false,
+      "raises": null
+    },
+    {
+      "id": "ROLE-018",
+      "function": "is_artifact_allowed",
+      "args": [
+        "overall_auditor",
+        "zhiyilink"
+      ],
+      "kwargs": {
+        "mode": "gate_diff"
+      },
+      "expected": true,
+      "raises": null
+    },
+    {
+      "id": "ROLE-019",
+      "function": "is_artifact_allowed",
+      "args": [
+        "overall_auditor",
+        "conversation_history"
+      ],
+      "kwargs": {
+        "mode": "gate_diff"
+      },
+      "expected": false,
+      "raises": null
+    },
+    {
+      "id": "ROLE-020",
+      "function": "is_artifact_allowed",
+      "args": [
+        "co_auditor",
+        "cases"
+      ],
+      "kwargs": {},
+      "expected": true,
+      "raises": null
+    },
+    {
+      "id": "ROLE-021",
+      "function": "is_artifact_allowed",
+      "args": [
+        "code_builder",
+        "prompt_fn"
+      ],
+      "kwargs": {},
+      "expected": true,
+      "raises": null
+    },
+    {
+      "id": "ROLE-022",
+      "function": "is_artifact_allowed",
+      "args": [
+        "code_builder",
+        "cases"
+      ],
+      "kwargs": {},
+      "expected": false,
+      "raises": null
+    },
+    {
+      "id": "ROLE-023",
+      "function": "is_artifact_allowed",
+      "args": [
+        "maintainer",
+        "unregistered_artifact"
+      ],
+      "kwargs": {},
+      "expected": false,
+      "raises": null
+    },
+    {
+      "id": "ROLE-024",
+      "function": "is_artifact_allowed",
+      "args": [
+        "code_builder",
+        ""
+      ],
+      "kwargs": {},
+      "expected": null,
+      "raises": "ValueError"
+    },
+    {
+      "id": "ROLE-025",
+      "function": "is_artifact_allowed",
+      "args": [
+        "code_builder",
+        [
+          "prompt_fn"
+        ]
+      ],
+      "kwargs": {},
+      "expected": null,
+      "raises": "ValueError"
+    },
+    {
+      "id": "ROLE-026",
+      "function": "slice_catalog_for_role",
+      "args": [
+        "maintainer",
+        {
+          "repo": "zhiyi_vnext",
+          "schema_version": "1.0.0",
+          "files": [
+            "zhiyi/core/role_access_core.py",
+            "zhiyi/core/other_unit.py"
+          ],
+          "units": {
+            "role_access_core": {
+              "interfaces": [
+                "get_role_policy",
+                "is_artifact_allowed"
+              ],
+              "importers": [
+                "kp_prep_design_core",
+                "pipeline"
+              ],
+              "env_vars": [
+                "ZHIYI_MODE"
+              ],
+              "spec": "SPEC-ROLE-01..08",
+              "internals": [
+                "secret_helper"
+              ]
+            },
+            "other_unit": {
+              "interfaces": [
+                "foo"
+              ],
+              "importers": [],
+              "env_vars": [],
+              "spec": "SPEC-OTHER-01"
+            }
+          }
+        }
+      ],
+      "kwargs": {},
+      "expected": {
+        "repo": "zhiyi_vnext",
+        "schema_version": "1.0.0",
+        "files": [
+          "zhiyi/core/role_access_core.py",
+          "zhiyi/core/other_unit.py"
+        ],
+        "units": {
+          "role_access_core": {
+            "interfaces": [
+              "get_role_policy",
+              "is_artifact_allowed"
+            ],
+            "importers": [
+              "kp_prep_design_core",
+              "pipeline"
+            ],
+            "env_vars": [
+              "ZHIYI_MODE"
+            ],
+            "spec": "SPEC-ROLE-01..08",
+            "internals": [
+              "secret_helper"
+            ]
+          },
+          "other_unit": {
+            "interfaces": [
+              "foo"
+            ],
+            "importers": [],
+            "env_vars": [],
+            "spec": "SPEC-OTHER-01"
+          }
+        }
+      },
+      "raises": null
+    },
+    {
+      "id": "ROLE-027",
+      "function": "slice_catalog_for_role",
+      "args": [
+        "architect",
+        {
+          "repo": "zhiyi_vnext",
+          "schema_version": "1.0.0",
+          "files": [
+            "zhiyi/core/role_access_core.py",
+            "zhiyi/core/other_unit.py"
+          ],
+          "units": {
+            "role_access_core": {
+              "interfaces": [
+                "get_role_policy",
+                "is_artifact_allowed"
+              ],
+              "importers": [
+                "kp_prep_design_core",
+                "pipeline"
+              ],
+              "env_vars": [
+                "ZHIYI_MODE"
+              ],
+              "spec": "SPEC-ROLE-01..08",
+              "internals": [
+                "secret_helper"
+              ]
+            },
+            "other_unit": {
+              "interfaces": [
+                "foo"
+              ],
+              "importers": [],
+              "env_vars": [],
+              "spec": "SPEC-OTHER-01"
+            }
+          }
+        }
+      ],
+      "kwargs": {
+        "unit_id": "role_access_core"
+      },
+      "expected": {
+        "unit_id": "role_access_core",
+        "interfaces": [
+          "get_role_policy",
+          "is_artifact_allowed"
+        ],
+        "importers": [
+          "kp_prep_design_core",
+          "pipeline"
+        ],
+        "env_vars": [
+          "ZHIYI_MODE"
+        ],
+        "spec": "SPEC-ROLE-01..08"
+      },
+      "raises": null
+    },
+    {
+      "id": "ROLE-028",
+      "function": "slice_catalog_for_role",
+      "args": [
+        "co_auditor",
+        {
+          "repo": "zhiyi_vnext",
+          "schema_version": "1.0.0",
+          "files": [
+            "zhiyi/core/role_access_core.py",
+            "zhiyi/core/other_unit.py"
+          ],
+          "units": {
+            "role_access_core": {
+              "interfaces": [
+                "get_role_policy",
+                "is_artifact_allowed"
+              ],
+              "importers": [
+                "kp_prep_design_core",
+                "pipeline"
+              ],
+              "env_vars": [
+                "ZHIYI_MODE"
+              ],
+              "spec": "SPEC-ROLE-01..08",
+              "internals": [
+                "secret_helper"
+              ]
+            },
+            "other_unit": {
+              "interfaces": [
+                "foo"
+              ],
+              "importers": [],
+              "env_vars": [],
+              "spec": "SPEC-OTHER-01"
+            }
+          }
+        }
+      ],
+      "kwargs": {
+        "unit_id": "missing_unit"
+      },
+      "expected": {
+        "unit_id": "missing_unit",
+        "interfaces": [],
+        "importers": [],
+        "env_vars": [],
+        "spec": null
+      },
+      "raises": null
+    },
+    {
+      "id": "ROLE-029",
+      "function": "slice_catalog_for_role",
+      "args": [
+        "code_builder",
+        {
+          "repo": "zhiyi_vnext",
+          "schema_version": "1.0.0",
+          "files": [
+            "zhiyi/core/role_access_core.py",
+            "zhiyi/core/other_unit.py"
+          ],
+          "units": {
+            "role_access_core": {
+              "interfaces": [
+                "get_role_policy",
+                "is_artifact_allowed"
+              ],
+              "importers": [
+                "kp_prep_design_core",
+                "pipeline"
+              ],
+              "env_vars": [
+                "ZHIYI_MODE"
+              ],
+              "spec": "SPEC-ROLE-01..08",
+              "internals": [
+                "secret_helper"
+              ]
+            },
+            "other_unit": {
+              "interfaces": [
+                "foo"
+              ],
+              "importers": [],
+              "env_vars": [],
+              "spec": "SPEC-OTHER-01"
+            }
+          }
+        }
+      ],
+      "kwargs": {
+        "unit_id": "role_access_core"
+      },
+      "expected": {},
+      "raises": null
+    },
+    {
+      "id": "ROLE-030",
+      "function": "slice_catalog_for_role",
+      "args": [
+        "overall_auditor",
+        {
+          "repo": "zhiyi_vnext",
+          "schema_version": "1.0.0",
+          "files": [
+            "zhiyi/core/role_access_core.py",
+            "zhiyi/core/other_unit.py"
+          ],
+          "units": {
+            "role_access_core": {
+              "interfaces": [
+                "get_role_policy",
+                "is_artifact_allowed"
+              ],
+              "importers": [
+                "kp_prep_design_core",
+                "pipeline"
+              ],
+              "env_vars": [
+                "ZHIYI_MODE"
+              ],
+              "spec": "SPEC-ROLE-01..08",
+              "internals": [
+                "secret_helper"
+              ]
+            },
+            "other_unit": {
+              "interfaces": [
+                "foo"
+              ],
+              "importers": [],
+              "env_vars": [],
+              "spec": "SPEC-OTHER-01"
+            }
+          }
+        }
+      ],
+      "kwargs": {
+        "mode": "gate_map"
+      },
+      "expected": {},
+      "raises": null
+    },
+    {
+      "id": "ROLE-031",
+      "function": "slice_catalog_for_role",
+      "args": [
+        "overall_auditor",
+        {
+          "repo": "zhiyi_vnext",
+          "schema_version": "1.0.0",
+          "files": [
+            "zhiyi/core/role_access_core.py",
+            "zhiyi/core/other_unit.py"
+          ],
+          "units": {
+            "role_access_core": {
+              "interfaces": [
+                "get_role_policy",
+                "is_artifact_allowed"
+              ],
+              "importers": [
+                "kp_prep_design_core",
+                "pipeline"
+              ],
+              "env_vars": [
+                "ZHIYI_MODE"
+              ],
+              "spec": "SPEC-ROLE-01..08",
+              "internals": [
+                "secret_helper"
+              ]
+            },
+            "other_unit": {
+              "interfaces": [
+                "foo"
+              ],
+              "importers": [],
+              "env_vars": [],
+              "spec": "SPEC-OTHER-01"
+            }
+          }
+        }
+      ],
+      "kwargs": {
+        "mode": "gate_diff"
+      },
+      "expected": {},
+      "raises": null
+    },
+    {
+      "id": "ROLE-032",
+      "function": "slice_catalog_for_role",
+      "args": [
+        "architect",
+        {
+          "repo": "zhiyi_vnext",
+          "schema_version": "1.0.0",
+          "files": [
+            "zhiyi/core/role_access_core.py",
+            "zhiyi/core/other_unit.py"
+          ],
+          "units": {
+            "role_access_core": {
+              "interfaces": [
+                "get_role_policy",
+                "is_artifact_allowed"
+              ],
+              "importers": [
+                "kp_prep_design_core",
+                "pipeline"
+              ],
+              "env_vars": [
+                "ZHIYI_MODE"
+              ],
+              "spec": "SPEC-ROLE-01..08",
+              "internals": [
+                "secret_helper"
+              ]
+            },
+            "other_unit": {
+              "interfaces": [
+                "foo"
+              ],
+              "importers": [],
+              "env_vars": [],
+              "spec": "SPEC-OTHER-01"
+            }
+          }
+        }
+      ],
+      "kwargs": {},
+      "expected": null,
+      "raises": "ValueError"
+    },
+    {
+      "id": "ROLE-033",
+      "function": "slice_catalog_for_role",
+      "args": [
+        "maintainer",
+        [
+          "not_a_dict"
+        ]
+      ],
+      "kwargs": {},
+      "expected": null,
+      "raises": "ValueError"
+    },
+    {
+      "id": "ROLE-034",
+      "function": "slice_catalog_for_role",
+      "args": [
+        "architect",
+        {
+          "units": "bad"
+        }
+      ],
+      "kwargs": {
+        "unit_id": "role_access_core"
+      },
+      "expected": null,
+      "raises": "ValueError"
+    },
+    {
+      "id": "ROLE-035",
+      "function": "slice_envelope_for_role",
+      "args": [
+        "maintainer",
+        {
+          "source": "zhiyilink",
+          "schema_version": "1.2.0",
+          "checked_scope": [
+            "zhiyi/core/role_access_core.py",
+            "zhiyi/core/other_unit.py"
+          ],
+          "unchecked_scope": [
+            {
+              "item": "legacy/old.py",
+              "reason": "excluded"
+            }
+          ],
+          "findings": [
+            {
+              "id": "aaaa0000bbbb1111",
+              "logical_id": "drift-1",
+              "summary": "Spec drift in role_access_core",
+              "evidence": {
+                "unit_id": "role_access_core",
+                "file": "zhiyi/core/role_access_core.py"
+              },
+              "confirmed_by": "rule",
+              "confidence": "high",
+              "status": "open"
+            },
+            {
+              "id": "cccc2222dddd3333",
+              "logical_id": "drift-2",
+              "summary": "Spec drift in other_unit",
+              "evidence": {
+                "unit_id": "other_unit",
+                "path": "zhiyi/core/other_unit.py"
+              },
+              "confirmed_by": "rule",
+              "confidence": "high",
+              "status": "open"
+            }
+          ]
+        }
+      ],
+      "kwargs": {},
+      "expected": {
+        "source": "zhiyilink",
+        "schema_version": "1.2.0",
+        "checked_scope": [
+          "zhiyi/core/role_access_core.py",
+          "zhiyi/core/other_unit.py"
+        ],
+        "unchecked_scope": [
+          {
+            "item": "legacy/old.py",
+            "reason": "excluded"
+          }
+        ],
+        "findings": [
+          {
+            "id": "aaaa0000bbbb1111",
+            "logical_id": "drift-1",
+            "summary": "Spec drift in role_access_core",
+            "evidence": {
+              "unit_id": "role_access_core",
+              "file": "zhiyi/core/role_access_core.py"
+            },
+            "confirmed_by": "rule",
+            "confidence": "high",
+            "status": "open"
+          },
+          {
+            "id": "cccc2222dddd3333",
+            "logical_id": "drift-2",
+            "summary": "Spec drift in other_unit",
+            "evidence": {
+              "unit_id": "other_unit",
+              "path": "zhiyi/core/other_unit.py"
+            },
+            "confirmed_by": "rule",
+            "confidence": "high",
+            "status": "open"
+          }
+        ]
+      },
+      "raises": null
+    },
+    {
+      "id": "ROLE-036",
+      "function": "slice_envelope_for_role",
+      "args": [
+        "overall_auditor",
+        {
+          "source": "zhiyilink",
+          "schema_version": "1.2.0",
+          "checked_scope": [
+            "zhiyi/core/role_access_core.py",
+            "zhiyi/core/other_unit.py"
+          ],
+          "unchecked_scope": [
+            {
+              "item": "legacy/old.py",
+              "reason": "excluded"
+            }
+          ],
+          "findings": [
+            {
+              "id": "aaaa0000bbbb1111",
+              "logical_id": "drift-1",
+              "summary": "Spec drift in role_access_core",
+              "evidence": {
+                "unit_id": "role_access_core",
+                "file": "zhiyi/core/role_access_core.py"
+              },
+              "confirmed_by": "rule",
+              "confidence": "high",
+              "status": "open"
+            },
+            {
+              "id": "cccc2222dddd3333",
+              "logical_id": "drift-2",
+              "summary": "Spec drift in other_unit",
+              "evidence": {
+                "unit_id": "other_unit",
+                "path": "zhiyi/core/other_unit.py"
+              },
+              "confirmed_by": "rule",
+              "confidence": "high",
+              "status": "open"
+            }
+          ]
+        }
+      ],
+      "kwargs": {
+        "mode": "gate_diff",
+        "changed_files": [
+          "./zhiyi\\core\\role_access_core.py"
+        ]
+      },
+      "expected": {
+        "source": "zhiyilink",
+        "schema_version": "1.2.0",
+        "checked_scope": [
+          "zhiyi/core/role_access_core.py",
+          "zhiyi/core/other_unit.py"
+        ],
+        "unchecked_scope": [
+          {
+            "item": "legacy/old.py",
+            "reason": "excluded"
+          }
+        ],
+        "findings": [
+          {
+            "id": "aaaa0000bbbb1111",
+            "logical_id": "drift-1",
+            "summary": "Spec drift in role_access_core",
+            "evidence": {
+              "unit_id": "role_access_core",
+              "file": "zhiyi/core/role_access_core.py"
+            },
+            "confirmed_by": "rule",
+            "confidence": "high",
+            "status": "open"
+          }
+        ]
+      },
+      "raises": null
+    },
+    {
+      "id": "ROLE-037",
+      "function": "slice_envelope_for_role",
+      "args": [
+        "overall_auditor",
+        {
+          "source": "zhiyimap_diff",
+          "schema_version": "1.0.0",
+          "checked_scope": [
+            "zhiyi/core/role_access_core.py"
+          ],
+          "unchecked_scope": [],
+          "findings": [
+            {
+              "id": "eeee4444ffff5555",
+              "logical_id": "diff-1",
+              "summary": "Added validate_dispatch_boundary",
+              "evidence": {
+                "unit_id": "role_access_core",
+                "file": "zhiyi/core/role_access_core.py"
+              },
+              "confirmed_by": "rule",
+              "confidence": "high",
+              "status": "open"
+            }
+          ]
+        }
+      ],
+      "kwargs": {
+        "mode": "gate_diff",
+        "unit_id": "role_access_core"
+      },
+      "expected": {
+        "source": "zhiyimap_diff",
+        "schema_version": "1.0.0",
+        "checked_scope": [
+          "zhiyi/core/role_access_core.py"
+        ],
+        "unchecked_scope": [],
+        "findings": [
+          {
+            "id": "eeee4444ffff5555",
+            "logical_id": "diff-1",
+            "summary": "Added validate_dispatch_boundary",
+            "evidence": {
+              "unit_id": "role_access_core",
+              "file": "zhiyi/core/role_access_core.py"
+            },
+            "confirmed_by": "rule",
+            "confidence": "high",
+            "status": "open"
+          }
+        ]
+      },
+      "raises": null
+    },
+    {
+      "id": "ROLE-038",
+      "function": "slice_envelope_for_role",
+      "args": [
+        "overall_auditor",
+        {
+          "source": "zhiyilink",
+          "schema_version": "1.2.0",
+          "checked_scope": [
+            "zhiyi/core/role_access_core.py",
+            "zhiyi/core/other_unit.py"
+          ],
+          "unchecked_scope": [
+            {
+              "item": "legacy/old.py",
+              "reason": "excluded"
+            }
+          ],
+          "findings": [
+            {
+              "id": "aaaa0000bbbb1111",
+              "logical_id": "drift-1",
+              "summary": "Spec drift in role_access_core",
+              "evidence": {
+                "unit_id": "role_access_core",
+                "file": "zhiyi/core/role_access_core.py"
+              },
+              "confirmed_by": "rule",
+              "confidence": "high",
+              "status": "open"
+            },
+            {
+              "id": "cccc2222dddd3333",
+              "logical_id": "drift-2",
+              "summary": "Spec drift in other_unit",
+              "evidence": {
+                "unit_id": "other_unit",
+                "path": "zhiyi/core/other_unit.py"
+              },
+              "confirmed_by": "rule",
+              "confidence": "high",
+              "status": "open"
+            }
+          ]
+        }
+      ],
+      "kwargs": {
+        "mode": "gate_map"
+      },
+      "expected": {},
+      "raises": null
+    },
+    {
+      "id": "ROLE-039",
+      "function": "slice_envelope_for_role",
+      "args": [
+        "architect",
+        {
+          "source": "zhiyilink",
+          "schema_version": "1.2.0",
+          "checked_scope": [
+            "zhiyi/core/role_access_core.py",
+            "zhiyi/core/other_unit.py"
+          ],
+          "unchecked_scope": [
+            {
+              "item": "legacy/old.py",
+              "reason": "excluded"
+            }
+          ],
+          "findings": [
+            {
+              "id": "aaaa0000bbbb1111",
+              "logical_id": "drift-1",
+              "summary": "Spec drift in role_access_core",
+              "evidence": {
+                "unit_id": "role_access_core",
+                "file": "zhiyi/core/role_access_core.py"
+              },
+              "confirmed_by": "rule",
+              "confidence": "high",
+              "status": "open"
+            },
+            {
+              "id": "cccc2222dddd3333",
+              "logical_id": "drift-2",
+              "summary": "Spec drift in other_unit",
+              "evidence": {
+                "unit_id": "other_unit",
+                "path": "zhiyi/core/other_unit.py"
+              },
+              "confirmed_by": "rule",
+              "confidence": "high",
+              "status": "open"
+            }
+          ]
+        }
+      ],
+      "kwargs": {
+        "unit_id": "role_access_core"
+      },
+      "expected": {},
+      "raises": null
+    },
+    {
+      "id": "ROLE-040",
+      "function": "slice_envelope_for_role",
+      "args": [
+        "code_builder",
+        {
+          "source": "zhiyilink",
+          "schema_version": "1.2.0",
+          "checked_scope": [
+            "zhiyi/core/role_access_core.py",
+            "zhiyi/core/other_unit.py"
+          ],
+          "unchecked_scope": [
+            {
+              "item": "legacy/old.py",
+              "reason": "excluded"
+            }
+          ],
+          "findings": [
+            {
+              "id": "aaaa0000bbbb1111",
+              "logical_id": "drift-1",
+              "summary": "Spec drift in role_access_core",
+              "evidence": {
+                "unit_id": "role_access_core",
+                "file": "zhiyi/core/role_access_core.py"
+              },
+              "confirmed_by": "rule",
+              "confidence": "high",
+              "status": "open"
+            },
+            {
+              "id": "cccc2222dddd3333",
+              "logical_id": "drift-2",
+              "summary": "Spec drift in other_unit",
+              "evidence": {
+                "unit_id": "other_unit",
+                "path": "zhiyi/core/other_unit.py"
+              },
+              "confirmed_by": "rule",
+              "confidence": "high",
+              "status": "open"
+            }
+          ]
+        }
+      ],
+      "kwargs": {},
+      "expected": {},
+      "raises": null
+    },
+    {
+      "id": "ROLE-041",
+      "function": "slice_envelope_for_role",
+      "args": [
+        "code_builder",
+        {
+          "source": "zhiyienv",
+          "schema_version": "1.0.0",
+          "checked_scope": [
+            ".env.example"
+          ],
+          "unchecked_scope": [],
+          "findings": [
+            {
+              "id": "1234567890abcdef",
+              "logical_id": "env-1",
+              "summary": "Missing APP_BASE_URL in .env.example",
+              "evidence": {
+                "file": ".env.example"
+              },
+              "confirmed_by": "rule",
+              "confidence": "high",
+              "status": "open"
+            }
+          ]
+        }
+      ],
+      "kwargs": {},
+      "expected": {},
+      "raises": null
+    },
+    {
+      "id": "ROLE-042",
+      "function": "slice_envelope_for_role",
+      "args": [
+        "maintainer",
+        {
+          "source": "unknown_tool",
+          "checked_scope": [],
+          "unchecked_scope": [],
+          "findings": []
+        }
+      ],
+      "kwargs": {},
+      "expected": {},
+      "raises": null
+    },
+    {
+      "id": "ROLE-043",
+      "function": "slice_envelope_for_role",
+      "args": [
+        "maintainer",
+        {
+          "source": "zhiyilink",
+          "checked_scope": "bad",
+          "unchecked_scope": [],
+          "findings": []
+        }
+      ],
+      "kwargs": {},
+      "expected": null,
+      "raises": "ValueError"
+    },
+    {
+      "id": "ROLE-044",
+      "function": "slice_decisions_for_role",
+      "args": [
+        "architect",
+        [
+          {
+            "id": "DEC-001",
+            "scope": "role_access_core",
+            "topic": "builder_isolation",
+            "fingerprint": "0123456789abcdef",
+            "status": "confirmed",
+            "resolution": "Builder sees only prompt_fn and upstream_signatures.",
+            "actor": "human",
+            "round": 1,
+            "effective_status": "confirmed"
+          },
+          {
+            "id": "DEC-002",
+            "scope": "unit:role_access_core",
+            "topic": "stale_rule",
+            "fingerprint": "1111111111111111",
+            "status": "confirmed",
+            "resolution": "Old rule before spec edit.",
+            "actor": "human",
+            "round": 1,
+            "effective_status": "stale"
+          },
+          {
+            "id": "DEC-003",
+            "scope": "role_access_core",
+            "topic": "open_question",
+            "fingerprint": "2222222222222222",
+            "status": "open",
+            "resolution": "",
+            "actor": "system",
+            "round": 1,
+            "effective_status": "open"
+          },
+          {
+            "id": "DEC-004",
+            "scope": "global",
+            "topic": "zero_io",
+            "fingerprint": "3333333333333333",
+            "status": "waived",
+            "resolution": "All Layer-1 units are zero I/O.",
+            "actor": "human",
+            "round": 1,
+            "effective_status": "waived"
+          },
+          {
+            "id": "DEC-005",
+            "scope": "other_unit",
+            "topic": "other_decision",
+            "fingerprint": "4444444444444444",
+            "status": "rejected",
+            "resolution": "Rejected for other_unit.",
+            "actor": "human",
+            "round": 2,
+            "effective_status": "rejected"
+          },
+          {
+            "id": "DEC-006",
+            "scope": "role_access_core",
+            "topic": "removed_topic",
+            "fingerprint": "5555555555555555",
+            "status": "confirmed",
+            "resolution": "Removed from spec.",
+            "actor": "human",
+            "round": 1,
+            "effective_status": "archived"
+          }
+        ]
+      ],
+      "kwargs": {
+        "unit_id": "role_access_core"
+      },
+      "expected": [
+        {
+          "id": "DEC-001",
+          "scope": "role_access_core",
+          "topic": "builder_isolation",
+          "fingerprint": "0123456789abcdef",
+          "status": "confirmed",
+          "resolution": "Builder sees only prompt_fn and upstream_signatures.",
+          "actor": "human",
+          "round": 1,
+          "effective_status": "confirmed"
+        },
+        {
+          "id": "DEC-004",
+          "scope": "global",
+          "topic": "zero_io",
+          "fingerprint": "3333333333333333",
+          "status": "waived",
+          "resolution": "All Layer-1 units are zero I/O.",
+          "actor": "human",
+          "round": 1,
+          "effective_status": "waived"
+        }
+      ],
+      "raises": null
+    },
+    {
+      "id": "ROLE-045",
+      "function": "slice_decisions_for_role",
+      "args": [
+        "co_auditor",
+        [
+          {
+            "id": "DEC-001",
+            "scope": "role_access_core",
+            "topic": "builder_isolation",
+            "fingerprint": "0123456789abcdef",
+            "status": "confirmed",
+            "resolution": "Builder sees only prompt_fn and upstream_signatures.",
+            "actor": "human",
+            "round": 1,
+            "effective_status": "confirmed"
+          },
+          {
+            "id": "DEC-002",
+            "scope": "unit:role_access_core",
+            "topic": "stale_rule",
+            "fingerprint": "1111111111111111",
+            "status": "confirmed",
+            "resolution": "Old rule before spec edit.",
+            "actor": "human",
+            "round": 1,
+            "effective_status": "stale"
+          },
+          {
+            "id": "DEC-003",
+            "scope": "role_access_core",
+            "topic": "open_question",
+            "fingerprint": "2222222222222222",
+            "status": "open",
+            "resolution": "",
+            "actor": "system",
+            "round": 1,
+            "effective_status": "open"
+          },
+          {
+            "id": "DEC-004",
+            "scope": "global",
+            "topic": "zero_io",
+            "fingerprint": "3333333333333333",
+            "status": "waived",
+            "resolution": "All Layer-1 units are zero I/O.",
+            "actor": "human",
+            "round": 1,
+            "effective_status": "waived"
+          },
+          {
+            "id": "DEC-005",
+            "scope": "other_unit",
+            "topic": "other_decision",
+            "fingerprint": "4444444444444444",
+            "status": "rejected",
+            "resolution": "Rejected for other_unit.",
+            "actor": "human",
+            "round": 2,
+            "effective_status": "rejected"
+          },
+          {
+            "id": "DEC-006",
+            "scope": "role_access_core",
+            "topic": "removed_topic",
+            "fingerprint": "5555555555555555",
+            "status": "confirmed",
+            "resolution": "Removed from spec.",
+            "actor": "human",
+            "round": 1,
+            "effective_status": "archived"
+          }
+        ]
+      ],
+      "kwargs": {},
+      "expected": [
+        {
+          "id": "DEC-001",
+          "scope": "role_access_core",
+          "topic": "builder_isolation",
+          "fingerprint": "0123456789abcdef",
+          "status": "confirmed",
+          "resolution": "Builder sees only prompt_fn and upstream_signatures.",
+          "actor": "human",
+          "round": 1,
+          "effective_status": "confirmed"
+        },
+        {
+          "id": "DEC-004",
+          "scope": "global",
+          "topic": "zero_io",
+          "fingerprint": "3333333333333333",
+          "status": "waived",
+          "resolution": "All Layer-1 units are zero I/O.",
+          "actor": "human",
+          "round": 1,
+          "effective_status": "waived"
+        },
+        {
+          "id": "DEC-005",
+          "scope": "other_unit",
+          "topic": "other_decision",
+          "fingerprint": "4444444444444444",
+          "status": "rejected",
+          "resolution": "Rejected for other_unit.",
+          "actor": "human",
+          "round": 2,
+          "effective_status": "rejected"
+        }
+      ],
+      "raises": null
+    },
+    {
+      "id": "ROLE-046",
+      "function": "slice_decisions_for_role",
+      "args": [
+        "co_auditor",
+        [
+          {
+            "id": "DEC-001",
+            "scope": "role_access_core",
+            "topic": "builder_isolation",
+            "fingerprint": "0123456789abcdef",
+            "status": "confirmed",
+            "resolution": "Builder sees only prompt_fn and upstream_signatures.",
+            "actor": "human",
+            "round": 1,
+            "effective_status": "confirmed"
+          },
+          {
+            "id": "DEC-002",
+            "scope": "unit:role_access_core",
+            "topic": "stale_rule",
+            "fingerprint": "1111111111111111",
+            "status": "confirmed",
+            "resolution": "Old rule before spec edit.",
+            "actor": "human",
+            "round": 1,
+            "effective_status": "stale"
+          },
+          {
+            "id": "DEC-003",
+            "scope": "role_access_core",
+            "topic": "open_question",
+            "fingerprint": "2222222222222222",
+            "status": "open",
+            "resolution": "",
+            "actor": "system",
+            "round": 1,
+            "effective_status": "open"
+          },
+          {
+            "id": "DEC-004",
+            "scope": "global",
+            "topic": "zero_io",
+            "fingerprint": "3333333333333333",
+            "status": "waived",
+            "resolution": "All Layer-1 units are zero I/O.",
+            "actor": "human",
+            "round": 1,
+            "effective_status": "waived"
+          },
+          {
+            "id": "DEC-005",
+            "scope": "other_unit",
+            "topic": "other_decision",
+            "fingerprint": "4444444444444444",
+            "status": "rejected",
+            "resolution": "Rejected for other_unit.",
+            "actor": "human",
+            "round": 2,
+            "effective_status": "rejected"
+          },
+          {
+            "id": "DEC-006",
+            "scope": "role_access_core",
+            "topic": "removed_topic",
+            "fingerprint": "5555555555555555",
+            "status": "confirmed",
+            "resolution": "Removed from spec.",
+            "actor": "human",
+            "round": 1,
+            "effective_status": "archived"
+          }
+        ]
+      ],
+      "kwargs": {
+        "unit_id": "role_access_core"
+      },
+      "expected": [
+        {
+          "id": "DEC-001",
+          "scope": "role_access_core",
+          "topic": "builder_isolation",
+          "fingerprint": "0123456789abcdef",
+          "status": "confirmed",
+          "resolution": "Builder sees only prompt_fn and upstream_signatures.",
+          "actor": "human",
+          "round": 1,
+          "effective_status": "confirmed"
+        },
+        {
+          "id": "DEC-004",
+          "scope": "global",
+          "topic": "zero_io",
+          "fingerprint": "3333333333333333",
+          "status": "waived",
+          "resolution": "All Layer-1 units are zero I/O.",
+          "actor": "human",
+          "round": 1,
+          "effective_status": "waived"
+        }
+      ],
+      "raises": null
+    },
+    {
+      "id": "ROLE-047",
+      "function": "slice_decisions_for_role",
+      "args": [
+        "maintainer",
+        [
+          {
+            "id": "DEC-001",
+            "scope": "role_access_core",
+            "topic": "builder_isolation",
+            "fingerprint": "0123456789abcdef",
+            "status": "confirmed",
+            "resolution": "Builder sees only prompt_fn and upstream_signatures.",
+            "actor": "human",
+            "round": 1,
+            "effective_status": "confirmed"
+          },
+          {
+            "id": "DEC-002",
+            "scope": "unit:role_access_core",
+            "topic": "stale_rule",
+            "fingerprint": "1111111111111111",
+            "status": "confirmed",
+            "resolution": "Old rule before spec edit.",
+            "actor": "human",
+            "round": 1,
+            "effective_status": "stale"
+          },
+          {
+            "id": "DEC-003",
+            "scope": "role_access_core",
+            "topic": "open_question",
+            "fingerprint": "2222222222222222",
+            "status": "open",
+            "resolution": "",
+            "actor": "system",
+            "round": 1,
+            "effective_status": "open"
+          },
+          {
+            "id": "DEC-004",
+            "scope": "global",
+            "topic": "zero_io",
+            "fingerprint": "3333333333333333",
+            "status": "waived",
+            "resolution": "All Layer-1 units are zero I/O.",
+            "actor": "human",
+            "round": 1,
+            "effective_status": "waived"
+          },
+          {
+            "id": "DEC-005",
+            "scope": "other_unit",
+            "topic": "other_decision",
+            "fingerprint": "4444444444444444",
+            "status": "rejected",
+            "resolution": "Rejected for other_unit.",
+            "actor": "human",
+            "round": 2,
+            "effective_status": "rejected"
+          },
+          {
+            "id": "DEC-006",
+            "scope": "role_access_core",
+            "topic": "removed_topic",
+            "fingerprint": "5555555555555555",
+            "status": "confirmed",
+            "resolution": "Removed from spec.",
+            "actor": "human",
+            "round": 1,
+            "effective_status": "archived"
+          }
+        ]
+      ],
+      "kwargs": {},
+      "expected": [
+        {
+          "id": "DEC-001",
+          "scope": "role_access_core",
+          "topic": "builder_isolation",
+          "fingerprint": "0123456789abcdef",
+          "status": "confirmed",
+          "resolution": "Builder sees only prompt_fn and upstream_signatures.",
+          "actor": "human",
+          "round": 1,
+          "effective_status": "confirmed"
+        },
+        {
+          "id": "DEC-002",
+          "scope": "unit:role_access_core",
+          "topic": "stale_rule",
+          "fingerprint": "1111111111111111",
+          "status": "confirmed",
+          "resolution": "Old rule before spec edit.",
+          "actor": "human",
+          "round": 1,
+          "effective_status": "stale"
+        },
+        {
+          "id": "DEC-003",
+          "scope": "role_access_core",
+          "topic": "open_question",
+          "fingerprint": "2222222222222222",
+          "status": "open",
+          "resolution": "",
+          "actor": "system",
+          "round": 1,
+          "effective_status": "open"
+        },
+        {
+          "id": "DEC-004",
+          "scope": "global",
+          "topic": "zero_io",
+          "fingerprint": "3333333333333333",
+          "status": "waived",
+          "resolution": "All Layer-1 units are zero I/O.",
+          "actor": "human",
+          "round": 1,
+          "effective_status": "waived"
+        },
+        {
+          "id": "DEC-005",
+          "scope": "other_unit",
+          "topic": "other_decision",
+          "fingerprint": "4444444444444444",
+          "status": "rejected",
+          "resolution": "Rejected for other_unit.",
+          "actor": "human",
+          "round": 2,
+          "effective_status": "rejected"
+        }
+      ],
+      "raises": null
+    },
+    {
+      "id": "ROLE-048",
+      "function": "slice_decisions_for_role",
+      "args": [
+        "overall_auditor",
+        [
+          {
+            "id": "DEC-001",
+            "scope": "role_access_core",
+            "topic": "builder_isolation",
+            "fingerprint": "0123456789abcdef",
+            "status": "confirmed",
+            "resolution": "Builder sees only prompt_fn and upstream_signatures.",
+            "actor": "human",
+            "round": 1,
+            "effective_status": "confirmed"
+          },
+          {
+            "id": "DEC-002",
+            "scope": "unit:role_access_core",
+            "topic": "stale_rule",
+            "fingerprint": "1111111111111111",
+            "status": "confirmed",
+            "resolution": "Old rule before spec edit.",
+            "actor": "human",
+            "round": 1,
+            "effective_status": "stale"
+          },
+          {
+            "id": "DEC-003",
+            "scope": "role_access_core",
+            "topic": "open_question",
+            "fingerprint": "2222222222222222",
+            "status": "open",
+            "resolution": "",
+            "actor": "system",
+            "round": 1,
+            "effective_status": "open"
+          },
+          {
+            "id": "DEC-004",
+            "scope": "global",
+            "topic": "zero_io",
+            "fingerprint": "3333333333333333",
+            "status": "waived",
+            "resolution": "All Layer-1 units are zero I/O.",
+            "actor": "human",
+            "round": 1,
+            "effective_status": "waived"
+          },
+          {
+            "id": "DEC-005",
+            "scope": "other_unit",
+            "topic": "other_decision",
+            "fingerprint": "4444444444444444",
+            "status": "rejected",
+            "resolution": "Rejected for other_unit.",
+            "actor": "human",
+            "round": 2,
+            "effective_status": "rejected"
+          },
+          {
+            "id": "DEC-006",
+            "scope": "role_access_core",
+            "topic": "removed_topic",
+            "fingerprint": "5555555555555555",
+            "status": "confirmed",
+            "resolution": "Removed from spec.",
+            "actor": "human",
+            "round": 1,
+            "effective_status": "archived"
+          }
+        ]
+      ],
+      "kwargs": {
+        "mode": "gate_map"
+      },
+      "expected": [
+        {
+          "id": "DEC-001",
+          "scope": "role_access_core",
+          "topic": "builder_isolation",
+          "fingerprint": "0123456789abcdef",
+          "status": "confirmed",
+          "resolution": "Builder sees only prompt_fn and upstream_signatures.",
+          "actor": "human",
+          "round": 1,
+          "effective_status": "confirmed"
+        },
+        {
+          "id": "DEC-002",
+          "scope": "unit:role_access_core",
+          "topic": "stale_rule",
+          "fingerprint": "1111111111111111",
+          "status": "confirmed",
+          "resolution": "Old rule before spec edit.",
+          "actor": "human",
+          "round": 1,
+          "effective_status": "stale"
+        },
+        {
+          "id": "DEC-003",
+          "scope": "role_access_core",
+          "topic": "open_question",
+          "fingerprint": "2222222222222222",
+          "status": "open",
+          "resolution": "",
+          "actor": "system",
+          "round": 1,
+          "effective_status": "open"
+        },
+        {
+          "id": "DEC-004",
+          "scope": "global",
+          "topic": "zero_io",
+          "fingerprint": "3333333333333333",
+          "status": "waived",
+          "resolution": "All Layer-1 units are zero I/O.",
+          "actor": "human",
+          "round": 1,
+          "effective_status": "waived"
+        },
+        {
+          "id": "DEC-005",
+          "scope": "other_unit",
+          "topic": "other_decision",
+          "fingerprint": "4444444444444444",
+          "status": "rejected",
+          "resolution": "Rejected for other_unit.",
+          "actor": "human",
+          "round": 2,
+          "effective_status": "rejected"
+        }
+      ],
+      "raises": null
+    },
+    {
+      "id": "ROLE-049",
+      "function": "slice_decisions_for_role",
+      "args": [
+        "code_builder",
+        [
+          {
+            "id": "DEC-001",
+            "scope": "role_access_core",
+            "topic": "builder_isolation",
+            "fingerprint": "0123456789abcdef",
+            "status": "confirmed",
+            "resolution": "Builder sees only prompt_fn and upstream_signatures.",
+            "actor": "human",
+            "round": 1,
+            "effective_status": "confirmed"
+          },
+          {
+            "id": "DEC-002",
+            "scope": "unit:role_access_core",
+            "topic": "stale_rule",
+            "fingerprint": "1111111111111111",
+            "status": "confirmed",
+            "resolution": "Old rule before spec edit.",
+            "actor": "human",
+            "round": 1,
+            "effective_status": "stale"
+          },
+          {
+            "id": "DEC-003",
+            "scope": "role_access_core",
+            "topic": "open_question",
+            "fingerprint": "2222222222222222",
+            "status": "open",
+            "resolution": "",
+            "actor": "system",
+            "round": 1,
+            "effective_status": "open"
+          },
+          {
+            "id": "DEC-004",
+            "scope": "global",
+            "topic": "zero_io",
+            "fingerprint": "3333333333333333",
+            "status": "waived",
+            "resolution": "All Layer-1 units are zero I/O.",
+            "actor": "human",
+            "round": 1,
+            "effective_status": "waived"
+          },
+          {
+            "id": "DEC-005",
+            "scope": "other_unit",
+            "topic": "other_decision",
+            "fingerprint": "4444444444444444",
+            "status": "rejected",
+            "resolution": "Rejected for other_unit.",
+            "actor": "human",
+            "round": 2,
+            "effective_status": "rejected"
+          },
+          {
+            "id": "DEC-006",
+            "scope": "role_access_core",
+            "topic": "removed_topic",
+            "fingerprint": "5555555555555555",
+            "status": "confirmed",
+            "resolution": "Removed from spec.",
+            "actor": "human",
+            "round": 1,
+            "effective_status": "archived"
+          }
+        ]
+      ],
+      "kwargs": {},
+      "expected": [],
+      "raises": null
+    },
+    {
+      "id": "ROLE-050",
+      "function": "slice_decisions_for_role",
+      "args": [
+        "architect",
+        [
+          {
+            "id": "DEC-001",
+            "scope": "role_access_core",
+            "topic": "builder_isolation",
+            "fingerprint": "0123456789abcdef",
+            "status": "confirmed",
+            "resolution": "Builder sees only prompt_fn and upstream_signatures.",
+            "actor": "human",
+            "round": 1,
+            "effective_status": "confirmed"
+          },
+          {
+            "id": "DEC-002",
+            "scope": "unit:role_access_core",
+            "topic": "stale_rule",
+            "fingerprint": "1111111111111111",
+            "status": "confirmed",
+            "resolution": "Old rule before spec edit.",
+            "actor": "human",
+            "round": 1,
+            "effective_status": "stale"
+          },
+          {
+            "id": "DEC-003",
+            "scope": "role_access_core",
+            "topic": "open_question",
+            "fingerprint": "2222222222222222",
+            "status": "open",
+            "resolution": "",
+            "actor": "system",
+            "round": 1,
+            "effective_status": "open"
+          },
+          {
+            "id": "DEC-004",
+            "scope": "global",
+            "topic": "zero_io",
+            "fingerprint": "3333333333333333",
+            "status": "waived",
+            "resolution": "All Layer-1 units are zero I/O.",
+            "actor": "human",
+            "round": 1,
+            "effective_status": "waived"
+          },
+          {
+            "id": "DEC-005",
+            "scope": "other_unit",
+            "topic": "other_decision",
+            "fingerprint": "4444444444444444",
+            "status": "rejected",
+            "resolution": "Rejected for other_unit.",
+            "actor": "human",
+            "round": 2,
+            "effective_status": "rejected"
+          },
+          {
+            "id": "DEC-006",
+            "scope": "role_access_core",
+            "topic": "removed_topic",
+            "fingerprint": "5555555555555555",
+            "status": "confirmed",
+            "resolution": "Removed from spec.",
+            "actor": "human",
+            "round": 1,
+            "effective_status": "archived"
+          }
+        ]
+      ],
+      "kwargs": {},
+      "expected": null,
+      "raises": "ValueError"
+    },
+    {
+      "id": "ROLE-051",
+      "function": "slice_decisions_for_role",
+      "args": [
+        "maintainer",
+        [
+          {
+            "id": "DEC-X",
+            "scope": "u1",
+            "effective_status": "bogus"
+          }
+        ]
+      ],
+      "kwargs": {},
+      "expected": null,
+      "raises": "ValueError"
+    },
+    {
+      "id": "ROLE-052",
+      "function": "slice_decisions_for_role",
+      "args": [
+        "maintainer",
+        "not_a_list"
+      ],
+      "kwargs": {},
+      "expected": null,
+      "raises": "ValueError"
+    },
+    {
+      "id": "ROLE-053",
+      "function": "validate_dispatch_boundary",
+      "args": [
+        "code_builder",
+        {
+          "prompt_fn": "def foo(): ...",
+          "upstream_signatures": [
+            "bar(x)"
+          ]
+        }
+      ],
+      "kwargs": {
+        "file_paths": [
+          "./prompt_foo.txt"
+        ]
+      },
+      "expected": {
+        "allowed": true,
+        "violations": [],
+        "sanitized_keys": [
+          "prompt_fn",
+          "upstream_signatures"
+        ]
+      },
+      "raises": null
+    },
+    {
+      "id": "ROLE-054",
+      "function": "validate_dispatch_boundary",
+      "args": [
+        "code_builder",
+        {
+          "prompt_fn": "...",
+          "cases": [],
+          "catalog": {},
+          "zhiyilink": {},
+          "zhiyienv": {},
+          "decisions": [],
+          "conversation_history": []
+        }
+      ],
+      "kwargs": {},
+      "expected": {
+        "allowed": false,
+        "violations": [
+          "forbidden_artifact:cases",
+          "forbidden_artifact:catalog",
+          "forbidden_artifact:conversation_history",
+          "forbidden_artifact:decisions",
+          "forbidden_artifact:zhiyienv",
+          "forbidden_artifact:zhiyilink"
+        ],
+        "sanitized_keys": [
+          "prompt_fn"
+        ]
+      },
+      "raises": null
+    },
+    {
+      "id": "ROLE-055",
+      "function": "validate_dispatch_boundary",
+      "args": [
+        "code_builder",
+        {
+          "prompt_fn": "..."
+        }
+      ],
+      "kwargs": {
+        "file_paths": [
+          "cases_foo.json",
+          "catalog.json",
+          ".zhiyi/events.jsonl",
+          "decisions.json",
+          "src/app.py"
+        ]
+      },
+      "expected": {
+        "allowed": false,
+        "violations": [
+          "forbidden_path:cases_foo.json",
+          "forbidden_path:catalog.json",
+          "forbidden_path:.zhiyi/events.jsonl",
+          "forbidden_path:decisions.json",
+          "forbidden_path:src/app.py"
+        ],
+        "sanitized_keys": [
+          "prompt_fn"
+        ]
+      },
+      "raises": null
+    },
+    {
+      "id": "ROLE-056",
+      "function": "validate_dispatch_boundary",
+      "args": [
+        "code_builder",
+        {
+          "prompt_fn": "..."
+        }
+      ],
+      "kwargs": {
+        "file_paths": [
+          "sub/prompt_foo.txt",
+          "/tmp/prompt_foo.txt",
+          "../prompt_foo.txt"
+        ]
+      },
+      "expected": {
+        "allowed": false,
+        "violations": [
+          "forbidden_path:sub/prompt_foo.txt",
+          "forbidden_path:/tmp/prompt_foo.txt",
+          "forbidden_path:../prompt_foo.txt"
+        ],
+        "sanitized_keys": [
+          "prompt_fn"
+        ]
+      },
+      "raises": null
+    },
+    {
+      "id": "ROLE-057",
+      "function": "validate_dispatch_boundary",
+      "args": [
+        "architect",
+        {
+          "spec": "...",
+          "catalog_unit_slice": {},
+          "decisions": []
+        }
+      ],
+      "kwargs": {
+        "file_paths": [
+          "units/role_access_core/spec.md"
+        ]
+      },
+      "expected": {
+        "allowed": true,
+        "violations": [],
+        "sanitized_keys": [
+          "catalog_unit_slice",
+          "decisions",
+          "spec"
+        ]
+      },
+      "raises": null
+    },
+    {
+      "id": "ROLE-058",
+      "function": "validate_dispatch_boundary",
+      "args": [
+        "architect",
+        {
+          "spec": "...",
+          "custom_unlisted": 1
+        }
+      ],
+      "kwargs": {},
+      "expected": {
+        "allowed": false,
+        "violations": [
+          "unknown_artifact:custom_unlisted"
+        ],
+        "sanitized_keys": [
+          "spec"
+        ]
+      },
+      "raises": null
+    },
+    {
+      "id": "ROLE-059",
+      "function": "validate_dispatch_boundary",
+      "args": [
+        "overall_auditor",
+        {
+          "spec": "...",
+          "zhiyilink": {},
+          "zhiyimap_diff": {},
+          "decisions": []
+        }
+      ],
+      "kwargs": {
+        "mode": "gate_diff",
+        "file_paths": [
+          "zhiyi/core/role_access_core.py"
+        ]
+      },
+      "expected": {
+        "allowed": true,
+        "violations": [],
+        "sanitized_keys": [
+          "decisions",
+          "spec",
+          "zhiyilink",
+          "zhiyimap_diff"
+        ]
+      },
+      "raises": null
+    },
+    {
+      "id": "ROLE-060",
+      "function": "validate_dispatch_boundary",
+      "args": [
+        "overall_auditor",
+        {
+          "spec": "...",
+          "conversation_history": [
+            "hi"
+          ]
+        }
+      ],
+      "kwargs": {
+        "mode": "gate_map"
+      },
+      "expected": {
+        "allowed": false,
+        "violations": [
+          "forbidden_artifact:conversation_history"
+        ],
+        "sanitized_keys": [
+          "spec"
+        ]
+      },
+      "raises": null
+    },
+    {
+      "id": "ROLE-061",
+      "function": "validate_dispatch_boundary",
+      "args": [
+        "co_auditor",
+        {
+          "spec": "...",
+          "design": "...",
+          "cases": []
+        }
+      ],
+      "kwargs": {
+        "file_paths": [
+          "./.zhiyi\\decisions.json",
+          "catalog.json"
+        ]
+      },
+      "expected": {
+        "allowed": false,
+        "violations": [
+          "forbidden_path:.zhiyi/decisions.json",
+          "forbidden_path:catalog.json"
+        ],
+        "sanitized_keys": [
+          "cases",
+          "design",
+          "spec"
+        ]
+      },
+      "raises": null
+    },
+    {
+      "id": "ROLE-062",
+      "function": "validate_dispatch_boundary",
+      "args": [
+        "ghost_role",
+        {
+          "spec": "..."
+        }
+      ],
+      "kwargs": {},
+      "expected": {
+        "allowed": false,
+        "violations": [
+          "invalid_role_or_mode"
+        ],
+        "sanitized_keys": []
+      },
+      "raises": null
+    },
+    {
+      "id": "ROLE-063",
+      "function": "validate_dispatch_boundary",
+      "args": [
+        "overall_auditor",
+        {
+          "spec": "..."
+        }
+      ],
+      "kwargs": {},
+      "expected": {
+        "allowed": false,
+        "violations": [
+          "invalid_role_or_mode"
+        ],
+        "sanitized_keys": []
+      },
+      "raises": null
+    },
+    {
+      "id": "ROLE-064",
+      "function": "validate_dispatch_boundary",
+      "args": [
+        "code_builder",
+        [
+          "not_a_dict"
+        ]
+      ],
+      "kwargs": {},
+      "expected": null,
+      "raises": "ValueError"
+    },
+    {
+      "id": "ROLE-065",
+      "function": "validate_dispatch_boundary",
+      "args": [
+        "architect",
+        {
+          "spec": "..."
+        }
+      ],
+      "kwargs": {
+        "file_paths": [
+          "Cases_foo.JSON",
+          ".ZHIYI/decisions.json",
+          "catalog.json/"
+        ]
+      },
+      "expected": {
+        "allowed": false,
+        "violations": [
+          "forbidden_path:Cases_foo.JSON",
+          "forbidden_path:.ZHIYI/decisions.json",
+          "forbidden_path:catalog.json/"
+        ],
+        "sanitized_keys": [
+          "spec"
+        ]
+      },
+      "raises": null
+    },
+    {
+      "id": "ROLE-066",
+      "function": "validate_dispatch_boundary",
+      "args": [
+        "co_auditor",
+        {
+          "spec": "...",
+          "cases": []
+        }
+      ],
+      "kwargs": {
+        "file_paths": [
+          ".ZHIYI/decisions.json",
+          "catalog.json/"
+        ]
+      },
+      "expected": {
+        "allowed": false,
+        "violations": [
+          "forbidden_path:.ZHIYI/decisions.json",
+          "forbidden_path:catalog.json/"
+        ],
+        "sanitized_keys": [
+          "cases",
+          "spec"
+        ]
+      },
+      "raises": null
+    },
+    {
+      "id": "ROLE-067",
+      "function": "validate_dispatch_boundary",
+      "args": [
+        "code_builder",
+        {
+          "prompt_fn": "..."
+        }
+      ],
+      "kwargs": {
+        "file_paths": [
+          "Cases_foo.JSON"
+        ]
+      },
+      "expected": {
+        "allowed": false,
+        "violations": [
+          "forbidden_path:Cases_foo.JSON"
+        ],
+        "sanitized_keys": [
+          "prompt_fn"
+        ]
+      },
+      "raises": null
+    },
+    {
+      "id": "ROLE-068",
+      "function": "validate_dispatch_boundary",
+      "args": [
+        "code_builder",
+        {
+          "prompt_fn": "..."
+        }
+      ],
+      "kwargs": {
+        "file_paths": [
+          "prompt_foo.txt\n"
+        ]
+      },
+      "expected": null,
+      "raises": "ValueError"
+    },
+    {
+      "id": "ROLE-069",
+      "function": "validate_dispatch_boundary",
+      "args": [
+        "architect",
+        {
+          "spec": "..."
+        }
+      ],
+      "kwargs": {
+        "file_paths": [
+          "./"
+        ]
+      },
+      "expected": null,
+      "raises": "ValueError"
+    }
+  ]
+}

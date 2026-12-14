@@ -1,85 +1,75 @@
-# 日常使用 Zhiyi
+# 日常使用 Zhiyi（v0.2.0）
 
 > [English](using-zhiyi.md) | **繁體中文**
 
-<p align="center"><img src="images/workflow.zh-TW.gif" width="880" alt="Zhiyi 開發循環：1. 原型（快速試清楚需求）→ 2. 結構圖（停下來切邊界）→ 3. Zhiyi 產線（KP1–KP4 逐單元重建）→ 4. 第一版（上線實測找問題）。小修或加功能從第一版回到結構圖重建單一單元；大改或原型試修則先回原型試改，再回到結構圖與 Zhiyi 重走一次。"></p>
+<p align="center"><img src="images/workflow.en.gif" width="880" alt="Zhiyi 開發循環：1. Prototype（快速試想法）→ 2. Structure Map（停下來切單元）→ 3. Zhiyi（KP1–KP4 重建）→ 4. First Version（實戰找缺口）。"></p>
 
-<!-- Source: docs/images/render_workflow.py. Regenerate: OUT_DIR=docs/images python3 docs/images/render_workflow.py -->
+## 1. 動手做原型前：先把問題切乾淨
 
-## 在原型之前：先想清楚你要解決的難題
+Zhiyi 是把軟體開發拉回正統工程紀律，同時讓 AI 在正確的位置跑得飛快。打開 Zhiyi 之前，先想清楚 4 件事：
 
-Zhiyi 想把軟體開發帶回傳統的工程流程，同時繼續把 AI 當成工具來用。AI 用在對的地方、放在對的結構上，速度就會快。但在那之前，有一步和 Zhiyi 本身無關，卻最重要：想清楚你要解決什麼難題。
+1. **現在真正的痛點在哪裡？** 為什麼現有工具做不到？
+2. **核心取捨（trade-off）是什麼？**（例如 `Zhiyienv` 選擇守住邊界、把無法靜態決定的變數交回給人與 AI，而不是假裝猜對每個動態變數。）
+3. **補缺口就好，不必重造世界。** 現有工具能做的讓它做，你只切出缺少的那一層。
+4. **覺得太難時，把目標縮小**，直到看清是哪幾個狀態在互相打架。
 
-Zhiyienv 和 Zhiyilink 都是這樣開始的：先找一個值得解決、做出來對別人有幫助的工程難題，再一步一步拆解。
+取捨一旦拍板，`structure_map.md` 的骨架自然就長出來了。
 
-1. **先看現況和痛點。**現在大家怎麼處理這件事？哪裡讓人痛？
-2. **問現有的工具為什麼做不到。**最困難的點在哪裡？AI 第一次解釋給你聽時，你看不懂很正常。你要做的是問對問題。
-3. **困難的地方，通常代表可以取捨。**例如 Zhiyienv 的取捨是：不強求每個變數都抓得那麼細，而是抓住邊界；判斷不了的，回報給人和 AI 去判斷，而不是假裝判斷得了。
-4. **決定那個點，後面才有架構。**取捨一旦定下來，結構圖才有基本的骨架。
-5. **去補缺口，不一定要取代。**現有的服務或工具有它們提供的東西。找出它們還沒補到的缺口，再想清楚補這個缺口會帶來哪些新問題。
-6. **覺得太難，就縮小目標。**把問題看小到你看得懂，再回頭看：它是不是有一個更根本的原因？還是其實是幾種不同的狀態在互相打架？把每一種狀態各自是什麼情況弄清楚。
+## 2. 先做原型，再交給 Zhiyi 重建
 
-這套思考不只用在做新產品。修 bug 之前、調整既有的架構之前，也一樣適用。
+Zhiyi **不是**拿來快速試點子的。先把方向摸清楚，再進 Zhiyi 鎖死：
 
-## 先做原型，再交給 Zhiyi
+- **原型期求快**：手改、vibe-code、不管結構都行，目標是驗證「這東西該不該存在、行為該長怎樣」。
+- **原型跑通後，停下來**：把原型踩過的真實輸入輸出轉成 `cases.json`、邊界條件寫進 `spec.md`，整理出乾淨的 `structure_map.md`。
+- **從地圖重建，不把原型程式碼搬過來**：原型只留著當對照組（同輸入比對輸出）。
+- **接手既有專案？** 先跑 `zhiyimap scan`，1 秒零 LLM 照出模組、引用圖、複雜度熱點與環境變數衝突，再畫 `structure_map.md`。
 
-Zhiyi 不是用來快速試想法的。第一版請先用你習慣的方式做原型，等方向確定了，再交給 Zhiyi 把它做穩。
-
-1. **用原型回答「要不要做、要做成什麼樣子」。**直接請 AI 寫、自己動手改都可以，不必在意結構。這個階段的目標是把需求弄清楚，不是交付。
-2. **原型能跑之後，先停下來。**如果你不是在趕 demo，就不必急著把它變成正式版。你是在做一個產品或工具，那就花點時間放慢，把你要的東西想清楚：它真正要解決什麼問題、哪些行為一定要對、哪些情況可以不管。這一步比速度更重要，它決定了結構圖的品質。
-3. **把原型學到的東西帶進 Zhiyi：**
-   - 原型實際處理過的輸入和輸出，是測試案例最好的來源；
-   - 原型踩到的邊界情況，要寫進 spec；
-   - 原型自然長出來的分工，可以當作結構圖單元的起點，但要重新檢查，不要照抄。
-4. **不要直接搬原型的程式碼。**讓 Zhiyi 照結構圖重建；原型留下來當對照組，例如拿同一份輸入比對兩邊的結果。
-5. **不需要結構化的部分，留在快速通道**（見下方〈Zhiyi 該放在哪裡〉）。
-
-**對速度的預期：**
-
-| 階段 | 速度 | 為什麼 |
+| 階段 | 節奏 | 原因 |
 |---|---|---|
-| 原型 | 快 | 不管結構，只求弄清楚需求 |
-| 第一次用 Zhiyi 建置 | 慢 | 要寫結構圖、spec 和測試案例，這段時間是用來想清楚 |
-| 之後修 bug、加功能 | 不快也不慢 | 問題能定位到單一單元的單一函式，修完只要重跑那個單元的測試，討論細節時也有共同的語言 |
+| 原型期 | 快 | 不管結構，只確認需求 |
+| 首次 Zhiyi 建置 | 沉穩 | 時間花在切分地圖、寫規格與盲測案例 |
+| 後續修 Bug / 加功能 | 可預期 | 問題直接定位到單一單元的單一函式，只重跑該單元不傷及無辜 |
 
-**實例：**Zhiyilink 一開始只是一個很粗糙的小型 Python 原型（v0.1）。方向確定後，才把它想清楚、寫成結構圖，再用 Zhiyi 重建成 7 個 Rust 單元（v0.2）。v0.2.2 發現 Rust 函式的大括號判斷有誤時，問題直接定位到 `readers_rust` 這個單元，新增一個函式 `rust_line_braces` 和對應的測試案例就修好了，其他單元都不用動。
+> 真實資料邊界測試與何時該提早喊停，詳見 [Prototype Before the Map](prototype-boundary.md)。
 
-> **實操指南：**怎麼用真資料填寫 `YES / NO / UNDECIDED / STOP CHECK` 四格邊界表，以及什麼時候該縮減範圍或直接停損：[畫結構圖之前：用 Prototype 找出真實邊界](prototype-boundary.zh-TW.md)。
+## 3. 日常最關鍵的 3 個習慣
 
-## 正確用法
+1. **還沒寫任何一行碼之前，先跟 Maintainer 反覆辯論地圖。** 這段對話的品質決定整個產品的天花板。
+2. **下游角色一律零歷史。** 共用長對話歷史是負擔（context 汙染、自我確認偏誤、洩漏 `cases.json`）。主對話只留 Maintainer；**Architect**、**Co-auditor**、**Code Builder** 一律開無歷史 Subagent（或透過 `model_client` 派發）。
+3. **看懂漂移訊號，回上游修地圖而不是手補程式碼**：
+   - 同一個關鍵點連敗兩次；
+   - `zhiyi design` 或 `zhiyi audit` 反覆退件；
+   - `zhiyi build` 卡在複雜度門檻（`CC <= 6`）或同函式重送多次；
+   - `zhiyi status` 或 `zhiyi board` 亮出漂移警訊。  
+   這些通常代表**地圖或規格切錯了**——修正 `structure_map.md` / `spec.md`，用 `zhiyi decide` 簽核決議後重建。
 
-1. **在任何程式碼出現之前，先和 Maintainer 針對結構圖來回討論。**問它為什麼不同的參考產品結構差這麼多、哪些部分真的符合你的需求、每個單元該做什麼、不該做什麼。這段對話的品質，決定了產品的上限。
-2. **盯著看，隨時打斷。**如果 Maintainer 一開始就誤解你，當下就停，不要等產線跑完。這是 Zhiyi 最依賴的一項能力。
-3. **就算沒按暫停，也要讀 Zhiyi 給的訊號：**
-   - 同一個關鍵點**連續失敗兩次**；
-   - Architect **連續兩次修改同一份設計**（`check-design` 或 KP2b 審核的 `FLAG` 一直把它退回）；
-   - Builder 為了同一個函式送了很多次（`zhiyi py <單元>` 會幫你數）；
-   - 建置後出現複雜度落差警告，或看板把失敗歸因到 `MAINTAINER` 或 `ARCHITECT`；
-   - 每個單元的 `audit_report.md` 和最終報告。
+## 4. Zhiyi 該放在哪裡（80/20 協作模式）
 
-   這些訊號通常代表**結構圖或 spec 錯了**，而不是程式碼錯了。
-4. **往上游修，然後重建。**修正 `structure_map.md` / `spec.md`，刪掉生成的程式碼，重新建一次。不要手動去補產出的程式碼。
+Zhiyi 放在你既有工具鏈的「底層」，不取代整個工作流：
 
-## Zhiyi 該放在哪裡（80/20 協作定位）
+- **快車道 80%**（原型、UI、薄膠水殼）：用預設 **`--preset guided`** 保持節奏（缺工具或 rule 失敗誠實 warn，不卡開發）。
+- **承重核心 20%**（解析器、計費、狀態機、權限護欄）：完整跑 KP1–KP4（`check-prep → design → audit → build`），確保每顆函式永久守住 `CC <= 6`、進沙箱考試、由 `.build_manifest.json` 雜湊封裝。
+- **PR 前把關**：跑 **`zhiyi verify --preset strict`**，並務必用**不同廠牌／家族的模型**執行冷啟動 PR 審查（`zhiyi audit --mode diff`）——例如用 Gemini 寫碼就換 Claude 或 DeepSeek 審查，用 Claude 寫碼就換 Gemini 或 DeepSeek 審查，避免同家族模型的共同盲點。
 
-Zhiyi 的定位是**墊在你現有 AI 工具與專案底下的護欄＋核心鍛造台**，不是要取代整套開發流程：
+## 5. 5 條不可覆寫底線與內建護欄
 
-- **保留你原本的 80% 快速通道**（原型實驗、UI、薄 I/O 外殼、既有舊系統）——用 **`zhiyi scope`** 在既有大系統上鎖單次任務白名單／禁碰清單（越界或拆鎖留 `FLAG` 紀錄、越界 commit 直接 `BLOCK`＋彈桌面通知），防止 AI 順手改壞鄰居檔案。
-- **把 20% 關鍵純核心送進 KP1–KP4**（計費、解析、狀態機、權限與守門規則），讓這 20% 永遠維持低複雜度、可單獨替換。
-- **在兩個高槓桿節點加上唯讀無狀態的系統級總審查（Overall Auditor）**，透過 `[models.gate]`（例如唯讀 `command` 模式的 Claude——只看整體合不合與重大問題，不給改寫方案）：
-  - **`zhiyi gate map <產品資料夾>`**：進 KP1 前冷審 `structure_map.md`（`PASS / BLOCK`，次要提醒不擋），確認整體符合 Usage 且沒有重大結構問題。
-  - **`zhiyi gate diff <產品資料夾>`**：收尾／開 PR 前冷審跨檔變更（`PASS / FAIL / UNSURE`），對照 `structure_map.md`、`[guard]`（`strict`／`shell`）邊界與 `scope` 規則。
+任何 Preset 或 `zhiyi.toml` 都**不能關閉**這 5 條底線：
 
-## Zhiyi 能保證什麼，不能保證什麼
+1. **沙箱 Fail-Closed** — Tier-1 `bwrap`（Linux/WSL2）或 `seatbelt`（macOS）；原生 Windows 誠實 fail-closed，絕不降級裸跑。
+2. **角色隔離** — 五角色白名單與 Code Builder 空暫存目錄、停用工具物理隔離。
+3. **同步引文查核** — `report_verify_core` 逐字核對審查報告引文，攔截幻覺與重翻未變指紋之已簽核決議。
+4. **實跑憑證** — `acceptance.json` 的 `paper` 項目僅供 KP1 放行，不可當 PR 憑證。
+5. **自訂閘門沙箱化** — repo 層級 `[plugins.custom_gates]` 一律在 `sandbox/runner.py` 內執行。
 
-Zhiyi 把開發的主導權還給工程師。對一般的小問題來說，用不用 Zhiyi，修 bug 的速度和花費其實差不了多少；差別在於每一步都看得懂、找得到、改得動。
+v0.2.0 內建工具與設定：
+- **`zhiyi config show` / `zhiyi config set <key> <value>`**：檢視或安全修改分層 `zhiyi.toml`（`[gates]`、`[budget]`、`[limits]`、`[plugins]`）。
+- **5 語言 Preset ＋ `[lang.<name>]`**：內建 `python`、`rust`、`typescript`、`go`、`c` 沙箱編譯與測試指令，並可在 `zhiyi.toml` 擴充任意語言。
+- **`expansion_guard`**：`zhiyi verify` 自動執行，攔截 Core 反向 import、守住 Glue 行數預算、抓出未註冊單元。
+- **三兄弟工具生態系**（用 `zhiyi doctor --strict` 一次驗齊）：
+  - **[Zhiyimap](https://github.com/Kai-Li-Solo-Dev/Zhiyimap)**（`v2.1.0+`）— 開工前結構地圖、衝突與缺口掃描。
+  - **[Zhiyilink](https://github.com/Kai-Li-Solo-Dev/Zhiyilink)**（`v0.2.3+`）— Spec ↔ Code 漂移檢查（先跑一次 `zhiyilink scan .` 建立 `.zhiyilink.json`）。
+  - **[Zhiyienv](https://github.com/Kai-Li-Solo-Dev/Zhiyienv)**（`v0.3.1+`）— 靜態環境變數與設定邊界稽核。
 
-但 Zhiyi 沒辦法保證你以後不必付出高代價。產品要怎麼擴張、新功能要怎麼接、核心在哪裡，這些是產品架構的決定，不是 harness 能替你做的。如果全部交給 Zhiyi 產出，卻沒有思考整體架構，結果很可能是一團每個函式都很乾淨、整體卻很糟糕的結構。
+## 6. Zhiyi 能保證——與不能保證——什麼
 
-能保證這件事的只有你自己。Zhiyi 給你的，是一套讓你保有這段思考和判斷的流程。
-
-## 其他工具
-
-- **`zhiyi rules`**：依路徑宣告嚴格程度（`strict`、`guarded`、`shell`、`sandbox`），Zhiyi 不會強加任何架構。範本：[`templates/structure-map/`](../templates/structure-map/)。
-- **`zhiyi board`**：零依賴的網頁看板，顯示產品、單元與產線狀態。加 `--lan` 可以用手機連線（預設啟用 token 驗證）。看板的核心本身就是用 Zhiyi 建出來的。
-- **`zhiyi lang en | zh-TW`**：切換 CLI 和看板語言。
+Zhiyi 能保證每顆單元都清楚、可追蹤、隨時可重造；但它**不能替你做產品架構決策**。如果人放棄思考整體結構、全部丟給 AI，就算每個單一函式都寫得乾乾淨淨，整個系統依然可能一團亂。只有你能守住大方向——Zhiyi 做的，是把方向盤留在你手上。

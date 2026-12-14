@@ -1,0 +1,13 @@
+{
+  "unit": "guard_scope_core",
+  "shipped_path": "zhiyi/core/guard_scope_core.py",
+  "shipped_sha256": "57c4ae344635754dc0a2a0af75c8bb26604640d61694237692ff5f6f59d9aa1d",
+  "spec_sha256": "55928ee0d0f49a53273530aadf2696b8ec7e23a6925259cc35f921cb7b83057b",
+  "design_sha256": "35b632481e00a35b64447472c2279bcda46ff913e5ce5bdf42e9b9d13d80d7d4",
+  "cases_sha256": "1116dd2860918470ad4ae6a501c6b7043110434a44c314e9f7d68e7a9c4494d8",
+  "tests_passed": 56,
+  "tests_total": 56,
+  "max_cc": 6,
+  "max_nesting": 2,
+  "max_non_empty_lines": 23
+}

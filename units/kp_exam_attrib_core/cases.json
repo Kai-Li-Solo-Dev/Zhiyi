@@ -1,0 +1,3125 @@
+{
+  "unit": "kp_exam_attrib_core",
+  "runner_notes": {
+    "tuple_functions": [],
+    "notes": "All 5 public functions return JSON-native dicts. Covers SPEC-KPE-01..06: KP2a skeleton pre-check, KP3 blind builder exam grading (including strict bool vs int equality), KP4 executable acceptance grading & paper-only rejection via kp_prep_design_core.validate_acceptance_contract, complexity reconciliation via complexity_core.analyze_code, deterministic failure attribution & FactEnvelope emission via fact_envelope_core.normalize_envelope, plus normal and invalid-input cases for every public function."
+  },
+  "cases": [
+    {
+      "id": "KPE-001",
+      "function": "evaluate_kp2a_skeleton_precheck",
+      "args": [
+        {
+          "unit": "demo_core",
+          "cases": [
+            {
+              "id": "D-001",
+              "function": "add",
+              "expected": 3,
+              "raises": null
+            },
+            {
+              "id": "D-002",
+              "function": "add",
+              "expected": 0,
+              "raises": null
+            },
+            {
+              "id": "D-003",
+              "function": "add",
+              "expected": null,
+              "raises": "TypeError"
+            }
+          ]
+        },
+        [
+          {
+            "case_id": "D-001",
+            "status": "error",
+            "error_type": "NotImplementedError"
+          },
+          {
+            "case_id": "D-002",
+            "status": "error",
+            "error_type": "NotImplementedError"
+          },
+          {
+            "case_id": "D-003",
+            "status": "fail",
+            "error_type": "NotImplementedError"
+          }
+        ]
+      ],
+      "kwargs": {},
+      "expected": {
+        "passed": true,
+        "total_cases": 3,
+        "non_raising_total": 2,
+        "non_raising_passed": 0,
+        "harness_error_count": 0,
+        "errors": []
+      },
+      "raises": null
+    },
+    {
+      "id": "KPE-002",
+      "function": "evaluate_kp2a_skeleton_precheck",
+      "args": [
+        {
+          "unit": "demo_core",
+          "cases": [
+            {
+              "id": "D-001",
+              "function": "add",
+              "expected": 3,
+              "raises": null
+            },
+            {
+              "id": "D-002",
+              "function": "add",
+              "expected": 0,
+              "raises": null
+            },
+            {
+              "id": "D-003",
+              "function": "add",
+              "expected": null,
+              "raises": "TypeError"
+            }
+          ]
+        },
+        [
+          {
+            "case_id": "D-001",
+            "status": "pass",
+            "error_type": null
+          },
+          {
+            "case_id": "D-002",
+            "status": "fail",
+            "error_type": null
+          },
+          {
+            "case_id": "D-003",
+            "status": "fail",
+            "error_type": "NotImplementedError"
+          }
+        ]
+      ],
+      "kwargs": {},
+      "expected": {
+        "passed": true,
+        "total_cases": 3,
+        "non_raising_total": 2,
+        "non_raising_passed": 1,
+        "harness_error_count": 0,
+        "errors": []
+      },
+      "raises": null
+    },
+    {
+      "id": "KPE-003",
+      "function": "evaluate_kp2a_skeleton_precheck",
+      "args": [
+        {
+          "unit": "demo_core",
+          "cases": [
+            {
+              "id": "D-001",
+              "function": "add",
+              "expected": 3,
+              "raises": null
+            },
+            {
+              "id": "D-002",
+              "function": "add",
+              "expected": 0,
+              "raises": null
+            },
+            {
+              "id": "D-003",
+              "function": "add",
+              "expected": null,
+              "raises": "TypeError"
+            }
+          ]
+        },
+        [
+          {
+            "case_id": "D-001",
+            "status": "pass",
+            "error_type": null
+          },
+          {
+            "case_id": "D-002",
+            "status": "pass",
+            "error_type": null
+          },
+          {
+            "case_id": "D-003",
+            "status": "fail",
+            "error_type": "NotImplementedError"
+          }
+        ]
+      ],
+      "kwargs": {},
+      "expected": {
+        "passed": false,
+        "total_cases": 3,
+        "non_raising_total": 2,
+        "non_raising_passed": 2,
+        "harness_error_count": 0,
+        "errors": [
+          "trivial_stub_pass"
+        ]
+      },
+      "raises": null
+    },
+    {
+      "id": "KPE-004",
+      "function": "evaluate_kp2a_skeleton_precheck",
+      "args": [
+        {
+          "unit": "demo_core",
+          "cases": [
+            {
+              "id": "D-001",
+              "function": "add",
+              "expected": 3,
+              "raises": null
+            },
+            {
+              "id": "D-002",
+              "function": "add",
+              "expected": 0,
+              "raises": null
+            },
+            {
+              "id": "D-003",
+              "function": "add",
+              "expected": null,
+              "raises": "TypeError"
+            }
+          ]
+        },
+        [
+          {
+            "case_id": "D-001",
+            "status": "harness_error",
+            "error_type": "RuntimeError"
+          },
+          {
+            "case_id": "D-002",
+            "status": "fail",
+            "error_type": "NotImplementedError"
+          },
+          {
+            "case_id": "D-003",
+            "status": "fail",
+            "error_type": "NotImplementedError"
+          }
+        ]
+      ],
+      "kwargs": {},
+      "expected": {
+        "passed": false,
+        "total_cases": 3,
+        "non_raising_total": 2,
+        "non_raising_passed": 0,
+        "harness_error_count": 1,
+        "errors": [
+          "harness_crash:D-001"
+        ]
+      },
+      "raises": null
+    },
+    {
+      "id": "KPE-005",
+      "function": "evaluate_kp2a_skeleton_precheck",
+      "args": [
+        {
+          "unit": "demo_core",
+          "cases": [
+            {
+              "id": "D-001",
+              "function": "add",
+              "expected": 3,
+              "raises": null
+            },
+            {
+              "id": "D-002",
+              "function": "add",
+              "expected": 0,
+              "raises": null
+            },
+            {
+              "id": "D-003",
+              "function": "add",
+              "expected": null,
+              "raises": "TypeError"
+            }
+          ]
+        },
+        [
+          {
+            "case_id": "D-001",
+            "status": "error",
+            "error_type": "ImportError"
+          },
+          {
+            "case_id": "D-002",
+            "status": "error",
+            "error_type": "SyntaxError"
+          },
+          {
+            "case_id": "D-003",
+            "status": "fail",
+            "error_type": null
+          }
+        ]
+      ],
+      "kwargs": {},
+      "expected": {
+        "passed": false,
+        "total_cases": 3,
+        "non_raising_total": 2,
+        "non_raising_passed": 0,
+        "harness_error_count": 2,
+        "errors": [
+          "harness_crash:D-001",
+          "harness_crash:D-002"
+        ]
+      },
+      "raises": null
+    },
+    {
+      "id": "KPE-006",
+      "function": "evaluate_kp2a_skeleton_precheck",
+      "args": [
+        {
+          "unit": "demo_core",
+          "cases": [
+            {
+              "id": "D-001",
+              "function": "add",
+              "expected": 3,
+              "raises": null
+            },
+            {
+              "id": "D-002",
+              "function": "add",
+              "expected": 0,
+              "raises": null
+            },
+            {
+              "id": "D-003",
+              "function": "add",
+              "expected": null,
+              "raises": "TypeError"
+            }
+          ]
+        },
+        [
+          {
+            "case_id": "D-001",
+            "status": "fail",
+            "error_type": "NotImplementedError"
+          },
+          {
+            "case_id": "D-003",
+            "status": "fail",
+            "error_type": "NotImplementedError"
+          },
+          {
+            "case_id": "D-999",
+            "status": "fail",
+            "error_type": null
+          },
+          {
+            "case_id": "D-900",
+            "status": "fail",
+            "error_type": null
+          }
+        ]
+      ],
+      "kwargs": {},
+      "expected": {
+        "passed": false,
+        "total_cases": 3,
+        "non_raising_total": 2,
+        "non_raising_passed": 0,
+        "harness_error_count": 0,
+        "errors": [
+          "missing_stub_result:D-002",
+          "unknown_stub_result:D-900",
+          "unknown_stub_result:D-999"
+        ]
+      },
+      "raises": null
+    },
+    {
+      "id": "KPE-007",
+      "function": "evaluate_kp2a_skeleton_precheck",
+      "args": [
+        {
+          "unit": "demo_core",
+          "cases": [
+            {
+              "id": "D-001",
+              "function": "add",
+              "expected": null,
+              "raises": "ValueError"
+            }
+          ]
+        },
+        [
+          {
+            "case_id": "D-001",
+            "status": "fail",
+            "error_type": "NotImplementedError"
+          }
+        ]
+      ],
+      "kwargs": {},
+      "expected": {
+        "passed": false,
+        "total_cases": 1,
+        "non_raising_total": 0,
+        "non_raising_passed": 0,
+        "harness_error_count": 0,
+        "errors": [
+          "no_non_raising_cases"
+        ]
+      },
+      "raises": null
+    },
+    {
+      "id": "KPE-008",
+      "function": "evaluate_kp2a_skeleton_precheck",
+      "args": [
+        "not-a-dict",
+        []
+      ],
+      "kwargs": {},
+      "expected": null,
+      "raises": "TypeError"
+    },
+    {
+      "id": "KPE-009",
+      "function": "evaluate_kp2a_skeleton_precheck",
+      "args": [
+        {
+          "unit": "demo_core",
+          "cases": [
+            {
+              "id": "D-001",
+              "function": "add",
+              "expected": 3,
+              "raises": null
+            },
+            {
+              "id": "D-002",
+              "function": "add",
+              "expected": 0,
+              "raises": null
+            },
+            {
+              "id": "D-003",
+              "function": "add",
+              "expected": null,
+              "raises": "TypeError"
+            }
+          ]
+        },
+        "not-a-list"
+      ],
+      "kwargs": {},
+      "expected": null,
+      "raises": "TypeError"
+    },
+    {
+      "id": "KPE-010",
+      "function": "evaluate_kp2a_skeleton_precheck",
+      "args": [
+        {
+          "unit": "demo_core",
+          "cases": [
+            {
+              "id": "D-001",
+              "function": "add",
+              "expected": 3,
+              "raises": null
+            },
+            {
+              "id": "D-002",
+              "function": "add",
+              "expected": 0,
+              "raises": null
+            },
+            {
+              "id": "D-003",
+              "function": "add",
+              "expected": null,
+              "raises": "TypeError"
+            }
+          ]
+        },
+        [
+          {
+            "case_id": "D-001",
+            "status": "unknown_status",
+            "error_type": null
+          }
+        ]
+      ],
+      "kwargs": {},
+      "expected": null,
+      "raises": "ValueError"
+    },
+    {
+      "id": "KPE-011",
+      "function": "evaluate_kp2a_skeleton_precheck",
+      "args": [
+        {
+          "unit": "demo_core",
+          "cases": [
+            {
+              "id": "D-001",
+              "function": "add",
+              "expected": 3,
+              "raises": null
+            },
+            {
+              "id": "D-002",
+              "function": "add",
+              "expected": 0,
+              "raises": null
+            },
+            {
+              "id": "D-003",
+              "function": "add",
+              "expected": null,
+              "raises": "TypeError"
+            }
+          ]
+        },
+        [
+          {
+            "case_id": "D-001",
+            "status": "fail"
+          },
+          {
+            "case_id": "D-001",
+            "status": "error"
+          }
+        ]
+      ],
+      "kwargs": {},
+      "expected": null,
+      "raises": "ValueError"
+    },
+    {
+      "id": "KPE-012",
+      "function": "grade_kp3_exam",
+      "args": [
+        {
+          "unit": "math_core",
+          "cases": [
+            {
+              "id": "M-001",
+              "function": "add",
+              "expected": 5,
+              "raises": null
+            },
+            {
+              "id": "M-002",
+              "function": "stats",
+              "expected": {
+                "ok": true,
+                "vals": [
+                  1,
+                  2
+                ]
+              },
+              "raises": null
+            },
+            {
+              "id": "M-003",
+              "function": "div",
+              "expected": null,
+              "raises": "ZeroDivisionError"
+            }
+          ]
+        },
+        [
+          {
+            "case_id": "M-001",
+            "actual": 5,
+            "raised": null
+          },
+          {
+            "case_id": "M-002",
+            "actual": {
+              "ok": true,
+              "vals": [
+                1,
+                2
+              ]
+            },
+            "raised": null
+          },
+          {
+            "case_id": "M-003",
+            "actual": null,
+            "raised": "ZeroDivisionError"
+          }
+        ]
+      ],
+      "kwargs": {},
+      "expected": {
+        "passed": 3,
+        "failed": 0,
+        "error_count": 0,
+        "total": 3,
+        "pass_rate": 1.0,
+        "all_passed": true,
+        "failures": []
+      },
+      "raises": null
+    },
+    {
+      "id": "KPE-013",
+      "function": "grade_kp3_exam",
+      "args": [
+        {
+          "unit": "math_core",
+          "cases": [
+            {
+              "id": "M-001",
+              "function": "add",
+              "expected": 5,
+              "raises": null
+            },
+            {
+              "id": "M-002",
+              "function": "stats",
+              "expected": {
+                "ok": true,
+                "vals": [
+                  1,
+                  2
+                ]
+              },
+              "raises": null
+            },
+            {
+              "id": "M-003",
+              "function": "div",
+              "expected": null,
+              "raises": "ZeroDivisionError"
+            }
+          ]
+        },
+        [
+          {
+            "case_id": "M-001",
+            "actual": 4,
+            "raised": null
+          },
+          {
+            "case_id": "M-002",
+            "actual": {
+              "ok": true,
+              "vals": [
+                1,
+                2
+              ]
+            },
+            "raised": null
+          },
+          {
+            "case_id": "M-003",
+            "actual": null,
+            "raised": "ZeroDivisionError"
+          }
+        ]
+      ],
+      "kwargs": {},
+      "expected": {
+        "passed": 2,
+        "failed": 1,
+        "error_count": 0,
+        "total": 3,
+        "pass_rate": 0.6667,
+        "all_passed": false,
+        "failures": [
+          {
+            "case_id": "M-001",
+            "function": "add",
+            "reason": "value_mismatch",
+            "expected": 5,
+            "actual": 4
+          }
+        ]
+      },
+      "raises": null
+    },
+    {
+      "id": "KPE-014",
+      "function": "grade_kp3_exam",
+      "args": [
+        {
+          "unit": "bool_core",
+          "cases": [
+            {
+              "id": "B-001",
+              "function": "count",
+              "expected": 1,
+              "raises": null
+            },
+            {
+              "id": "B-002",
+              "function": "flags",
+              "expected": {
+                "a": [
+                  0
+                ]
+              },
+              "raises": null
+            }
+          ]
+        },
+        [
+          {
+            "case_id": "B-001",
+            "actual": true,
+            "raised": null
+          },
+          {
+            "case_id": "B-002",
+            "actual": {
+              "a": [
+                false
+              ]
+            },
+            "raised": null
+          }
+        ]
+      ],
+      "kwargs": {},
+      "expected": {
+        "passed": 0,
+        "failed": 2,
+        "error_count": 0,
+        "total": 2,
+        "pass_rate": 0.0,
+        "all_passed": false,
+        "failures": [
+          {
+            "case_id": "B-001",
+            "function": "count",
+            "reason": "value_mismatch",
+            "expected": 1,
+            "actual": true
+          },
+          {
+            "case_id": "B-002",
+            "function": "flags",
+            "reason": "value_mismatch",
+            "expected": {
+              "a": [
+                0
+              ]
+            },
+            "actual": {
+              "a": [
+                false
+              ]
+            }
+          }
+        ]
+      },
+      "raises": null
+    },
+    {
+      "id": "KPE-015",
+      "function": "grade_kp3_exam",
+      "args": [
+        {
+          "unit": "math_core",
+          "cases": [
+            {
+              "id": "M-001",
+              "function": "add",
+              "expected": 5,
+              "raises": null
+            },
+            {
+              "id": "M-002",
+              "function": "stats",
+              "expected": {
+                "ok": true,
+                "vals": [
+                  1,
+                  2
+                ]
+              },
+              "raises": null
+            },
+            {
+              "id": "M-003",
+              "function": "div",
+              "expected": null,
+              "raises": "ZeroDivisionError"
+            }
+          ]
+        },
+        [
+          {
+            "case_id": "M-001",
+            "actual": null,
+            "raised": "NameError"
+          },
+          {
+            "case_id": "M-002",
+            "actual": {
+              "ok": true,
+              "vals": [
+                1,
+                2
+              ]
+            },
+            "raised": null
+          },
+          {
+            "case_id": "M-003",
+            "actual": null,
+            "raised": "ZeroDivisionError"
+          }
+        ]
+      ],
+      "kwargs": {},
+      "expected": {
+        "passed": 2,
+        "failed": 1,
+        "error_count": 1,
+        "total": 3,
+        "pass_rate": 0.6667,
+        "all_passed": false,
+        "failures": [
+          {
+            "case_id": "M-001",
+            "function": "add",
+            "reason": "runtime_error",
+            "expected": 5,
+            "actual": "NameError"
+          }
+        ]
+      },
+      "raises": null
+    },
+    {
+      "id": "KPE-016",
+      "function": "grade_kp3_exam",
+      "args": [
+        {
+          "unit": "math_core",
+          "cases": [
+            {
+              "id": "M-001",
+              "function": "add",
+              "expected": 5,
+              "raises": null
+            },
+            {
+              "id": "M-002",
+              "function": "stats",
+              "expected": {
+                "ok": true,
+                "vals": [
+                  1,
+                  2
+                ]
+              },
+              "raises": null
+            },
+            {
+              "id": "M-003",
+              "function": "div",
+              "expected": null,
+              "raises": "ZeroDivisionError"
+            }
+          ]
+        },
+        [
+          {
+            "case_id": "M-001",
+            "actual": 5,
+            "raised": null
+          },
+          {
+            "case_id": "M-002",
+            "actual": {
+              "ok": true,
+              "vals": [
+                1,
+                2
+              ]
+            },
+            "raised": null
+          },
+          {
+            "case_id": "M-003",
+            "actual": 0,
+            "raised": null
+          }
+        ]
+      ],
+      "kwargs": {},
+      "expected": {
+        "passed": 2,
+        "failed": 1,
+        "error_count": 0,
+        "total": 3,
+        "pass_rate": 0.6667,
+        "all_passed": false,
+        "failures": [
+          {
+            "case_id": "M-003",
+            "function": "div",
+            "reason": "missing_exception",
+            "expected": "ZeroDivisionError",
+            "actual": 0
+          }
+        ]
+      },
+      "raises": null
+    },
+    {
+      "id": "KPE-017",
+      "function": "grade_kp3_exam",
+      "args": [
+        {
+          "unit": "math_core",
+          "cases": [
+            {
+              "id": "M-001",
+              "function": "add",
+              "expected": 5,
+              "raises": null
+            },
+            {
+              "id": "M-002",
+              "function": "stats",
+              "expected": {
+                "ok": true,
+                "vals": [
+                  1,
+                  2
+                ]
+              },
+              "raises": null
+            },
+            {
+              "id": "M-003",
+              "function": "div",
+              "expected": null,
+              "raises": "ZeroDivisionError"
+            }
+          ]
+        },
+        [
+          {
+            "case_id": "M-001",
+            "actual": 5,
+            "raised": null
+          },
+          {
+            "case_id": "M-002",
+            "actual": {
+              "ok": true,
+              "vals": [
+                1,
+                2
+              ]
+            },
+            "raised": null
+          },
+          {
+            "case_id": "M-003",
+            "actual": null,
+            "raised": "ValueError"
+          }
+        ]
+      ],
+      "kwargs": {},
+      "expected": {
+        "passed": 2,
+        "failed": 1,
+        "error_count": 1,
+        "total": 3,
+        "pass_rate": 0.6667,
+        "all_passed": false,
+        "failures": [
+          {
+            "case_id": "M-003",
+            "function": "div",
+            "reason": "wrong_exception",
+            "expected": "ZeroDivisionError",
+            "actual": "ValueError"
+          }
+        ]
+      },
+      "raises": null
+    },
+    {
+      "id": "KPE-018",
+      "function": "grade_kp3_exam",
+      "args": [
+        {
+          "unit": "math_core",
+          "cases": [
+            {
+              "id": "M-001",
+              "function": "add",
+              "expected": 5,
+              "raises": null
+            },
+            {
+              "id": "M-002",
+              "function": "stats",
+              "expected": {
+                "ok": true,
+                "vals": [
+                  1,
+                  2
+                ]
+              },
+              "raises": null
+            },
+            {
+              "id": "M-003",
+              "function": "div",
+              "expected": null,
+              "raises": "ZeroDivisionError"
+            }
+          ]
+        },
+        [
+          {
+            "case_id": "M-001",
+            "actual": 5,
+            "raised": null
+          },
+          {
+            "case_id": "M-003",
+            "actual": null,
+            "raised": "ZeroDivisionError"
+          }
+        ]
+      ],
+      "kwargs": {},
+      "expected": {
+        "passed": 2,
+        "failed": 1,
+        "error_count": 1,
+        "total": 3,
+        "pass_rate": 0.6667,
+        "all_passed": false,
+        "failures": [
+          {
+            "case_id": "M-002",
+            "function": "stats",
+            "reason": "missing_result",
+            "expected": {
+              "ok": true,
+              "vals": [
+                1,
+                2
+              ]
+            },
+            "actual": null
+          }
+        ]
+      },
+      "raises": null
+    },
+    {
+      "id": "KPE-019",
+      "function": "grade_kp3_exam",
+      "args": [
+        {
+          "unit": "math_core",
+          "cases": [
+            {
+              "id": "M-001",
+              "function": "add",
+              "expected": 5,
+              "raises": null
+            },
+            {
+              "id": "M-002",
+              "function": "stats",
+              "expected": {
+                "ok": true,
+                "vals": [
+                  1,
+                  2
+                ]
+              },
+              "raises": null
+            },
+            {
+              "id": "M-003",
+              "function": "div",
+              "expected": null,
+              "raises": "ZeroDivisionError"
+            }
+          ]
+        },
+        [
+          {
+            "case_id": "M-001",
+            "actual": 99,
+            "raised": null
+          },
+          {
+            "case_id": "M-002",
+            "actual": null,
+            "raised": "KeyError"
+          },
+          {
+            "case_id": "M-003",
+            "actual": null,
+            "raised": "ZeroDivisionError"
+          }
+        ]
+      ],
+      "kwargs": {},
+      "expected": {
+        "passed": 1,
+        "failed": 2,
+        "error_count": 1,
+        "total": 3,
+        "pass_rate": 0.3333,
+        "all_passed": false,
+        "failures": [
+          {
+            "case_id": "M-001",
+            "function": "add",
+            "reason": "value_mismatch",
+            "expected": 5,
+            "actual": 99
+          },
+          {
+            "case_id": "M-002",
+            "function": "stats",
+            "reason": "runtime_error",
+            "expected": {
+              "ok": true,
+              "vals": [
+                1,
+                2
+              ]
+            },
+            "actual": "KeyError"
+          }
+        ]
+      },
+      "raises": null
+    },
+    {
+      "id": "KPE-020",
+      "function": "grade_kp3_exam",
+      "args": [
+        null,
+        []
+      ],
+      "kwargs": {},
+      "expected": null,
+      "raises": "TypeError"
+    },
+    {
+      "id": "KPE-021",
+      "function": "grade_kp3_exam",
+      "args": [
+        {
+          "unit": "math_core",
+          "cases": [
+            {
+              "id": "M-001",
+              "function": "add",
+              "expected": 5,
+              "raises": null
+            },
+            {
+              "id": "M-002",
+              "function": "stats",
+              "expected": {
+                "ok": true,
+                "vals": [
+                  1,
+                  2
+                ]
+              },
+              "raises": null
+            },
+            {
+              "id": "M-003",
+              "function": "div",
+              "expected": null,
+              "raises": "ZeroDivisionError"
+            }
+          ]
+        },
+        {}
+      ],
+      "kwargs": {},
+      "expected": null,
+      "raises": "TypeError"
+    },
+    {
+      "id": "KPE-022",
+      "function": "grade_kp3_exam",
+      "args": [
+        {
+          "unit": "math_core",
+          "cases": [
+            {
+              "id": "M-001",
+              "function": "add",
+              "expected": 5,
+              "raises": null
+            },
+            {
+              "id": "M-002",
+              "function": "stats",
+              "expected": {
+                "ok": true,
+                "vals": [
+                  1,
+                  2
+                ]
+              },
+              "raises": null
+            },
+            {
+              "id": "M-003",
+              "function": "div",
+              "expected": null,
+              "raises": "ZeroDivisionError"
+            }
+          ]
+        },
+        [
+          {
+            "case_id": "M-999",
+            "actual": 1,
+            "raised": null
+          }
+        ]
+      ],
+      "kwargs": {},
+      "expected": null,
+      "raises": "ValueError"
+    },
+    {
+      "id": "KPE-023",
+      "function": "grade_kp3_exam",
+      "args": [
+        {
+          "unit": "empty",
+          "cases": []
+        },
+        []
+      ],
+      "kwargs": {},
+      "expected": null,
+      "raises": "ValueError"
+    },
+    {
+      "id": "KPE-024",
+      "function": "evaluate_kp4_acceptance",
+      "args": [
+        {
+          "unit": "demo_core",
+          "cases": [
+            {
+              "id": "ACC-1",
+              "spec_id": "SPEC-DM-01",
+              "description": "CLI smoke check",
+              "kind": "executable",
+              "command": "python3 -m demo --check",
+              "expected": "ok"
+            },
+            {
+              "id": "ACC-2",
+              "spec_id": "SPEC-DM-02",
+              "description": "Pure io check",
+              "kind": "executable",
+              "input": {
+                "x": 2
+              },
+              "expected": {
+                "y": 4
+              }
+            },
+            {
+              "id": "ACC-3",
+              "spec_id": "SPEC-DM-02",
+              "description": "Paper walkthrough only",
+              "kind": "paper"
+            }
+          ]
+        },
+        [
+          {
+            "case_id": "ACC-1",
+            "exit_code": 0,
+            "actual": "ok",
+            "error": ""
+          },
+          {
+            "case_id": "ACC-2",
+            "actual": {
+              "y": 4
+            },
+            "error": ""
+          }
+        ]
+      ],
+      "kwargs": {},
+      "expected": {
+        "passed": true,
+        "pr_proof_valid": true,
+        "executable_total": 2,
+        "executable_passed": 2,
+        "executable_failed": 0,
+        "paper_ignored": 1,
+        "failures": [],
+        "errors": [],
+        "contract": {
+          "valid": true,
+          "unit": "demo_core",
+          "total_cases": 3,
+          "executable_count": 2,
+          "paper_count": 1,
+          "has_executable_coverage": true,
+          "paper_only": false,
+          "pr_eligible": true,
+          "errors": []
+        }
+      },
+      "raises": null
+    },
+    {
+      "id": "KPE-025",
+      "function": "evaluate_kp4_acceptance",
+      "args": [
+        {
+          "unit": "demo_core",
+          "cases": [
+            {
+              "id": "ACC-P1",
+              "spec_id": "SPEC-DM-01",
+              "description": "Paper review only",
+              "kind": "paper"
+            }
+          ]
+        },
+        [
+          {
+            "case_id": "ACC-P1",
+            "exit_code": 0,
+            "actual": "ok"
+          }
+        ]
+      ],
+      "kwargs": {},
+      "expected": {
+        "passed": false,
+        "pr_proof_valid": false,
+        "executable_total": 0,
+        "executable_passed": 0,
+        "executable_failed": 0,
+        "paper_ignored": 1,
+        "failures": [],
+        "errors": [
+          "no_executable_cases"
+        ],
+        "contract": {
+          "valid": true,
+          "unit": "demo_core",
+          "total_cases": 1,
+          "executable_count": 0,
+          "paper_count": 1,
+          "has_executable_coverage": false,
+          "paper_only": true,
+          "pr_eligible": false,
+          "errors": []
+        }
+      },
+      "raises": null
+    },
+    {
+      "id": "KPE-026",
+      "function": "evaluate_kp4_acceptance",
+      "args": [
+        {
+          "unit": "demo_core",
+          "cases": [
+            {
+              "id": "ACC-1",
+              "spec_id": "SPEC-DM-01",
+              "description": "CLI smoke check",
+              "kind": "executable",
+              "command": "python3 -m demo --check",
+              "expected": "ok"
+            },
+            {
+              "id": "ACC-2",
+              "spec_id": "SPEC-DM-02",
+              "description": "Pure io check",
+              "kind": "executable",
+              "input": {
+                "x": 2
+              },
+              "expected": {
+                "y": 4
+              }
+            },
+            {
+              "id": "ACC-3",
+              "spec_id": "SPEC-DM-02",
+              "description": "Paper walkthrough only",
+              "kind": "paper"
+            }
+          ]
+        },
+        [
+          {
+            "case_id": "ACC-1",
+            "exit_code": 0,
+            "actual": "ok"
+          },
+          {
+            "case_id": "ACC-2",
+            "actual": {
+              "y": 4
+            }
+          }
+        ]
+      ],
+      "kwargs": {
+        "valid_spec_ids": [
+          "SPEC-DM-01"
+        ]
+      },
+      "expected": {
+        "passed": false,
+        "pr_proof_valid": false,
+        "executable_total": 2,
+        "executable_passed": 0,
+        "executable_failed": 0,
+        "paper_ignored": 1,
+        "failures": [],
+        "errors": [
+          "case[1]:unknown_spec_id:SPEC-DM-02",
+          "case[2]:unknown_spec_id:SPEC-DM-02"
+        ],
+        "contract": {
+          "valid": false,
+          "unit": "demo_core",
+          "total_cases": 3,
+          "executable_count": 2,
+          "paper_count": 1,
+          "has_executable_coverage": true,
+          "paper_only": false,
+          "pr_eligible": false,
+          "errors": [
+            "case[1]:unknown_spec_id:SPEC-DM-02",
+            "case[2]:unknown_spec_id:SPEC-DM-02"
+          ]
+        }
+      },
+      "raises": null
+    },
+    {
+      "id": "KPE-027",
+      "function": "evaluate_kp4_acceptance",
+      "args": [
+        {
+          "unit": "demo_core",
+          "cases": [
+            {
+              "id": "ACC-1",
+              "spec_id": "SPEC-DM-01",
+              "description": "CLI smoke check",
+              "kind": "executable",
+              "command": "python3 -m demo --check",
+              "expected": "ok"
+            },
+            {
+              "id": "ACC-2",
+              "spec_id": "SPEC-DM-02",
+              "description": "Pure io check",
+              "kind": "executable",
+              "input": {
+                "x": 2
+              },
+              "expected": {
+                "y": 4
+              }
+            },
+            {
+              "id": "ACC-3",
+              "spec_id": "SPEC-DM-02",
+              "description": "Paper walkthrough only",
+              "kind": "paper"
+            }
+          ]
+        },
+        [
+          {
+            "case_id": "ACC-1",
+            "exit_code": 1,
+            "actual": "ok"
+          },
+          {
+            "case_id": "ACC-2",
+            "actual": {
+              "y": 4
+            }
+          }
+        ]
+      ],
+      "kwargs": {},
+      "expected": {
+        "passed": false,
+        "pr_proof_valid": false,
+        "executable_total": 2,
+        "executable_passed": 1,
+        "executable_failed": 1,
+        "paper_ignored": 1,
+        "failures": [
+          {
+            "case_id": "ACC-1",
+            "spec_id": "SPEC-DM-01",
+            "reason": "exit_code_mismatch",
+            "expected": 0,
+            "actual": 1
+          }
+        ],
+        "errors": [],
+        "contract": {
+          "valid": true,
+          "unit": "demo_core",
+          "total_cases": 3,
+          "executable_count": 2,
+          "paper_count": 1,
+          "has_executable_coverage": true,
+          "paper_only": false,
+          "pr_eligible": true,
+          "errors": []
+        }
+      },
+      "raises": null
+    },
+    {
+      "id": "KPE-028",
+      "function": "evaluate_kp4_acceptance",
+      "args": [
+        {
+          "unit": "cli_core",
+          "cases": [
+            {
+              "id": "ACC-E2",
+              "spec_id": "SPEC-CL-01",
+              "description": "Expect exit 2 on bad flag",
+              "kind": "executable",
+              "command": "zhiyi --bad",
+              "expected_exit_code": 2,
+              "expected": "usage error"
+            }
+          ]
+        },
+        [
+          {
+            "case_id": "ACC-E2",
+            "exit_code": 2,
+            "actual": "usage error"
+          }
+        ]
+      ],
+      "kwargs": {},
+      "expected": {
+        "passed": true,
+        "pr_proof_valid": true,
+        "executable_total": 1,
+        "executable_passed": 1,
+        "executable_failed": 0,
+        "paper_ignored": 0,
+        "failures": [],
+        "errors": [],
+        "contract": {
+          "valid": true,
+          "unit": "cli_core",
+          "total_cases": 1,
+          "executable_count": 1,
+          "paper_count": 0,
+          "has_executable_coverage": true,
+          "paper_only": false,
+          "pr_eligible": true,
+          "errors": []
+        }
+      },
+      "raises": null
+    },
+    {
+      "id": "KPE-029",
+      "function": "evaluate_kp4_acceptance",
+      "args": [
+        {
+          "unit": "demo_core",
+          "cases": [
+            {
+              "id": "ACC-1",
+              "spec_id": "SPEC-DM-01",
+              "description": "CLI smoke check",
+              "kind": "executable",
+              "command": "python3 -m demo --check",
+              "expected": "ok"
+            },
+            {
+              "id": "ACC-2",
+              "spec_id": "SPEC-DM-02",
+              "description": "Pure io check",
+              "kind": "executable",
+              "input": {
+                "x": 2
+              },
+              "expected": {
+                "y": 4
+              }
+            },
+            {
+              "id": "ACC-3",
+              "spec_id": "SPEC-DM-02",
+              "description": "Paper walkthrough only",
+              "kind": "paper"
+            }
+          ]
+        },
+        [
+          {
+            "case_id": "ACC-1",
+            "exit_code": 0,
+            "actual": "ok"
+          },
+          {
+            "case_id": "ACC-2",
+            "actual": {
+              "y": true
+            }
+          }
+        ]
+      ],
+      "kwargs": {},
+      "expected": {
+        "passed": false,
+        "pr_proof_valid": false,
+        "executable_total": 2,
+        "executable_passed": 1,
+        "executable_failed": 1,
+        "paper_ignored": 1,
+        "failures": [
+          {
+            "case_id": "ACC-2",
+            "spec_id": "SPEC-DM-02",
+            "reason": "output_mismatch",
+            "expected": {
+              "y": 4
+            },
+            "actual": {
+              "y": true
+            }
+          }
+        ],
+        "errors": [],
+        "contract": {
+          "valid": true,
+          "unit": "demo_core",
+          "total_cases": 3,
+          "executable_count": 2,
+          "paper_count": 1,
+          "has_executable_coverage": true,
+          "paper_only": false,
+          "pr_eligible": true,
+          "errors": []
+        }
+      },
+      "raises": null
+    },
+    {
+      "id": "KPE-030",
+      "function": "evaluate_kp4_acceptance",
+      "args": [
+        {
+          "unit": "demo_core",
+          "cases": [
+            {
+              "id": "ACC-1",
+              "spec_id": "SPEC-DM-01",
+              "description": "CLI smoke check",
+              "kind": "executable",
+              "command": "python3 -m demo --check",
+              "expected": "ok"
+            },
+            {
+              "id": "ACC-2",
+              "spec_id": "SPEC-DM-02",
+              "description": "Pure io check",
+              "kind": "executable",
+              "input": {
+                "x": 2
+              },
+              "expected": {
+                "y": 4
+              }
+            },
+            {
+              "id": "ACC-3",
+              "spec_id": "SPEC-DM-02",
+              "description": "Paper walkthrough only",
+              "kind": "paper"
+            }
+          ]
+        },
+        [
+          {
+            "case_id": "ACC-1",
+            "exit_code": 0,
+            "actual": "ok"
+          }
+        ]
+      ],
+      "kwargs": {},
+      "expected": {
+        "passed": false,
+        "pr_proof_valid": false,
+        "executable_total": 2,
+        "executable_passed": 1,
+        "executable_failed": 1,
+        "paper_ignored": 1,
+        "failures": [
+          {
+            "case_id": "ACC-2",
+            "spec_id": "SPEC-DM-02",
+            "reason": "missing_exec_result",
+            "expected": {
+              "y": 4
+            },
+            "actual": null
+          }
+        ],
+        "errors": [],
+        "contract": {
+          "valid": true,
+          "unit": "demo_core",
+          "total_cases": 3,
+          "executable_count": 2,
+          "paper_count": 1,
+          "has_executable_coverage": true,
+          "paper_only": false,
+          "pr_eligible": true,
+          "errors": []
+        }
+      },
+      "raises": null
+    },
+    {
+      "id": "KPE-031",
+      "function": "evaluate_kp4_acceptance",
+      "args": [
+        {
+          "unit": "demo_core",
+          "cases": [
+            {
+              "id": "ACC-1",
+              "spec_id": "SPEC-DM-01",
+              "description": "CLI smoke check",
+              "kind": "executable",
+              "command": "python3 -m demo --check",
+              "expected": "ok"
+            },
+            {
+              "id": "ACC-2",
+              "spec_id": "SPEC-DM-02",
+              "description": "Pure io check",
+              "kind": "executable",
+              "input": {
+                "x": 2
+              },
+              "expected": {
+                "y": 4
+              }
+            },
+            {
+              "id": "ACC-3",
+              "spec_id": "SPEC-DM-02",
+              "description": "Paper walkthrough only",
+              "kind": "paper"
+            }
+          ]
+        },
+        [
+          {
+            "case_id": "ACC-1",
+            "exit_code": 0,
+            "actual": "ok",
+            "error": "sandbox timeout"
+          },
+          {
+            "case_id": "ACC-2",
+            "actual": {
+              "y": 4
+            }
+          }
+        ]
+      ],
+      "kwargs": {},
+      "expected": {
+        "passed": false,
+        "pr_proof_valid": false,
+        "executable_total": 2,
+        "executable_passed": 1,
+        "executable_failed": 1,
+        "paper_ignored": 1,
+        "failures": [
+          {
+            "case_id": "ACC-1",
+            "spec_id": "SPEC-DM-01",
+            "reason": "exec_error",
+            "expected": "ok",
+            "actual": "sandbox timeout"
+          }
+        ],
+        "errors": [],
+        "contract": {
+          "valid": true,
+          "unit": "demo_core",
+          "total_cases": 3,
+          "executable_count": 2,
+          "paper_count": 1,
+          "has_executable_coverage": true,
+          "paper_only": false,
+          "pr_eligible": true,
+          "errors": []
+        }
+      },
+      "raises": null
+    },
+    {
+      "id": "KPE-032",
+      "function": "evaluate_kp4_acceptance",
+      "args": [
+        "not-a-dict",
+        []
+      ],
+      "kwargs": {},
+      "expected": null,
+      "raises": "TypeError"
+    },
+    {
+      "id": "KPE-033",
+      "function": "evaluate_kp4_acceptance",
+      "args": [
+        {
+          "unit": "demo_core",
+          "cases": [
+            {
+              "id": "ACC-1",
+              "spec_id": "SPEC-DM-01",
+              "description": "CLI smoke check",
+              "kind": "executable",
+              "command": "python3 -m demo --check",
+              "expected": "ok"
+            },
+            {
+              "id": "ACC-2",
+              "spec_id": "SPEC-DM-02",
+              "description": "Pure io check",
+              "kind": "executable",
+              "input": {
+                "x": 2
+              },
+              "expected": {
+                "y": 4
+              }
+            },
+            {
+              "id": "ACC-3",
+              "spec_id": "SPEC-DM-02",
+              "description": "Paper walkthrough only",
+              "kind": "paper"
+            }
+          ]
+        },
+        "not-a-list"
+      ],
+      "kwargs": {},
+      "expected": null,
+      "raises": "TypeError"
+    },
+    {
+      "id": "KPE-034",
+      "function": "evaluate_kp4_acceptance",
+      "args": [
+        {
+          "unit": "demo_core",
+          "cases": [
+            {
+              "id": "ACC-1",
+              "spec_id": "SPEC-DM-01",
+              "description": "CLI smoke check",
+              "kind": "executable",
+              "command": "python3 -m demo --check",
+              "expected": "ok"
+            },
+            {
+              "id": "ACC-2",
+              "spec_id": "SPEC-DM-02",
+              "description": "Pure io check",
+              "kind": "executable",
+              "input": {
+                "x": 2
+              },
+              "expected": {
+                "y": 4
+              }
+            },
+            {
+              "id": "ACC-3",
+              "spec_id": "SPEC-DM-02",
+              "description": "Paper walkthrough only",
+              "kind": "paper"
+            }
+          ]
+        },
+        [
+          {
+            "case_id": "ACC-1",
+            "exit_code": true,
+            "actual": "ok"
+          },
+          {
+            "case_id": "ACC-2",
+            "actual": {
+              "y": 4
+            }
+          }
+        ]
+      ],
+      "kwargs": {},
+      "expected": null,
+      "raises": "TypeError"
+    },
+    {
+      "id": "KPE-035",
+      "function": "reconcile_complexity",
+      "args": [
+        "python",
+        "def add(a, b):\n    return a + b\n\ndef neg(x):\n    return -x\n"
+      ],
+      "kwargs": {},
+      "expected": {
+        "lang": "python",
+        "syntax_valid": true,
+        "passed": true,
+        "syntax_error": "",
+        "limits": {
+          "max_cc": 6,
+          "max_nesting": 3,
+          "max_lines": 25
+        },
+        "total_functions": 2,
+        "violating_functions": [],
+        "report": {
+          "lang": "python",
+          "passed": true,
+          "limits": {
+            "max_cc": 6,
+            "max_nesting": 3,
+            "max_lines": 25
+          },
+          "functions": [
+            {
+              "name": "add",
+              "start_line": 1,
+              "end_line": 2,
+              "cc": 1,
+              "nesting": 0,
+              "lines": 2,
+              "passed": true,
+              "violations": []
+            },
+            {
+              "name": "neg",
+              "start_line": 4,
+              "end_line": 5,
+              "cc": 1,
+              "nesting": 0,
+              "lines": 2,
+              "passed": true,
+              "violations": []
+            }
+          ]
+        }
+      },
+      "raises": null
+    },
+    {
+      "id": "KPE-036",
+      "function": "reconcile_complexity",
+      "args": [
+        "python",
+        "def classify(x):\n    if x == 1:\n        return 1\n    if x == 2:\n        return 2\n    if x == 3:\n        return 3\n    if x == 4:\n        return 4\n    if x == 5:\n        return 5\n    if x == 6:\n        return 6\n    return 0\n"
+      ],
+      "kwargs": {},
+      "expected": {
+        "lang": "python",
+        "syntax_valid": true,
+        "passed": false,
+        "syntax_error": "",
+        "limits": {
+          "max_cc": 6,
+          "max_nesting": 3,
+          "max_lines": 25
+        },
+        "total_functions": 1,
+        "violating_functions": [
+          {
+            "name": "classify",
+            "cc": 7,
+            "nesting": 1,
+            "lines": 14,
+            "violations": [
+              {
+                "metric": "cc",
+                "actual": 7,
+                "limit": 6
+              }
+            ]
+          }
+        ],
+        "report": {
+          "lang": "python",
+          "passed": false,
+          "limits": {
+            "max_cc": 6,
+            "max_nesting": 3,
+            "max_lines": 25
+          },
+          "functions": [
+            {
+              "name": "classify",
+              "start_line": 1,
+              "end_line": 14,
+              "cc": 7,
+              "nesting": 1,
+              "lines": 14,
+              "passed": false,
+              "violations": [
+                {
+                  "metric": "cc",
+                  "actual": 7,
+                  "limit": 6
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "raises": null
+    },
+    {
+      "id": "KPE-037",
+      "function": "reconcile_complexity",
+      "args": [
+        "python",
+        "def deep(a, b, c, d):\n    if a:\n        if b:\n            if c:\n                if d:\n                    return 1\n    return 0\n"
+      ],
+      "kwargs": {},
+      "expected": {
+        "lang": "python",
+        "syntax_valid": true,
+        "passed": false,
+        "syntax_error": "",
+        "limits": {
+          "max_cc": 6,
+          "max_nesting": 3,
+          "max_lines": 25
+        },
+        "total_functions": 1,
+        "violating_functions": [
+          {
+            "name": "deep",
+            "cc": 5,
+            "nesting": 4,
+            "lines": 7,
+            "violations": [
+              {
+                "metric": "nesting",
+                "actual": 4,
+                "limit": 3
+              }
+            ]
+          }
+        ],
+        "report": {
+          "lang": "python",
+          "passed": false,
+          "limits": {
+            "max_cc": 6,
+            "max_nesting": 3,
+            "max_lines": 25
+          },
+          "functions": [
+            {
+              "name": "deep",
+              "start_line": 1,
+              "end_line": 7,
+              "cc": 5,
+              "nesting": 4,
+              "lines": 7,
+              "passed": false,
+              "violations": [
+                {
+                  "metric": "nesting",
+                  "actual": 4,
+                  "limit": 3
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "raises": null
+    },
+    {
+      "id": "KPE-038",
+      "function": "reconcile_complexity",
+      "args": [
+        "python",
+        "def check(x):\n    if x > 0:\n        return 1\n    if x < 0:\n        return -1\n    return 0\n"
+      ],
+      "kwargs": {
+        "limits": {
+          "max_cc": 2
+        }
+      },
+      "expected": {
+        "lang": "python",
+        "syntax_valid": true,
+        "passed": false,
+        "syntax_error": "",
+        "limits": {
+          "max_cc": 2,
+          "max_nesting": 3,
+          "max_lines": 25
+        },
+        "total_functions": 1,
+        "violating_functions": [
+          {
+            "name": "check",
+            "cc": 3,
+            "nesting": 1,
+            "lines": 6,
+            "violations": [
+              {
+                "metric": "cc",
+                "actual": 3,
+                "limit": 2
+              }
+            ]
+          }
+        ],
+        "report": {
+          "lang": "python",
+          "passed": false,
+          "limits": {
+            "max_cc": 2,
+            "max_nesting": 3,
+            "max_lines": 25
+          },
+          "functions": [
+            {
+              "name": "check",
+              "start_line": 1,
+              "end_line": 6,
+              "cc": 3,
+              "nesting": 1,
+              "lines": 6,
+              "passed": false,
+              "violations": [
+                {
+                  "metric": "cc",
+                  "actual": 3,
+                  "limit": 2
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "raises": null
+    },
+    {
+      "id": "KPE-039",
+      "function": "reconcile_complexity",
+      "args": [
+        "python",
+        "def broken(:\n    return 1\n"
+      ],
+      "kwargs": {},
+      "expected": {
+        "lang": "python",
+        "syntax_valid": false,
+        "passed": false,
+        "syntax_error": "Invalid Python syntax: invalid syntax",
+        "limits": {
+          "max_cc": 6,
+          "max_nesting": 3,
+          "max_lines": 25
+        },
+        "total_functions": 0,
+        "violating_functions": [],
+        "report": null
+      },
+      "raises": null
+    },
+    {
+      "id": "KPE-040",
+      "function": "reconcile_complexity",
+      "args": [
+        "rust",
+        "fn add(a: i32, b: i32) -> i32 {\n    a + b\n}\n"
+      ],
+      "kwargs": {},
+      "expected": {
+        "lang": "rust",
+        "syntax_valid": true,
+        "passed": true,
+        "syntax_error": "",
+        "limits": {
+          "max_cc": 10,
+          "max_nesting": 4,
+          "max_lines": 40
+        },
+        "total_functions": 1,
+        "violating_functions": [],
+        "report": {
+          "lang": "rust",
+          "passed": true,
+          "limits": {
+            "max_cc": 10,
+            "max_nesting": 4,
+            "max_lines": 40
+          },
+          "functions": [
+            {
+              "name": "add",
+              "start_line": 1,
+              "end_line": 3,
+              "cc": 1,
+              "nesting": 0,
+              "lines": 3,
+              "passed": true,
+              "violations": []
+            }
+          ]
+        }
+      },
+      "raises": null
+    },
+    {
+      "id": "KPE-041",
+      "function": "reconcile_complexity",
+      "args": [
+        "cobol",
+        "DISPLAY 'HI'."
+      ],
+      "kwargs": {},
+      "expected": null,
+      "raises": "ValueError"
+    },
+    {
+      "id": "KPE-042",
+      "function": "reconcile_complexity",
+      "args": [
+        "python",
+        123
+      ],
+      "kwargs": {},
+      "expected": null,
+      "raises": "TypeError"
+    },
+    {
+      "id": "KPE-043",
+      "function": "attribute_exam_outcome",
+      "args": [
+        "demo_core",
+        {
+          "passed": 3,
+          "failed": 0,
+          "error_count": 0,
+          "total": 3,
+          "pass_rate": 1.0,
+          "all_passed": true,
+          "failures": []
+        },
+        {
+          "lang": "python",
+          "syntax_valid": true,
+          "passed": true,
+          "syntax_error": "",
+          "limits": {
+            "max_cc": 6,
+            "max_nesting": 3,
+            "max_lines": 25
+          },
+          "total_functions": 2,
+          "violating_functions": [],
+          "report": null
+        },
+        {
+          "passed": true,
+          "pr_proof_valid": true,
+          "executable_total": 2,
+          "executable_passed": 2,
+          "executable_failed": 0,
+          "paper_ignored": 1,
+          "failures": [],
+          "errors": []
+        }
+      ],
+      "kwargs": {},
+      "expected": {
+        "unit": "demo_core",
+        "passed": true,
+        "category": "pass",
+        "blame_role": "none",
+        "next_action": "proceed_to_next_gate",
+        "envelope": {
+          "source": "kp_exam_attrib_core",
+          "schema_version": "1.0.0",
+          "checked_scope": [
+            "complexity",
+            "kp3_exam",
+            "kp4_acceptance"
+          ],
+          "unchecked_scope": [],
+          "findings": []
+        }
+      },
+      "raises": null
+    },
+    {
+      "id": "KPE-044",
+      "function": "attribute_exam_outcome",
+      "args": [
+        "demo_core",
+        {
+          "passed": 3,
+          "failed": 0,
+          "error_count": 0,
+          "total": 3,
+          "pass_rate": 1.0,
+          "all_passed": true,
+          "failures": []
+        },
+        {
+          "lang": "python",
+          "syntax_valid": true,
+          "passed": true,
+          "syntax_error": "",
+          "limits": {
+            "max_cc": 6,
+            "max_nesting": 3,
+            "max_lines": 25
+          },
+          "total_functions": 2,
+          "violating_functions": [],
+          "report": null
+        }
+      ],
+      "kwargs": {},
+      "expected": {
+        "unit": "demo_core",
+        "passed": true,
+        "category": "pass",
+        "blame_role": "none",
+        "next_action": "proceed_to_next_gate",
+        "envelope": {
+          "source": "kp_exam_attrib_core",
+          "schema_version": "1.0.0",
+          "checked_scope": [
+            "complexity",
+            "kp3_exam"
+          ],
+          "unchecked_scope": [
+            {
+              "item": "kp4_acceptance",
+              "reason": "not_provided"
+            }
+          ],
+          "findings": []
+        }
+      },
+      "raises": null
+    },
+    {
+      "id": "KPE-045",
+      "function": "attribute_exam_outcome",
+      "args": [
+        "demo_core",
+        {
+          "passed": 2,
+          "failed": 1,
+          "error_count": 0,
+          "total": 3,
+          "pass_rate": 0.6667,
+          "all_passed": false,
+          "failures": [
+            {
+              "case_id": "M-001",
+              "function": "add",
+              "reason": "value_mismatch",
+              "expected": 5,
+              "actual": 4
+            }
+          ]
+        },
+        {
+          "lang": "python",
+          "syntax_valid": false,
+          "passed": false,
+          "syntax_error": "Invalid Python syntax: invalid syntax",
+          "limits": {
+            "max_cc": 6,
+            "max_nesting": 3,
+            "max_lines": 25
+          },
+          "total_functions": 0,
+          "violating_functions": [],
+          "report": null
+        },
+        {
+          "passed": false,
+          "pr_proof_valid": false,
+          "executable_total": 2,
+          "executable_passed": 1,
+          "executable_failed": 1,
+          "paper_ignored": 0,
+          "failures": [
+            {
+              "case_id": "ACC-1",
+              "spec_id": "SPEC-DM-01",
+              "reason": "exit_code_mismatch",
+              "expected": 0,
+              "actual": 1
+            }
+          ],
+          "errors": []
+        }
+      ],
+      "kwargs": {},
+      "expected": {
+        "unit": "demo_core",
+        "passed": false,
+        "category": "syntax_or_runtime",
+        "blame_role": "code_builder",
+        "next_action": "fix_syntax_or_runtime_error_and_rerun_kp3",
+        "envelope": {
+          "source": "kp_exam_attrib_core",
+          "schema_version": "1.0.0",
+          "checked_scope": [
+            "complexity",
+            "kp3_exam",
+            "kp4_acceptance"
+          ],
+          "unchecked_scope": [],
+          "findings": [
+            {
+              "id": "19846ac6aff0d565",
+              "logical_id": "demo_core:syntax_or_runtime",
+              "summary": "demo_core failed attribution with syntax_or_runtime (blame: code_builder)",
+              "evidence": {
+                "unit": "demo_core",
+                "category": "syntax_or_runtime",
+                "blame_role": "code_builder",
+                "next_action": "fix_syntax_or_runtime_error_and_rerun_kp3",
+                "kp3_failed": 1,
+                "kp3_error_count": 0,
+                "complexity_violations": 0,
+                "kp4_failed": 1
+              },
+              "confirmed_by": "rule",
+              "confidence": "high",
+              "status": "confirmed"
+            }
+          ]
+        }
+      },
+      "raises": null
+    },
+    {
+      "id": "KPE-046",
+      "function": "attribute_exam_outcome",
+      "args": [
+        "demo_core",
+        {
+          "passed": 2,
+          "failed": 1,
+          "error_count": 1,
+          "total": 3,
+          "pass_rate": 0.6667,
+          "all_passed": false,
+          "failures": [
+            {
+              "case_id": "M-001",
+              "function": "add",
+              "reason": "runtime_error",
+              "expected": 5,
+              "actual": "NameError"
+            }
+          ]
+        },
+        {
+          "lang": "python",
+          "syntax_valid": true,
+          "passed": true,
+          "syntax_error": "",
+          "limits": {
+            "max_cc": 6,
+            "max_nesting": 3,
+            "max_lines": 25
+          },
+          "total_functions": 2,
+          "violating_functions": [],
+          "report": null
+        }
+      ],
+      "kwargs": {},
+      "expected": {
+        "unit": "demo_core",
+        "passed": false,
+        "category": "syntax_or_runtime",
+        "blame_role": "code_builder",
+        "next_action": "fix_syntax_or_runtime_error_and_rerun_kp3",
+        "envelope": {
+          "source": "kp_exam_attrib_core",
+          "schema_version": "1.0.0",
+          "checked_scope": [
+            "complexity",
+            "kp3_exam"
+          ],
+          "unchecked_scope": [
+            {
+              "item": "kp4_acceptance",
+              "reason": "not_provided"
+            }
+          ],
+          "findings": [
+            {
+              "id": "19846ac6aff0d565",
+              "logical_id": "demo_core:syntax_or_runtime",
+              "summary": "demo_core failed attribution with syntax_or_runtime (blame: code_builder)",
+              "evidence": {
+                "unit": "demo_core",
+                "category": "syntax_or_runtime",
+                "blame_role": "code_builder",
+                "next_action": "fix_syntax_or_runtime_error_and_rerun_kp3",
+                "kp3_failed": 1,
+                "kp3_error_count": 1,
+                "complexity_violations": 0,
+                "kp4_failed": 0
+              },
+              "confirmed_by": "rule",
+              "confidence": "high",
+              "status": "confirmed"
+            }
+          ]
+        }
+      },
+      "raises": null
+    },
+    {
+      "id": "KPE-047",
+      "function": "attribute_exam_outcome",
+      "args": [
+        "demo_core",
+        {
+          "passed": 2,
+          "failed": 1,
+          "error_count": 0,
+          "total": 3,
+          "pass_rate": 0.6667,
+          "all_passed": false,
+          "failures": [
+            {
+              "case_id": "M-001",
+              "function": "add",
+              "reason": "value_mismatch",
+              "expected": 5,
+              "actual": 4
+            }
+          ]
+        },
+        {
+          "lang": "python",
+          "syntax_valid": true,
+          "passed": false,
+          "syntax_error": "",
+          "limits": {
+            "max_cc": 6,
+            "max_nesting": 3,
+            "max_lines": 25
+          },
+          "total_functions": 1,
+          "violating_functions": [
+            {
+              "name": "classify",
+              "cc": 7,
+              "nesting": 1,
+              "lines": 14,
+              "violations": [
+                {
+                  "metric": "cc",
+                  "actual": 7,
+                  "limit": 6
+                }
+              ]
+            }
+          ],
+          "report": null
+        }
+      ],
+      "kwargs": {},
+      "expected": {
+        "unit": "demo_core",
+        "passed": false,
+        "category": "logic_mismatch",
+        "blame_role": "code_builder",
+        "next_action": "fix_logic_mismatch_and_rerun_kp3",
+        "envelope": {
+          "source": "kp_exam_attrib_core",
+          "schema_version": "1.0.0",
+          "checked_scope": [
+            "complexity",
+            "kp3_exam"
+          ],
+          "unchecked_scope": [
+            {
+              "item": "kp4_acceptance",
+              "reason": "not_provided"
+            }
+          ],
+          "findings": [
+            {
+              "id": "906f6d8a8f53a6dd",
+              "logical_id": "demo_core:logic_mismatch",
+              "summary": "demo_core failed attribution with logic_mismatch (blame: code_builder)",
+              "evidence": {
+                "unit": "demo_core",
+                "category": "logic_mismatch",
+                "blame_role": "code_builder",
+                "next_action": "fix_logic_mismatch_and_rerun_kp3",
+                "kp3_failed": 1,
+                "kp3_error_count": 0,
+                "complexity_violations": 1,
+                "kp4_failed": 0
+              },
+              "confirmed_by": "rule",
+              "confidence": "high",
+              "status": "confirmed"
+            }
+          ]
+        }
+      },
+      "raises": null
+    },
+    {
+      "id": "KPE-048",
+      "function": "attribute_exam_outcome",
+      "args": [
+        "demo_core",
+        {
+          "passed": 3,
+          "failed": 0,
+          "error_count": 0,
+          "total": 3,
+          "pass_rate": 1.0,
+          "all_passed": true,
+          "failures": []
+        },
+        {
+          "lang": "python",
+          "syntax_valid": true,
+          "passed": false,
+          "syntax_error": "",
+          "limits": {
+            "max_cc": 6,
+            "max_nesting": 3,
+            "max_lines": 25
+          },
+          "total_functions": 1,
+          "violating_functions": [
+            {
+              "name": "classify",
+              "cc": 7,
+              "nesting": 1,
+              "lines": 14,
+              "violations": [
+                {
+                  "metric": "cc",
+                  "actual": 7,
+                  "limit": 6
+                }
+              ]
+            }
+          ],
+          "report": null
+        },
+        {
+          "passed": true,
+          "pr_proof_valid": true,
+          "executable_total": 2,
+          "executable_passed": 2,
+          "executable_failed": 0,
+          "paper_ignored": 1,
+          "failures": [],
+          "errors": []
+        }
+      ],
+      "kwargs": {},
+      "expected": {
+        "unit": "demo_core",
+        "passed": false,
+        "category": "complexity_violation",
+        "blame_role": "code_builder",
+        "next_action": "refactor_functions_within_complexity_budget",
+        "envelope": {
+          "source": "kp_exam_attrib_core",
+          "schema_version": "1.0.0",
+          "checked_scope": [
+            "complexity",
+            "kp3_exam",
+            "kp4_acceptance"
+          ],
+          "unchecked_scope": [],
+          "findings": [
+            {
+              "id": "7cdd342898b9e5a1",
+              "logical_id": "demo_core:complexity_violation",
+              "summary": "demo_core failed attribution with complexity_violation (blame: code_builder)",
+              "evidence": {
+                "unit": "demo_core",
+                "category": "complexity_violation",
+                "blame_role": "code_builder",
+                "next_action": "refactor_functions_within_complexity_budget",
+                "kp3_failed": 0,
+                "kp3_error_count": 0,
+                "complexity_violations": 1,
+                "kp4_failed": 0
+              },
+              "confirmed_by": "rule",
+              "confidence": "high",
+              "status": "confirmed"
+            }
+          ]
+        }
+      },
+      "raises": null
+    },
+    {
+      "id": "KPE-049",
+      "function": "attribute_exam_outcome",
+      "args": [
+        "demo_core",
+        {
+          "passed": 3,
+          "failed": 0,
+          "error_count": 0,
+          "total": 3,
+          "pass_rate": 1.0,
+          "all_passed": true,
+          "failures": []
+        },
+        {
+          "lang": "python",
+          "syntax_valid": true,
+          "passed": true,
+          "syntax_error": "",
+          "limits": {
+            "max_cc": 6,
+            "max_nesting": 3,
+            "max_lines": 25
+          },
+          "total_functions": 2,
+          "violating_functions": [],
+          "report": null
+        },
+        {
+          "passed": false,
+          "pr_proof_valid": false,
+          "executable_total": 0,
+          "executable_passed": 0,
+          "executable_failed": 0,
+          "paper_ignored": 1,
+          "failures": [],
+          "errors": [
+            "no_executable_cases"
+          ]
+        }
+      ],
+      "kwargs": {},
+      "expected": {
+        "unit": "demo_core",
+        "passed": false,
+        "category": "missing_executable_proof",
+        "blame_role": "architect",
+        "next_action": "add_executable_acceptance_cases_before_pr",
+        "envelope": {
+          "source": "kp_exam_attrib_core",
+          "schema_version": "1.0.0",
+          "checked_scope": [
+            "complexity",
+            "kp3_exam",
+            "kp4_acceptance"
+          ],
+          "unchecked_scope": [],
+          "findings": [
+            {
+              "id": "6b3d4f6f9dec7aaf",
+              "logical_id": "demo_core:missing_executable_proof",
+              "summary": "demo_core failed attribution with missing_executable_proof (blame: architect)",
+              "evidence": {
+                "unit": "demo_core",
+                "category": "missing_executable_proof",
+                "blame_role": "architect",
+                "next_action": "add_executable_acceptance_cases_before_pr",
+                "kp3_failed": 0,
+                "kp3_error_count": 0,
+                "complexity_violations": 0,
+                "kp4_failed": 0
+              },
+              "confirmed_by": "rule",
+              "confidence": "high",
+              "status": "confirmed"
+            }
+          ]
+        }
+      },
+      "raises": null
+    },
+    {
+      "id": "KPE-050",
+      "function": "attribute_exam_outcome",
+      "args": [
+        "demo_core",
+        {
+          "passed": 3,
+          "failed": 0,
+          "error_count": 0,
+          "total": 3,
+          "pass_rate": 1.0,
+          "all_passed": true,
+          "failures": []
+        },
+        {
+          "lang": "python",
+          "syntax_valid": true,
+          "passed": true,
+          "syntax_error": "",
+          "limits": {
+            "max_cc": 6,
+            "max_nesting": 3,
+            "max_lines": 25
+          },
+          "total_functions": 2,
+          "violating_functions": [],
+          "report": null
+        },
+        {
+          "passed": false,
+          "pr_proof_valid": false,
+          "executable_total": 2,
+          "executable_passed": 0,
+          "executable_failed": 0,
+          "paper_ignored": 0,
+          "failures": [],
+          "errors": [
+            "case[1]:unknown_spec_id:SPEC-X-99"
+          ]
+        }
+      ],
+      "kwargs": {},
+      "expected": {
+        "unit": "demo_core",
+        "passed": false,
+        "category": "acceptance_failure",
+        "blame_role": "maintainer",
+        "next_action": "repair_acceptance_contract_and_rerun_kp4",
+        "envelope": {
+          "source": "kp_exam_attrib_core",
+          "schema_version": "1.0.0",
+          "checked_scope": [
+            "complexity",
+            "kp3_exam",
+            "kp4_acceptance"
+          ],
+          "unchecked_scope": [],
+          "findings": [
+            {
+              "id": "bb72b0a2e5fd2125",
+              "logical_id": "demo_core:acceptance_failure",
+              "summary": "demo_core failed attribution with acceptance_failure (blame: maintainer)",
+              "evidence": {
+                "unit": "demo_core",
+                "category": "acceptance_failure",
+                "blame_role": "maintainer",
+                "next_action": "repair_acceptance_contract_and_rerun_kp4",
+                "kp3_failed": 0,
+                "kp3_error_count": 0,
+                "complexity_violations": 0,
+                "kp4_failed": 0
+              },
+              "confirmed_by": "rule",
+              "confidence": "high",
+              "status": "confirmed"
+            }
+          ]
+        }
+      },
+      "raises": null
+    },
+    {
+      "id": "KPE-051",
+      "function": "attribute_exam_outcome",
+      "args": [
+        "demo_core",
+        {
+          "passed": 3,
+          "failed": 0,
+          "error_count": 0,
+          "total": 3,
+          "pass_rate": 1.0,
+          "all_passed": true,
+          "failures": []
+        },
+        {
+          "lang": "python",
+          "syntax_valid": true,
+          "passed": true,
+          "syntax_error": "",
+          "limits": {
+            "max_cc": 6,
+            "max_nesting": 3,
+            "max_lines": 25
+          },
+          "total_functions": 2,
+          "violating_functions": [],
+          "report": null
+        },
+        {
+          "passed": false,
+          "pr_proof_valid": false,
+          "executable_total": 2,
+          "executable_passed": 1,
+          "executable_failed": 1,
+          "paper_ignored": 0,
+          "failures": [
+            {
+              "case_id": "ACC-1",
+              "spec_id": "SPEC-DM-01",
+              "reason": "exit_code_mismatch",
+              "expected": 0,
+              "actual": 1
+            }
+          ],
+          "errors": []
+        }
+      ],
+      "kwargs": {},
+      "expected": {
+        "unit": "demo_core",
+        "passed": false,
+        "category": "acceptance_failure",
+        "blame_role": "code_builder",
+        "next_action": "fix_executable_acceptance_failures_and_rerun_kp4",
+        "envelope": {
+          "source": "kp_exam_attrib_core",
+          "schema_version": "1.0.0",
+          "checked_scope": [
+            "complexity",
+            "kp3_exam",
+            "kp4_acceptance"
+          ],
+          "unchecked_scope": [],
+          "findings": [
+            {
+              "id": "d056ae5e87df7b32",
+              "logical_id": "demo_core:acceptance_failure",
+              "summary": "demo_core failed attribution with acceptance_failure (blame: code_builder)",
+              "evidence": {
+                "unit": "demo_core",
+                "category": "acceptance_failure",
+                "blame_role": "code_builder",
+                "next_action": "fix_executable_acceptance_failures_and_rerun_kp4",
+                "kp3_failed": 0,
+                "kp3_error_count": 0,
+                "complexity_violations": 0,
+                "kp4_failed": 1
+              },
+              "confirmed_by": "rule",
+              "confidence": "high",
+              "status": "confirmed"
+            }
+          ]
+        }
+      },
+      "raises": null
+    },
+    {
+      "id": "KPE-052",
+      "function": "attribute_exam_outcome",
+      "args": [
+        "   ",
+        {
+          "passed": 3,
+          "failed": 0,
+          "error_count": 0,
+          "total": 3,
+          "pass_rate": 1.0,
+          "all_passed": true,
+          "failures": []
+        },
+        {
+          "lang": "python",
+          "syntax_valid": true,
+          "passed": true,
+          "syntax_error": "",
+          "limits": {
+            "max_cc": 6,
+            "max_nesting": 3,
+            "max_lines": 25
+          },
+          "total_functions": 2,
+          "violating_functions": [],
+          "report": null
+        }
+      ],
+      "kwargs": {},
+      "expected": null,
+      "raises": "ValueError"
+    },
+    {
+      "id": "KPE-053",
+      "function": "attribute_exam_outcome",
+      "args": [
+        "demo_core",
+        "not-a-dict",
+        {
+          "lang": "python",
+          "syntax_valid": true,
+          "passed": true,
+          "syntax_error": "",
+          "limits": {
+            "max_cc": 6,
+            "max_nesting": 3,
+            "max_lines": 25
+          },
+          "total_functions": 2,
+          "violating_functions": [],
+          "report": null
+        }
+      ],
+      "kwargs": {},
+      "expected": null,
+      "raises": "TypeError"
+    },
+    {
+      "id": "KPE-054",
+      "function": "attribute_exam_outcome",
+      "args": [
+        "demo_core",
+        {
+          "passed": 1
+        },
+        {
+          "lang": "python",
+          "syntax_valid": true,
+          "passed": true,
+          "syntax_error": "",
+          "limits": {
+            "max_cc": 6,
+            "max_nesting": 3,
+            "max_lines": 25
+          },
+          "total_functions": 2,
+          "violating_functions": [],
+          "report": null
+        }
+      ],
+      "kwargs": {},
+      "expected": null,
+      "raises": "ValueError"
+    },
+    {
+      "id": "KPE-055",
+      "function": "attribute_exam_outcome",
+      "args": [
+        "demo_core",
+        {
+          "passed": 3,
+          "failed": 0,
+          "error_count": 0,
+          "total": 3,
+          "pass_rate": 1.0,
+          "all_passed": true,
+          "failures": []
+        },
+        {
+          "lang": "python",
+          "syntax_valid": true,
+          "passed": true,
+          "syntax_error": "",
+          "limits": {
+            "max_cc": 6,
+            "max_nesting": 3,
+            "max_lines": 25
+          },
+          "total_functions": 2,
+          "violating_functions": [],
+          "report": null
+        },
+        {
+          "passed": true,
+          "pr_proof_valid": true,
+          "executable_total": 2,
+          "executable_passed": 2,
+          "executable_failed": 0,
+          "paper_ignored": 1,
+          "failures": [],
+          "errors": []
+        }
+      ],
+      "kwargs": {
+        "schema_version": "bad-ver"
+      },
+      "expected": null,
+      "raises": "ValueError"
+    }
+  ]
+}

@@ -1,0 +1,13 @@
+{
+  "unit": "status_drift_core",
+  "shipped_path": "zhiyi/core/status_drift_core.py",
+  "shipped_sha256": "113819d7ea92d36eb2555bd248c3ad1bd30bc8f4af6d88fced82fe9bc8adea0f",
+  "spec_sha256": "d0c2ead97b70b258225d554717ad3d15e80b45d59de826fc1f0c151e1eb8cf23",
+  "design_sha256": "8d89a1d0023a5d79410c72560e5ca5c263dda704266a6f51654ca09e1773ac61",
+  "cases_sha256": "d6c7b1bf2f30dc19eccfd0db0aed8120557934687474a488c84bb92be39cadb2",
+  "tests_passed": 56,
+  "tests_total": 56,
+  "max_cc": 6,
+  "max_nesting": 2,
+  "max_non_empty_lines": 25
+}

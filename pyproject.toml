@@ -4,13 +4,13 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "zhiyi"
-version = "0.1.2"
+version = "0.2.0"
 description = "A disciplined, fail-closed AI engineering harness for maintainable software."
 readme = "README.md"
 requires-python = ">=3.11"
 license = { file = "LICENSE" }
 authors = [{ name = "Kai" }]
-keywords = ["ai", "coding-agent", "harness", "engineering-discipline", "maintainability", "lora"]
+keywords = ["ai", "coding-agent", "harness", "engineering-discipline", "maintainability", "mcp"]
 classifiers = [
     "License :: Other/Proprietary License",
     "Environment :: Console",
@@ -19,51 +19,23 @@ classifiers = [
     "Programming Language :: Python :: 3.11",
     "Programming Language :: Python :: 3.12",
     "Programming Language :: Python :: 3.13",
+    "Programming Language :: Python :: 3.14",
 ]
-dependencies = [
-    # Runtime dependency: zhiyi/metrics/complexity.py uses `ruff check --select C901`
-    # to enforce cyclomatic complexity limits deterministically at KP2a/KP3/KP4.
-    "ruff>=0.8.0",
-]
+dependencies = []
 
 [project.optional-dependencies]
 dev = [
     "pytest>=8.0",
     "hypothesis>=6.100",
-    "bandit>=1.7",
 ]
 
 [project.urls]
 Homepage = "https://github.com/Kai-Li-Solo-Dev/Zhiyi"
 Repository = "https://github.com/Kai-Li-Solo-Dev/Zhiyi"
+Issues = "https://github.com/Kai-Li-Solo-Dev/Zhiyi/issues"
 
 [project.scripts]
-zhiyi = "zhiyi.cli.main:main"
+zhiyi = "zhiyi.cli.main:cli_main"
 
-[tool.setuptools]
-packages = [
-    "zhiyi",
-    "zhiyi.sandbox",
-    "zhiyi.metrics",
-    "zhiyi.pipeline",
-    "zhiyi.guard",
-    "zhiyi.board",
-    "zhiyi.scout",
-    "zhiyi.cli",
-    "zhiyi.skills",
-    "zhiyi.templates",
-]
-
-# skills/ and templates/ stay at the repo root (README links point there) but ship inside the wheel,
-# so `pip install zhiyi` users can read them with `zhiyi skill`.
-[tool.setuptools.package-dir]
-"zhiyi.skills" = "skills"
-"zhiyi.templates" = "templates"
-
-[tool.setuptools.package-data]
-"zhiyi.metrics" = ["method_library/*.json"]
-"zhiyi.pipeline" = ["send.sh"]
-"zhiyi.guard" = ["gitconfig"]
-"zhiyi.board" = ["board.html"]
-"zhiyi.skills" = ["*/*.md"]
-"zhiyi.templates" = ["*/*.md"]
+[tool.setuptools.packages.find]
+include = ["zhiyi*"]

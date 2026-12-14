@@ -1,0 +1,33 @@
+{
+  "unit": "lang_preset_config",
+  "cases": [
+    {
+      "id": "ACC-LPC-01",
+      "kind": "executable",
+      "spec_id": "SPEC-LPC-01",
+      "description": "Built-in 6-field presets exist for python/rust/typescript/go/c and custom [lang.zig] in zhiyi.toml resolves cleanly without Python code changes.",
+      "command": "python3 -m unittest tests.test_vnext_glue -v"
+    },
+    {
+      "id": "ACC-LPC-02",
+      "kind": "executable",
+      "spec_id": "SPEC-LPC-02",
+      "description": "zhiyi config show --json reports effective values with source layers (cli > env > toml > default) and zhiyi config set validates and persists updates to zhiyi.toml while blocking personal paths.",
+      "command": "python3 -m unittest tests.test_vnext_glue -v"
+    },
+    {
+      "id": "ACC-LPC-03",
+      "kind": "executable",
+      "spec_id": "SPEC-LPC-03",
+      "description": "Preset-driven sandboxed build passes sandbox_env into bwrap, reports unchecked on missing probe tools, and local_zone passes reasoning_budget and strips thinking blocks.",
+      "command": "python3 -m unittest tests.test_vnext_glue -v"
+    },
+    {
+      "id": "ACC-LPC-04",
+      "kind": "executable",
+      "spec_id": "SPEC-LPC-04",
+      "description": "All Layer 1 sealed cores, manifest hashes, and Layer 2 static guardrails (<=300 lines/file, <=40 non-empty lines/fn, stdlib-only, zero shell=True) remain green.",
+      "command": "python3 -m unittest discover -s tests -v"
+    }
+  ]
+}

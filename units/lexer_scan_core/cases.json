@@ -1,0 +1,397 @@
+{
+  "unit": "lexer_scan_core",
+  "runner_notes": {
+    "tuple_functions": [],
+    "notes": "Pure stdlib Python 3.11+ unit with zero I/O. Public entrypoints are normalize_lang(lang) and blank_code(lang, code). All blank_code success cases must satisfy len(out) == len(code), preserve '\\n' at identical indices, and be strictly idempotent under repeated blank_code calls."
+  },
+  "functions": {
+    "normalize_lang": [
+      {
+        "id": "norm_python_basic",
+        "description": "Accepts lowercase python",
+        "args": [
+          "python"
+        ],
+        "expected": "python"
+      },
+      {
+        "id": "norm_rust_trimmed_mixed_case",
+        "description": "Trims whitespace and lowercases Rust",
+        "args": [
+          "  RuSt \t\n"
+        ],
+        "expected": "rust"
+      },
+      {
+        "id": "norm_typescript_upper",
+        "description": "Normalizes uppercase TYPESCRIPT",
+        "args": [
+          "TYPESCRIPT"
+        ],
+        "expected": "typescript"
+      },
+      {
+        "id": "norm_go_padded",
+        "description": "Normalizes padded Go",
+        "args": [
+          " go "
+        ],
+        "expected": "go"
+      },
+      {
+        "id": "norm_c_upper",
+        "description": "Normalizes uppercase C",
+        "args": [
+          "C"
+        ],
+        "expected": "c"
+      },
+      {
+        "id": "norm_unsupported_lang",
+        "description": "Rejects unsupported language name",
+        "args": [
+          "javascript"
+        ],
+        "raises": "ValueError"
+      },
+      {
+        "id": "norm_empty_lang",
+        "description": "Rejects blank/empty language string",
+        "args": [
+          "   "
+        ],
+        "raises": "ValueError"
+      },
+      {
+        "id": "norm_non_string_none",
+        "description": "Rejects None as language",
+        "args": [
+          null
+        ],
+        "raises": "ValueError"
+      },
+      {
+        "id": "norm_non_string_int",
+        "description": "Rejects int as language",
+        "args": [
+          123
+        ],
+        "raises": "ValueError"
+      }
+    ],
+    "blank_code": [
+      {
+        "id": "common_empty_string",
+        "description": "Empty input returns empty output",
+        "args": [
+          "rust",
+          ""
+        ],
+        "expected": ""
+      },
+      {
+        "id": "common_plain_code_preserved",
+        "description": "Code with no comments or literals is preserved verbatim",
+        "args": [
+          "c",
+          "int add(int a, int b) {\n    return a + b;\n}\n"
+        ],
+        "expected": "int add(int a, int b) {\n    return a + b;\n}\n"
+      },
+      {
+        "id": "trap_http_url_in_rust_string",
+        "description": "#160 regression: http:// inside Rust string must not start a line comment",
+        "args": [
+          "rust",
+          "fn u() -> &'static str {\n    let s = \"http://example.com\";\n    s\n}"
+        ],
+        "expected": "fn u() -> &'static str {\n    let s = \"                  \";\n    s\n}"
+      },
+      {
+        "id": "trap_block_comment_in_c_string",
+        "description": "/* not a comment */ inside C string must not start a block comment",
+        "args": [
+          "c",
+          "const char *s = \"/* not a comment */\"; int x = 1;"
+        ],
+        "expected": "const char *s = \"                   \"; int x = 1;"
+      },
+      {
+        "id": "trap_quote_in_line_comment",
+        "description": "Unmatched quote inside // line comment must not start a string",
+        "args": [
+          "typescript",
+          "// a \"quote\" in a comment\nconst x = 1;"
+        ],
+        "expected": "                         \nconst x = 1;"
+      },
+      {
+        "id": "trap_escaped_quote_and_double_backslash",
+        "description": "Escaped quote does not close string, while escaped backslash before quote closes string",
+        "args": [
+          "c",
+          "char *a = \"x\\\"y\"; char *b = \"z\\\\\"; int k = 2;"
+        ],
+        "expected": "char *a = \"    \"; char *b = \"   \"; int k = 2;"
+      },
+      {
+        "id": "rust_nested_block_comment",
+        "description": "Rust nested /* ... /* ... */ ... */ block comment blanks through outer closing delimiter",
+        "args": [
+          "rust",
+          "let a = 1; /* outer /* inner\n still comment */ outer end */ let b = 2;"
+        ],
+        "expected": "let a = 1;                  \n                               let b = 2;"
+      },
+      {
+        "id": "rust_unterminated_nested_block_comment",
+        "description": "Unterminated nested Rust block comment blanks cleanly to EOF preserving newlines",
+        "args": [
+          "rust",
+          "let a = 1;\n/* outer /* inner */\nstill open"
+        ],
+        "expected": "let a = 1;\n                    \n          "
+      },
+      {
+        "id": "rust_raw_string_multiline_braces_and_quotes",
+        "description": "Rust r#\"...\"# multi-line raw string preserves delimiters, blanks braces/quotes/comments inside, and ignores backslashes",
+        "args": [
+          "rust",
+          "let s = r#\"line1 { \"q\" }\n// not comment \\\"#;\nlet x = 1;"
+        ],
+        "expected": "let s = r#\"             \n                \"#;\nlet x = 1;"
+      },
+      {
+        "id": "rust_raw_string_zero_hashes_with_backslash",
+        "description": "Rust r\"\\\" closes at second quote because raw strings have no backslash escapes",
+        "args": [
+          "rust",
+          "let a = r\"\\\"; let b = 1;"
+        ],
+        "expected": "let a = r\" \"; let b = 1;"
+      },
+      {
+        "id": "rust_byte_and_c_raw_strings",
+        "description": "Rust br##\"...\"## and cr#\"...\"# raw strings preserve full delimiters and blank interiors",
+        "args": [
+          "rust",
+          "let b = br##\"a\"#b\"##;\nlet c = cr#\"hi\"#;"
+        ],
+        "expected": "let b = br##\"    \"##;\nlet c = cr#\"  \"#;"
+      },
+      {
+        "id": "rust_raw_ident_not_raw_string",
+        "description": "Rust raw identifier r#type is preserved verbatim and not mistaken for a raw string",
+        "args": [
+          "rust",
+          "let r#type = \"ok\";"
+        ],
+        "expected": "let r#type = \"  \";"
+      },
+      {
+        "id": "rust_ident_suffix_before_quote_not_raw_string",
+        "description": "Identifier ending in r immediately before quote (bar\"x\\\"y\") must NOT be treated as a Rust raw string",
+        "args": [
+          "rust",
+          "let x = bar\"x\\\"y\";"
+        ],
+        "expected": "let x = bar\"    \";"
+      },
+      {
+        "id": "rust_lifetimes_adjacent_to_char_literals",
+        "description": "Rust lifetimes ('a, 'static, &'a str, '_) remain intact while char/byte literals blank interior (escaped chars preserve leading backslash)",
+        "args": [
+          "rust",
+          "fn f<'a, 'b>(s: &'a str, _u: &'_ str) -> bool {\n    let c = 'a';\n    let q = '\\'';\n    let n = '\\n';\n    let u = '\\u{1F600}';\n    let b = b'x';\n    let _t: &'static str = s;\n    c == 'z'\n}"
+        ],
+        "expected": "fn f<'a, 'b>(s: &'a str, _u: &'_ str) -> bool {\n    let c = ' ';\n    let q = '\\ ';\n    let n = '\\ ';\n    let u = '\\        ';\n    let b = b' ';\n    let _t: &'static str = s;\n    c == ' '\n}"
+      },
+      {
+        "id": "rust_escaped_char_idempotence_tuple",
+        "description": "Rust escaped char adjacent to comma and char literal ('\\n','x') preserves leading backslash so second pass stays idempotent",
+        "args": [
+          "rust",
+          "('\\n','x')"
+        ],
+        "expected": "('\\ ',' ')"
+      },
+      {
+        "id": "rust_unterminated_raw_string_eof",
+        "description": "Unterminated Rust raw string blanks interior to EOF preserving opening delimiter and newlines",
+        "args": [
+          "rust",
+          "let s = r#\"abc\ndef"
+        ],
+        "expected": "let s = r#\"   \n   "
+      },
+      {
+        "id": "python_line_comment_and_quotes",
+        "description": "Python # comment ignores quotes inside; single and double quoted strings ignore # inside",
+        "args": [
+          "python",
+          "x = \"a # b\" # comment \"unclosed\ny = 'c # d'"
+        ],
+        "expected": "x = \"     \"                    \ny = '     '"
+      },
+      {
+        "id": "python_triple_quoted_multiline",
+        "description": "Python triple-quoted strings preserve outer 3-char delimiters and newlines",
+        "args": [
+          "python",
+          "doc = \"\"\"line 1\n# not comment\n\"\"\"\ns2 = '''a\\'\\'\\'b'''"
+        ],
+        "expected": "doc = \"\"\"      \n             \n\"\"\"\ns2 = '''        '''"
+      },
+      {
+        "id": "python_raw_string_escape_rule",
+        "description": "Python raw string r\"...\" still treats \\\" as non-closing and \\\\\" as closing",
+        "args": [
+          "python",
+          "a = r\"x\\\"y\"\nb = r\"z\\\\\"\nc = 1"
+        ],
+        "expected": "a = r\"    \"\nb = r\"   \"\nc = 1"
+      },
+      {
+        "id": "python_raw_string_trailing_backslash_eof",
+        "description": "Python raw string ending with single backslash before quote (s = r\"\\\") does not close and blanks cleanly to EOF",
+        "args": [
+          "python",
+          "s = r\"\\\""
+        ],
+        "expected": "s = r\"  "
+      },
+      {
+        "id": "python_unterminated_triple_quote_eof",
+        "description": "Unterminated Python triple-quoted string blanks cleanly to EOF",
+        "args": [
+          "python",
+          "s = \"\"\"hello\nworld"
+        ],
+        "expected": "s = \"\"\"     \n     "
+      },
+      {
+        "id": "go_backtick_raw_string_no_escape",
+        "description": "Go backtick raw string spans multiple lines and does NOT interpret backslash escapes",
+        "args": [
+          "go",
+          "s := `line1\n\\`\n// comment\nr := '\\''\n"
+        ],
+        "expected": "s := `     \n `\n          \nr := '  '\n"
+      },
+      {
+        "id": "go_url_and_block_comment",
+        "description": "Go handles http:// in string and non-nested /* ... */ block comments",
+        "args": [
+          "go",
+          "u := \"http://go.dev\" /* block\ncomment */ x := 1"
+        ],
+        "expected": "u := \"             \"         \n           x := 1"
+      },
+      {
+        "id": "ts_template_literal_with_escaped_backtick",
+        "description": "TypeScript template literal spans lines and honors escaped backtick \\`",
+        "args": [
+          "typescript",
+          "const s = `hi \\` // not comment\n/* not block */`;\nconst n = 42;"
+        ],
+        "expected": "const s = `                    \n               `;\nconst n = 42;"
+      },
+      {
+        "id": "ts_single_double_quotes_and_block_comment",
+        "description": "TypeScript single/double quotes and non-nested block comments",
+        "args": [
+          "typescript",
+          "const a = 'http://x'; /* c1 */ const b = \"/* not */\";"
+        ],
+        "expected": "const a = '        ';          const b = \"         \";"
+      },
+      {
+        "id": "ts_unterminated_template_eof",
+        "description": "Unterminated TypeScript template literal blanks to EOF",
+        "args": [
+          "typescript",
+          "const s = `open\nstill open"
+        ],
+        "expected": "const s = `    \n          "
+      },
+      {
+        "id": "c_char_and_unterminated_block_comment",
+        "description": "C char literal with escape and unterminated block comment at EOF",
+        "args": [
+          "c",
+          "char c = '\\''; /* start\nnever ends"
+        ],
+        "expected": "char c = '  ';         \n          "
+      },
+      {
+        "id": "c_unterminated_string_eof",
+        "description": "Unterminated C string ending with trailing backslash blanks cleanly to EOF",
+        "args": [
+          "c",
+          "char *s = \"abc\\"
+        ],
+        "expected": "char *s = \"    "
+      },
+      {
+        "id": "error_invalid_lang",
+        "description": "blank_code raises ValueError for unsupported language",
+        "args": [
+          "java",
+          "int x = 1;"
+        ],
+        "raises": "ValueError"
+      },
+      {
+        "id": "error_non_string_lang",
+        "description": "blank_code raises ValueError when lang is not a string",
+        "args": [
+          null,
+          "x = 1"
+        ],
+        "raises": "ValueError"
+      },
+      {
+        "id": "error_non_string_code",
+        "description": "blank_code raises ValueError when code is not a string",
+        "args": [
+          "python",
+          42
+        ],
+        "raises": "ValueError"
+      },
+      {
+        "id": "error_list_code",
+        "description": "blank_code raises ValueError when code is a list instead of str",
+        "args": [
+          "c",
+          [
+            "int x = 1;"
+          ]
+        ],
+        "raises": "ValueError"
+      }
+    ]
+  },
+  "properties": [
+    {
+      "id": "prop_exact_length",
+      "description": "For any valid lang and string code, len(blank_code(lang, code)) == len(code)."
+    },
+    {
+      "id": "prop_newline_positions",
+      "description": "For any valid lang and string code, '\\n' occurs at the exact same indices in input and output."
+    },
+    {
+      "id": "prop_char_monotonicity",
+      "description": "At every index i, out[i] is either equal to code[i] or ASCII space ' '."
+    },
+    {
+      "id": "prop_idempotence",
+      "description": "Blanking already-blanked code produces the exact same string: blank_code(lang, blank_code(lang, code)) == blank_code(lang, code)."
+    },
+    {
+      "id": "prop_lang_case_trim_invariance",
+      "description": "blank_code('  RUST ', code) == blank_code('rust', code) for all supported languages."
+    }
+  ]
+}

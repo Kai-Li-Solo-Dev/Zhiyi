@@ -1,0 +1,1238 @@
+{
+  "unit": "fact_envelope_core",
+  "version": "2.0.0",
+  "runner_notes": {
+    "tuple_functions": ["parse_semver", "validate_compat_policy", "extract_envelope_parts"],
+    "tuple_assertion": "Functions listed in tuple_functions return Python tuples; JSON encodes them as arrays. Test runners MUST assert isinstance(result, tuple) before comparing against expected arrays."
+  },
+  "functions": {
+    "require_non_empty_str": [
+      {
+        "id": "REQ-STR-01",
+        "spec_id": "SPEC-2",
+        "kind": "normal",
+        "description": "Valid non-empty string is returned stripped",
+        "args": ["  zhiyilink  ", "source"],
+        "expect": "zhiyilink"
+      },
+      {
+        "id": "REQ-STR-02",
+        "spec_id": "SPEC-2",
+        "kind": "boundary",
+        "description": "Single non-whitespace character is accepted",
+        "args": ["x", "source"],
+        "expect": "x"
+      },
+      {
+        "id": "REQ-STR-03",
+        "spec_id": "SPEC-2",
+        "kind": "error",
+        "description": "Empty string raises ValueError",
+        "args": ["", "source"],
+        "expect_error": "ValueError"
+      },
+      {
+        "id": "REQ-STR-04",
+        "spec_id": "SPEC-2",
+        "kind": "error",
+        "description": "Whitespace-only string raises ValueError",
+        "args": [" \t\r\n ", "source"],
+        "expect_error": "ValueError"
+      },
+      {
+        "id": "REQ-STR-05",
+        "spec_id": "SPEC-2",
+        "kind": "error",
+        "description": "Non-string value raises ValueError",
+        "args": [null, "source"],
+        "expect_error": "ValueError"
+      }
+    ],
+    "derive_confidence": [
+      {
+        "id": "CONF-01",
+        "spec_id": "SPEC-1",
+        "kind": "normal",
+        "description": "rule maps to high",
+        "args": ["rule"],
+        "expect": "high"
+      },
+      {
+        "id": "CONF-02",
+        "spec_id": "SPEC-1",
+        "kind": "normal",
+        "description": "ai maps to medium",
+        "args": ["ai"],
+        "expect": "medium"
+      },
+      {
+        "id": "CONF-03",
+        "spec_id": "SPEC-1",
+        "kind": "normal",
+        "description": "unchecked maps to low",
+        "args": ["unchecked"],
+        "expect": "low"
+      },
+      {
+        "id": "CONF-04",
+        "spec_id": "SPEC-1",
+        "kind": "error",
+        "description": "Empty string raises ValueError",
+        "args": [""],
+        "expect_error": "ValueError"
+      },
+      {
+        "id": "CONF-05",
+        "spec_id": "SPEC-1",
+        "kind": "error",
+        "description": "Unknown label raises ValueError",
+        "args": ["human"],
+        "expect_error": "ValueError"
+      },
+      {
+        "id": "CONF-06",
+        "spec_id": "SPEC-1",
+        "kind": "error",
+        "description": "Uppercase variant is rejected strictly",
+        "args": ["RULE"],
+        "expect_error": "ValueError"
+      },
+      {
+        "id": "CONF-07",
+        "spec_id": "SPEC-1",
+        "kind": "error",
+        "description": "Padded string is rejected strictly",
+        "args": [" rule "],
+        "expect_error": "ValueError"
+      },
+      {
+        "id": "CONF-08",
+        "spec_id": "SPEC-1",
+        "kind": "error",
+        "description": "Non-string type (None) raises ValueError",
+        "args": [null],
+        "expect_error": "ValueError"
+      },
+      {
+        "id": "CONF-09",
+        "spec_id": "SPEC-1",
+        "kind": "error",
+        "description": "Unhashable non-string type (list) raises ValueError rather than TypeError",
+        "args": [["rule"]],
+        "expect_error": "ValueError"
+      }
+    ],
+    "parse_semver": [
+      {
+        "id": "SEMVER-01",
+        "spec_id": "SPEC-4",
+        "kind": "normal",
+        "description": "Standard MAJOR.MINOR.PATCH parses to 3-int tuple",
+        "args": ["1.2.3"],
+        "expect": [1, 2, 3],
+        "expect_type": "tuple"
+      },
+      {
+        "id": "SEMVER-02",
+        "spec_id": "SPEC-4",
+        "kind": "boundary",
+        "description": "Zero version 0.0.0 is valid",
+        "args": ["0.0.0"],
+        "expect": [0, 0, 0],
+        "expect_type": "tuple"
+      },
+      {
+        "id": "SEMVER-03",
+        "spec_id": "SPEC-4",
+        "kind": "boundary",
+        "description": "Multi-digit components without leading zeros parse correctly",
+        "args": ["12.340.5678"],
+        "expect": [12, 340, 5678],
+        "expect_type": "tuple"
+      },
+      {
+        "id": "SEMVER-04",
+        "spec_id": "SPEC-4",
+        "kind": "error",
+        "description": "Missing patch component raises ValueError",
+        "args": ["1.2"],
+        "expect_error": "ValueError"
+      },
+      {
+        "id": "SEMVER-05",
+        "spec_id": "SPEC-4",
+        "kind": "error",
+        "description": "Leading v prefix raises ValueError",
+        "args": ["v1.2.3"],
+        "expect_error": "ValueError"
+      },
+      {
+        "id": "SEMVER-06",
+        "spec_id": "SPEC-4",
+        "kind": "error",
+        "description": "Negative component raises ValueError",
+        "args": ["-1.0.0"],
+        "expect_error": "ValueError"
+      },
+      {
+        "id": "SEMVER-07",
+        "spec_id": "SPEC-4",
+        "kind": "error",
+        "description": "Prerelease suffix raises ValueError",
+        "args": ["1.0.0-alpha"],
+        "expect_error": "ValueError"
+      },
+      {
+        "id": "SEMVER-08",
+        "spec_id": "SPEC-4",
+        "kind": "error",
+        "description": "Non-string input raises ValueError",
+        "args": [100],
+        "expect_error": "ValueError"
+      },
+      {
+        "id": "SEMVER-09",
+        "spec_id": "SPEC-4",
+        "kind": "error",
+        "description": "Trailing newline (1.2.3\\n) is rejected by strict fullmatch/\\Z",
+        "args": ["1.2.3\n"],
+        "expect_error": "ValueError"
+      },
+      {
+        "id": "SEMVER-10",
+        "spec_id": "SPEC-4",
+        "kind": "error",
+        "description": "Leading zero (01.0.0) violates SemVer 2.0.0 and raises ValueError",
+        "args": ["01.0.0"],
+        "expect_error": "ValueError"
+      },
+      {
+        "id": "SEMVER-11",
+        "spec_id": "SPEC-4",
+        "kind": "error",
+        "description": "Full-width Unicode digits (１.２.３) are rejected by ASCII-only regex",
+        "args": ["１.２.３"],
+        "expect_error": "ValueError"
+      }
+    ],
+    "compute_fingerprint": [
+      {
+        "id": "FP-01",
+        "spec_id": "SPEC-2",
+        "kind": "normal",
+        "description": "Deterministic 16-char lowercase hex sha256 prefix",
+        "args": ["zhiyilink", "SPEC-1:missing_ref", "def foo():\n    return 1"],
+        "expect": "a7147be154df7b05"
+      },
+      {
+        "id": "FP-02",
+        "spec_id": "SPEC-2",
+        "kind": "boundary",
+        "description": "CRLF and surrounding whitespace normalize to identical fingerprint",
+        "args": ["zhiyilink", "SPEC-1:missing_ref", "  \r\ndef foo():\r\n    return 1\r\n  "],
+        "expect": "a7147be154df7b05"
+      },
+      {
+        "id": "FP-03",
+        "spec_id": "SPEC-2",
+        "kind": "boundary",
+        "description": "Legacy CR newlines and tabs normalize to identical fingerprint",
+        "args": ["zhiyilink", "SPEC-1:missing_ref", "\tdef foo():\r    return 1\t"],
+        "expect": "a7147be154df7b05"
+      },
+      {
+        "id": "FP-04",
+        "spec_id": "SPEC-2",
+        "kind": "boundary",
+        "description": "Empty content is permitted and deterministic",
+        "args": ["zhiyienv", "ENV-001", ""],
+        "expect": "42dc0d0763ea9bc2"
+      },
+      {
+        "id": "FP-05",
+        "spec_id": "SPEC-2",
+        "kind": "boundary",
+        "description": "Whitespace-only content matches empty content fingerprint",
+        "args": ["zhiyienv", "ENV-001", "   \r\n\t  "],
+        "expect": "42dc0d0763ea9bc2"
+      },
+      {
+        "id": "FP-06",
+        "spec_id": "SPEC-2",
+        "kind": "boundary",
+        "description": "Unicode content hashes deterministically with UTF-8",
+        "args": ["zhiyimap", "DOC-中文", "  檢查項目：環境變數\r\n第二行  "],
+        "expect": "67d00057511de31a"
+      },
+      {
+        "id": "FP-07",
+        "spec_id": "SPEC-2",
+        "kind": "boundary",
+        "description": "Delimiter collision safety case A: ('ab', 'c', 'd')",
+        "args": ["ab", "c", "d"],
+        "expect": "dfdf9b4ed1400f51"
+      },
+      {
+        "id": "FP-08",
+        "spec_id": "SPEC-2",
+        "kind": "boundary",
+        "description": "Delimiter collision safety case B: ('a', 'bc', 'd') differs from A",
+        "args": ["a", "bc", "d"],
+        "expect": "04a73f2888f7e7b2"
+      },
+      {
+        "id": "FP-09",
+        "spec_id": "SPEC-2",
+        "kind": "error",
+        "description": "Empty source raises ValueError",
+        "args": ["", "SPEC-1", "body"],
+        "expect_error": "ValueError"
+      },
+      {
+        "id": "FP-10",
+        "spec_id": "SPEC-2",
+        "kind": "error",
+        "description": "Empty logical_id raises ValueError",
+        "args": ["zhiyilink", "   ", "body"],
+        "expect_error": "ValueError"
+      },
+      {
+        "id": "FP-11",
+        "spec_id": "SPEC-2",
+        "kind": "error",
+        "description": "Non-string content raises ValueError",
+        "args": ["zhiyilink", "SPEC-1", null],
+        "expect_error": "ValueError"
+      }
+    ],
+    "normalize_finding": [
+      {
+        "id": "FIND-01",
+        "spec_id": "SPEC-3",
+        "kind": "normal",
+        "description": "Minimal valid finding defaults status to open and fingerprints summary",
+        "args": [
+          "zhiyilink",
+          {
+            "logical_id": "SPEC-2:orphan",
+            "summary": "Orphan function detected",
+            "evidence": {"file": "src/app.py"},
+            "confirmed_by": "rule"
+          }
+        ],
+        "expect": {
+          "id": "05b5ae8f35cbb9d7",
+          "logical_id": "SPEC-2:orphan",
+          "summary": "Orphan function detected",
+          "evidence": {"file": "src/app.py"},
+          "confirmed_by": "rule",
+          "confidence": "high",
+          "status": "open"
+        }
+      },
+      {
+        "id": "FIND-02",
+        "spec_id": "SPEC-3",
+        "kind": "normal",
+        "description": "Explicit content is used for fingerprint and explicit status is preserved",
+        "args": [
+          "zhiyienv",
+          {
+            "logical_id": "ENV-DB-URL",
+            "summary": "Hardcoded database URL",
+            "content": "  DATABASE_URL=postgres://localhost/app\r\n",
+            "evidence": {"key": "DATABASE_URL"},
+            "confirmed_by": "rule",
+            "status": "confirmed"
+          }
+        ],
+        "expect": {
+          "id": "9d1a240a614a45c2",
+          "logical_id": "ENV-DB-URL",
+          "summary": "Hardcoded database URL",
+          "evidence": {"key": "DATABASE_URL"},
+          "confirmed_by": "rule",
+          "confidence": "high",
+          "status": "confirmed"
+        }
+      },
+      {
+        "id": "FIND-03",
+        "spec_id": "SPEC-3",
+        "kind": "boundary",
+        "description": "Caller-supplied self-rated confidence is strictly ignored (ai -> medium)",
+        "args": [
+          "zhiyimap",
+          {
+            "logical_id": "MAP-01",
+            "summary": "Unmapped module utils.py",
+            "evidence": {"module": "utils.py"},
+            "confirmed_by": "ai",
+            "confidence": "high",
+            "status": "needs-info",
+            "extra_noise": "dropped"
+          }
+        ],
+        "expect": {
+          "id": "3d27cb9f742e0231",
+          "logical_id": "MAP-01",
+          "summary": "Unmapped module utils.py",
+          "evidence": {"module": "utils.py"},
+          "confirmed_by": "ai",
+          "confidence": "medium",
+          "status": "needs-info"
+        }
+      },
+      {
+        "id": "FIND-04",
+        "spec_id": "SPEC-3",
+        "kind": "boundary",
+        "description": "Caller-supplied high confidence on unchecked finding is forced to low",
+        "args": [
+          "zhiyimap",
+          {
+            "logical_id": "MAP-02",
+            "summary": "Skipped binary asset",
+            "evidence": {},
+            "confirmed_by": "unchecked",
+            "confidence": "high",
+            "status": "rejected"
+          }
+        ],
+        "expect": {
+          "id": "632178e46e157ff4",
+          "logical_id": "MAP-02",
+          "summary": "Skipped binary asset",
+          "evidence": {},
+          "confirmed_by": "unchecked",
+          "confidence": "low",
+          "status": "rejected"
+        }
+      },
+      {
+        "id": "FIND-05",
+        "spec_id": "SPEC-3",
+        "kind": "boundary",
+        "description": "Explicit empty string content MUST NOT fall back to summary for fingerprint",
+        "args": [
+          "zhiyienv",
+          {
+            "logical_id": "ENV-EMPTY",
+            "summary": "Empty content must not fallback to summary",
+            "content": "",
+            "evidence": {"key": "EMPTY_VAR"},
+            "confirmed_by": "rule"
+          }
+        ],
+        "expect": {
+          "id": "007b4c1de3db28af",
+          "logical_id": "ENV-EMPTY",
+          "summary": "Empty content must not fallback to summary",
+          "evidence": {"key": "EMPTY_VAR"},
+          "confirmed_by": "rule",
+          "confidence": "high",
+          "status": "open"
+        }
+      },
+      {
+        "id": "FIND-06",
+        "spec_id": "SPEC-3",
+        "kind": "error",
+        "description": "Empty summary raises ValueError",
+        "args": [
+          "zhiyilink",
+          {
+            "logical_id": "LNK-01",
+            "summary": "   ",
+            "evidence": {},
+            "confirmed_by": "rule"
+          }
+        ],
+        "expect_error": "ValueError"
+      },
+      {
+        "id": "FIND-07",
+        "spec_id": "SPEC-3",
+        "kind": "error",
+        "description": "Non-dict evidence raises ValueError",
+        "args": [
+          "zhiyilink",
+          {
+            "logical_id": "LNK-01",
+            "summary": "Missing link",
+            "evidence": ["not", "a", "dict"],
+            "confirmed_by": "rule"
+          }
+        ],
+        "expect_error": "ValueError"
+      },
+      {
+        "id": "FIND-08",
+        "spec_id": "SPEC-3",
+        "kind": "error",
+        "description": "Invalid status raises ValueError",
+        "args": [
+          "zhiyilink",
+          {
+            "logical_id": "LNK-01",
+            "summary": "Missing link",
+            "evidence": {},
+            "confirmed_by": "rule",
+            "status": "closed"
+          }
+        ],
+        "expect_error": "ValueError"
+      },
+      {
+        "id": "FIND-09",
+        "spec_id": "SPEC-3",
+        "kind": "error",
+        "description": "Unhashable status (list) raises ValueError rather than TypeError",
+        "args": [
+          "zhiyilink",
+          {
+            "logical_id": "LNK-01",
+            "summary": "Missing link",
+            "evidence": {},
+            "confirmed_by": "rule",
+            "status": ["open"]
+          }
+        ],
+        "expect_error": "ValueError"
+      },
+      {
+        "id": "FIND-10",
+        "spec_id": "SPEC-3",
+        "kind": "error",
+        "description": "Explicit null content raises ValueError",
+        "args": [
+          "zhiyilink",
+          {
+            "logical_id": "LNK-01",
+            "summary": "Missing link",
+            "content": null,
+            "evidence": {},
+            "confirmed_by": "rule"
+          }
+        ],
+        "expect_error": "ValueError"
+      },
+      {
+        "id": "FIND-11",
+        "spec_id": "SPEC-3",
+        "kind": "error",
+        "description": "Invalid confirmed_by raises ValueError",
+        "args": [
+          "zhiyilink",
+          {
+            "logical_id": "LNK-01",
+            "summary": "Missing link",
+            "evidence": {},
+            "confirmed_by": "self"
+          }
+        ],
+        "expect_error": "ValueError"
+      },
+      {
+        "id": "FIND-12",
+        "spec_id": "SPEC-3",
+        "kind": "error",
+        "description": "Non-dict finding raises ValueError",
+        "args": ["zhiyilink", "not-a-dict"],
+        "expect_error": "ValueError"
+      }
+    ],
+    "normalize_checked_scope": [
+      {
+        "id": "CHK-01",
+        "spec_id": "SPEC-4",
+        "kind": "normal",
+        "description": "Trims, deduplicates, and sorts checked_scope items",
+        "args": [[" src/b.py ", "src/a.py", "src/b.py"]],
+        "expect": ["src/a.py", "src/b.py"]
+      },
+      {
+        "id": "CHK-02",
+        "spec_id": "SPEC-4",
+        "kind": "boundary",
+        "description": "Empty list returns empty list",
+        "args": [[]],
+        "expect": []
+      },
+      {
+        "id": "CHK-03",
+        "spec_id": "SPEC-4",
+        "kind": "error",
+        "description": "Bare string instead of list raises ValueError",
+        "args": ["src/a.py"],
+        "expect_error": "ValueError"
+      },
+      {
+        "id": "CHK-04",
+        "spec_id": "SPEC-4",
+        "kind": "error",
+        "description": "Non-string element in list raises ValueError",
+        "args": [[123]],
+        "expect_error": "ValueError"
+      },
+      {
+        "id": "CHK-05",
+        "spec_id": "SPEC-4",
+        "kind": "error",
+        "description": "Whitespace-only element raises ValueError",
+        "args": [["src/a.py", "  "]],
+        "expect_error": "ValueError"
+      }
+    ],
+    "normalize_unchecked_scope": [
+      {
+        "id": "UNCK-01",
+        "spec_id": "SPEC-4",
+        "kind": "normal",
+        "description": "Valid entries are stripped and deduplicated preserving first-seen order",
+        "args": [
+          [
+            {"item": " vendor/ ", "reason": " excluded by config "},
+            {"item": "assets/logo.png", "reason": "binary file"},
+            {"item": "vendor/", "reason": "excluded by config"}
+          ]
+        ],
+        "expect": [
+          {"item": "vendor/", "reason": "excluded by config"},
+          {"item": "assets/logo.png", "reason": "binary file"}
+        ]
+      },
+      {
+        "id": "UNCK-02",
+        "spec_id": "SPEC-4",
+        "kind": "boundary",
+        "description": "Empty list returns empty list",
+        "args": [[]],
+        "expect": []
+      },
+      {
+        "id": "UNCK-03",
+        "spec_id": "SPEC-4",
+        "kind": "error",
+        "description": "Entry missing reason raises ValueError",
+        "args": [[{"item": "vendor/"}]],
+        "expect_error": "ValueError"
+      },
+      {
+        "id": "UNCK-04",
+        "spec_id": "SPEC-4",
+        "kind": "error",
+        "description": "Entry with empty item raises ValueError",
+        "args": [[{"item": "", "reason": "skipped"}]],
+        "expect_error": "ValueError"
+      },
+      {
+        "id": "UNCK-05",
+        "spec_id": "SPEC-4",
+        "kind": "error",
+        "description": "Non-list entries raises ValueError",
+        "args": [{"item": "a", "reason": "b"}],
+        "expect_error": "ValueError"
+      }
+    ],
+    "normalize_envelope": [
+      {
+        "id": "ENV-01",
+        "spec_id": "SPEC-4",
+        "kind": "normal",
+        "description": "Normalizes source, deduplicates and sorts checked_scope, validates unchecked_scope and findings",
+        "args": [
+          " zhiyilink ",
+          "1.2.0",
+          ["src/b.py", "src/a.py", "src/b.py"],
+          [{"item": "tests/fixtures/", "reason": "excluded"}],
+          [
+            {
+              "logical_id": "LNK-01",
+              "summary": "Spec ID SPEC-9 not found in code",
+              "evidence": {"spec_id": "SPEC-9"},
+              "confirmed_by": "rule"
+            }
+          ]
+        ],
+        "expect": {
+          "source": "zhiyilink",
+          "schema_version": "1.2.0",
+          "checked_scope": ["src/a.py", "src/b.py"],
+          "unchecked_scope": [{"item": "tests/fixtures/", "reason": "excluded"}],
+          "findings": [
+            {
+              "id": "c2b522dc8a1d1e40",
+              "logical_id": "LNK-01",
+              "summary": "Spec ID SPEC-9 not found in code",
+              "evidence": {"spec_id": "SPEC-9"},
+              "confirmed_by": "rule",
+              "confidence": "high",
+              "status": "open"
+            }
+          ]
+        }
+      },
+      {
+        "id": "ENV-02",
+        "spec_id": "SPEC-4",
+        "kind": "boundary",
+        "description": "Empty checked_scope, unchecked_scope, and findings are valid",
+        "args": ["zhiyimap", "0.1.0", [], [], []],
+        "expect": {
+          "source": "zhiyimap",
+          "schema_version": "0.1.0",
+          "checked_scope": [],
+          "unchecked_scope": [],
+          "findings": []
+        }
+      },
+      {
+        "id": "ENV-03",
+        "spec_id": "SPEC-4",
+        "kind": "error",
+        "description": "Empty source raises ValueError",
+        "args": ["", "1.0.0", [], [], []],
+        "expect_error": "ValueError"
+      },
+      {
+        "id": "ENV-04",
+        "spec_id": "SPEC-4",
+        "kind": "error",
+        "description": "Malformed schema_version raises ValueError",
+        "args": ["zhiyienv", "1.0", [], [], []],
+        "expect_error": "ValueError"
+      },
+      {
+        "id": "ENV-05",
+        "spec_id": "SPEC-4",
+        "kind": "error",
+        "description": "schema_version with trailing newline raises ValueError",
+        "args": ["zhiyienv", "1.0.0\n", [], [], []],
+        "expect_error": "ValueError"
+      },
+      {
+        "id": "ENV-06",
+        "spec_id": "SPEC-4",
+        "kind": "error",
+        "description": "Bare string checked_scope raises ValueError",
+        "args": ["zhiyienv", "1.0.0", "src/a.py", [], []],
+        "expect_error": "ValueError"
+      },
+      {
+        "id": "ENV-07",
+        "spec_id": "SPEC-4",
+        "kind": "error",
+        "description": "Non-string item in checked_scope raises ValueError",
+        "args": ["zhiyienv", "1.0.0", [123], [], []],
+        "expect_error": "ValueError"
+      },
+      {
+        "id": "ENV-08",
+        "spec_id": "SPEC-4",
+        "kind": "error",
+        "description": "Malformed unchecked_scope entry raises ValueError",
+        "args": ["zhiyienv", "1.0.0", [], [{"item": "x", "reason": ""}], []],
+        "expect_error": "ValueError"
+      },
+      {
+        "id": "ENV-09",
+        "spec_id": "SPEC-4",
+        "kind": "error",
+        "description": "Null findings raises ValueError",
+        "args": ["zhiyienv", "1.0.0", [], [], null],
+        "expect_error": "ValueError"
+      }
+    ],
+    "validate_compat_policy": [
+      {
+        "id": "POL-01",
+        "spec_id": "SPEC-5",
+        "kind": "normal",
+        "description": "Valid policy returns parsed min_supported tuple",
+        "args": ["1.2.0", 2],
+        "expect": [1, 2, 0],
+        "expect_type": "tuple"
+      },
+      {
+        "id": "POL-02",
+        "spec_id": "SPEC-5",
+        "kind": "boundary",
+        "description": "Equal min_major and max_major (0 == 0) is valid",
+        "args": ["0.1.0", 0],
+        "expect": [0, 1, 0],
+        "expect_type": "tuple"
+      },
+      {
+        "id": "POL-03",
+        "spec_id": "SPEC-5",
+        "kind": "error",
+        "description": "Contradictory range min_major > max_major raises ValueError",
+        "args": ["3.0.0", 2],
+        "expect_error": "ValueError"
+      },
+      {
+        "id": "POL-04",
+        "spec_id": "SPEC-5",
+        "kind": "error",
+        "description": "Boolean False max_major raises ValueError",
+        "args": ["0.1.0", false],
+        "expect_error": "ValueError"
+      },
+      {
+        "id": "POL-05",
+        "spec_id": "SPEC-5",
+        "kind": "error",
+        "description": "Negative max_major raises ValueError",
+        "args": ["1.0.0", -1],
+        "expect_error": "ValueError"
+      }
+    ],
+    "check_schema_compatibility": [
+      {
+        "id": "COMPAT-01",
+        "spec_id": "SPEC-5",
+        "kind": "normal",
+        "description": "Version within [min_supported, max_major] is compatible",
+        "args": ["1.3.2", "1.2.0", 2],
+        "expect": {"compatible": true, "status": "compatible", "reason": ""}
+      },
+      {
+        "id": "COMPAT-02",
+        "spec_id": "SPEC-5",
+        "kind": "boundary",
+        "description": "Exact min_supported version is compatible",
+        "args": ["1.2.0", "1.2.0", 1],
+        "expect": {"compatible": true, "status": "compatible", "reason": ""}
+      },
+      {
+        "id": "COMPAT-03",
+        "spec_id": "SPEC-5",
+        "kind": "boundary",
+        "description": "Major version 0 with max_major=0 is compatible",
+        "args": ["0.2.1", "0.1.0", 0],
+        "expect": {"compatible": true, "status": "compatible", "reason": ""}
+      },
+      {
+        "id": "COMPAT-04",
+        "spec_id": "SPEC-5",
+        "kind": "normal",
+        "description": "Empty reported_version returns invalid_version",
+        "args": ["", "1.0.0", 2],
+        "expect": {
+          "compatible": false,
+          "status": "invalid_version",
+          "reason": "reported_version must be a valid MAJOR.MINOR.PATCH string"
+        }
+      },
+      {
+        "id": "COMPAT-05",
+        "spec_id": "SPEC-5",
+        "kind": "boundary",
+        "description": "None reported_version returns invalid_version",
+        "args": [null, "1.0.0", 2],
+        "expect": {
+          "compatible": false,
+          "status": "invalid_version",
+          "reason": "reported_version must be a valid MAJOR.MINOR.PATCH string"
+        }
+      },
+      {
+        "id": "COMPAT-06",
+        "spec_id": "SPEC-5",
+        "kind": "boundary",
+        "description": "reported_version with trailing newline returns invalid_version",
+        "args": ["1.2.3\n", "1.0.0", 2],
+        "expect": {
+          "compatible": false,
+          "status": "invalid_version",
+          "reason": "reported_version must be a valid MAJOR.MINOR.PATCH string"
+        }
+      },
+      {
+        "id": "COMPAT-07",
+        "spec_id": "SPEC-5",
+        "kind": "boundary",
+        "description": "reported_version with leading zero returns invalid_version",
+        "args": ["01.2.3", "1.0.0", 2],
+        "expect": {
+          "compatible": false,
+          "status": "invalid_version",
+          "reason": "reported_version must be a valid MAJOR.MINOR.PATCH string"
+        }
+      },
+      {
+        "id": "COMPAT-08",
+        "spec_id": "SPEC-5",
+        "kind": "normal",
+        "description": "Reported major exceeding max_major returns incompatible",
+        "args": ["3.0.0", "1.0.0", 2],
+        "expect": {
+          "compatible": false,
+          "status": "incompatible",
+          "reason": "major version 3 exceeds max_major 2"
+        }
+      },
+      {
+        "id": "COMPAT-09",
+        "spec_id": "SPEC-5",
+        "kind": "normal",
+        "description": "Reported version below min_supported returns incompatible",
+        "args": ["1.1.9", "1.2.0", 2],
+        "expect": {
+          "compatible": false,
+          "status": "incompatible",
+          "reason": "version 1.1.9 is below min_supported 1.2.0"
+        }
+      },
+      {
+        "id": "COMPAT-10",
+        "spec_id": "SPEC-5",
+        "kind": "error",
+        "description": "Malformed min_supported raises ValueError even when reported_version is also bad",
+        "args": ["bad", "bad", 2],
+        "expect_error": "ValueError"
+      },
+      {
+        "id": "COMPAT-11",
+        "spec_id": "SPEC-5",
+        "kind": "error",
+        "description": "Negative max_major raises ValueError",
+        "args": ["1.0.0", "1.0.0", -1],
+        "expect_error": "ValueError"
+      },
+      {
+        "id": "COMPAT-12",
+        "spec_id": "SPEC-5",
+        "kind": "error",
+        "description": "Boolean True max_major raises ValueError",
+        "args": ["1.0.0", "1.0.0", true],
+        "expect_error": "ValueError"
+      },
+      {
+        "id": "COMPAT-13",
+        "spec_id": "SPEC-5",
+        "kind": "error",
+        "description": "Boolean False max_major raises ValueError",
+        "args": ["1.0.0", "1.0.0", false],
+        "expect_error": "ValueError"
+      },
+      {
+        "id": "COMPAT-14",
+        "spec_id": "SPEC-5",
+        "kind": "error",
+        "description": "Contradictory policy range (min_major 3 > max_major 2) raises ValueError",
+        "args": ["1.0.0", "3.0.0", 2],
+        "expect_error": "ValueError"
+      }
+    ],
+    "extract_envelope_parts": [
+      {
+        "id": "EXT-01",
+        "spec_id": "SPEC-6",
+        "kind": "normal",
+        "description": "Extracts trimmed source, sorted checked_scope, unchecked_scope, and (id, finding) pairs",
+        "args": [
+          {
+            "source": " zhiyilink ",
+            "schema_version": "1.0.0",
+            "checked_scope": ["src/b.py", "src/a.py"],
+            "unchecked_scope": [{"item": "vendor/", "reason": "excluded"}],
+            "findings": [
+              {
+                "id": "c2b522dc8a1d1e40",
+                "logical_id": "LNK-01",
+                "summary": "Spec ID SPEC-9 not found in code",
+                "evidence": {"spec_id": "SPEC-9"},
+                "confirmed_by": "rule",
+                "confidence": "high",
+                "status": "open"
+              }
+            ]
+          }
+        ],
+        "expect": [
+          "zhiyilink",
+          ["src/a.py", "src/b.py"],
+          [{"item": "vendor/", "reason": "excluded"}],
+          [
+            [
+              "c2b522dc8a1d1e40",
+              {
+                "id": "c2b522dc8a1d1e40",
+                "logical_id": "LNK-01",
+                "summary": "Spec ID SPEC-9 not found in code",
+                "evidence": {"spec_id": "SPEC-9"},
+                "confirmed_by": "rule",
+                "confidence": "high",
+                "status": "open"
+              }
+            ]
+          ]
+        ],
+        "expect_type": "tuple"
+      },
+      {
+        "id": "EXT-02",
+        "spec_id": "SPEC-6",
+        "kind": "error",
+        "description": "Non-dict envelope raises ValueError",
+        "args": ["not-a-dict"],
+        "expect_error": "ValueError"
+      },
+      {
+        "id": "EXT-03",
+        "spec_id": "SPEC-6",
+        "kind": "error",
+        "description": "Missing checked_scope key raises ValueError",
+        "args": [{"source": "zhiyilink", "unchecked_scope": [], "findings": []}],
+        "expect_error": "ValueError"
+      },
+      {
+        "id": "EXT-04",
+        "spec_id": "SPEC-6",
+        "kind": "error",
+        "description": "Non-list findings raises ValueError",
+        "args": [{"source": "zhiyilink", "checked_scope": [], "unchecked_scope": [], "findings": null}],
+        "expect_error": "ValueError"
+      },
+      {
+        "id": "EXT-05",
+        "spec_id": "SPEC-6",
+        "kind": "error",
+        "description": "Finding missing id raises ValueError",
+        "args": [{"source": "zhiyilink", "checked_scope": [], "unchecked_scope": [], "findings": [{"summary": "x"}]}],
+        "expect_error": "ValueError"
+      }
+    ],
+    "merge_envelopes": [
+      {
+        "id": "MERGE-01",
+        "spec_id": "SPEC-6",
+        "kind": "normal",
+        "description": "Merges multiple envelopes, sorts sources/checked_scope, deduplicates unchecked_scope and findings by id preserving order",
+        "args": [
+          [
+            {
+              "source": "zhiyilink",
+              "schema_version": "1.0.0",
+              "checked_scope": ["src/b.py", "src/a.py"],
+              "unchecked_scope": [{"item": "vendor/", "reason": "excluded"}],
+              "findings": [
+                {
+                  "id": "c2b522dc8a1d1e40",
+                  "logical_id": "LNK-01",
+                  "summary": "Spec ID SPEC-9 not found in code",
+                  "evidence": {"spec_id": "SPEC-9"},
+                  "confirmed_by": "rule",
+                  "confidence": "high",
+                  "status": "open"
+                }
+              ]
+            },
+            {
+              "source": "zhiyienv",
+              "schema_version": "1.1.0",
+              "checked_scope": ["src/a.py", ".env.example"],
+              "unchecked_scope": [
+                {"item": "vendor/", "reason": "excluded"},
+                {"item": ".env.prod", "reason": "secret file"}
+              ],
+              "findings": [
+                {
+                  "id": "c2b522dc8a1d1e40",
+                  "logical_id": "LNK-01",
+                  "summary": "Duplicate finding should be ignored",
+                  "evidence": {"spec_id": "SPEC-9"},
+                  "confirmed_by": "ai",
+                  "confidence": "medium",
+                  "status": "open"
+                },
+                {
+                  "id": "af74f6490b48ebeb",
+                  "logical_id": "ENV-02",
+                  "summary": "Missing SECRET_KEY in .env.example",
+                  "evidence": {"var": "SECRET_KEY"},
+                  "confirmed_by": "rule",
+                  "confidence": "high",
+                  "status": "open"
+                }
+              ]
+            }
+          ]
+        ],
+        "expect": {
+          "sources": ["zhiyienv", "zhiyilink"],
+          "checked_scope": [".env.example", "src/a.py", "src/b.py"],
+          "unchecked_scope": [
+            {"item": "vendor/", "reason": "excluded"},
+            {"item": ".env.prod", "reason": "secret file"}
+          ],
+          "findings": [
+            {
+              "id": "c2b522dc8a1d1e40",
+              "logical_id": "LNK-01",
+              "summary": "Spec ID SPEC-9 not found in code",
+              "evidence": {"spec_id": "SPEC-9"},
+              "confirmed_by": "rule",
+              "confidence": "high",
+              "status": "open"
+            },
+            {
+              "id": "af74f6490b48ebeb",
+              "logical_id": "ENV-02",
+              "summary": "Missing SECRET_KEY in .env.example",
+              "evidence": {"var": "SECRET_KEY"},
+              "confirmed_by": "rule",
+              "confidence": "high",
+              "status": "open"
+            }
+          ],
+          "has_unchecked": true
+        }
+      },
+      {
+        "id": "MERGE-02",
+        "spec_id": "SPEC-6",
+        "kind": "boundary",
+        "description": "Single clean envelope yields has_unchecked=false",
+        "args": [
+          [
+            {
+              "source": "zhiyimap",
+              "schema_version": "1.0.0",
+              "checked_scope": ["README.md"],
+              "unchecked_scope": [],
+              "findings": []
+            }
+          ]
+        ],
+        "expect": {
+          "sources": ["zhiyimap"],
+          "checked_scope": ["README.md"],
+          "unchecked_scope": [],
+          "findings": [],
+          "has_unchecked": false
+        }
+      },
+      {
+        "id": "MERGE-03",
+        "spec_id": "SPEC-6",
+        "kind": "error",
+        "description": "Empty envelopes list raises ValueError",
+        "args": [[]],
+        "expect_error": "ValueError"
+      },
+      {
+        "id": "MERGE-04",
+        "spec_id": "SPEC-6",
+        "kind": "error",
+        "description": "Non-dict element in envelopes raises ValueError",
+        "args": [["not-an-envelope"]],
+        "expect_error": "ValueError"
+      },
+      {
+        "id": "MERGE-05",
+        "spec_id": "SPEC-6",
+        "kind": "error",
+        "description": "Non-list envelopes argument raises ValueError",
+        "args": [null],
+        "expect_error": "ValueError"
+      },
+      {
+        "id": "MERGE-06",
+        "spec_id": "SPEC-6",
+        "kind": "error",
+        "description": "Envelope missing checked_scope key raises ValueError",
+        "args": [[{"source": "zhiyilink", "unchecked_scope": [], "findings": []}]],
+        "expect_error": "ValueError"
+      },
+      {
+        "id": "MERGE-07",
+        "spec_id": "SPEC-6",
+        "kind": "error",
+        "description": "Envelope with bare string checked_scope raises ValueError",
+        "args": [[{"source": "zhiyilink", "checked_scope": "src/a.py", "unchecked_scope": [], "findings": []}]],
+        "expect_error": "ValueError"
+      },
+      {
+        "id": "MERGE-08",
+        "spec_id": "SPEC-6",
+        "kind": "error",
+        "description": "Envelope with non-list findings raises ValueError",
+        "args": [[{"source": "zhiyilink", "checked_scope": [], "unchecked_scope": [], "findings": null}]],
+        "expect_error": "ValueError"
+      },
+      {
+        "id": "MERGE-09",
+        "spec_id": "SPEC-6",
+        "kind": "error",
+        "description": "Envelope missing unchecked_scope key raises ValueError",
+        "args": [[{"source": "zhiyilink", "checked_scope": [], "findings": []}]],
+        "expect_error": "ValueError"
+      }
+    ]
+  },
+  "properties": [
+    {
+      "id": "PROP-01",
+      "spec_id": "SPEC-1",
+      "name": "derived_confidence_total_domain",
+      "description": "derive_confidence returns 'high'|'medium'|'low' exclusively for 'rule'|'ai'|'unchecked' and raises ValueError for every other string or type (including unhashable types)."
+    },
+    {
+      "id": "PROP-02",
+      "spec_id": "SPEC-2",
+      "name": "fingerprint_determinism_and_format",
+      "description": "For any valid (source, logical_id, content), compute_fingerprint is pure/deterministic and always returns a 16-char lowercase hex string matching ^[0-9a-f]{16}$."
+    },
+    {
+      "id": "PROP-03",
+      "spec_id": "SPEC-2",
+      "name": "fingerprint_newline_and_whitespace_invariance",
+      "description": "Replacing '\\n' with '\\r\\n' or '\\r' and adding arbitrary leading/trailing whitespace to content leaves compute_fingerprint unchanged."
+    },
+    {
+      "id": "PROP-04",
+      "spec_id": "SPEC-3",
+      "name": "finding_confidence_cannot_be_spoofed",
+      "description": "For any caller-supplied confidence value (including 'high', '100%', None), normalize_finding(source, finding)['confidence'] ALWAYS equals derive_confidence(finding['confirmed_by'])."
+    },
+    {
+      "id": "PROP-05",
+      "spec_id": "SPEC-3",
+      "name": "finding_normalization_idempotence",
+      "description": "When no separate content field differs from summary, normalize_finding(source, normalize_finding(source, f)) == normalize_finding(source, f)."
+    },
+    {
+      "id": "PROP-06",
+      "spec_id": "SPEC-4",
+      "name": "envelope_normalization_idempotence",
+      "description": "Normalizing an already normalized envelope (with default summary-based finding fingerprints) produces an identical dict."
+    },
+    {
+      "id": "PROP-07",
+      "spec_id": "SPEC-5",
+      "name": "schema_compat_monotonicity",
+      "description": "For valid min_supported and max_major (min_major <= max_major), if version v1 <= v2 share the same major <= max_major and v1 is compatible, then v2 is also compatible."
+    },
+    {
+      "id": "PROP-08",
+      "spec_id": "SPEC-6",
+      "name": "merge_honest_unchecked_preservation",
+      "description": "If any input envelope has a non-empty unchecked_scope, merge_envelopes(envelopes)['has_unchecked'] is True and every (item, reason) gap appears in merged['unchecked_scope']."
+    },
+    {
+      "id": "PROP-09",
+      "spec_id": "SPEC-6",
+      "name": "merge_finding_id_uniqueness_and_order",
+      "description": "Merged findings contain no duplicate ids, and the first-seen finding for each id is preserved in original encounter order."
+    },
+    {
+      "id": "PROP-10",
+      "spec_id": "SPEC-3",
+      "name": "deep_copy_isolation",
+      "description": "Mutating nested structures inside caller evidence dicts or input envelope findings after calling normalize_finding or merge_envelopes MUST NOT mutate previously returned outputs."
+    }
+  ]
+}

@@ -5,7 +5,7 @@
 Zhiyi **只在角色交接處守 4 個確定性的關鍵點**，關鍵點之間完全自由。
 
 誰讀：做單元的 agent 開工前讀；要改 Zhiyi 本身的人，加任何東西以前讀。
-2026 年 11～12 月的中文原始工作筆記保留在 [`judge1.0/做一支py.md`](../judge1.0/做一支py.md)。
+2026 年 11～12 月的中文原始工作筆記保留在 [`judge1.0/做一支py.md`](../structure_map.md)。
 
 檔名：每個檔案都有英文和中文名，兩種都收（`structure_map.md` / `結構圖.md`、
 `acceptance.json` / `產品驗收.json`、`spec.md` / `原話.md`、`design.md` / `設計.md`、

@@ -1,0 +1,26 @@
+{
+  "unit": "outside_layer_v2",
+  "cases": [
+    {
+      "id": "ACC-OL2-01",
+      "kind": "executable",
+      "spec_id": "SPEC-OL2-01",
+      "description": "All 6 skills/ files are <= 35 lines, use acceptance.json and quote, avoid hardcoded Python-only limits in code-builder/PROMPT.md, and state 80/20 expansion triggers.",
+      "command": "python3 -m unittest tests.test_vnext_glue -v"
+    },
+    {
+      "id": "ACC-OL2-02",
+      "kind": "executable",
+      "spec_id": "SPEC-OL2-02",
+      "description": "Expansion guard detects Glue file/line budget overflow, Layer-1 reverse imports, and unregistered units, and integrates into zhiyi verify and zhiyi status.",
+      "command": "python3 -m unittest tests.test_vnext_glue -v"
+    },
+    {
+      "id": "ACC-OL2-03",
+      "kind": "executable",
+      "spec_id": "SPEC-OL2-03",
+      "description": "All Layer 1 sealed cores, manifest hashes, and Layer 2 static guardrails remain 100% green.",
+      "command": "python3 -m unittest discover -s tests -v"
+    }
+  ]
+}

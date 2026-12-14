@@ -1,0 +1,13 @@
+{
+  "unit": "policy_preset_core",
+  "shipped_path": "zhiyi/core/policy_preset_core.py",
+  "shipped_sha256": "8fd875261a06d8dc8a04cc25e7e9ef037c4192866c7bc1e73206b5bc8e094556",
+  "spec_sha256": "5d114b4b88a3b294efddc8c06426eee779886f42d3a8e46b7148cb24f1b0ac3f",
+  "design_sha256": "00ee7a055c4c9afe3ec6cca32d0bf1b6d1b85ff0dba60666ef08596fa152c6e4",
+  "cases_sha256": "41d06355f0d90c8921cf9143d367e53481c4245c321c01f55877ff7992a987a3",
+  "tests_passed": 58,
+  "tests_total": 58,
+  "max_cc": 6,
+  "max_nesting": 3,
+  "max_non_empty_lines": 24
+}

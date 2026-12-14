@@ -6,7 +6,7 @@ them. This page puts the two runs side by side. Each run has its own detailed, t
 - **Claude Code** — rebuild `precheck_all`, the harness's most complex function (#30):
   [`examples/dogfood-precheck/CASE_STUDY.md`](../../examples/dogfood-precheck/CASE_STUDY.md)
 - **Antigravity** — add a brownfield scope guard (`scope_core`, allow / forbid lists for edits in an existing
-  codebase, PR #48): [`units/scope_core/CASE_STUDY.md`](../../units/scope_core/CASE_STUDY.md)
+  codebase, PR #48): [`units/scope_core/CASE_STUDY.md`](scope-core.md)
 
 The two columns below use only verified logs and timelines from each run's own case study and `usage.jsonl`.
 

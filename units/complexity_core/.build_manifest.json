@@ -1,0 +1,13 @@
+{
+  "unit": "complexity_core",
+  "shipped_path": "zhiyi/core/complexity_core.py",
+  "shipped_sha256": "8ea25c3b08c202c61c96aad61cbebdde204d5de0ee6e8338061af08e910120ed",
+  "spec_sha256": "8466c6e5356d118cd1f60f81c79b394a1e3f3a4029ae0543abc7b6445c1542a3",
+  "design_sha256": "9e47d18e49502a534aaa2d763ede042cf7eb5f0850d48dfc4601093528c4f26e",
+  "cases_sha256": "a6d23a2186fbcf9e9fd99bce20baa73b8f5ea166bf1face2b1fc6e511213f2ab",
+  "tests_passed": 56,
+  "tests_total": 56,
+  "max_cc": 5,
+  "max_nesting": 3,
+  "max_non_empty_lines": 18
+}

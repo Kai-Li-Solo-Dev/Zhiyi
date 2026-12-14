@@ -1,7 +1,0 @@
-{
-  "unit": "cli_verify_core",
-  "file": "cli_verify_core.py",
-  "sha256": "6648fe0f532abbc370e03ce7e718075df54c08a2b4a3ee65a9b15b4ed5c74f0e",
-  "audit_verdict": "PASS",
-  "built_at": "2026-12-13 19:58:18"
-}

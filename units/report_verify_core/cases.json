@@ -1,0 +1,1151 @@
+{
+  "unit": "report_verify_core",
+  "runner_notes": {
+    "tuple_functions": [],
+    "notes": "Black-box test suite for Layer-1 unit #8 report_verify_core (54 cases across all 5 public functions). Cases with non-null 'raises' must raise that exact exception class (ValueError) without leaking TypeError/AttributeError. Functions must not mutate caller inputs."
+  },
+  "cases": [
+    {
+      "id": "RPT-001",
+      "function": "validate_report_schema",
+      "args": [
+        {
+          "verdict": "PASS",
+          "role": "co_auditor",
+          "rule_findings": [],
+          "ai_findings": [],
+          "unchecked": [],
+          "human_decisions": [],
+          "citations": []
+        }
+      ],
+      "kwargs": {},
+      "expected": [],
+      "raises": null
+    },
+    {
+      "id": "RPT-002",
+      "function": "validate_report_schema",
+      "args": [
+        {
+          "verdict": "FLAG",
+          "role": "overall_auditor",
+          "rule_findings": [
+            {
+              "id": "rf-1",
+              "summary": "Missing APP_BASE_URL in .env.example",
+              "blocking": true,
+              "citations": [
+                {"source": "zhiyienv", "quote": "APP_BASE_URL missing"}
+              ]
+            }
+          ],
+          "ai_findings": [
+            {
+              "summary": "Consider clarifying timeout fallback",
+              "blocking": false
+            }
+          ],
+          "unchecked": [
+            {"item": "prod.env", "reason": "not mounted"}
+          ],
+          "human_decisions": [
+            {"id": "DEC-1", "topic": "case_fold", "question": "Lowercase host?"},
+            {"id": "DEC-2", "topic": "retry", "question": "Allow 1 retry?"},
+            {"id": "DEC-3", "topic": "timeout", "question": "Cap at 30s?"}
+          ],
+          "citations": [
+            {"source": "spec.md", "quote": "SPEC-1: normalize host"}
+          ],
+          "challenged_decision_ids": ["DEC-STALE-1"]
+        }
+      ],
+      "kwargs": {},
+      "expected": [],
+      "raises": null
+    },
+    {
+      "id": "RPT-003",
+      "function": "validate_report_schema",
+      "args": [
+        {
+          "verdict": "PASS",
+          "role": "co_auditor",
+          "rule_findings": [
+            {"summary": "Advisory rule note", "blocking": false}
+          ],
+          "ai_findings": [
+            {"summary": "Minor naming suggestion"}
+          ],
+          "unchecked": [],
+          "human_decisions": [],
+          "citations": []
+        }
+      ],
+      "kwargs": {},
+      "expected": [],
+      "raises": null
+    },
+    {
+      "id": "RPT-004",
+      "function": "validate_report_schema",
+      "args": [
+        {
+          "verdict": "APPROVE",
+          "role": "co_auditor",
+          "rule_findings": [],
+          "ai_findings": [],
+          "unchecked": [],
+          "human_decisions": [],
+          "citations": []
+        }
+      ],
+      "kwargs": {},
+      "expected": [
+        {"code": "schema_error", "field": "verdict", "detail": "must be 'PASS' or 'FLAG'"}
+      ],
+      "raises": null
+    },
+    {
+      "id": "RPT-005",
+      "function": "validate_report_schema",
+      "args": [
+        {
+          "verdict": ["PASS"],
+          "role": {"name": "co_auditor"},
+          "rule_findings": [],
+          "ai_findings": [],
+          "unchecked": [],
+          "human_decisions": [],
+          "citations": []
+        }
+      ],
+      "kwargs": {},
+      "expected": [
+        {"code": "schema_error", "field": "verdict", "detail": "must be 'PASS' or 'FLAG'"},
+        {"code": "schema_error", "field": "role", "detail": "must be 'co_auditor' or 'overall_auditor'"}
+      ],
+      "raises": null
+    },
+    {
+      "id": "RPT-006",
+      "function": "validate_report_schema",
+      "args": [
+        {
+          "verdict": "PASS",
+          "role": "code_builder",
+          "rule_findings": [],
+          "ai_findings": [],
+          "unchecked": [],
+          "human_decisions": [],
+          "citations": []
+        }
+      ],
+      "kwargs": {},
+      "expected": [
+        {"code": "schema_error", "field": "role", "detail": "must be 'co_auditor' or 'overall_auditor'"}
+      ],
+      "raises": null
+    },
+    {
+      "id": "RPT-007",
+      "function": "validate_report_schema",
+      "args": [{}],
+      "kwargs": {},
+      "expected": [
+        {"code": "schema_error", "field": "verdict", "detail": "must be 'PASS' or 'FLAG'"},
+        {"code": "schema_error", "field": "role", "detail": "must be 'co_auditor' or 'overall_auditor'"},
+        {"code": "schema_error", "field": "rule_findings", "detail": "must be a list"},
+        {"code": "schema_error", "field": "ai_findings", "detail": "must be a list"},
+        {"code": "schema_error", "field": "unchecked", "detail": "must be a list"},
+        {"code": "schema_error", "field": "human_decisions", "detail": "must be a list"},
+        {"code": "schema_error", "field": "citations", "detail": "must be a list"}
+      ],
+      "raises": null
+    },
+    {
+      "id": "RPT-008",
+      "function": "validate_report_schema",
+      "args": [
+        {
+          "verdict": "FLAG",
+          "role": "co_auditor",
+          "rule_findings": ["not a dict", {"summary": "  ", "blocking": "yes"}],
+          "ai_findings": [{"summary": "ok", "citations": [{"source": "", "quote": "x"}]}],
+          "unchecked": [],
+          "human_decisions": [],
+          "citations": []
+        }
+      ],
+      "kwargs": {},
+      "expected": [
+        {"code": "schema_error", "field": "rule_findings[0]", "detail": "finding must be a dict"},
+        {"code": "schema_error", "field": "rule_findings[1].summary", "detail": "must be a non-empty string"},
+        {"code": "schema_error", "field": "rule_findings[1].blocking", "detail": "must be a bool"},
+        {"code": "schema_error", "field": "ai_findings[0].citations[0]", "detail": "source and quote must be non-empty strings"}
+      ],
+      "raises": null
+    },
+    {
+      "id": "RPT-009",
+      "function": "validate_report_schema",
+      "args": [
+        {
+          "verdict": "FLAG",
+          "role": "overall_auditor",
+          "rule_findings": [],
+          "ai_findings": [],
+          "unchecked": ["bad", {"item": "prod.env", "reason": ""}],
+          "human_decisions": [],
+          "citations": [123, {"source": "spec.md", "quote": "   "}]
+        }
+      ],
+      "kwargs": {},
+      "expected": [
+        {"code": "schema_error", "field": "unchecked[0]", "detail": "must be a dict"},
+        {"code": "schema_error", "field": "unchecked[1]", "detail": "item and reason must be non-empty strings"},
+        {"code": "schema_error", "field": "citations[0]", "detail": "must be a dict"},
+        {"code": "schema_error", "field": "citations[1]", "detail": "source and quote must be non-empty strings"}
+      ],
+      "raises": null
+    },
+    {
+      "id": "RPT-010",
+      "function": "validate_report_schema",
+      "args": [
+        {
+          "verdict": "FLAG",
+          "role": "overall_auditor",
+          "rule_findings": [],
+          "ai_findings": [],
+          "unchecked": [],
+          "human_decisions": [
+            {"id": "DEC-1", "topic": "t1", "question": "q1?"},
+            {"id": "DEC-2", "topic": "t2", "question": "q2?"},
+            {"id": "DEC-3", "topic": "t3", "question": "q3?"},
+            {"id": "DEC-4", "topic": "t4", "question": "q4?"}
+          ],
+          "citations": []
+        }
+      ],
+      "kwargs": {},
+      "expected": [
+        {"code": "human_decision_limit", "field": "human_decisions", "detail": "exceeds max 3 items"}
+      ],
+      "raises": null
+    },
+    {
+      "id": "RPT-011",
+      "function": "validate_report_schema",
+      "args": [
+        {
+          "verdict": "FLAG",
+          "role": "co_auditor",
+          "rule_findings": [],
+          "ai_findings": [],
+          "unchecked": [],
+          "human_decisions": [
+            {"id": "DEC-1", "topic": "t1"},
+            "bad-item"
+          ],
+          "citations": []
+        }
+      ],
+      "kwargs": {},
+      "expected": [
+        {"code": "schema_error", "field": "human_decisions[0]", "detail": "must be a dict with non-empty id, topic, and question"},
+        {"code": "schema_error", "field": "human_decisions[1]", "detail": "must be a dict with non-empty id, topic, and question"}
+      ],
+      "raises": null
+    },
+    {
+      "id": "RPT-012",
+      "function": "validate_report_schema",
+      "args": [
+        {
+          "verdict": "PASS",
+          "role": "co_auditor",
+          "rule_findings": [
+            {"summary": "Rule violation without explicit blocking flag"}
+          ],
+          "ai_findings": [],
+          "unchecked": [],
+          "human_decisions": [],
+          "citations": []
+        }
+      ],
+      "kwargs": {},
+      "expected": [
+        {"code": "verdict_inconsistency", "field": "verdict", "detail": "PASS verdict conflicts with blocking rule_findings"}
+      ],
+      "raises": null
+    },
+    {
+      "id": "RPT-013",
+      "function": "validate_report_schema",
+      "args": [
+        {
+          "verdict": "PASS",
+          "role": "overall_auditor",
+          "rule_findings": [],
+          "ai_findings": [],
+          "unchecked": [],
+          "human_decisions": [
+            {"id": "DEC-1", "topic": "scope", "question": "Include legacy?"}
+          ],
+          "citations": []
+        }
+      ],
+      "kwargs": {},
+      "expected": [
+        {"code": "verdict_inconsistency", "field": "verdict", "detail": "PASS verdict conflicts with open human_decisions"}
+      ],
+      "raises": null
+    },
+    {
+      "id": "RPT-014",
+      "function": "validate_report_schema",
+      "args": [
+        {
+          "verdict": "PASS",
+          "role": "co_auditor",
+          "rule_findings": [
+            {"summary": "Blocking failure", "blocking": true}
+          ],
+          "ai_findings": [],
+          "unchecked": [],
+          "human_decisions": [
+            {"id": "DEC-1", "topic": "auth", "question": "Approve?"}
+          ],
+          "citations": []
+        }
+      ],
+      "kwargs": {},
+      "expected": [
+        {"code": "verdict_inconsistency", "field": "verdict", "detail": "PASS verdict conflicts with blocking rule_findings"},
+        {"code": "verdict_inconsistency", "field": "verdict", "detail": "PASS verdict conflicts with open human_decisions"}
+      ],
+      "raises": null
+    },
+    {
+      "id": "RPT-015",
+      "function": "validate_report_schema",
+      "args": [
+        {
+          "verdict": "FLAG",
+          "role": "co_auditor",
+          "rule_findings": [],
+          "ai_findings": [],
+          "unchecked": [],
+          "human_decisions": [],
+          "citations": [],
+          "challenged_decision_ids": "DEC-1"
+        }
+      ],
+      "kwargs": {},
+      "expected": [
+        {"code": "schema_error", "field": "challenged_decision_ids", "detail": "must be a list"}
+      ],
+      "raises": null
+    },
+    {
+      "id": "RPT-016",
+      "function": "validate_report_schema",
+      "args": [
+        {
+          "verdict": "FLAG",
+          "role": "co_auditor",
+          "rule_findings": [],
+          "ai_findings": [],
+          "unchecked": [],
+          "human_decisions": [],
+          "citations": [],
+          "challenged_decision_ids": ["DEC-1", "", 42]
+        }
+      ],
+      "kwargs": {},
+      "expected": [
+        {"code": "schema_error", "field": "challenged_decision_ids[1]", "detail": "must be a non-empty string"},
+        {"code": "schema_error", "field": "challenged_decision_ids[2]", "detail": "must be a non-empty string"}
+      ],
+      "raises": null
+    },
+    {
+      "id": "RPT-017",
+      "function": "validate_report_schema",
+      "args": [
+        {
+          "verdict": "FLAG",
+          "role": "co_auditor",
+          "rule_findings": [
+            {"summary": "Bad blocking int", "blocking": 1}
+          ],
+          "ai_findings": [],
+          "unchecked": [],
+          "human_decisions": [],
+          "citations": []
+        }
+      ],
+      "kwargs": {},
+      "expected": [
+        {"code": "schema_error", "field": "rule_findings[0].blocking", "detail": "must be a bool"}
+      ],
+      "raises": null
+    },
+    {
+      "id": "RPT-018",
+      "function": "validate_report_schema",
+      "args": ["not-a-dict"],
+      "kwargs": {},
+      "expected": null,
+      "raises": "ValueError"
+    },
+    {
+      "id": "RPT-019",
+      "function": "validate_report_schema",
+      "args": [null],
+      "kwargs": {},
+      "expected": null,
+      "raises": "ValueError"
+    },
+    {
+      "id": "RPT-020",
+      "function": "verify_citations",
+      "args": [
+        {
+          "citations": [
+            {"source": "spec.md", "quote": "CC <= 6"},
+            {"source": " design.md ", "quote": "verify_auditor_report"}
+          ],
+          "rule_findings": [],
+          "ai_findings": []
+        },
+        {
+          "spec.md": "Complexity Ceiling: CC <= 6, nesting <= 3",
+          "design.md": "Public entry point: verify_auditor_report(...)"
+        }
+      ],
+      "kwargs": {},
+      "expected": [],
+      "raises": null
+    },
+    {
+      "id": "RPT-021",
+      "function": "verify_citations",
+      "args": [
+        {
+          "citations": [],
+          "rule_findings": [
+            {
+              "summary": "Env missing",
+              "citations": [
+                {"source": "zhiyienv", "quote": "APP_BASE_URL not declared"}
+              ]
+            }
+          ],
+          "ai_findings": [
+            {
+              "summary": "Check docs",
+              "citations": [
+                {"source": "spec.md", "quote": "繁體中文與 UTF-8"}
+              ]
+            }
+          ]
+        },
+        {
+          "zhiyienv": "ERROR: APP_BASE_URL not declared in .env.example",
+          "spec.md": "本文件採用繁體中文與 UTF-8 編碼"
+        }
+      ],
+      "kwargs": {},
+      "expected": [],
+      "raises": null
+    },
+    {
+      "id": "RPT-022",
+      "function": "verify_citations",
+      "args": [
+        {
+          "citations": [
+            {"source": "missing.md", "quote": "some quote"}
+          ],
+          "rule_findings": [],
+          "ai_findings": []
+        },
+        {
+          "spec.md": "some quote"
+        }
+      ],
+      "kwargs": {},
+      "expected": [
+        {"code": "citation_hallucination", "field": "citations[0]", "detail": "unknown source: missing.md"}
+      ],
+      "raises": null
+    },
+    {
+      "id": "RPT-023",
+      "function": "verify_citations",
+      "args": [
+        {
+          "citations": [
+            {"source": "spec.md", "quote": "fabricated requirement"}
+          ],
+          "rule_findings": [],
+          "ai_findings": []
+        },
+        {
+          "spec.md": "Real requirement: fail-closed"
+        }
+      ],
+      "kwargs": {},
+      "expected": [
+        {"code": "citation_hallucination", "field": "citations[0]", "detail": "quote not found verbatim in source: spec.md"}
+      ],
+      "raises": null
+    },
+    {
+      "id": "RPT-024",
+      "function": "verify_citations",
+      "args": [
+        {
+          "citations": [
+            {"source": "spec.md", "quote": "fail closed"},
+            {"source": "spec.md", "quote": "FAIL-CLOSED"}
+          ],
+          "rule_findings": [],
+          "ai_findings": []
+        },
+        {
+          "spec.md": "Always fail-closed on errors."
+        }
+      ],
+      "kwargs": {},
+      "expected": [
+        {"code": "citation_hallucination", "field": "citations[0]", "detail": "quote not found verbatim in source: spec.md"},
+        {"code": "citation_hallucination", "field": "citations[1]", "detail": "quote not found verbatim in source: spec.md"}
+      ],
+      "raises": null
+    },
+    {
+      "id": "RPT-025",
+      "function": "verify_citations",
+      "args": [
+        {
+          "citations": [
+            {"source": "spec.md", "quote": "a  b"}
+          ],
+          "rule_findings": [],
+          "ai_findings": []
+        },
+        {
+          "spec.md": "a b"
+        }
+      ],
+      "kwargs": {},
+      "expected": [
+        {"code": "citation_hallucination", "field": "citations[0]", "detail": "quote not found verbatim in source: spec.md"}
+      ],
+      "raises": null
+    },
+    {
+      "id": "RPT-026",
+      "function": "verify_citations",
+      "args": [
+        {
+          "citations": [],
+          "rule_findings": [
+            {
+              "summary": "rf",
+              "citations": [
+                {"source": "spec.md", "quote": "hallucinated in rule"}
+              ]
+            }
+          ],
+          "ai_findings": [
+            {
+              "summary": "af",
+              "citations": [
+                {"source": "ghost.py", "quote": "def foo():"}
+              ]
+            }
+          ]
+        },
+        {
+          "spec.md": "only real text"
+        }
+      ],
+      "kwargs": {},
+      "expected": [
+        {"code": "citation_hallucination", "field": "rule_findings[0].citations[0]", "detail": "quote not found verbatim in source: spec.md"},
+        {"code": "citation_hallucination", "field": "ai_findings[0].citations[0]", "detail": "unknown source: ghost.py"}
+      ],
+      "raises": null
+    },
+    {
+      "id": "RPT-027",
+      "function": "verify_citations",
+      "args": [
+        {
+          "citations": [],
+          "rule_findings": [],
+          "ai_findings": []
+        },
+        {}
+      ],
+      "kwargs": {},
+      "expected": [],
+      "raises": null
+    },
+    {
+      "id": "RPT-028",
+      "function": "verify_citations",
+      "args": [
+        {
+          "citations": [
+            {"source": "empty.txt", "quote": "anything"}
+          ],
+          "rule_findings": [],
+          "ai_findings": []
+        },
+        {"empty.txt": ""}
+      ],
+      "kwargs": {},
+      "expected": [
+        {"code": "citation_hallucination", "field": "citations[0]", "detail": "quote not found verbatim in source: empty.txt"}
+      ],
+      "raises": null
+    },
+    {
+      "id": "RPT-029",
+      "function": "verify_citations",
+      "args": [
+        {
+          "citations": ["bad-entry", {"source": "spec.md", "quote": "ok"}],
+          "rule_findings": "not-a-list",
+          "ai_findings": []
+        },
+        {"spec.md": "ok"}
+      ],
+      "kwargs": {},
+      "expected": [],
+      "raises": null
+    },
+    {
+      "id": "RPT-030",
+      "function": "verify_citations",
+      "args": [
+        [],
+        {"spec.md": "text"}
+      ],
+      "kwargs": {},
+      "expected": null,
+      "raises": "ValueError"
+    },
+    {
+      "id": "RPT-031",
+      "function": "verify_citations",
+      "args": [
+        {"citations": []},
+        ["spec.md"]
+      ],
+      "kwargs": {},
+      "expected": null,
+      "raises": "ValueError"
+    },
+    {
+      "id": "RPT-032",
+      "function": "verify_citations",
+      "args": [
+        {"citations": []},
+        {"": "text"}
+      ],
+      "kwargs": {},
+      "expected": null,
+      "raises": "ValueError"
+    },
+    {
+      "id": "RPT-033",
+      "function": "verify_citations",
+      "args": [
+        {"citations": []},
+        {"spec.md": "a", " spec.md ": "b"}
+      ],
+      "kwargs": {},
+      "expected": null,
+      "raises": "ValueError"
+    },
+    {
+      "id": "RPT-034",
+      "function": "verify_citations",
+      "args": [
+        {"citations": []},
+        {"spec.md": 123}
+      ],
+      "kwargs": {},
+      "expected": null,
+      "raises": "ValueError"
+    },
+    {
+      "id": "RPT-035",
+      "function": "verify_unchecked_disclosure",
+      "args": [
+        {
+          "unchecked": [
+            {"item": "prod.env", "reason": "not accessible in sandbox"},
+            {"item": "zhiyienv", "reason": "tool not installed"}
+          ]
+        },
+        {
+          "sources": ["zhiyienv", "zhiyimap"],
+          "checked_scope": [".env.example"],
+          "unchecked_scope": [
+            {"item": "prod.env", "reason": "not mounted"},
+            {"item": "zhiyienv", "reason": "binary missing"}
+          ],
+          "findings": [],
+          "has_unchecked": true
+        }
+      ],
+      "kwargs": {},
+      "expected": [],
+      "raises": null
+    },
+    {
+      "id": "RPT-036",
+      "function": "verify_unchecked_disclosure",
+      "args": [
+        {
+          "unchecked": [
+            {"item": "prod.env", "reason": "not mounted"},
+            {"item": "extra_audit_area", "reason": "out of diff slice"}
+          ]
+        },
+        {
+          "source": "zhiyienv",
+          "schema_version": "1.0.0",
+          "checked_scope": [".env.example"],
+          "unchecked_scope": [
+            {"item": "prod.env", "reason": "not mounted"}
+          ],
+          "findings": []
+        }
+      ],
+      "kwargs": {},
+      "expected": [],
+      "raises": null
+    },
+    {
+      "id": "RPT-037",
+      "function": "verify_unchecked_disclosure",
+      "args": [
+        {"unchecked": []},
+        {"unchecked_scope": []}
+      ],
+      "kwargs": {},
+      "expected": [],
+      "raises": null
+    },
+    {
+      "id": "RPT-038",
+      "function": "verify_unchecked_disclosure",
+      "args": [
+        {
+          "unchecked": [
+            {"item": "prod.env", "reason": "not mounted"}
+          ]
+        },
+        {
+          "unchecked_scope": [
+            {"item": "zhiyilink", "reason": "timeout"},
+            {"item": "prod.env", "reason": "not mounted"},
+            {"item": "ci/secrets.yaml", "reason": "excluded"}
+          ]
+        }
+      ],
+      "kwargs": {},
+      "expected": [
+        {"code": "missing_unchecked_disclosure", "field": "unchecked", "detail": "missing unchecked disclosure: ci/secrets.yaml"},
+        {"code": "missing_unchecked_disclosure", "field": "unchecked", "detail": "missing unchecked disclosure: zhiyilink"}
+      ],
+      "raises": null
+    },
+    {
+      "id": "RPT-039",
+      "function": "verify_unchecked_disclosure",
+      "args": [
+        {"unchecked": "not-a-list"},
+        {
+          "unchecked_scope": [
+            {"item": "prod.env", "reason": "not mounted"}
+          ]
+        }
+      ],
+      "kwargs": {},
+      "expected": [
+        {"code": "missing_unchecked_disclosure", "field": "unchecked", "detail": "missing unchecked disclosure: prod.env"}
+      ],
+      "raises": null
+    },
+    {
+      "id": "RPT-040",
+      "function": "verify_unchecked_disclosure",
+      "args": [
+        "not-a-dict",
+        {"unchecked_scope": []}
+      ],
+      "kwargs": {},
+      "expected": null,
+      "raises": "ValueError"
+    },
+    {
+      "id": "RPT-041",
+      "function": "verify_unchecked_disclosure",
+      "args": [
+        {"unchecked": []},
+        "not-a-dict"
+      ],
+      "kwargs": {},
+      "expected": null,
+      "raises": "ValueError"
+    },
+    {
+      "id": "RPT-042",
+      "function": "verify_unchecked_disclosure",
+      "args": [
+        {"unchecked": []},
+        {"checked_scope": []}
+      ],
+      "kwargs": {},
+      "expected": null,
+      "raises": "ValueError"
+    },
+    {
+      "id": "RPT-043",
+      "function": "verify_no_relitigation",
+      "args": [
+        {
+          "human_decisions": [
+            {"id": "DEC-NEW", "topic": "new", "question": "Proceed?"},
+            {"id": "DEC-STALE", "topic": "changed", "question": "Re-confirm?"},
+            {"id": "DEC-OPEN", "topic": "open", "question": "Decide?"}
+          ],
+          "challenged_decision_ids": ["DEC-ARCHIVED"]
+        },
+        [
+          {"id": "DEC-CONFIRMED", "effective_status": "confirmed"},
+          {"id": "DEC-STALE", "effective_status": "stale"},
+          {"id": "DEC-OPEN", "effective_status": "open"},
+          {"id": "DEC-ARCHIVED", "effective_status": "archived"}
+        ]
+      ],
+      "kwargs": {},
+      "expected": [],
+      "raises": null
+    },
+    {
+      "id": "RPT-044",
+      "function": "verify_no_relitigation",
+      "args": [
+        {
+          "human_decisions": [],
+          "challenged_decision_ids": ["DEC-CONFIRMED", "DEC-WAIVED"]
+        },
+        [
+          {"id": "DEC-CONFIRMED", "effective_status": "confirmed"},
+          {"id": "DEC-WAIVED", "effective_status": "waived"},
+          {"id": "DEC-STALE", "effective_status": "stale"}
+        ]
+      ],
+      "kwargs": {},
+      "expected": [
+        {"code": "decision_relitigation", "field": "decision_ledger", "detail": "relitigated signed decision: DEC-CONFIRMED"},
+        {"code": "decision_relitigation", "field": "decision_ledger", "detail": "relitigated signed decision: DEC-WAIVED"}
+      ],
+      "raises": null
+    },
+    {
+      "id": "RPT-045",
+      "function": "verify_no_relitigation",
+      "args": [
+        {
+          "human_decisions": [
+            {"id": " DEC-REJECTED ", "topic": "reopen", "question": "Reconsider?"}
+          ]
+        },
+        [
+          {"id": "DEC-REJECTED", "effective_status": "rejected"}
+        ]
+      ],
+      "kwargs": {},
+      "expected": [
+        {"code": "decision_relitigation", "field": "decision_ledger", "detail": "relitigated signed decision: DEC-REJECTED"}
+      ],
+      "raises": null
+    },
+    {
+      "id": "RPT-046",
+      "function": "verify_no_relitigation",
+      "args": [
+        {
+          "human_decisions": [
+            {"id": "DEC-1", "topic": "dup", "question": "Q?"}
+          ],
+          "challenged_decision_ids": ["DEC-1", " DEC-1 "]
+        },
+        [
+          {"id": "DEC-1", "effective_status": "confirmed"}
+        ]
+      ],
+      "kwargs": {},
+      "expected": [
+        {"code": "decision_relitigation", "field": "decision_ledger", "detail": "relitigated signed decision: DEC-1"}
+      ],
+      "raises": null
+    },
+    {
+      "id": "RPT-047",
+      "function": "verify_no_relitigation",
+      "args": [
+        "not-a-dict",
+        []
+      ],
+      "kwargs": {},
+      "expected": null,
+      "raises": "ValueError"
+    },
+    {
+      "id": "RPT-048",
+      "function": "verify_no_relitigation",
+      "args": [
+        {"human_decisions": []},
+        [{"id": "DEC-1", "effective_status": "invalid_status"}]
+      ],
+      "kwargs": {},
+      "expected": null,
+      "raises": "ValueError"
+    },
+    {
+      "id": "RPT-049",
+      "function": "verify_auditor_report",
+      "args": [
+        {
+          "verdict": "PASS",
+          "role": "co_auditor",
+          "rule_findings": [],
+          "ai_findings": [
+            {
+              "summary": "Verified complexity ceiling",
+              "citations": [
+                {"source": "design.md", "quote": "CC <= 6"}
+              ]
+            }
+          ],
+          "unchecked": [
+            {"item": "prod.env", "reason": "not mounted"}
+          ],
+          "human_decisions": [],
+          "citations": [
+            {"source": "spec.md", "quote": "fail-closed"}
+          ]
+        },
+        {
+          "spec.md": "All checks must be fail-closed.",
+          "design.md": "Budget: CC <= 6, nesting <= 3."
+        },
+        {
+          "unchecked_scope": [
+            {"item": "prod.env", "reason": "not mounted"}
+          ]
+        },
+        [
+          {"id": "DEC-1", "effective_status": "confirmed"}
+        ]
+      ],
+      "kwargs": {},
+      "expected": {
+        "ok": true,
+        "violations": [],
+        "summary": {
+          "total_violations": 0,
+          "schema_violations": 0,
+          "citation_hallucinations": 0,
+          "missing_unchecked": 0,
+          "relitigation_violations": 0
+        }
+      },
+      "raises": null
+    },
+    {
+      "id": "RPT-050",
+      "function": "verify_auditor_report",
+      "args": [
+        {
+          "verdict": "FLAG",
+          "role": "overall_auditor",
+          "rule_findings": [
+            {
+              "summary": "Missing APP_BASE_URL",
+              "blocking": true,
+              "citations": [
+                {"source": "zhiyienv", "quote": "APP_BASE_URL"}
+              ]
+            }
+          ],
+          "ai_findings": [],
+          "unchecked": [],
+          "human_decisions": [
+            {"id": "DEC-STALE", "topic": "case_fold", "question": "Re-approve updated text?"}
+          ],
+          "citations": []
+        },
+        {
+          "zhiyienv": "Missing key: APP_BASE_URL"
+        },
+        {
+          "unchecked_scope": []
+        },
+        [
+          {"id": "DEC-STALE", "effective_status": "stale"},
+          {"id": "DEC-LOCKED", "effective_status": "confirmed"}
+        ]
+      ],
+      "kwargs": {},
+      "expected": {
+        "ok": true,
+        "violations": [],
+        "summary": {
+          "total_violations": 0,
+          "schema_violations": 0,
+          "citation_hallucinations": 0,
+          "missing_unchecked": 0,
+          "relitigation_violations": 0
+        }
+      },
+      "raises": null
+    },
+    {
+      "id": "RPT-051",
+      "function": "verify_auditor_report",
+      "args": [
+        {
+          "verdict": "PASS",
+          "role": "overall_auditor",
+          "rule_findings": [
+            {"summary": "Hard rule failure"}
+          ],
+          "ai_findings": [],
+          "unchecked": [],
+          "human_decisions": [
+            {"id": "DEC-1", "topic": "t1", "question": "q1?"},
+            {"id": "DEC-2", "topic": "t2", "question": "q2?"},
+            {"id": "DEC-3", "topic": "t3", "question": "q3?"},
+            {"id": "DEC-4", "topic": "t4", "question": "q4?"}
+          ],
+          "citations": [
+            {"source": "spec.md", "quote": "not in spec"}
+          ]
+        },
+        {
+          "spec.md": "actual spec content"
+        },
+        {
+          "unchecked_scope": [
+            {"item": "prod.env", "reason": "not mounted"}
+          ]
+        },
+        [
+          {"id": "DEC-1", "effective_status": "confirmed"}
+        ]
+      ],
+      "kwargs": {},
+      "expected": {
+        "ok": false,
+        "violations": [
+          {"code": "human_decision_limit", "field": "human_decisions", "detail": "exceeds max 3 items"},
+          {"code": "verdict_inconsistency", "field": "verdict", "detail": "PASS verdict conflicts with blocking rule_findings"},
+          {"code": "verdict_inconsistency", "field": "verdict", "detail": "PASS verdict conflicts with open human_decisions"},
+          {"code": "citation_hallucination", "field": "citations[0]", "detail": "quote not found verbatim in source: spec.md"},
+          {"code": "missing_unchecked_disclosure", "field": "unchecked", "detail": "missing unchecked disclosure: prod.env"},
+          {"code": "decision_relitigation", "field": "decision_ledger", "detail": "relitigated signed decision: DEC-1"}
+        ],
+        "summary": {
+          "total_violations": 6,
+          "schema_violations": 3,
+          "citation_hallucinations": 1,
+          "missing_unchecked": 1,
+          "relitigation_violations": 1
+        }
+      },
+      "raises": null
+    },
+    {
+      "id": "RPT-052",
+      "function": "verify_auditor_report",
+      "args": [
+        {
+          "verdict": "FLAG",
+          "role": "co_auditor",
+          "rule_findings": [],
+          "ai_findings": [],
+          "unchecked": [],
+          "human_decisions": [],
+          "citations": [
+            {"source": "ghost.md", "quote": "hello"}
+          ]
+        },
+        {"spec.md": "hello"},
+        {"unchecked_scope": []},
+        []
+      ],
+      "kwargs": {},
+      "expected": {
+        "ok": false,
+        "violations": [
+          {"code": "citation_hallucination", "field": "citations[0]", "detail": "unknown source: ghost.md"}
+        ],
+        "summary": {
+          "total_violations": 1,
+          "schema_violations": 0,
+          "citation_hallucinations": 1,
+          "missing_unchecked": 0,
+          "relitigation_violations": 0
+        }
+      },
+      "raises": null
+    },
+    {
+      "id": "RPT-053",
+      "function": "verify_auditor_report",
+      "args": [
+        null,
+        {},
+        {"unchecked_scope": []},
+        []
+      ],
+      "kwargs": {},
+      "expected": null,
+      "raises": "ValueError"
+    },
+    {
+      "id": "RPT-054",
+      "function": "verify_auditor_report",
+      "args": [
+        {
+          "verdict": "PASS",
+          "role": "co_auditor",
+          "rule_findings": [],
+          "ai_findings": [],
+          "unchecked": [],
+          "human_decisions": [],
+          "citations": []
+        },
+        {},
+        {"unchecked_scope": []},
+        "bad-ledger"
+      ],
+      "kwargs": {},
+      "expected": null,
+      "raises": "ValueError"
+    }
+  ]
+}

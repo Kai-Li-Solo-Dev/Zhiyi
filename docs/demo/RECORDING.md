@@ -6,13 +6,13 @@ says so. [`demo.sh`](demo.sh) is the exact script that was recorded.
 
 ## What it shows
 
-One unit (`python_param_types`, from the [dogfood run](../../examples/dogfood-precheck/CASE_STUDY.md)) goes from
-its spec to a built module:
+One unit (`semver_core`, from `examples/semver-check`) goes from its spec to a built module using the v2 CLI:
 
-1. `check-prep` (KP1) → `architect` → `audit` (KP2b) all pass.
-2. `design.md` is changed **after** the audit passed.
-3. `build-unit` is **blocked** before the Builder runs: the audit no longer matches the design.
-4. The changed design is audited again; `build-unit` (KP3) and `build` (KP4) pass.
+1. `zhiyi status` shows the initial unit pipeline state (`KP1✓`, rest pending).
+2. `zhiyi run --stop-after audit` runs `architect` → `check-design` (KP2a) → `audit` (KP2b) in one command and pauses before `build-unit`.
+3. `design.md` is changed **after** the audit passed.
+4. `zhiyi build-unit` is **blocked** before the Builder runs: the audit no longer matches the design.
+5. `zhiyi audit` re-audits the changed design; `zhiyi run` completes `build-unit` (KP3) and `build` (KP4); `zhiyi status` shows every function built in 1 shot.
 
 This block happens on every run, so the demo does not depend on a model happening to make a mistake.
 

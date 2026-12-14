@@ -27,7 +27,7 @@ Claude Code、Cursor、Codex、Antigravity、OpenCode，或任何能執行 CLI �
 | **Zhiyilink**（`v0.2.3`） | 零 LLM 的規格 ↔ 程式碼漂移檢查工具（Rust，Apache-2.0） | 7 單元 · 105 函式 · 約 3.4k 行 · 4 Cargo 依賴 · 約 $2.51 | [GitHub](https://github.com/Kai-Li-Solo-Dev/Zhiyilink) · [PyPI](https://pypi.org/project/zhiyilink/) |
 | **Zhiyienv**（`v0.3.1`） | 零 LLM、失敗即停的環境變數與部署設定檢查工具（Python，Apache-2.0） | 9 單元 · 327 函式 · 約 4.2k 行 · 0 執行期依賴 · 1,584 案例 · 約 $3.83 | [GitHub](https://github.com/Kai-Li-Solo-Dev/Zhiyienv) · [PyPI](https://pypi.org/project/zhiyienv/) |
 | **Zhiyimail**（`v0.1.0`） | 失敗即停的本地 Gmail/IMAP 安全層，供人類與 AI 代理使用（Rust 核心 + Python CLI，Apache-2.0） | 7 單元（2 Rust + 5 Python）· 122 函式 · 約 2.2k 行 · 0 核心依賴 · 26/26 E2E · 約 $2–3 | [GitHub](https://github.com/Kai-Li-Solo-Dev/Zhiyimail) |
-| **Zhiyimap**（`v2.0.0`） | 零 LLM、確定性的動工前 repo 地圖，供人類與 AI 代理使用（Python，Apache-2.0） | 10 單元 · 257 函式 · 約 4.1k 行 · 0 執行期依賴 · 908 測試 · $0（輕量模式、全雲端 Gemini） | [GitHub](https://github.com/Kai-Li-Solo-Dev/Zhiyimap) · [PyPI](https://pypi.org/project/zhiyimap/) |
+| **Zhiyimap**（`v2.0.0`） | 零 LLM、確定性的動工前 repo 地圖，供人類與 AI 代理使用（Python，Apache-2.0） | 10 單元 · 257 函式 · 約 4.1k 行 · 0 執行期依賴 · 908 測試 · $0（輕量模式、全雲端 Gemini） | [GitHub](https://github.com/Kai-Li-Solo-Dev/Zhiyimap) · [PyPI](https://pypi.org/project/zhiyimap/) · [Benchmark](benchmarks/zhiyimap-phase1/README.zh-TW.md) |
 
 - **前三個工具於 3 天內完成（2026-12-11 至 12-13），AI 總支出約 $35–36**（產線 API 約 $9 + Maintainer 訂閱額度分攤約 $27，不含人類時間；Zhiyimail 在重新定位後亦主動提早停手）。修掉 Zhiyienv 4 個漏報只淨增約 39 行、0 新依賴。
 - **Zhiyimap：目前成本最低的一次**。輕量模式搭配全雲端 Gemini 方案：產線 API $0，只用掉方案每週上限約 1%——即使把每月 $100 的方案全算在 Gemini 頭上，也只約 **$0.25**（方案還含 Antigravity、雲端 GPU 與儲存空間，實際分攤更低）。Google 定價便宜是一部分原因，但實際反覆消耗本身也確實很低。

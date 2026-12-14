@@ -23,25 +23,23 @@ It stops AI coding agents from quietly drifting away from what you meant — and
 
 ## What it has produced
 
-| Product | What it is | Size & build notes | Links |
-|---|---|---|---|
-| **Zhiyi `v0.2.0`** | Self-rebuilt three-tier harness core (Python, 0 runtime deps) | 14 Core units · `CC <= 6` · 853 blind cases · 20 E2E glue tests | [Architecture](structure_map.md) |
-| **Zhiyimap** (`v2.1.0`) | Zero-LLM pre-work repository map & citation verifier (Python, Apache-2.0) | 10 units · 257 functions · ~4.1k LOC · 0 deps · 949 tests · ~$0.25 lightweight run | [GitHub](https://github.com/Kai-Li-Solo-Dev/Zhiyimap) · [PyPI](https://pypi.org/project/zhiyimap/) |
-| **Zhiyilink** (`v0.2.3`) | Zero-LLM Spec ↔ Code drift checker (Rust, Apache-2.0) | 7 units · 105 functions · ~3.4k LOC · 4 Cargo deps · ~$2.51 | [GitHub](https://github.com/Kai-Li-Solo-Dev/Zhiyilink) · [PyPI](https://pypi.org/project/zhiyilink/) |
-| **Zhiyienv** (`v0.3.1`) | Zero-LLM, fail-closed env & config auditor (Python, Apache-2.0) | 9 units · 327 functions · ~4.2k LOC · 0 deps · 1,584 cases · ~$3.83 | [GitHub](https://github.com/Kai-Li-Solo-Dev/Zhiyienv) · [PyPI](https://pypi.org/project/zhiyienv/) |
-| **Zhiyimail** (`v0.1.0`) | Fail-closed local Gmail/IMAP guardrail (Rust core + Python CLI, Apache-2.0) | 7 units · 122 functions · ~2.2k LOC · 0 core deps · 26/26 E2E · ~$2–3 | [GitHub](https://github.com/Kai-Li-Solo-Dev/Zhiyimail) |
+- **[Zhiyi `v0.2.0`](structure_map.md)** — Rebuilt itself (`-50%` LOC, `0` deps, all Core `CC <= 6`). · [Case study](docs/case-studies/v020-rebuild.md)
+- **[Zhiyimap](https://github.com/Kai-Li-Solo-Dev/Zhiyimap)** — Zero-LLM repo structure map & citation verifier. · [PyPI](https://pypi.org/project/zhiyimap/)
+- **[Zhiyilink](https://github.com/Kai-Li-Solo-Dev/Zhiyilink)** — Zero-LLM Spec ↔ Code drift checker (Rust). · [PyPI](https://pypi.org/project/zhiyilink/)
+- **[Zhiyienv](https://github.com/Kai-Li-Solo-Dev/Zhiyienv)** — Fail-closed env & config auditor. · [PyPI](https://pypi.org/project/zhiyienv/)
+- **[Zhiyimail](https://github.com/Kai-Li-Solo-Dev/Zhiyimail)** — Fail-closed local Gmail/IMAP guardrail (Rust + Python).
+
+Detailed metrics, costs, and rebuild logs → [Case Studies](docs/case-studies/v020-rebuild.md) · [Benchmarks](benchmarks/).
 
 ---
 
 ## 3 Ways to Use Zhiyi
 
-| Mode | How it runs | Best for |
-|---|---|---|
-| **1. Host Agent Lightweight Gate** *(Zero-API / MCP)* | Run `zhiyi` CLI or `zhiyi mcp` inside **Antigravity / Gemini**, **Claude Code**, or **Cursor** (`guided` preset). Keep downstream roles in **zero-history subagents** (shared chat history is a burden). | Everyday work with strong models — zero extra API cost. |
-| **2. All Cloud API** *(DeepSeek / OpenRouter)* | Dispatch roles via native `model_client` (`backend_type="api"`). | Low-cost batch runs and automated CI pipelines. |
-| **3. Hybrid** *(Cloud + Local GPU `local_zone`)* | Cloud models for Architect & Auditor; local `llama-server` for single-function Code Builder (guarded by 3 compute invariants + `/apply-template`). | Local GPU owners wanting lower cost and privacy. |
+- **Host Agent (Zero-API)** — Use Zhiyi as a CLI / MCP guardrail inside Antigravity, Claude Code, or Cursor, with zero-history subagents.
+- **All Cloud API** — Run roles via cloud APIs (DeepSeek, OpenRouter, etc.) for low-cost batch or CI runs.
+- **Hybrid (Cloud + Local GPU)** — Keep reasoning in the cloud and offload single-function builds to a local `llama-server`.
 
-Full setup, Zero-History rules, and `llama-server` flags: [`docs/models.md`](docs/models.md).
+Setup, Zero-History rules, and local GPU flags → [`docs/models.md`](docs/models.md).
 
 ---
 

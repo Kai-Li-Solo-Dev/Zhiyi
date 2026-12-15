@@ -199,6 +199,26 @@ def _run_python_build(
     return make_result("build", cli_registry_core.EXIT_OK, f"Sealed build manifest for '{unit}' ({passed}/{total})", {"manifest": manifest, "manifest_path": m_path})
 
 
+def _check_preset_complexity(
+    unit: str, lang: str, mod_path: str
+) -> tuple[dict[str, Any], list[dict[str, str]], dict[str, Any] | None]:
+    if lang not in complexity_core.DEFAULT_LIMITS:
+        return ({"functions": []}, [{"item": f"complexity:{lang}", "reason": "no_complexity_provider"}], None)
+    src = _read_text(mod_path)
+    if src is None:
+        return (
+            {"functions": []}, [],
+            make_result("build", cli_registry_core.EXIT_USAGE_ERROR, f"unreadable target module for '{unit}'", {"unit": unit, "lang": lang}),
+        )
+    cx = complexity_core.analyze_code(lang, src)
+    if not cx["passed"]:
+        return (
+            cx, [],
+            make_result("build", cli_registry_core.EXIT_GATE_BLOCK, f"preset complexity blocked '{unit}' ({lang})", {"unit": unit, "lang": lang, "complexity": cx}),
+        )
+    return (cx, [], None)
+
+
 def _run_preset_build(
     root: str, unit: str, lang: str, rel_mod: str, mod_path: str, unit_dir: str, cfg: dict[str, Any]
 ) -> dict[str, Any]:
@@ -220,14 +240,19 @@ def _run_preset_build(
             "build", cli_registry_core.EXIT_GATE_BLOCK, f"preset build failed for '{unit}' ({lang})",
             {"unit": unit, "lang": lang, "failures": res["failures"], "check": res["check"], "test": res["test"]},
         )
-    manifest = _build_manifest_dict(unit, rel_mod, mod_path, unit_dir, {"functions": []}, 1, 1)
+    cx, unchecked_cx, cx_err = _check_preset_complexity(unit, lang, mod_path)
+    if cx_err is not None:
+        return cx_err
+    manifest = _build_manifest_dict(unit, rel_mod, mod_path, unit_dir, cx, 1, 1)
     manifest["lang"] = lang
+    if unchecked_cx:
+        manifest["unchecked"] = unchecked_cx
     os.makedirs(unit_dir, exist_ok=True)
     m_path = os.path.join(unit_dir, ".build_manifest.json")
     with open(m_path, "w", encoding="utf-8") as fh:
         json.dump(manifest, fh, indent=2)
     safe_log_event(root, unit, "build", {"shipped_sha256": manifest["shipped_sha256"], "lang": lang, "tests_passed": 1, "tests_total": 1})
-    return make_result("build", cli_registry_core.EXIT_OK, f"Sealed preset build manifest for '{unit}' ({lang})", {"manifest": manifest, "manifest_path": m_path})
+    return make_result("build", cli_registry_core.EXIT_OK, f"Sealed preset build manifest for '{unit}' ({lang})", {"manifest": manifest, "manifest_path": m_path, "unchecked": unchecked_cx})
 
 
 def run_build(repo_root: str, unit: str, dry_run: bool = False) -> dict[str, Any]:

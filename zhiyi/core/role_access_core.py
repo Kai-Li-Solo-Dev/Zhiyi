@@ -91,7 +91,7 @@ _RAW_POLICY_SPECS: tuple[tuple[str, str, list[str], bool, bool, bool, bool, bool
     (
         "overall_auditor",
         "gate_diff",
-        ["decisions", "diff_slice", "guard_scope", "spec", "zhiyienv", "zhiyilink", "zhiyimap_diff"],
+        ["decisions", "diff_slice", "guard_scope", "spec", "structure_map", "zhiyienv", "zhiyilink", "zhiyimap_diff"],
         False,
         True,
         False,

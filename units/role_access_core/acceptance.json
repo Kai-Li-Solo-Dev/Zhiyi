@@ -1,0 +1,19 @@
+{
+  "unit": "role_access_core",
+  "cases": [
+    {
+      "id": "ACC-ROLE-01",
+      "kind": "executable",
+      "spec_id": "SPEC-ROLE-02",
+      "description": "overall_auditor gate_diff allows structure_map alongside diff artifacts, and all 5-role visibility policies match SPEC-ROLE-02.",
+      "command": "python3 -m unittest tests.test_vnext_core -v"
+    },
+    {
+      "id": "ACC-ROLE-02",
+      "kind": "executable",
+      "spec_id": "SPEC-ROLE-07",
+      "description": "Pre-dispatch boundary validation and Code Builder physical zero-access path checks pass fail-closed.",
+      "command": "python3 -m unittest tests.test_vnext_core -v"
+    }
+  ]
+}

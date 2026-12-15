@@ -79,7 +79,7 @@ Zhiyi assumes the human brings **structural critical thinking** (cutting the rea
 | Start here | Deep dives | Evidence & History |
 |---|---|---|
 | [Quickstart & CLI Contract](docs/quickstart.md) | [3 Modes, Zero-History & Local GPU](docs/models.md) | [Benchmarks](benchmarks/) |
-| [Daily Workflow & 3-Tool Ecosystem](docs/using-zhiyi.md) | [Architecture & 5 Invariants](structure_map.md) | [v0.2.0 Rebuild (-50% LOC)](docs/case-studies/v020-rebuild.md) · [Two Maintainers](docs/case-studies/two-maintainers.md) |
+| [Daily Workflow & 3-Tool Ecosystem](docs/using-zhiyi.md) · [`zhiyi-trio` Skill](skills/zhiyi-trio/SKILL.md) | [Architecture & 5 Invariants](structure_map.md) | [v0.2.0 Rebuild (-50% LOC)](docs/case-studies/v020-rebuild.md) · [Two Maintainers](docs/case-studies/two-maintainers.md) |
 | [Examples](examples/) · [Comparison](docs/comparison.md) | [Why Zhiyi Exists](docs/origin-story.md) | [LoRA Data Concept](docs/lora-data-concept.md) · [CPT Template](docs/cpt-authoring-template.md) |
 
 ---

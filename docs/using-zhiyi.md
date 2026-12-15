@@ -65,10 +65,10 @@ Built-in v0.2.0 guards and configuration:
 - **`zhiyi config show` / `zhiyi config set <key> <value>`**: inspect or safely update layered `zhiyi.toml` settings (`[gates]`, `[budget]`, `[limits]`, `[plugins]`).
 - **5 Language Presets + `[lang.<name>]`**: built-in sandboxed `check_cmd` & `test_cmd` for `python`, `rust`, `typescript`, `go`, `c`, extensible to any language in `zhiyi.toml`.
 - **`expansion_guard`**: runs automatically during `zhiyi verify` to block Core reverse imports, enforce Glue line budgets, and catch unregistered units.
-- **3-Tool Ecosystem** (`zhiyi doctor --strict` verifies all three):
-  - **[Zhiyimap](https://github.com/Kai-Li-Solo-Dev/Zhiyimap)** (`v2.1.0+`) — pre-work repo map, conflict & gap scanner.
+- **3-Tool Ecosystem** (`zhiyi doctor --strict` verifies all three; step-by-step workflow in [`skills/zhiyi-trio/SKILL.md`](../skills/zhiyi-trio/SKILL.md)):
+  - **[Zhiyimap](https://github.com/Kai-Li-Solo-Dev/Zhiyimap)** (`v3.0+`) — pre-work library catalog (`scan` → `packs` → `get`/`importers` + `verify-report`) to narrow the working zone before opening source.
   - **[Zhiyilink](https://github.com/Kai-Li-Solo-Dev/Zhiyilink)** (`v0.2.3+`) — Spec ↔ Code drift checker (run `zhiyilink scan .` once to create `.zhiyilink.json`).
-  - **[Zhiyienv](https://github.com/Kai-Li-Solo-Dev/Zhiyienv)** (`v0.3.1+`) — static env & config boundary auditor.
+  - **[Zhiyienv](https://github.com/Kai-Li-Solo-Dev/Zhiyienv)** (`v0.3.1+`) — static env & config boundary auditor (`--mode service|cli|library`).
 
 ## 6. What Zhiyi Can — and Cannot — Guarantee
 

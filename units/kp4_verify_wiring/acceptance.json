@@ -1,0 +1,33 @@
+{
+  "unit": "kp4_verify_wiring",
+  "cases": [
+    {
+      "id": "ACC-KP4W-01",
+      "kind": "executable",
+      "spec_id": "SPEC-KP4W-01",
+      "description": "zhiyi verify --only review (and plain zhiyi verify) detects manifest hash drift, missing manifest, and missing structure_map.md unit entry via link_review_core.",
+      "command": "python3 -m unittest tests.test_kp4_verify_wiring.TestReviewGate -v"
+    },
+    {
+      "id": "ACC-KP4W-02",
+      "kind": "executable",
+      "spec_id": "SPEC-KP4W-02",
+      "description": "zhiyi verify --only acceptance (and plain zhiyi verify) runs executable acceptance cases inside the Tier-1 sandbox (bwrap/seatbelt) and blocks paper-only acceptance contracts.",
+      "command": "python3 -m unittest tests.test_kp4_verify_wiring.TestAcceptanceGate -v"
+    },
+    {
+      "id": "ACC-KP4W-03",
+      "kind": "executable",
+      "spec_id": "SPEC-KP4W-03",
+      "description": "zhiyi build for built-in preset languages runs complexity_core.analyze_code, blocks violations, seals real metrics, and marks unsupported custom languages unchecked.",
+      "command": "python3 -m unittest tests.test_kp4_verify_wiring.TestPresetComplexityBuild -v"
+    },
+    {
+      "id": "ACC-KP4W-04",
+      "kind": "executable",
+      "spec_id": "SPEC-KP4W-04",
+      "description": "Full test suite and Layer 2 static guardrails (<=300 lines/file, <=40 non-empty lines/fn, stdlib-only, zero shell=True) remain green.",
+      "command": "python3 -m unittest discover -s tests -v"
+    }
+  ]
+}

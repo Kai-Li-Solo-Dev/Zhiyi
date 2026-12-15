@@ -29,7 +29,7 @@
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | `("maintainer", "default")` | `["acceptance", "catalog", "conversation_history", "decisions", "spec", "structure_map", "zhiyienv", "zhiyilink"]` | `True` | `False` | `False` | `False` | `False` | `"all"` | `"full"` |
 | `("overall_auditor", "gate_map")` | `["acceptance", "decisions", "spec", "structure_map"]` | `False` | `True` | `False` | `False` | `False` | `"all"` | `"none"` |
-| `("overall_auditor", "gate_diff")` | `["decisions", "diff_slice", "guard_scope", "spec", "zhiyienv", "zhiyilink", "zhiyimap_diff"]` | `False` | `True` | `False` | `False` | `False` | `"all"` | `"diff_only"` |
+| `("overall_auditor", "gate_diff")` | `["decisions", "diff_slice", "guard_scope", "spec", "structure_map", "zhiyienv", "zhiyilink", "zhiyimap_diff"]` | `False` | `True` | `False` | `False` | `False` | `"all"` | `"diff_only"` |
 | `("architect", "default")` | `["catalog_unit_slice", "conversation_history", "decisions", "spec"]` | `True` | `False` | `False` | `False` | `False` | `"signed_non_stale_unit"` | `"unit_slice"` |
 | `("co_auditor", "default")` | `["cases", "catalog_unit_slice", "decisions", "design", "spec"]` | `False` | `True` | `False` | `False` | `False` | `"signed_non_stale"` | `"unit_slice"` |
 | `("code_builder", "default")` | `["prompt_fn", "upstream_signatures"]` | `False` | `True` | `True` | `True` | `True` | `"none"` | `"none"` |

@@ -27,6 +27,7 @@ from zhiyi.runner._config_io import (
 )
 from zhiyi.runner._config_mgr import resolve_effective_config
 from zhiyi.runner._expansion_guard import collect_layer_metrics, evaluate_expansion_guard
+from zhiyi.runner._verify_wiring import run_acceptance_gate, run_review_gate
 from zhiyi.runner.cost_log import read_jsonl_events
 from zhiyi.sandbox.backend import probe_sandbox_backend
 
@@ -178,6 +179,27 @@ def _extract_custom_gate_entries(config: dict[str, Any]) -> list[Any]:
     return entries if isinstance(entries, list) else []
 
 
+def _collect_verify_envelopes(
+    repo_root: str, config: dict[str, Any], sandbox: dict[str, Any], only: str | None
+) -> tuple[list[dict[str, Any]], dict[str, Any]]:
+    envelopes = _run_selected_bridges(repo_root, only)
+    custom_envs, custom_checks = run_custom_gates(
+        repo_root, _extract_custom_gate_entries(config), sandbox, only
+    )
+    envelopes.extend(custom_envs)
+    if only in (None, "map"):
+        envelopes.append(evaluate_expansion_guard(repo_root, config)[0])
+    if only in (None, "review"):
+        envelopes.append(run_review_gate(repo_root, config))
+    runtime_checks: dict[str, Any] = {"custom_gate_checks": custom_checks}
+    if only in (None, "acceptance"):
+        acc_env, acc_check = run_acceptance_gate(repo_root, config, sandbox)
+        envelopes.append(acc_env)
+        if acc_check is not None:
+            runtime_checks["acceptance_check"] = acc_check
+    return (envelopes, runtime_checks)
+
+
 def run_verify(repo_root: str, preset: str | None = None, only: str | None = None) -> dict[str, Any]:
     """Run bridges and custom gates, then delegate verdict to policy_preset_core."""
     eff = resolve_effective_config(repo_root)
@@ -191,24 +213,12 @@ def run_verify(repo_root: str, preset: str | None = None, only: str | None = Non
     except (TypeError, ValueError) as exc:
         return make_result("verify", cli_registry_core.EXIT_USAGE_ERROR, str(exc), {})
     sandbox = probe_sandbox_backend()
-    envelopes = _run_selected_bridges(repo_root, only)
-    custom_envs, custom_checks = run_custom_gates(
-        repo_root, _extract_custom_gate_entries(config), sandbox, only
-    )
-    envelopes.extend(custom_envs)
-    if only in (None, "map"):
-        envelopes.append(evaluate_expansion_guard(repo_root, config)[0])
+    envelopes, runtime_checks = _collect_verify_envelopes(repo_root, config, sandbox, only)
     if not envelopes:
-        if only in ("acceptance", "review"):
-            envelopes.append(fact_envelope_core.normalize_envelope(
-                only, "1.0.0", [], [{"item": only, "reason": "not_configured_in_repo"}], [],
-            ))
-        else:
-            return make_result("verify", cli_registry_core.EXIT_USAGE_ERROR, f"unknown verify filter: {only}", {})
+        return make_result("verify", cli_registry_core.EXIT_USAGE_ERROR, f"unknown verify filter: {only}", {})
     merged = fact_envelope_core.merge_envelopes(envelopes)
     verdict = policy_preset_core.evaluate_gate_verdict(
-        merged, policy, sandbox_status=sandbox["policy"],
-        runtime_checks={"custom_gate_checks": custom_checks},
+        merged, policy, sandbox_status=sandbox["policy"], runtime_checks=runtime_checks,
     )
     safe_log_event(repo_root, "_repo", "verify", {
         "preset": policy["preset"], "status": verdict["status"], "exit_code": verdict["exit_code"],

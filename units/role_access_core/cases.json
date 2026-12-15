@@ -149,6 +149,7 @@
           "diff_slice",
           "guard_scope",
           "spec",
+          "structure_map",
           "zhiyienv",
           "zhiyilink",
           "zhiyimap_diff"
@@ -162,7 +163,6 @@
           "design",
           "product_code",
           "prompt_fn",
-          "structure_map",
           "upstream_signatures"
         ],
         "conversation_history": false,

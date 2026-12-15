@@ -65,10 +65,10 @@ v0.2.0 內建工具與設定：
 - **`zhiyi config show` / `zhiyi config set <key> <value>`**：檢視或安全修改分層 `zhiyi.toml`（`[gates]`、`[budget]`、`[limits]`、`[plugins]`）。
 - **5 語言 Preset ＋ `[lang.<name>]`**：內建 `python`、`rust`、`typescript`、`go`、`c` 沙箱編譯與測試指令，並可在 `zhiyi.toml` 擴充任意語言。
 - **`expansion_guard`**：`zhiyi verify` 自動執行，攔截 Core 反向 import、守住 Glue 行數預算、抓出未註冊單元。
-- **三兄弟工具生態系**（用 `zhiyi doctor --strict` 一次驗齊）：
-  - **[Zhiyimap](https://github.com/Kai-Li-Solo-Dev/Zhiyimap)**（`v2.1.0+`）— 開工前結構地圖、衝突與缺口掃描。
+- **三兄弟工具生態系**（用 `zhiyi doctor --strict` 一次驗齊；完整三件套操作步驟見 [`skills/zhiyi-trio/SKILL.md`](../skills/zhiyi-trio/SKILL.md)）：
+  - **[Zhiyimap](https://github.com/Kai-Li-Solo-Dev/Zhiyimap)**（`v3.0+`）— 開工前行動圖書館目錄（`scan` → `packs` → `get`/`importers` ＋ `verify-report`），先縮出小範圍再開原始碼。
   - **[Zhiyilink](https://github.com/Kai-Li-Solo-Dev/Zhiyilink)**（`v0.2.3+`）— Spec ↔ Code 漂移檢查（先跑一次 `zhiyilink scan .` 建立 `.zhiyilink.json`）。
-  - **[Zhiyienv](https://github.com/Kai-Li-Solo-Dev/Zhiyienv)**（`v0.3.1+`）— 靜態環境變數與設定邊界稽核。
+  - **[Zhiyienv](https://github.com/Kai-Li-Solo-Dev/Zhiyienv)**（`v0.3.1+`）— 靜態環境變數與設定邊界稽核（`--mode service|cli|library`）。
 
 ## 6. Zhiyi 能保證——與不能保證——什麼
 

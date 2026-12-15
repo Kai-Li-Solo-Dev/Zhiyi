@@ -9,6 +9,7 @@ Teams customize role behavior here without altering sealed Core invariants.
 - `co-auditor/SKILL.md` — Cold read-only KP2b auditor for one unit's `design.md` and `cases.json` (`role: "co_auditor"`).
 - `overall-auditor/SKILL.md` — Cold read-only system auditor for `gate_map` / `gate_diff` (`role: "overall_auditor"`).
 - `code-builder/PROMPT.md` — Single-turn, tool-disabled prompt injected by `zhiyi/runner/model_client.py` in an isolated empty directory.
+- `zhiyi-trio/SKILL.md` — Companion 3-tool workflow (`zhiyimap` → `zhiyilink` → `zhiyienv`) for narrowing the working zone before reading source and verifying spec/env boundaries pre-PR.
 
 ## Operating Discipline
 - **80/20 Boundary Rule**: Routine work inside `structure_map.md` and `[budget]` limits runs autonomously through deterministic gates; boundary changes (new files/units, public APIs, external deps, budget raises, or decision overrides) require `zhiyi decide` and a `structure_map.md` update first.

@@ -15,7 +15,7 @@
 - **v0.2.0**：以**三段式二分法**從頭重造——14 顆零 I/O 純標準庫 Core 單元（`CC <= 6`、`nesting <= 3`、每函式 `<= 25` 行、853 個盲測案例）、薄 Glue 層與 5 個可抽換 Skill。**核心零第三方 Python 依賴**（Python `>= 3.11`）。
 - **授權**：原始碼公開（Source-available），個人與百人／百萬美元年營收以下公司免費商用。[詳見授權](#授權)
 
-**文件**：[快速開始](docs/quickstart.md) · [三種模式與模型](docs/models.md) · [日常工作流](docs/using-zhiyi.zh-TW.md) · [架構藍圖](structure_map.md) · [範例](examples/) · [全部文件](#文件索引)
+**文件**：[AI Agent 操作手冊](docs/agent-playbook.zh-TW.md) · [快速開始](docs/quickstart.zh-TW.md) · [三種模式與模型](docs/models.zh-TW.md) · [日常工作流](docs/using-zhiyi.zh-TW.md) · [架構藍圖](structure_map.md) · [範例](examples/) · [全部文件](#文件索引)
 
 ![One unit from KP1 to KP4, with one gate block (real run, waiting sped up)](docs/demo/zhiyi-demo.gif)
 
@@ -78,7 +78,7 @@ Zhiyi 預設人要帶來**結構性的批判思考**（追問問題本質，而�
 
 | 入門 | 深入指南 | 實證與歷史 |
 |---|---|---|
-| [快速開始與 CLI 契約](docs/quickstart.md) | [三種模式、零歷史規則與本機 GPU](docs/models.md) | [基準測試 Benchmarks](benchmarks/) |
+| [**AI Agent 操作手冊（必讀第一頁）**](docs/agent-playbook.zh-TW.md) · [快速開始與 CLI 契約](docs/quickstart.zh-TW.md) | [三種模式、零歷史規則與本機 GPU](docs/models.zh-TW.md) | [基準測試 Benchmarks](benchmarks/) |
 | [日常工作流與三工具生態系](docs/using-zhiyi.zh-TW.md) · [`zhiyi-trio` Skill](skills/zhiyi-trio/SKILL.md) | [架構藍圖與 5 條安全底線](structure_map.md) | [v0.2.0 重造實錄（程式碼砍半）](docs/case-studies/v020-rebuild.zh-TW.md) · [雙維護者實戰](docs/case-studies/two-maintainers.md) |
 | [可跑範例](examples/) · [工具比較](docs/comparison.md) | [為什麼做 Zhiyi](docs/origin-story.md) | [LoRA 資料設計](docs/lora-data-concept.zh-TW.md) · [CPT 撰寫範本](docs/cpt-authoring-template.zh-TW.md) |
 

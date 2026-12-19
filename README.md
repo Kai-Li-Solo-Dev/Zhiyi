@@ -15,7 +15,7 @@ It stops AI coding agents from quietly drifting away from what you meant — and
 - **v0.2.0:** Rebuilt from scratch around a **three-tier dichotomy** — 14 zero-I/O pure-stdlib Core units (`CC <= 6`, `nesting <= 3`, `<= 25` lines/fn, 853 blind cases), thin Glue, and 5 swappable Skills. **Zero third-party Python dependencies** (Python `>= 3.11`).
 - **License:** Source-available, free for individuals and companies under 100 people and US$1M revenue. [Details](#license)
 
-**Docs:** [Quickstart](docs/quickstart.md) · [Modes & Models](docs/models.md) · [Using Zhiyi](docs/using-zhiyi.md) · [Architecture](structure_map.md) · [Examples](examples/) · [All docs](#documentation)
+**Docs:** [AI Agent Playbook](docs/agent-playbook.md) · [Quickstart](docs/quickstart.md) · [Modes & Models](docs/models.md) · [Using Zhiyi](docs/using-zhiyi.md) · [Architecture](structure_map.md) · [Examples](examples/) · [All docs](#documentation)
 
 ![One unit from KP1 to KP4, with one gate block (real run, waiting sped up)](docs/demo/zhiyi-demo.gif)
 
@@ -78,7 +78,7 @@ Zhiyi assumes the human brings **structural critical thinking** (cutting the rea
 
 | Start here | Deep dives | Evidence & History |
 |---|---|---|
-| [Quickstart & CLI Contract](docs/quickstart.md) | [3 Modes, Zero-History & Local GPU](docs/models.md) | [Benchmarks](benchmarks/) |
+| [**AI Agent Playbook (Start Here)**](docs/agent-playbook.md) · [Quickstart & CLI Contract](docs/quickstart.md) | [3 Modes, Zero-History & Local GPU](docs/models.md) | [Benchmarks](benchmarks/) |
 | [Daily Workflow & 3-Tool Ecosystem](docs/using-zhiyi.md) · [`zhiyi-trio` Skill](skills/zhiyi-trio/SKILL.md) | [Architecture & 5 Invariants](structure_map.md) | [v0.2.0 Rebuild (-50% LOC)](docs/case-studies/v020-rebuild.md) · [Two Maintainers](docs/case-studies/two-maintainers.md) |
 | [Examples](examples/) · [Comparison](docs/comparison.md) | [Why Zhiyi Exists](docs/origin-story.md) | [LoRA Data Concept](docs/lora-data-concept.md) · [CPT Template](docs/cpt-authoring-template.md) |
 

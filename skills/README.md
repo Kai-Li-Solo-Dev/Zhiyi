@@ -6,7 +6,7 @@ Teams customize role behavior here without altering sealed Core invariants.
 ## Roles & Canonical Artifacts
 - `maintainer/SKILL.md` — Interactive partner with Human; owns `structure_map.md`, `spec.md`, `acceptance.json`, and CLI orchestration.
 - `architect/SKILL.md` — Designs one unit (`design.md` with Non-Goals, File Scope, Function List Lock, and black-box `cases.json`).
-- `co-auditor/SKILL.md` — Cold read-only KP2b auditor for one unit's `design.md` and `cases.json` (`role: "co_auditor"`).
+- `co-auditor/SKILL.md` — **Cold Auditor** (canonical role name): cold read-only KP2b unit auditor for `spec.md`, `design.md`, and `cases.json` (`role: "co_auditor"`).
 - `overall-auditor/SKILL.md` — Cold read-only system auditor for `gate_map` / `gate_diff` (`role: "overall_auditor"`).
 - `code-builder/PROMPT.md` — Single-turn, tool-disabled prompt injected by `zhiyi/runner/model_client.py` in an isolated empty directory.
 - `zhiyi-trio/SKILL.md` — Companion 3-tool workflow (`zhiyimap` → `zhiyilink` → `zhiyienv`) for narrowing the working zone before reading source and verifying spec/env boundaries pre-PR.

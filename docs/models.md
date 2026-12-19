@@ -1,5 +1,7 @@
 # 3 Operating Modes & Model Setup (v0.2.0)
 
+> **English** | [繁體中文](models.zh-TW.md) · See [AI Agent Playbook](agent-playbook.md) for the 1-page KP1–KP4 table.
+
 ## Mode 1: Host Agent Lightweight Gate Mode (Zero-API / MCP)
 
 Use Zhiyi directly inside **Antigravity / Gemini**, **Claude Code**, or **Cursor** via CLI or `zhiyi mcp`. The host agent orchestrates; Zhiyi enforces deterministic gates (`bwrap` sandbox, complexity caps, verbatim citation checks, fingerprint decisions) with **zero extra API cost**.
@@ -12,10 +14,12 @@ Sharing one long conversation history across roles is a burden: it introduces co
 |---|---|---|
 | **Maintainer** | **Yes** | Stays in main chat with the human (`spec.md`, `acceptance.json`, `zhiyi decide`). |
 | **Architect** | **No (fresh context)** | Fresh subagent with only `spec.md`, signed `decisions.json`, and minimal unit slice. |
-| **Co-auditor / Overall Auditor** | **Forbidden (zero-history)** | Cold, zero-history subagent reading only target files and `FactEnvelope`. |
-| **Code Builder** | **Forbidden (zero-history)** | Single-turn, zero-history subagent (or `model_client` empty temp dir) reading only `prompt_<fn>.txt` — never `cases.json`. |
+| **Cold Auditor / Overall Auditor** | **Forbidden (zero-history)** | Cold, zero-history subagent reading only target files and `FactEnvelope`. |
+| **Code Builder** | **Forbidden (zero-history)** | Single-turn, zero-history subagent (or `model_client` empty temp dir) reading only `prompt_<fn>.txt` — **one function per session**, never `cases.json`. |
 
-> **Pre-PR Cross-Vendor Rule:** Always run your final pre-PR audit (`Overall Auditor` / `zhiyi audit --mode diff`) on a **different model brand/family** than the model that authored the code (e.g., Gemini authoring → Claude or DeepSeek auditing). Same-family models share blind spots even with zero history.
+> **Host Agent Preset Rule (No Cheating):** Always check `zhiyi config show` and the user's configured model presets first. Never silently fall back to your own host subagents or hand-write unit code as Maintainer when the user configured a specific model or `local_zone` preset. If a preset model fails, stop and report the diagnosis to the human.
+
+> **Pre-PR Cross-Vendor Rule:** Always run your final pre-PR audit (`Overall Auditor` / `zhiyi audit --mode diff`) on a **different model brand/family** than the model that authored the code (e.g., Gemini authoring → Claude or DeepSeek auditing). Same-family base models share blind spots even with zero history (independently trained CPT-LoRA models explicitly verified by the human are the only exception for KP2b `Cold Auditor`).
 
 ---
 

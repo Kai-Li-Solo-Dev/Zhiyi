@@ -1,6 +1,6 @@
 # 日常使用 Zhiyi（v0.2.0）
 
-> [English](using-zhiyi.md) | **繁體中文**
+> [English](using-zhiyi.md) | **繁體中文** · **AI Agent 開工前**請先讀一頁式 [AI Agent 操作手冊](agent-playbook.zh-TW.md)。
 
 <p align="center"><img src="images/workflow.en.gif" width="880" alt="Zhiyi 開發循環：1. Prototype（快速試想法）→ 2. Structure Map（停下來切單元）→ 3. Zhiyi（KP1–KP4 重建）→ 4. First Version（實戰找缺口）。"></p>
 
@@ -35,7 +35,7 @@ Zhiyi **不是**拿來快速試點子的。先把方向摸清楚，再進 Zhiyi 
 ## 3. 日常最關鍵的 3 個習慣
 
 1. **還沒寫任何一行碼之前，先跟 Maintainer 反覆辯論地圖。** 這段對話的品質決定整個產品的天花板。
-2. **下游角色一律零歷史。** 共用長對話歷史是負擔（context 汙染、自我確認偏誤、洩漏 `cases.json`）。主對話只留 Maintainer；**Architect**、**Co-auditor**、**Code Builder** 一律開無歷史 Subagent（或透過 `model_client` 派發）。
+2. **下游角色一律零歷史。** 共用長對話歷史是負擔（context 汙染、自我確認偏誤、洩漏 `cases.json`）。主對話只留 Maintainer；**Architect**、**Cold Auditor**、**Code Builder** 一律開無歷史 Subagent（或透過 `model_client` 派發）。
 3. **看懂漂移訊號，回上游修地圖而不是手補程式碼**：
    - 同一個關鍵點連敗兩次；
    - `zhiyi design` 或 `zhiyi audit` 反覆退件；

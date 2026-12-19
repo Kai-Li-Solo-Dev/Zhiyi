@@ -1,6 +1,6 @@
 # Using Zhiyi Day to Day (v0.2.0)
 
-> **English** | [繁體中文](using-zhiyi.zh-TW.md)
+> **English** | [繁體中文](using-zhiyi.zh-TW.md) · **Running as an AI agent?** Start with the 1-page [AI Agent Playbook](agent-playbook.md).
 
 <p align="center"><img src="images/workflow.en.gif" width="880" alt="Zhiyi development loop: 1. Prototype (try ideas fast) → 2. Structure Map (stop, cut units) → 3. Zhiyi (KP1–KP4 rebuild) → 4. First Version (use, find gaps)."></p>
 
@@ -35,7 +35,7 @@ Zhiyi is **not** for quick ideation. Explore fast first, then lock it down:
 ## 3. Daily Habits That Actually Matter
 
 1. **Question the map before any code exists.** Challenge your Maintainer agent on unit boundaries — the map sets the product's ceiling.
-2. **Keep downstream roles zero-history.** Shared chat history is a burden (context pollution, self-confirmation bias, `cases.json` leaks). Keep Maintainer in the main chat, and dispatch **Architect**, **Co-auditor**, and **Code Builder** as fresh, zero-history subagents (or via `model_client`).
+2. **Keep downstream roles zero-history.** Shared chat history is a burden (context pollution, self-confirmation bias, `cases.json` leaks). Keep Maintainer in the main chat, and dispatch **Architect**, **Cold Auditor**, and **Code Builder** as fresh, zero-history subagents (or via `model_client`).
 3. **Interrupt early and read drift signals.** Don't patch generated code by hand when you see:
    - the same keypoint failing twice in a row;
    - `zhiyi design` or `zhiyi audit` sending a unit back repeatedly;
